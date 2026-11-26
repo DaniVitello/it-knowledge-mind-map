@@ -1,4 +1,4 @@
-# Auditoría: Especificación / Diseño técnico vs Implementación
+﻿# Auditoría: Especificación / Diseño técnico vs Implementación
 
 **Fecha:** 2026-10-28
 **Proyecto bajo revisión:** `C:\Users\DGVit\Proyectos\IT Career\it-concept-map`
@@ -29,7 +29,7 @@ Leído por rangos (1–220, 221–360, 361–465, 466–570, 571–654). Puntos 
 **Design docs hermanos / contexto:**
 - `C:\Users\DGVit\Proyectos\IT Career\explicacion del proyecto por capas v1.md` (4844 líneas) y su pseudo-código (847).
 - `C:\Users\DGVit\Proyectos\IT Career\explicacion codigo - capa N.md` (9 archivos).
-- `C:\Users\DGVit\Proyectos\IT Career\project_state.md` (186 líneas).
+- `C:\Users\DGVit\Proyectos\IT Career\` (186 líneas).
 - `C:\Users\DGVit\Proyectos\IT Career\DOCS\learnings.md` (39 líneas).
 - `C:\Users\DGVit\Proyectos\IT Career\add_ai_markers.py`, `generar_vault_it.py` (475), `automate_frontend_concepts.py` (168).
 
@@ -264,7 +264,7 @@ esquemas exigidos en el diseño (punto 2) y la especificación (puntos 2–25).
 - `C:\Users\DGVit\Downloads\diseno-tecnico-pipeline.md`
 - `C:\Users\DGVit\Proyectos\IT Career\explicacion del proyecto por capas v1.md`
 - `C:\Users\DGVit\Proyectos\IT Career\explicacion del proyecto por capas v1 - pseudo codigo.md`
-- `C:\Users\DGVit\Proyectos\IT Career\project_state.md`
+- `C:\Users\DGVit\Proyectos\IT Career\`
 - `C:\Users\DGVit\Proyectos\IT Career\DOCS\learnings.md`
 - `C:\Users\DGVit\Proyectos\IT Career\it-concept-map\*.py`, `config.yaml`, `pyproject.toml`, `README.md`, `scripts\`
 - `C:\Users\DGVit\Proyectos\IT Career\it-concept-map\tests\*.py`, `tests\config_cli.yaml`

@@ -1,4 +1,4 @@
-# Plan de Sesiones - IT Career Concept Map (v1)
+﻿# Plan de Sesiones - IT Career Concept Map (v1)
 
 > Generado: 2026-10-30
 > Objetivo: completar los 255 conceptos del vault con NotebookLM
@@ -12,11 +12,11 @@
 **Objetivo:** Saber exactamente qué está hecho y qué no.
 
 ### Tareas
-1. Leer `project_state.md` (sección progreso)
+1. Leer `` (sección progreso)
 2. Para cada capa A-L, verificar si el código refleja lo que el plan pide
 3. Ejecutar `py -m pytest` y anotar tests pasando/fallando
 4. Verificar que `run_pipeline.py` funciona para 1 concepto
-5. Documentar resultados en `project_state.md` sección "Verificación real"
+5. Documentar resultados en `` sección "Verificación real"
 
 ### Criterio de salida
 - Tabla actualizada: capa | estado real | tests | notas
@@ -48,12 +48,12 @@
 
 ### Reglas por sesión
 1. Abrir sesión nueva de Hermes
-2. Leer `project_state.md` + skill `opencode`
+2. Leer `` + skill `opencode`
 3. Leer SOLO la sección de la capa en `plan de mejoras v1.md`
 4. Leer SOLO los archivos que toca la capa
 5. Implementar cambios
 6. Ejecutar tests de la capa
-7. Actualizar `project_state.md` sección progreso
+7. Actualizar `` sección progreso
 8. Commit + push a GitHub
 9. Cerrar sesión
 
@@ -125,7 +125,7 @@
 2. Monitorear progreso (events.jsonl)
 3. Manejar fallos (needs_review, rejected)
 4. Revisar conceptos procesados (muestra)
-5. Actualizar project_state.md
+5. Actualizar 
 6. Commit + push
 
 ### Criterio de salida por área
@@ -172,11 +172,11 @@
 ## Reglas generales (todas las sesiones)
 
 1. **Una sesión = una tarea.** No mezclar capas ni áreas.
-2. **Leer project_state.md al inicio.** Siempre.
+2. **Leer  al inicio.** Siempre.
 3. **Cargar skill opencode al inicio.** Siempre.
 4. **Verificar conexión antes de operar.** Quick verification del skill.
 5. **Commit + push al final de cada sesión.** Sin excepciones.
-6. **Actualizar project_state.md al final.** Secciones 2 y 6.
+6. **Actualizar  al final.** Secciones 2 y 6.
 7. **Cerrar la sesión al terminar la tarea.** No acumular contexto.
 8. **Si algo falla, documentar y cerrar.** No intentar arreglar en la misma sesión si requiere otra capa.
 

@@ -8,6 +8,14 @@ con información verificada, estructurada y conectada con vecinos del vault.
 El pipeline automatiza la investigación, síntesis, validación y escritura de
 cada concepto, usando NotebookLM como backend de investigación.
 
+## v2 — rebuild `ikm/` (por capas)
+
+> El trabajo v2 NO usa el pipeline v1 (`it-concept-map/`); vive en `ikm/`.
+> **Guía de implementación authoritative del agente:** `docs/explicacion del proyecto por capas v2.md` (Capas 0–22 + 20a/b, ordenadas por entregas del Apéndice A del diseño v3). Leela PRIMERO.
+> **Diseño base:** `docs/diseno-tecnico-pipeline-v3.md`.
+> **Orden:** el sitio navegable sin backend es el primer corte publicable (Entrega 1), antes del Journey completo y del chatbot. El frontend base depende solo del release, no de la API.
+> **Reglas:** vault `IT-Mind-Map/` solo lectura; no tocar `it-concept-map/` sin orden; rama por capa + commit local; push solo con confirmación explícita; una capa por sesión, verificar antes de avanzar; handoff en `ikm/PROJECT_STATE_v2.md`; HTTP API de OpenCode (0 tokens), nunca CLI/TUI.
+
 ## Entorno
 
 - OS: Windows 11
@@ -29,7 +37,7 @@ IT Career/
 │   ├── workdir/        # Estado y artefactos (gitignored)
 │   └── config.yaml     # Config (gitignored, con secrets)
 ├── IT-Mind-Map/        # Vault de Obsidian (conceptos generados)
-├── data/archive/       # Fuentes .txt por área (obsoletas, ya generaron el vault)
+├── data/archive/       # Fuentes .txt por área (conservadas como referencia)
 ├── docs/               # Documentación (archive/, explicaciones/, fix-capas/)
 ├── scripts/archive/    # Scripts one-off históricos
 └── AGENTS.md           # Este archivo

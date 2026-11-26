@@ -1,4 +1,4 @@
-# Plan de mejoras v1 — pipeline `it-concept-map`
+﻿# Plan de mejoras v1 — pipeline `it-concept-map`
 
 **Fecha:** 2026-10-28
 **Estado:** v1 (plan escrito, sin ejecutar)
@@ -11,8 +11,8 @@
 ## 0. Cómo usar este plan
 
 - **Una capa = una sesión nueva de OpenCode.** Ver §4 (context rot y sesiones nuevas).
-- Cada sesión abre en `C:\Users\DGVit\Proyectos\IT Career\`, agente `build`, y recibe: este documento (solo su capa) + `project_state.md` + los archivos de la capa.
-- Cada capa termina cuando: los tests corren (`py -m pytest`, dentro de `it-concept-map\.venv`), `py_compile` pasa, el vault `IT-Mind-Map\` queda intacto, y `project_state.md` (secciones 2 y 6) queda actualizado.
+- Cada sesión abre en `C:\Users\DGVit\Proyectos\IT Career\`, agente `build`, y recibe: este documento (solo su capa) + `` + los archivos de la capa.
+- Cada capa termina cuando: los tests corren (`py -m pytest`, dentro de `it-concept-map\.venv`), `py_compile` pasa, el vault `IT-Mind-Map\` queda intacto, y `` (secciones 2 y 6) queda actualizado.
 - Este documento es el registro de avance: al cerrar una capa, marcarla ✅ en la tabla del §3.
 
 ---
@@ -71,7 +71,7 @@ Lo mecánico del pipeline (escribir en el vault sin romper nada: writer, state m
 
 1. **Una capa, una sesión nueva.** Abrir OpenCode parado en `C:\Users\DGVit\Proyectos\IT Career\`, agente `build`, sesión con título de la capa (ej. `Mejora capa H — validación determinista`).
 2. **El plan vive en disco, no en la memoria del chat.** Este documento es el ancla: cada sesión solo necesita la sección de su capa + los archivos que toca. Nada de arrastrar el historial de la capa anterior.
-3. **Cierre de sesión por capa:** tests ok → actualizar `project_state.md` → marcar la capa ✅ en §3 de este documento → cerrar la sesión. Si una capa sale mal, se descarta esa sesión (y si hizo daño, se revierte con git) sin perder las demás.
+3. **Cierre de sesión por capa:** tests ok → actualizar `` → marcar la capa ✅ en §3 de este documento → cerrar la sesión. Si una capa sale mal, se descarta esa sesión (y si hizo daño, se revierte con git) sin perder las demás.
 4. **Beneficio extra:** trazabilidad y rollback por capa. Cada capa es una unidad de revisión humana ("mostrame qué cambió la capa F") y una unidad de revert.
 
 ---
@@ -213,7 +213,7 @@ Lo mecánico del pipeline (escribir en el vault sin romper nada: writer, state m
 2. Las 8 críticas 🔴 resueltas: notebook hasta verificación (G), estrategia de investigación (E), evaluación/conservación de fuentes (F), validación determinista + semántica (H+I), bucle de corrección (I), contexto por áreas (D), DoD del `completed` (I).
 3. Suite de tests verde y números reales en README; los tests reflejan el contrato del diseño (no el de la impl), y las desviaciones acordadas quedan documentadas.
 4. Piloto GO/NO-GO de la capa L sin criterios de integridad fallando.
-5. `project_state.md` actualizado capa por capa (secciones 2 y 6) — es el checkpoint compartido entre sesiones.
+5. `` actualizado capa por capa (secciones 2 y 6) — es el checkpoint compartido entre sesiones.
 
 ---
 

@@ -51,3 +51,25 @@ IT-Mind-Map
 
 # Audio overviews generados (media, no fuente)
 audios/
+
+# ikm temp scripts / generated
+ikm/_chatbuild/
+ikm/_diag_chat.py
+ikm/_dump_metrica.py
+ikm/_gen_chat_v4.py
+ikm/_get_keys.py
+ikm/_groq_valid.env
+ikm/_hf_deploy.py
+ikm/_hf_whoami.py
+ikm/_metrica_chat.json
+ikm/_metrica_chat.md
+ikm/_metrica_chat.py
+ikm/_metrica_chat2.py
+ikm/_probar_chat_v4.py
+ikm/_render_create.py
+ikm/_chat_v4.err
+ikm/journey-crudo.zip
+
+# OpenCode local config
+.agents/
+.opencode/
