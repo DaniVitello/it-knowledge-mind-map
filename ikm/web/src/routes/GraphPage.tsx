@@ -9,16 +9,16 @@ import { ArrowLeft, Box, GitBranch, Maximize, Network, Palette, Square, Waypoint
 import { useRelease, useRelations } from '../lib/release';
 import { buildAdjacency, edgesAlongPath, neighborsOf, shortestPath, subgraphAround } from '../lib/graph';
 import GraphCanvas from '../components/GraphCanvas';
-const Graph3D = lazy(() => import('../components/Graph3D'));
-import RelationCard from '../components/RelationCard';
+const Graph3D = lazy(() => import('../components/features/Graph3D'));
+import RelationCard from '../components/features/RelationCard';
 import { AreaBadge } from '../components/ui';
 import { areaColor } from '../lib/format';
 import { normalizeText } from '../lib/search';
-import { useRecordView } from '../lib/useExploration';
+import { useRecordView } from '../hooks/useExploration';
 import type { ConceptIndexEntry } from '../lib/types';
 import { buildObsidianGraph } from '../lib/obsidianGraph';
 import { useObsidianColors } from '../lib/obsidianColors';
-import ObsidianColorPanel from '../components/ObsidianColors';
+import ObsidianColorPanel from '../components/features/ObsidianColors';
 
 function ConceptSelect({ value, onChange, concepts, areas, label }: {
   value: string;

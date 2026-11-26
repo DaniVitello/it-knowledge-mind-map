@@ -5,11 +5,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Clock, CornerDownLeft, MessageSquare, Network, Route, Search, Shield } from 'lucide-react';
-import { useRelease, useClientIndex } from '../lib/release';
-import { buildSearchIndex, search } from '../lib/search';
-import { useExploration } from '../lib/useExploration';
-import { areaColor } from '../lib/format';
-import type { ExplorationEntry } from '../lib/exploration';
+import { useRelease, useClientIndex } from '../../lib/release';
+import { buildSearchIndex, search } from '../../lib/search';
+import { useExploration } from '../../hooks/useExploration';
+import { areaColor } from '../../lib/format';
+import type { ExplorationEntry } from '../../state/exploration';
 
 interface Item {
   key: string;
@@ -61,7 +61,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   const items = useMemo<Item[]>(() => {
     const slugOf = (uid: string) => byUid.get(uid)?.slug ?? '';
     if (!q.trim()) {
-      const recents = recent.map((e) => entryToItem(e, slugOf)).filter((x): x is Item => x !== null);
+      const recents = recent.map((e: any) => entryToItem(e, slugOf)).filter((x: any): x is Item => x !== null);
       return [...recents, ...ACTIONS];
     }
     const lower = q.toLowerCase();

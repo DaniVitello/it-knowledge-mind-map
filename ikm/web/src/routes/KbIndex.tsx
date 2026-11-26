@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { useRelease } from '../lib/release';
 import { normalizeText } from '../lib/search';
-import AreaCard from '../components/AreaCard';
+import AreaCard from '../components/features/AreaCard';
 import { AreaBadge, MarkBadge } from '../components/ui';
-import { useRecordView } from '../lib/useExploration';
+import { useRecordView } from '../hooks/useExploration';
 
 export default function KbIndex() {
   const { areas, bootstrap } = useRelease();

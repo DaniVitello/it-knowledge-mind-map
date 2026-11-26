@@ -5,8 +5,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import {
   appendView, emptyState, loadExploration, pruneUnknown, saveExploration, clearExploration,
   type ExplorationState, type ExplorationView, type ExplorationEntry,
-} from './exploration';
-import { useRelease } from './release';
+} from '../state/exploration';
+import { useRelease } from '../lib/release';
 
 interface ExplorationCtx {
   state: ExplorationState;

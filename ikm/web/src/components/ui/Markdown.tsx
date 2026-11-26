@@ -6,8 +6,8 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { useRelease } from '../lib/release';
-import { buildTitleIndex, resolveWikiTarget, wikilinksToMarkdown } from '../lib/wikilinks';
+import { useRelease } from '../../lib/release';
+import { buildTitleIndex, resolveWikiTarget, wikilinksToMarkdown } from '../../lib/wikilinks';
 
 export default function Markdown({ text }: { text: string }) {
   const { bootstrap } = useRelease();

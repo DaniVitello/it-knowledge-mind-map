@@ -3,7 +3,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpen, Network, Route as RouteIcon, Sparkles } from 'lucide-react';
-import { useRecordView } from '../lib/useExploration';
+import { useRecordView } from '../hooks/useExploration';
 
 type Step = {
   tag: string;

@@ -2,8 +2,8 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import type { AreaInfo } from '../lib/types';
-import { areaColor, areaColorAlpha } from '../lib/format';
+import type { AreaInfo } from '../../lib/types';
+import { areaColor, areaColorAlpha } from '../../lib/format';
 
 export default function AreaCard({ area, index = 0 }: { area: AreaInfo; index?: number }) {
   return (

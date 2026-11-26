@@ -1,7 +1,7 @@
 /** 404 — ruta no encontrada. */
 import { Link } from 'react-router-dom';
 import { Compass } from 'lucide-react';
-import { EmptyState } from '../components/ui';
+import { EmptyState } from '../components/ui/ui';
 
 export default function NotFound() {
   return (

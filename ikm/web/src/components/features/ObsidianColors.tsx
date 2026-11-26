@@ -1,7 +1,7 @@
 /** Editor de color del modo Obsidian: color uniforme global + colores por área
  * (como los grupos de Obsidian). Los cambios se aplican en vivo al grafo. */
 import { RotateCcw } from 'lucide-react';
-import type { ObsidianColors } from '../lib/obsidianColors';
+import type { ObsidianColors } from '../../lib/obsidianColors';
 
 export default function ObsidianColorPanel({ colors, setMono, setArea, reset, areas }: {
   colors: ObsidianColors;

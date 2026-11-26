@@ -7,7 +7,7 @@ import { useRelease } from '../lib/release';
 import { normalizeText } from '../lib/search';
 import { areaColor, areaColorAlpha } from '../lib/format';
 import { EmptyState, MarkBadge } from '../components/ui';
-import { useRecordView } from '../lib/useExploration';
+import { useRecordView } from '../hooks/useExploration';
 
 export default function KbArea() {
   const { area: areaUid } = useParams();

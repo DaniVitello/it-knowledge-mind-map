@@ -9,9 +9,9 @@ import { AlertTriangle, ArrowLeft, ArrowRight, ExternalLink, Hash, Network } fro
 import { useConcept, useRelease, useRelations } from '../lib/release';
 import { SECTION_HINTS, SECTION_LABELS, SECTION_ORDER, canonicalSectionKey, type SectionKey } from '../lib/format';
 import { AreaBadge, EmptyState, MarkBadge, PageSkeleton } from '../components/ui';
-import Markdown from '../components/Markdown';
-import RelationCard from '../components/RelationCard';
-import { useRecordView } from '../lib/useExploration';
+import Markdown from '../components/ui/Markdown';
+import RelationCard from '../components/features/RelationCard';
+import { useRecordView } from '../hooks/useExploration';
 
 export default function Concept() {
   const { uid, slug } = useParams();
@@ -58,7 +58,7 @@ export default function Concept() {
     return (
       <div className="p-8">
         <EmptyState title="No se pudo cargar la ficha">
-          El archivo del concepto no está disponible en el release estático.
+          El archivo del concepto no está disponible.
         </EmptyState>
       </div>
     );
@@ -203,7 +203,7 @@ export default function Concept() {
                 <RelationCard key={r.uid} relation={r} perspectiveUid={ficha.uid} compact />
               ))}
               {conceptRelations.length === 0 && (
-                <p className="text-xs text-faint">Este concepto no tiene relaciones en el release.</p>
+                <p className="text-xs text-faint">Este concepto no tiene relaciones documentadas.</p>
               )}
             </div>
           </section>
@@ -228,20 +228,6 @@ export default function Concept() {
             </section>
           )}
 
-          <details className="panel p-4 text-xs text-muted space-y-1.5">
-            <summary className="cursor-pointer select-none text-sm font-semibold text-ink">Detalle técnico del release</summary>
-            <div className="mt-2 space-y-1.5">
-              <p><span className="text-faint">uid:</span> <span className="font-mono">{ficha.uid}</span></p>
-              <p><span className="text-faint">hash:</span> <span className="font-mono">{ficha.content_hash.slice(0, 12)}…</span></p>
-              <p>
-                <span className="text-faint">secciones:</span>{' '}
-                {10 - (ficha.sections_missing ?? []).length}/10 completas
-              </p>
-              {(ficha.sections_missing ?? []).length > 0 && (
-                <p className="text-faint">Faltan: {ficha.sections_missing!.join(', ')}</p>
-              )}
-            </div>
-          </details>
         </aside>
       </div>
     </div>

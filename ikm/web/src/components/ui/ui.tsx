@@ -1,9 +1,9 @@
 /** UI compartida: badges, estados vacíos, skeletons, error boundary. */
 import { Component, type ReactNode } from 'react';
 import { AlertTriangle, Info, RefreshCw } from 'lucide-react';
-import { useRelease } from '../lib/release';
-import { areaColor, areaColorAlpha, markLabel } from '../lib/format';
-import { PROVENANCE_LABELS, type ProvenanceKind } from '../lib/api';
+import { useRelease } from '../../lib/release';
+import { areaColor, areaColorAlpha, markLabel } from '../../lib/format';
+import { PROVENANCE_LABELS, type ProvenanceKind } from '../../services/api';
 
 export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {
   return (

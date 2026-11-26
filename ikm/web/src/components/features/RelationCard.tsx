@@ -3,10 +3,10 @@
  */
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import type { RelationRecord } from '../lib/types';
-import { useRelease } from '../lib/release';
-import { cleanExplanationText } from '../lib/wikilinks';
-import { areaColor, relationTypeLabel } from '../lib/format';
+import type { RelationRecord } from '../../lib/types';
+import { useRelease } from '../../lib/release';
+import { cleanExplanationText } from '../../lib/wikilinks';
+import { areaColor, relationTypeLabel } from '../../lib/format';
 
 export default function RelationCard({ relation, perspectiveUid, compact = false }: {
   relation: RelationRecord;

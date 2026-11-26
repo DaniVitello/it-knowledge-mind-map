@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { linkEntities, deriveAction, actionToUrl } from './chatBridge';
+import { linkEntities, deriveAction, actionToUrl } from '../services/chatBridge';
 import type { ConceptIndexEntry, AreaInfo } from './types';
 
 const area = (uid: string, name: string): AreaInfo => ({

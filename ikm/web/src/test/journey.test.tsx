@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Journey from '../routes/Journey';
 
-vi.mock('../lib/useExploration', () => ({ useRecordView: () => {} }));
+vi.mock('../hooks/useExploration', () => ({ useRecordView: () => {} }));
 
 describe('Journey interactivo', () => {
   it('muestra tres journeys y navega el paso a paso', async () => {

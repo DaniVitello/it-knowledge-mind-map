@@ -16,9 +16,9 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import {
   forceSimulation, forceLink, forceManyBody, forceCollide, forceX, forceY, forceZ,
 } from 'd3-force-3d';
-import type { GraphNode, GraphEdge } from '../lib/types';
-import { areaCentroids, initialPositions, computeHeads, type SimNode, type HeadInfo } from '../lib/forceLayout';
-import { nodeKind, ROOT_UID } from '../lib/obsidianGraph';
+import type { GraphNode, GraphEdge } from '../../lib/types';
+import { areaCentroids, initialPositions, computeHeads, type SimNode, type HeadInfo } from '../../lib/forceLayout';
+import { nodeKind, ROOT_UID } from '../../lib/obsidianGraph';
 
 /** Modo Obsidian 3D: la raíz (grado ~265) debe verse mucho mayor; tope alto. */
 const obsR3D = (grado: number) => Math.min(4 + Math.sqrt(grado) * 2.2, 80);

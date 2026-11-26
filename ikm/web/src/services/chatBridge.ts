@@ -3,8 +3,8 @@
  * acción de grafo. Funciona aunque el backend sea stub: la intención se
  * resuelve en el cliente contra datos documentados, nunca se inventa.
  */
-import type { ConceptIndexEntry, AreaInfo } from './types';
-import { normalizeText } from './search';
+import type { ConceptIndexEntry, AreaInfo } from '../lib/types';
+import { normalizeText } from '../lib/search';
 
 export interface LinkedEntities {
   concepts: ConceptIndexEntry[];

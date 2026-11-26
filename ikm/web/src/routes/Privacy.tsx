@@ -11,7 +11,7 @@ export default function Privacy() {
         <section>
           <h2 className="font-semibold text-ink mb-1.5">Sin cuentas, sin tracking</h2>
           <p>
-            El sitio navegable es 100% estático: no requiere inicio de sesión, no usa cookies
+            El sitio no requiere inicio de sesión, no usa cookies
             de terceros, no incluye analytics ni envía datos de navegación a ningún servidor.
           </p>
         </section>
@@ -36,7 +36,7 @@ export default function Privacy() {
         <section>
           <h2 className="font-semibold text-ink mb-1.5">Contenido</h2>
           <p>
-            Las fichas provienen del vault personal del autor (IT-Mind-Map), procesadas por un
+            Los conceptos provienen del vault personal del autor, procesados por un
             pipeline determinista con compuerta de publicación: sin canarios, sin secretos,
             con hashes verificables. Las afirmaciones sin fuente llevan marca visible
             «sin verificar».

@@ -12,7 +12,7 @@ export default function JourneyRecord() {
         title="Registro no disponible"
         action={<Link to="/journey" className="btn-primary">Volver al Journey</Link>}
       >
-        El registro “{uid}” no existe en este release. Los registros del Journey se
+        El registro “{uid}” no está disponible. Los registros del Journey se
         publican solo después de la curaduría y aprobación del autor.
       </EmptyState>
     </div>

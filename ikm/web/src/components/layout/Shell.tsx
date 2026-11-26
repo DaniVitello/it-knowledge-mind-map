@@ -5,11 +5,11 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Home, Menu, MessageSquare, Moon, Network, Route, Search, Sun, X } from 'lucide-react';
-import { useRelease } from '../lib/release';
-import { ExplorationProvider } from '../lib/useExploration';
-import { useTheme } from '../lib/theme';
-import { areaColor } from '../lib/format';
-import CommandPalette from './CommandPalette';
+import { useRelease } from '../../lib/release';
+import { ExplorationProvider } from '../../hooks/useExploration';
+import { useTheme } from '../../lib/theme';
+import { areaColor } from '../../lib/format';
+import CommandPalette from '../features/CommandPalette';
 
 const NAV = [
   { to: '/', label: 'Inicio', icon: Home, end: true },
@@ -26,7 +26,7 @@ function navClass({ isActive }: { isActive: boolean }): string {
 }
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { areas, manifest } = useRelease();
+  const { areas } = useRelease();
   return (
     <div className="flex flex-col h-full">
       <NavLink to="/" className="flex items-center gap-2.5 px-4 pt-5 pb-4" onClick={onNavigate}>
@@ -35,7 +35,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </span>
         <span>
           <span className="block font-semibold leading-tight">IT Knowledge Map</span>
-          <span className="block text-[11px] text-faint">255 conceptos · v2</span>
+          <span className="block text-[11px] text-faint">Mapa de conceptos</span>
         </span>
       </NavLink>
 
@@ -63,7 +63,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div className="px-4 py-3 border-t border-line/50 text-[11px] text-faint space-y-1">
-        <p className="font-mono truncate" title={manifest.release_id}>release {manifest.release_id}</p>
         <NavLink to="/privacy" className="hover:text-muted underline-offset-2 hover:underline" onClick={onNavigate}>
           Privacidad
         </NavLink>

@@ -12,14 +12,14 @@ import { AlertTriangle, MessageSquare, Network, Send, WifiOff, X } from 'lucide-
 import {
   probeChatAvailability, sendChat, ChatApiError,
   type ChatAvailability, type ChatTurn,
-} from '../lib/api';
+} from '../services/api';
 import { ProvenanceBadge, Spinner } from '../components/ui';
-import { useRecordView } from '../lib/useExploration';
+import { useRecordView } from '../hooks/useExploration';
 import { useRelease } from '../lib/release';
 import { buildAdjacency, edgesAlongPath, neighborsOf, shortestPath } from '../lib/graph';
-import { linkEntities, deriveAction, actionToUrl, actionVerb, type GraphAction } from '../lib/chatBridge';
+import { linkEntities, deriveAction, actionToUrl, actionVerb, type GraphAction } from '../services/chatBridge';
 
-const Graph3D = lazy(() => import('../components/Graph3D'));
+const Graph3D = lazy(() => import('../components/features/Graph3D'));
 
 const SUGGESTIONS = [
   '¿Cómo se relacionan Frontend y Backend?',
@@ -124,9 +124,9 @@ export default function Chat() {
         provenance: reply.provenance, degraded: reply.degraded, note: reply.note,
       }]);
     } catch (e) {
-      const msg = e instanceof ChatApiError ? e.message : 'No se pudo contactar al backend de chat.';
+      const msg = e instanceof ChatApiError ? (e as ChatApiError).message : 'No se pudo contactar al backend de chat.';
       setError(msg);
-      if (e instanceof ChatApiError && e.code === 'red') setAvailability('no-disponible');
+      if (e instanceof ChatApiError && (e as ChatApiError).code === 'red') { setAvailability('no-disponible'); }
     } finally {
       setSending(false);
       inputRef.current?.focus();
@@ -193,7 +193,7 @@ export default function Chat() {
                     {t.text}
                     {t.role === 'assistant' && (
                       <div className="mt-2.5 flex flex-wrap gap-1.5 items-center">
-                        {(t.provenance ?? []).map((p, j) => <ProvenanceBadge key={j} kind={p.kind} />)}
+                        {(t.provenance ?? []).map((p: any, j: number) => <ProvenanceBadge key={j} kind={p.kind} />)}
                         {t.degraded && (
                           <span className="chip bg-amber-400/15 text-amber-600 dark:text-amber-300 border border-amber-400/30">
                             <AlertTriangle className="h-3 w-3" aria-hidden /> degradado
@@ -283,11 +283,11 @@ export default function Chat() {
                 className="flex-1 bg-base"
                 nodes={graph.nodes}
                 edges={graph.edges}
-                highlightUids={graphView.highlightUids}
-                highlightEdgeUids={graphView.highlightEdgeUids}
-                highlightAreas={graphView.highlightAreas}
-                focusUid={graphView.focusUid}
-                onSelect={(uid) => uid && navigate(`/graph/view/${uid}`)}
+                highlightUids={graphView!.highlightUids}
+                highlightEdgeUids={graphView!.highlightEdgeUids}
+                highlightAreas={graphView!.highlightAreas}
+                focusUid={graphView!.focusUid}
+                onSelect={(uid: string | null) => uid && navigate(`/graph/view/${uid}`)}
               />
             </Suspense>
             <div className="absolute left-3 top-3 panel px-3 py-1.5 text-[11px] text-muted max-w-[70%]">

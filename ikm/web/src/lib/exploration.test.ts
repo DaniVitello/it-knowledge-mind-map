@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendView, emptyState, pruneUnknown, HISTORY_CAP } from './exploration';
+import { appendView, emptyState, pruneUnknown, HISTORY_CAP } from '../state/exploration';
 
 describe('appendView', () => {
   it('agrega una vista al historial', () => {
