@@ -1,0 +1,2 @@
+{"ts": "2026-11-26T01:18:24.214709+00:00", "run_id": "run-20261125-221824-0db37c", "event": "run_start", "total": 1}
+{"ts": "2026-11-26T01:18:30.362029+00:00", "run_id": "run-20261125-221824-0db37c", "event": "run_end", "completed": 0, "failed": 1, "duration_ms": 6145}

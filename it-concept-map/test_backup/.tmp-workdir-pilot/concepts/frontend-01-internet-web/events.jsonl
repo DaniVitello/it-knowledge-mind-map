@@ -1,0 +1,2 @@
+{"ts": "2026-11-26T01:17:40.307189+00:00", "run_id": "run-20261125-221740-455995", "concept_id": "frontend-01-internet-web", "event": "run_start", "force": false, "dry_run": true}
+{"ts": "2026-11-26T01:17:46.475914+00:00", "run_id": "run-20261125-221740-455995", "concept_id": "frontend-01-internet-web", "event": "phase_failed", "phase": "research", "error": "FakeNotebook() takes no arguments"}

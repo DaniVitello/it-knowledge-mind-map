@@ -42,3 +42,23 @@ it-concept-map/
 TODAS LAS CAPAS COMPLETADAS (1-10). Proyecto listo para piloto con cuenta real.
 Total tests: 107 (25+15+12+11+12+11+12+9).
 ```
+
+## Estructura (refactor)
+
+```
+it-concept-map/
+  models/        # contratos (ConceptMeta, Synthesis, ...)
+  state/         # persistencia de estado
+  areas/         # contexto por area
+  sources/       # backend NotebookLM + FakeBackend
+  llm/           # adapter Groq + prompts centralizados
+  synthesis/     # generacion de notas
+  validation/    # review/validacion
+  writer/        # escritura atomica al vault
+  research/      # fase de investigacion
+  pipeline/      # orquestador (runner, log)
+  registry.py    # carga de conceptos
+  cli.py         # entry point
+```
+
+Tests: `py -m pytest test/`

@@ -1,0 +1,1 @@
+{"count": 1, "sources": [{"source_id": "src-1", "url": "https://developer.mozilla.org/es/docs/Web/HTTP", "title": "MDN: HTTP", "kind": "url", "level": 1, "seed": true, "preferred": true, "domain": "developer.mozilla.org", "is_seed": true, "is_preferred_domain": true, "covers": ["HTTP"], "kept": true, "evaluation": {}}]}

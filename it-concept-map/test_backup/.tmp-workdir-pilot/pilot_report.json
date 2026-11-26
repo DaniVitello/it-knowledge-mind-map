@@ -1,0 +1,33 @@
+{
+  "total": 1,
+  "completed": 0,
+  "failed": 1,
+  "skipped": 0,
+  "success_rate": 0.0,
+  "avg_duration_ms": 6171.0,
+  "total_duration_ms": 6172,
+  "metrics": [
+    {
+      "concept_id": "frontend-01-internet-web",
+      "status": "failed",
+      "duration_ms": 6171,
+      "phases_completed": [],
+      "error": "FakeNotebook() takes no arguments",
+      "synthesis_chars": 0,
+      "validation_score": 0.0,
+      "source_count": 0
+    }
+  ],
+  "errors": [
+    {
+      "concept_id": "frontend-01-internet-web",
+      "error": "FakeNotebook() takes no arguments"
+    }
+  ],
+  "calibration": {
+    "avg_duration_ms": 6171.0,
+    "success_rate": 0.0,
+    "suggested_pacing_s": 20,
+    "suggested_timeout_s": 900
+  }
+}

@@ -67,7 +67,6 @@ def main():
         # Remove leading number prefix (e.g., "12 - Git - Version Control" -> "Git - Version Control")
         title_clean = re.sub(r"^\d+\s*-\s*", "", title).strip() if False else title
         # Remove number and dash prefix
-        import re
         title_clean = re.sub(r"^\d+\s*-\s*", "", title).strip()
         # Normalize separators for matching
         def normalize(s):

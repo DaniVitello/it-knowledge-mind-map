@@ -1,0 +1,21 @@
+{
+  "concept_id": "frontend-01-internet-web",
+  "status": "failed",
+  "last_good_state": "synthesized",
+  "checkpoint": null,
+  "phase_data": {
+    "failed_phase": "validating",
+    "failed_reason": "validation",
+    "validation_path": "C:\\Users\\DGVit\\Proyectos\\IT Career\\it-concept-map\\test\\.tmp-workdir-val\\concepts\\frontend-01-internet-web\\validation.json"
+  },
+  "error": "Encabezado faltante: ## Ideas clave",
+  "retries": 0,
+  "failure": {},
+  "created_at": "2026-11-26T01:18:31.539142+00:00",
+  "updated_at": "2026-11-26T01:18:31.558505+00:00",
+  "timestamps": {
+    "created_at": "2026-11-26T01:18:31.539142+00:00",
+    "updated_at": "2026-11-26T01:18:31.558475+00:00"
+  },
+  "schema_version": "1.0.0"
+}
