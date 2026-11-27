@@ -93,3 +93,36 @@ UX / UI, Product Management, Project Management.
 - Si hay conceptos failed: `py exe\retry_failed.py`
 - Si el pipeline se corta: el estado se guarda en `workdir/concepts/<id>/estado.json`. Re-ejecutar con `--force`.
 - Si la cuota de Groq se agota: el runner corta automáticamente y guarda estado. Reintentar después de 10-15 min.
+## Scopes / Skills (orientacion agentica)
+
+### it-concept-map (10 scopes)
+| Scope | Archivos | Descripcion |
+|---|---|---|
+| sources-agent | sources/, research/ | Fuentes e investigacion |
+| synthesis-agent | synthesis/, llm/ | Generacion de notas |
+| validation-agent | validation/ | Review/validacion |
+| writer-agent | writer/ | Escritura atomica en vault |
+| state-agent | state/ | Estado y persistencia |
+| pipeline-agent | pipeline/ | Orquestador |
+| registry-agent | registry.py | Carga de conceptos |
+| areas-agent | areas/ | Contexto por area |
+| models-agent | models/ | Contratos y tipos |
+| cli-agent | cli.py | Entry point CLI |
+
+### ikm/web (4 scopes)
+| Scope | Archivos | Descripcion |
+|---|---|---|
+| graph-ui-agent | components/Graph*, lib/forceLayout, lib/obsidianGraph, lib/graph | Grafo 2D/3D |
+| notes-ui-agent | components/ui/Markdown, routes/Concept*, lib/release, lib/types | Notas y contenido |
+| chat-ui-agent | routes/Chat, services/*, lib/chatBridge | Chat con backend |
+| exploration-ui-agent | hooks/, state/, routes/Journey* | Exploracion e historial |
+
+### ikm (1 scope)
+| Scope | Archivos | Descripcion |
+|---|---|---|
+| ikm-backend-agent | ikm/api/, ikm/content/ | Backend ikm (chat + content pipeline) |
+
+### Regla
+- Cada agente carga la skill del scope en el que trabaja.
+- La skill define que puede tocar y que NO puede tocar.
+- No se crean 15 agents custom: se usan skills como contexto de scope.
