@@ -65,15 +65,12 @@ def main():
         # Remove .md extension
         title = fname.replace(".md", "").strip()
         # Remove leading number prefix (e.g., "12 - Git - Version Control" -> "Git - Version Control")
-        title_clean = re.sub(r"^\d+\s*-\s*", "", title).strip() if False else title
-        # Remove number and dash prefix
         title_clean = re.sub(r"^\d+\s*-\s*", "", title).strip()
         # Normalize separators for matching
         def normalize(s):
             return re.sub(r"[\s/\-&]+", " ", s).strip().lower()
         title_norm = normalize(title_clean)
         # Find concept by title AND area (case-insensitive, normalized)
-        import re
         # Extract area name: remove leading number, lowercase
         area_clean = re.sub(r"^\d+\s*-\s*", "", r["area"]).strip().lower()
         # Map vault area names to concept area names
