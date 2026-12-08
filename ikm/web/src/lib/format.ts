@@ -1,5 +1,5 @@
 /** Presentación: etiquetas de secciones, colores por área, marcas de integridad. */
-import type { ConceptSections } from '@contracts/index';
+import type { ConceptSections, RelationType } from '@contracts/index';
 
 export type SectionKey = keyof ConceptSections;
 
@@ -68,18 +68,20 @@ export function canonicalSectionKey(raw: string): SectionKey | null {
   return SECTION_ORDER.find((k) => k === norm) ?? null;
 }
 
-export function relationTypeLabel(type: string): string {
-  const labels: Record<string, string> = {
-    untyped: 'Relación',
-    prerequisite: 'Prerrequisito',
-    builds_on: 'Se apoya en',
-    alternative_to: 'Alternativa a',
-    part_of: 'Parte de',
-    uses: 'Usa',
-    contrasts_with: 'Contrasta con',
-    evolves_to: 'Evoluciona a',
-  };
-  return labels[type] ?? type;
+const RELATION_TYPE_LABELS: Record<RelationType, string> = {
+  depends_on: 'Depende de',
+  uses: 'Usa',
+  implements: 'Implementa',
+  communicates_with: 'Se comunica con',
+  complements: 'Complementa',
+  prerequisite: 'Prerrequisito',
+  specializes: 'Especializa',
+  applied_in: 'Se aplica en',
+  untyped: 'Relación',
+};
+
+export function relationTypeLabel(type: RelationType): string {
+  return RELATION_TYPE_LABELS[type] ?? type;
 }
 
 export function formatCount(n: number): string {

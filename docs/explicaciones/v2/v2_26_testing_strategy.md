@@ -81,10 +81,10 @@ Total: ~65 frontend tests.
 ### 3.4 Coverage gaps (honest list)
 
 - `GraphCanvas` and `Graph3D` have no DOM/WebGL tests: the logic is tested, the rendering is not.
-- `ikm/content/cli.py` has no tests (and currently has the `PYEOF` import bug that a smoke test would have caught).
+- `ikm/content/cli.py` has no dedicated tests (the `PYEOF` import bug that broke it is fixed, and CI now smoke-tests the import).
 - `SessionManager` expiry/revocation and `CSRFValidator` have limited direct coverage.
-- The orchestrator's concurrency release on degraded paths is not tested (the leak documented in `v2_21`).
-- The eval golden set does not exist yet.
+- The orchestrator's concurrency release on degraded paths is regression-tested (the leak documented in `v2_21` is fixed).
+- The eval golden set exists (`ikm/eval/chat.yml`, 12 cases; hard rules deterministic, recall@8 pending verified chunk ids).
 
 ---
 
@@ -96,7 +96,7 @@ Total: ~65 frontend tests.
 
 **Why no mocks of the LLM in backend tests?** The adapter is tested at its boundaries; the orchestrator can be exercised with a fake adapter. Actual model calls are non-deterministic and costly and belong to the evaluation, not the unit suite.
 
-**Why keep counts modest (~165 tests total)?** Each test pins a behavior that matters. Volume is not the goal; regression protection is.
+**Why keep counts modest?** Each test pins a behavior that matters. Volume is not the goal; regression protection is. (At the hardening pass: 124 backend + 67 frontend tests, all green.)
 
 ---
 
@@ -150,8 +150,8 @@ The dedup regression lives in `test_relations_dedup.py`: the same pair in both d
 
 - **`test_integration` is not hermetic**: it needs the real vault at the configured path and writes to the workdir. On another machine it may fail for environmental reasons.
 - **Test order dependence**: the integration test mutates `workdir/`; unit tests do not.
-- **No Windows/Linux matrix**: tests run on the author's Windows machine; path handling on Linux is not exercised (the code normalizes `\` to `/`, but there is no CI proof).
-- **The suite is currently red (verified)**: 12 tests in `test_l1_content.py` fail because `ikm/fixtures/vault` is missing from the repository, and `ikm/content/cli.py` cannot be imported because of a stray `PYEOF` line at its end. A red suite is not proof of anything: fix these before trusting the test count.
+- **No Windows/Linux matrix**: most development runs on the author's Windows machine, but CI (`.github/workflows/ci.yml`, job `test-v2`) now runs the v2 backend suite, import smoke tests, and the frontend suite/build on Ubuntu.
+- **The suite was red, now green (verified)**: the 12 `test_l1_content.py` failures came from the missing `ikm/fixtures/vault` (restored in the hardening pass) and the stray `PYEOF` line in `ikm/content/cli.py` (removed). Backend suite: 124 passed (integration excluded).
 - **Flaky potential**: anything touching IndexedDB in the browser tests depends on the jsdom/fake implementation.
 
 ---

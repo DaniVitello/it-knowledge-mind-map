@@ -1,5 +1,5 @@
 /** Tipos del release estático. Los contratos base vienen de ikm/contracts (L0). */
-import type { Concept, Relation } from '@contracts/index';
+import type { Concept, JourneyRecord, Relation } from '@contracts/index';
 
 export interface Manifest {
   schema_version: number;
@@ -78,6 +78,9 @@ export interface Ficha extends Concept {
 }
 
 export type RelationRecord = Relation;
+
+/** Registro curado del Journey (contrato L0), tal como viaja en journey/records.json. */
+export type JourneyRecordData = JourneyRecord;
 
 export interface ClientIndexChunk {
   chunk_id: string;

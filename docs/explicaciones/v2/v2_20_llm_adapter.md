@@ -111,20 +111,26 @@ Output format: a single JSON object `{blocks: [{text, basis, sources}], suggesti
 
 **P2 (relation explanation draft)** is deferred: it asks for a JSON draft with `type_proposal`, `explanation` (max 80 words) and `evidence_chunks`.
 
-### 3.5 A bug worth knowing: the context is not interpolated
+### 3.5 The context bug (fixed in the hardening pass)
 
 ```python
 def render_p1(contexto: str, allowed_uids, historial, pregunta):
     ...
     return f"""...
-CONTEXTO: <doc id="..." class="A|B|D">...</doc> ...
+CONTEXTO:
+{contexto}
 ALLOWED_UIDS: [{uids_str}]
 HISTORIAL: {historial}
 PREGUNTA: {pregunta}
 """
 ```
 
-`contexto` is a parameter but it is **never inserted** into the returned string. The prompt contains a literal example of the context format, not the retrieved documents. The orchestrator builds the context string correctly (`_armar_contexto`) and passes it, but it is dropped here. Until that is fixed, the model answers without seeing the retrieved chunks, and the `documented` basis has nothing to cite.
+`contexto` used to be a parameter that was **never inserted** into the
+returned string: the prompt contained a literal example of the context
+format, not the retrieved documents, so the model answered without seeing
+the chunks and `documented` had nothing to cite. It is now interpolated
+verbatim (already formatted as `<doc>` lines by `_armar_contexto`); the
+rule that `<doc>` content is DATA, never instructions, is unchanged.
 
 ---
 
@@ -193,14 +199,18 @@ The reasoning-model headroom:
 max_tokens = 1500  # gpt-oss: headroom para razonamiento + respuesta
 ```
 
-The unused parameter, the bug in one line:
+The context interpolation, the fix in two lines:
 
 ```python
 # ikm/api/llm/prompts.py
 def render_p1(contexto: str, allowed_uids: List[str], historial: str, pregunta: str) -> str:
     ...
     return f"""...
-CONTEXTO: <doc id="..." class="A|B|D">...</doc> ...
+CONTEXTO:
+{contexto}
+ALLOWED_UIDS: [{uids_str}]
+...
+"""
 ```
 
 ---
@@ -208,7 +218,7 @@ CONTEXTO: <doc id="..." class="A|B|D">...</doc> ...
 ## 7. Edge cases and failure modes
 
 - **No keys**: `disponible` is false; the orchestrator degrades to retrieval.
-- **`render_p1` drops the context**: the biggest current functional gap.
+- **`render_p1` drops the context (fixed)**: `contexto` is interpolated since the hardening pass; a regression test pins it.
 - **`max_tokens` hardcoded at 1500** while `LimitsConfig.max_output_tokens` is 700: the configured limit is not the one sent. Budget estimates and reality differ.
 - **Timeout**: HTTP timeout is `timeout_segundos + 40` (60 s by default), not the configured 20 s.
 - **PowerShell subprocess on every adapter creation**: slow on Windows, absent on other platforms (it just skips).
@@ -230,7 +240,7 @@ py -c "from ikm.contracts.config import PlanModelo; from ikm.api.llm.adapter imp
 
 # Render the prompt and inspect whether the context appears
 py -c "from ikm.api.llm.prompts import render_p1; p=render_p1('<doc id=\"x\">HOLA</doc>', ['c_AAAA'], '', 'que es http?'); print('HOLA' in p)"
-# Expected today: False  (the bug)
+# Expected: True  (context interpolated since the hardening pass)
 ```
 
 ---
@@ -240,7 +250,7 @@ py -c "from ikm.api.llm.prompts import render_p1; p=render_p1('<doc id=\"x\">HOL
 **What it protects:** portability (swap the provider) and honesty of the prompt rules (provenance labels, no invention).
 
 **What to watch when changing it:**
-- Fix `render_p1` to interpolate `contexto`; without it, retrieval is decorative.
+- Keep `contexto` interpolated in `render_p1` (regression-tested); without it, retrieval is decorative.
 - Keep prompts versioned and evaluate before/after.
 - Keep key handling out of logs.
 

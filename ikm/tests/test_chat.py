@@ -15,6 +15,20 @@ from ikm.api.limits.abuse import AbuseTracker
 from ikm.api.chat.orchestrator import ChatOrchestrator
 
 
+def test_scope_gano_no_es_go():
+    # "ganó" contiene "go" como substring: no debe contar como termino SE.
+    assert clasificar_alcance("¿quién ganó el partido?", []) == "out"
+
+
+def test_scope_go_como_palabra_sigue_en_alcance():
+    assert clasificar_alcance("que es go", []) == "in_general_se"
+
+
+def test_scope_substrings_no_cuentan():
+    # "sociales" contiene "ci" y "redes" contiene "red": sin boundaries, out.
+    assert clasificar_alcance("quiero publicar en redes sociales", []) == "out"
+
+
 def test_scope_smalltalk():
     assert clasificar_alcance("hola", None) == "smalltalk"
     assert clasificar_alcance("gracias", None) == "smalltalk"

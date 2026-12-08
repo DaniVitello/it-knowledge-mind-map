@@ -187,23 +187,25 @@ except AbortStage as e:
     return 2
 ```
 
-The last two lines of the file as they are today:
+The last lines of the file as they are today:
 
 ```python
 if __name__ == "__main__":
     raise SystemExit(main())
-PYEOF
 ```
+
+(A stray `PYEOF` heredoc marker used to sit after this block; it was removed
+in the hardening pass — see §7.)
 
 ---
 
 ## 7. Edge cases and failure modes
 
-- **Stray `PYEOF` (verified bug)**: the last line of `cli.py` is a bare
-  `PYEOF` (a heredoc marker that leaked when the file was written). Importing
-  the module raises `NameError: name 'PYEOF' is not defined`, so **every** CLI
-  command fails until that line is deleted. The same marker also appears at the
-  end of `ikm/config.example.yaml`. Check with:
+- **Stray `PYEOF` (fixed in the hardening pass)**: the last line of `cli.py`
+  used to be a bare `PYEOF` (a heredoc marker that leaked when the file was
+  written), so importing the module raised `NameError` and **every** CLI
+  command failed. The marker was deleted from both `cli.py` and
+  `ikm/config.example.yaml`; the module now imports cleanly. Check with:
   `py -c "import ikm.content.cli"`.
 - **Hardcoded workdir**: on another machine the path does not exist; the runner
   creates it, but it would be created at a Windows path that may not make sense.
@@ -232,8 +234,10 @@ py -m ikm.content.cli release --help
 py -m ikm.content.cli release build
 ```
 
-If the import check raises `NameError: PYEOF`, remove the stray line (that is a
-code change: ask before doing it) and re-run.
+If the import check ever raises `NameError: PYEOF` again, a stray heredoc
+marker leaked into the file: remove that line (that is a code change: ask
+before doing it) and re-run. (Fixed in the hardening pass; CI now smoke-tests
+the import.)
 
 ---
 
@@ -249,6 +253,5 @@ command, and every stage can be inspected independently.
 - Implement `diff`/`publish`/`resume` before advertising them.
 
 **Known limits:**
-- The import bug blocks all commands right now.
 - Three of the four release subcommands are placeholders.
 - Stage commands duplicate work (they re-run their prerequisites).

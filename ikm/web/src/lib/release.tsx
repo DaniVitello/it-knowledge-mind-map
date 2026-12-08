@@ -23,6 +23,9 @@ async function fetchJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** El release servido en un deploy es inmutable: nunca stale, nunca refetch. */
+const RELEASE_QUERY_OPTIONS = { staleTime: Infinity, gcTime: Infinity } as const;
+
 export const releaseKeys = {
   manifest: ['release', 'manifest'] as const,
   bootstrap: ['release', 'bootstrap'] as const,
@@ -34,19 +37,20 @@ export const releaseKeys = {
 };
 
 export function useManifest() {
-  return useQuery({ queryKey: releaseKeys.manifest, queryFn: () => fetchJson<Manifest>('manifest.json') });
+  return useQuery({ ...RELEASE_QUERY_OPTIONS, queryKey: releaseKeys.manifest, queryFn: () => fetchJson<Manifest>('manifest.json') });
 }
 export function useBootstrap() {
-  return useQuery({ queryKey: releaseKeys.bootstrap, queryFn: () => fetchJson<ReleaseBootstrap>('release.json') });
+  return useQuery({ ...RELEASE_QUERY_OPTIONS, queryKey: releaseKeys.bootstrap, queryFn: () => fetchJson<ReleaseBootstrap>('release.json') });
 }
 export function useAreas() {
-  return useQuery({ queryKey: releaseKeys.areas, queryFn: () => fetchJson<AreaInfo[]>('areas.json') });
+  return useQuery({ ...RELEASE_QUERY_OPTIONS, queryKey: releaseKeys.areas, queryFn: () => fetchJson<AreaInfo[]>('areas.json') });
 }
 export function useGraph() {
-  return useQuery({ queryKey: releaseKeys.graph, queryFn: () => fetchJson<GraphData>('graph.json') });
+  return useQuery({ ...RELEASE_QUERY_OPTIONS, queryKey: releaseKeys.graph, queryFn: () => fetchJson<GraphData>('graph.json') });
 }
 export function useRelations(enabled = true) {
   return useQuery({
+    ...RELEASE_QUERY_OPTIONS,
     queryKey: releaseKeys.relations,
     queryFn: () => fetchJson<RelationRecord[]>('relations.json'),
     enabled,
@@ -54,6 +58,7 @@ export function useRelations(enabled = true) {
 }
 export function useClientIndex(enabled = true) {
   return useQuery({
+    ...RELEASE_QUERY_OPTIONS,
     queryKey: releaseKeys.clientIndex,
     queryFn: () => fetchJson<ClientIndex>('client-index.json'),
     enabled,
@@ -61,6 +66,7 @@ export function useClientIndex(enabled = true) {
 }
 export function useConcept(uid: string | undefined) {
   return useQuery({
+    ...RELEASE_QUERY_OPTIONS,
     queryKey: releaseKeys.concept(uid ?? ''),
     queryFn: () => fetchJson<Ficha>(`concepts/${uid}.json`),
     enabled: Boolean(uid),

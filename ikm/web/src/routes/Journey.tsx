@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpen, Network, Route as RouteIcon, Sparkles } from 'lucide-react';
 import { useRecordView } from '../hooks/useExploration';
+import { fetchJourneyRecords } from './JourneyRecord';
+import type { JourneyRecordData } from '../lib/types';
 
 type Step = {
   tag: string;
@@ -192,6 +194,16 @@ const JOURNEYS: JourneyDef[] = [
 
 export default function Journey() {
   useRecordView(null, '');
+  const [records, setRecords] = useState<JourneyRecordData[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void fetchJourneyRecords().then((data) => {
+      if (alive && data.length > 0) setRecords(data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [active, setActive] = useState(0);
   const [step, setStep] = useState(0);
   const reduceMotion = useReducedMotion();
@@ -347,14 +359,36 @@ export default function Journey() {
         </Link>
       </section>
 
-      <section className="mt-10 panel p-5 flex items-start gap-3">
-        <BookOpen className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden />
-        <p className="text-xs text-muted leading-relaxed">
-          Los registros formales del Journey siguen en 0 en el manifest. Estos recorridos son la
-          explicación pública del proceso, escrita con la documentación del proyecto, no un
-          registro curado por el pipeline.
-        </p>
-      </section>
+      {records.length > 0 && (
+        <section aria-label="Registros del Journey" className="mt-10">
+          <h2 className="text-xl font-bold mb-3">Registros del Journey</h2>
+          <ul className="space-y-2">
+            {records.map((r) => (
+              <li key={r.uid}>
+                <Link to={`/journey/r/${r.uid}/${r.slug}`} className="panel block px-4 py-3 hover:border-line group">
+                  <span className="block font-semibold text-sm group-hover:text-accent">{r.title}</span>
+                  {r.period && (
+                    <span className="block text-xs text-muted mt-1">
+                      {r.period.start}{r.period.end ? ` — ${r.period.end}` : ''}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {records.length === 0 && (
+        <section className="mt-10 panel p-5 flex items-start gap-3">
+          <BookOpen className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden />
+          <p className="text-xs text-muted leading-relaxed">
+            Los registros formales del Journey siguen en 0 en el manifest. Estos recorridos son la
+            explicación pública del proceso, escrita con la documentación del proyecto, no un
+            registro curado por el pipeline.
+          </p>
+        </section>
+      )}
     </div>
   );
 }

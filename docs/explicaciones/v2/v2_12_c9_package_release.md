@@ -323,10 +323,9 @@ if manifest["release_id"] != release_id:
   manifest counts only areas with `count > 0`.
 - **Journey**: `release_build` hardcodes 0 records and skips C5/C6. Until records
   are curated, the release has no Journey content.
-- **CLI import bug**: `ikm/content/cli.py` currently ends with a stray `PYEOF`
-  line, so importing it raises `NameError` (verified). This is a heredoc
-  artifact, not a design issue; deleting that line fixes it. Documented in
-  `v2_13_cli.md`.
+- **CLI import bug (fixed)**: the CLI once ended with a stray `PYEOF` heredoc
+  marker that made `import ikm.content.cli` raise `NameError`. The hardening
+  pass removed it; the CLI now imports and runs. See `v2_13_cli.md`.
 
 ---
 

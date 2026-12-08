@@ -233,7 +233,7 @@ export default function Chat() {
                   Abrir
                 </button>
                 <button className="btn-ghost !p-1 shrink-0" onClick={() => setAction(null)} aria-label="Quitar acción">
-                  <X className="h-3 w-3" />
+                  <X className="h-3 w-3" aria-hidden />
                 </button>
               </motion.div>
             )}
@@ -246,7 +246,7 @@ export default function Chat() {
           )}
 
           <form className="px-4 pb-3 shrink-0" onSubmit={(e) => { e.preventDefault(); void submit(input); }}>
-            <div className="panel flex items-end gap-2 p-2.5">
+            <div className="panel flex items-end gap-2 p-2.5 focus-within:ring-2 focus-within:ring-accent/70">
               <textarea
                 ref={inputRef}
                 rows={1}
@@ -264,7 +264,7 @@ export default function Chat() {
                 disabled={sending || !input.trim()}
                 aria-label="Enviar mensaje"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" aria-hidden />
               </button>
             </div>
           </form>

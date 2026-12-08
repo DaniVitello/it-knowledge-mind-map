@@ -67,8 +67,8 @@ The authorization URL includes `scope=openid email profile`, `access_type=offlin
 ### 3.2 Two token verifiers (know which is real)
 
 ```python
-def verificar_id_token(id_token, client_id, nonce):
-    """... Este es un stub que valida la estructura."""
+def verificar_id_token_SOLO_TESTS(id_token, client_id, nonce):
+    """SOLO TESTS — NUNCA usar en produccion. Valida solo la estructura."""
     # parses the JWT payload WITHOUT verifying the signature
 ```
 
@@ -90,7 +90,11 @@ def verificar_id_token_real(id_token, client_id, nonce):
     return claims
 ```
 
-`main.py` uses `verificar_id_token_real`. The stub exists for tests and must never be used to authenticate a real request: it decodes the payload without checking the signature, so anyone could forge a token.
+`main.py` uses `verificar_id_token_real`. The stub — renamed
+`verificar_id_token_SOLO_TESTS` in the hardening pass so its name cannot be
+mistaken for a production verifier — exists for tests and must never be used
+to authenticate a real request: it decodes the payload without checking the
+signature, so anyone could forge a token.
 
 ### 3.3 Sessions
 
@@ -151,7 +155,7 @@ Per the design: `sub`, email, `email_verified`, dates, status. Not name, not pho
 login:
     state = random(); nonce = random()
     verifier = random(); challenge = base64url(sha256(verifier))
-    pending[state] = {nonce, verifier}
+    pending[state] = {nonce, verifier, created_at}   # TTL 600s; pruned on access
     redirect google(authorization_url, client_id, redirect_uri,
                     scope="openid email profile", state, nonce, challenge, S256)
 
@@ -159,7 +163,7 @@ callback(code, state):
     pending_entry = pending.pop(state)
     if not pending_entry: reject
     tokens = POST google/token {code, client_id, secret, redirect_uri, verifier}
-    claims = verify_id_token(tokens.id_token, client_id, pending_entry.nonce)
+    claims = verificar_id_token_real(tokens.id_token, client_id, pending_entry.nonce)
         # signature via google-auth JWKS, aud, exp, nonce, email_verified
     user_id = look_up_or_create(claims.sub)   # by sub, never email
     session = sessions.create(user_id, ip_hash)
@@ -204,7 +208,9 @@ The honest stub warning:
 
 ```python
 # ikm/api/auth/oidc.py
-# Stub: en produccion, verificar con google.oauth2.id_token
+def verificar_id_token_SOLO_TESTS(...):
+    """SOLO TESTS — NUNCA usar en produccion. ... El unico camino de
+    produccion es verificar_id_token_real (google-auth/JWKS o tokeninfo)."""
 ```
 
 ---
@@ -212,14 +218,17 @@ The honest stub warning:
 ## 7. Edge cases and failure modes
 
 - **In-memory sessions**: restart logs everyone out; multiple API instances do not share sessions. Postgres is the designed fix.
-- **`_pending_oidc` has no expiry**: stale login attempts accumulate.
+- **`_pending_oidc` entries expire after 600s** and are pruned on every
+  put/pop access (they used to accumulate forever).
 - **`buscar_o_crear_usuario` is a stub**: a deterministic `u_<hash(sub)>`, no database.
 - **`csrf.py` not wired**: no Origin/token check on state-changing endpoints yet.
 - **`SameSite=None` + `Secure`**: the browser drops the cookie over plain HTTP; production needs HTTPS.
 - **`google-auth` not installed**: falls back to Google's tokeninfo endpoint (a network call per login).
-- **`verificar_id_token` (stub) used by mistake**: would accept forged tokens. Only `..._real` is safe.
+- **`verificar_id_token_SOLO_TESTS` (stub) used by mistake**: would accept forged tokens. Only `..._real` is safe; the stub's name now says so.
 - **`SESSION_SECRET` random per process**: cookies from a previous process are invalid after restart.
-- **X-Forwarded-For**: used as `ip_hash` input; spoofable if the edge does not sanitize.
+- **X-Forwarded-For**: only trusted when `IKM_TRUST_PROXY=1` (set on the
+  deployed edge, which sanitizes it); otherwise the socket peer is used, so a
+  direct client cannot spoof its IP to dodge per-IP limits.
 
 ---
 

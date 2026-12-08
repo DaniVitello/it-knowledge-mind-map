@@ -175,6 +175,7 @@ process(user, ip, message, release_id):
     context = render_docs(lexical[:10] + graph[:5])
     prompt = render_p1(context, allowed_uids, "", message)
 
+    # Everything below runs inside try/finally (slot acquired above):
     if no llm: return degraded(lexical, "no_llm")
     try: answer = llm.chat_json(prompt)
     catch: release(reservation); return degraded(lexical, error)
@@ -182,8 +183,10 @@ process(user, ip, message, release_id):
     verified = verify(answer, lexical, release)
 
     account(reservation, answer.usage.total or estimate)
-    release_concurrency(user)
     return verified + {ids, release_id, degraded: false}
+finally:
+    release(reservation) if not accounted
+    release_concurrency(user)
 ```
 
 ---
@@ -211,21 +214,26 @@ except Exception as e:
     return self._degraded_response(message, chunks_recuperados, str(e))
 ```
 
-The release of the concurrency slot, on the success path only:
+The release of the concurrency slot, in a `finally` covering every return
+after the cheap limits (smalltalk, out-of-scope, budget, no-LLM, LLM error,
+success):
 
 ```python
-self.quota.release_concurrency(user_id)
+finally:
+    if reservation is not None and not reservation.released:
+        self.budget.liberar_reserva(reservation)
+    self.quota.release_concurrency(user_id)
 ```
 
 ---
 
 ## 7. Edge cases and failure modes
 
-- **Concurrency leak (significant)**: `check_concurrency` increments the counter, but `release_concurrency` is only called on the success path. Every early return (smalltalk, out-of-scope, budget exceeded, no LLM, LLM error) leaves the slot taken. With `user_concurrency = 1`, the next request from that user is rejected until the process restarts. A `try/finally` around the request is the fix.
-- **Context dropped**: `render_p1` ignores `contexto_str`, so retrieval does not reach the model (see `v2_20`).
+- **Concurrency leak (fixed)**: the slot used to be released only on the success path, so every early return locked the user out (`user_concurrency = 1`) until restart. The request now runs in `try/finally`, and `verificar_limites_baratos` rolls the slot back if the hourly/IP check fails after the increment.
+- **Context dropped (fixed)**: `render_p1` interpolates `contexto_str` now (see `v2_20`).
 - **`meta` scope is not handled**: it falls through to retrieval like a normal question.
 - **`_error_response(str(e))`**: the reason is the exception message, not the structured reason enum; the frontend gets `retry_after` only from `detalle`.
-- **Reservation accounting**: on the degraded path after a failed LLM call, the reservation is released. On the success path it is charged. If `verificar` raised, neither would happen.
+- **Reservation accounting**: charged with real tokens on success; released on the LLM-error path explicitly and on any other unaccounted path by the `finally` (including if `verificar` raises).
 - **`verified["limits"] = self.quota and {} or {}`**: always `{}`; a leftover with no effect.
 - **Conversation/message ids are `"stub"`**: nothing is persisted.
 - **No history**: each request is independent; `historial` is empty in the prompt.
@@ -241,7 +249,7 @@ py -m pytest ikm/tests/test_chat.py -q
 
 # Start the API and send three messages:
 # 1) "hola"             -> smalltalk
-# 2) "hola" again       -> likely 429 due to the concurrency leak
+# 2) "hola" again       -> smalltalk again (the concurrency slot is released in a finally)
 # 3) "que es HTTP?"     -> in_project/general path
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/chat `
   -ContentType "application/json" -Body '{"message":"hola"}' -SkipHttpErrorCheck

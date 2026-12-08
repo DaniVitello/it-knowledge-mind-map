@@ -210,6 +210,7 @@ export default function GraphPage() {
             className="btn-ghost !py-1.5 !text-xs"
             onClick={() => setParam('view', viewMode === '3d' ? '2d' : null)}
             aria-pressed={viewMode === '3d'}
+            aria-label={viewMode === '3d' ? 'Cambiar a vista 2D' : 'Cambiar a vista 3D'}
             title={viewMode === '3d' ? 'Cambiar a vista 2D' : 'Cambiar a vista 3D'}
           >
             {viewMode === '3d' ? <Square className="h-3.5 w-3.5" aria-hidden /> : <Box className="h-3.5 w-3.5" aria-hidden />}
@@ -313,7 +314,7 @@ export default function GraphPage() {
               Tocá un vecino para entrar a su vecindad.
             </span>
             <button className="text-faint hover:text-ink ml-0.5" onClick={() => setHintOpen(false)} aria-label="Cerrar ayuda">
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" aria-hidden />
             </button>
           </div>
         ) : !panelOpen ? (
@@ -324,7 +325,7 @@ export default function GraphPage() {
               <strong className="font-semibold text-ink">línea</strong> para ver la conexión
             </span>
             <button className="text-faint hover:text-ink ml-0.5" onClick={() => setHintOpen(false)} aria-label="Cerrar ayuda">
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" aria-hidden />
             </button>
           </div>
         ) : null)}
@@ -362,7 +363,7 @@ export default function GraphPage() {
                   onClick={() => { setSelected(null); setSelectedEdge(null); if (path) { setParam('from', null); setParam('to', null); } }}
                   aria-label="Cerrar panel"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-3.5 w-3.5" aria-hidden />
                 </button>
               </div>
 

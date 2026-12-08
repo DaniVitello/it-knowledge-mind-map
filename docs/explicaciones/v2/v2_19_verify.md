@@ -64,20 +64,23 @@ The retrieved set is the evidence the model was allowed to use. Anything not in 
 ### 3.2 What `_load_valid_uids` actually loads
 
 ```python
-try:
-    graph = self.release.load_json("graph.json")
-    for node in graph.get("nodes", []):
-        self.valid_concept_uids.add(node["uid"])
-except Exception:
-    pass
+# concept uids: graph.json nodes (+ concepts/index.json if present)
+# relation uids: relations.json (list of Relation, or {"relations": [...]})
+# record uids: journey data in the release, if any (journey.json /
+#              journey/records.json / ...); absent file -> empty set
+self.valid_concept_uids |= self._uids_from(graph, ("nodes",), "uid")
+self.valid_relation_uids |= self._uids_from(relations, ("relations",), "uid", "relation_uid")
+self.valid_record_uids |= self._uids_from(journey, ("records", ...), "uid", "record_uid")
 ```
 
-Only concept uids are loaded (from `graph.json` nodes). `valid_relation_uids` and `valid_record_uids` are never populated. Consequences:
+All three sets are loaded now (hardening pass). Consequences that remain
+honest:
 
-- V4 (relation claims) cannot succeed: a documented relation claim with a uid is always downgraded to `inferred`.
-- V6 (journey claims) cannot succeed: a journey claim with a `record_uid` is always removed.
-
-This is a real gap between the rule's intent and the current data available to the verifier.
+- V4 works per claim: a documented relation claim whose uid exists in
+  `relations.json` stays `documented`; an unknown uid is downgraded.
+- V6 works the same way, but current releases ship no Journey records, so
+  the record set is legitimately empty — unknown record uids are removed,
+  which is the correct fail-closed behaviour until records are curated.
 
 ### 3.3 V2/V3: sources and documented blocks
 
@@ -86,13 +89,15 @@ for block in blocks:
     sources = block.get("sources", [])
     block["sources"] = [s for s in sources if s in self.retrieved_ids]
 
+kept = []
 for block in blocks:
     if block.get("basis") == "documented" and not block.get("sources"):
         text = block.get("text", "")
         if re.search(r"\bc_[A-Z0-9]+\b", text):
-            blocks.remove(block)
-        else:
-            block["basis"] = "general"
+            continue  # drop: build a new list, never remove while iterating
+        block["basis"] = "general"
+    kept.append(block)
+blocks = kept
 ```
 
 Policy: a "documented" claim without surviving sources is either deleted (if it mentions a concrete concept uid) or honestly relabeled "general". It never stays "documented" on faith.
@@ -117,7 +122,7 @@ Only these action types survive:
 ("highlight_nodes", "open_concept", "open_record", "open_relation", "open_view", "start_tour")
 ```
 
-and every uid in `payload.uids` must exist in the release (again, only concept uids are known). An action with an empty uid list is kept. Suggestions are kept if their uid is valid or absent.
+and every uid in `payload.uids` must exist in the release (concept, relation, or record sets). An action with an empty uid list is kept. Suggestions are kept if their uid is valid or absent.
 
 This is what guarantees "no action points to a destination that does not exist" for the concept case.
 
@@ -142,8 +147,8 @@ verify(answer, retrieved_chunks, release):
     if answer is not a map: return {blocks: [], degraded: true}
     retrieved = set(chunk ids)
     valid_concepts = uids from release graph nodes
-    valid_relations = {}      # not loaded
-    valid_records = {}        # not loaded
+    valid_relations = uids from relations.json
+    valid_records = uids from journey data if shipped (else empty)
 
     for block in answer.blocks:
         block.sources = [s for s in block.sources if s in retrieved]
@@ -186,15 +191,14 @@ if isinstance(sources, list):
     block["sources"] = [s for s in sources if s in self.retrieved_ids]
 ```
 
-The honest downgrade:
+The honest downgrade (now a filter build, not remove-while-iterating):
 
 ```python
 if basis == "documented" and not sources:
     text = block.get("text", "")
     if re.search(r"\bc_[A-Z0-9]+\b", text):
-        blocks.remove(block)
-    else:
-        block["basis"] = "general"
+        continue  # drop this block; survivors go to kept_blocks
+    block["basis"] = "general"
 ```
 
 The action allowlist:
@@ -208,8 +212,8 @@ if atype not in ("highlight_nodes", "open_concept", "open_record", "open_relatio
 
 ## 7. Edge cases and failure modes
 
-- **Removing while iterating**: `blocks.remove(block)` inside `for block in blocks` skips the next element. The same happens with `journey_claims.remove(jc)`. A two-pass filter (`[b for b in blocks if ...]`) would be correct.
-- **Empty valid relation/record sets**: V4 downgrades every documented relation claim; V6 removes every journey claim with a uid. Correct per the code, wrong per the intent.
+- **Removing while iterating (fixed)**: V3 and V6 now build filtered lists instead of `remove()` inside the loop, which used to skip the element after each removal.
+- **Relation/record sets**: loaded from `relations.json` and Journey data when present. The record set stays empty until a release ships Journey records, so V6 removes uid-bearing claims for now — fail-closed and correct.
 - **V8 strips every URL**, including useful ones.
 - **V9 is not a language check** despite its label.
 - **V5 and V10 are not implemented here**: V5 is delegated to the release loader, V10 to the prompt.
@@ -234,11 +238,11 @@ The tests are the specification: a documented block with a fake source, an actio
 **What it protects:** trust in the chatbot's labels. "Documented" means the release supports it; "general" means the model's own knowledge. The verifier is what makes that distinction more than a promise.
 
 **What to watch when changing it:**
-- Populate `valid_relation_uids` and `valid_record_uids` from the release if you want V4/V6 to do their intended job.
-- Replace in-loop removals with filters.
+- Keep the uid sets populated from the release (relations always; records once Journey ships).
+- Keep list filtering two-pass: never remove from a list being iterated.
 - Keep it deterministic and test-driven.
 
 **Known limits:**
 - V5/V10 not enforced here.
-- Partial uid sets.
+- Journey record set empty until a release ships records.
 - Blunt URL removal.

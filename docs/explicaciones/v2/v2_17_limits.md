@@ -69,8 +69,8 @@ The estimate is intentionally pessimistic: ~4 chars per token for the message, t
 `reservar_presupuesto` checks:
 
 - user/day: `used + estimate > user_tokens_per_day` (40 000) → `user_budget_exceeded`.
-- global/day: `used + estimate > int(global_tokens_per_day_ratio * 100000)` → `global_budget_exceeded`. (The `100000` is a placeholder for the provider's real cap.)
-- provider TPM: more than 10 requests in the last minute → `provider_tpm_exceeded`.
+- global/day: `used + estimate > int(global_tokens_per_day_ratio * global_tokens_per_day)` → `global_budget_exceeded`. Both factors are explicit `LimitsConfig` fields (defaults 0.8 × 100000); the base is an estimate to calibrate against the real provider plan.
+- provider TPM: real tokens accounted in the last 60s + estimate over `provider_tokens_per_minute × (1 − provider_tpm_margin)` → `provider_tpm_exceeded`.
 
 If accepted, it returns a reservation. After the call:
 
@@ -119,7 +119,7 @@ check_cheap(user, ip, message):
 reserve(user, estimate):
     if user_today[user] + estimate > 40000: reject(user_budget)
     if global_today + estimate > ratio * cap: reject(global_budget)
-    if requests_last_minute > 10: reject(provider_tpm, retry_after=60)
+    if tokens_last_minute + estimate > tpm_cap * (1 - margin): reject(provider_tpm, retry_after=60)
     return Reservation(user, estimate)
 
 account(reservation, real):
@@ -156,10 +156,13 @@ input_tokens = len(message) // 4 + contexto_tokens
 output_tokens = self.config.max_output_tokens
 ```
 
-The placeholder that is still a placeholder:
+The global cap, with both factors explicit in config (the `100000` used to be
+a bare placeholder literal; it is now the documented `global_tokens_per_day`
+default):
 
 ```python
-global_limit = int(self.config.global_tokens_per_day_ratio * 100000)  # placeholder
+global_limit = int(self.config.global_tokens_per_day_ratio
+                   * self.config.global_tokens_per_day)
 ```
 
 ---
@@ -167,10 +170,10 @@ global_limit = int(self.config.global_tokens_per_day_ratio * 100000)  # placehol
 ## 7. Edge cases and failure modes
 
 - **Global concurrency is not enforced**: `LimitsConfig.global_concurrency` exists, but `QuotaManager` only tracks per-user concurrency.
-- **Provider TPM counts requests, not tokens**: "more than 10 in a minute" is a rough proxy.
-- **Global budget cap is a placeholder** (`* 100000`), not the provider's real limit.
+- **Provider TPM counts real tokens** accounted in the last 60s against `provider_tokens_per_minute` (default 30000, margin 20%). Both numbers are estimates to calibrate against the real provider plan.
+- **Global budget cap**: `ratio × global_tokens_per_day`, both explicit config fields. The base default (100000) is still an estimate, not the provider's verified allowance.
 - **State is per process**: restart resets every counter; two instances do not share quotas.
-- **`check_concurrency` leaks if not released**: the orchestrator must call `release_concurrency` in a `finally`.
+- **Concurrency slot**: released in a `finally` in the orchestrator, and rolled back inside `verificar_limites_baratos` if the hourly/IP check fails after the increment.
 - **Dicts grow**: user/IP keys are never evicted; fine for a small demo, not for millions of IPs.
 - **Clock**: monotonic for windows (good); `datetime.now` for daily buckets (a clock jump could misbucket a day).
 - **New-account factor**: only applies if `registrar_cuenta_nueva` was called; auth does not call it yet.
@@ -202,5 +205,5 @@ The second response should carry a `reason` and a `Retry-After` header.
 
 **Known limits:**
 - In-memory only.
-- Global concurrency and real provider TPM are not fully implemented.
+- Global concurrency is not enforced; provider TPM is token-based but its cap is a calibrated estimate.
 - Some counters never expire.

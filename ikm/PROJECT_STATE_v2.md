@@ -97,3 +97,16 @@ El plano de contenido C2–C9 y el plano de servicio `api/`/`eval/` fueron imple
 - **P2:** job CI `test-v2` (backend + import smoke + frontend); budget con `provider_tokens_per_minute`/`global_tokens_per_day` explícitos y TPM por tokens reales; manifest con `content_hash`; chunking por spans del texto original + aceptación de modelos Pydantic; BM25 reutiliza `lexical-index.json` si el release lo trae (fallback en memoria construido una vez); golden set `ikm/eval/chat.yml` (12 casos) + `run_golden_set.py` — reglas duras 12/12 sobre el release vigente, recall N/A (sin ids inventados).
 - **Verificación:** backend 124 passed (base 99 + 25 nuevos), frontend 65 tests + build OK, v1 `test_imports` 3 passed.
 - **Pendientes/notas:** (1) commitear a decisión del usuario; (2) el próximo release build recoge chunking nuevo + `content_hash`, y debería decidir si shippea `lexical-index.json` en payloads (hoy solo va a `workdir/derivados/`); (3) `clasificar_alcance` matchea términos por substring: "ganó"→`gano` contiene `go` y clasifica in-topic (hallazgo del golden set, no corregido: fuera del scope del paso 15); (4) defaults de budget son estimaciones a calibrar con el plan real del proveedor.
+- **Commit del hardening:** `9452640` en `v2/handoff-hardening` (sin push), a pedido del usuario.
+
+## Lote C1–C6 — HANDOFF responsabilidades (2026-12-07)
+
+Rama `v2/c1-c6-fixes` desde `v2/handoff-hardening`. Sin commit todavía (charter A.4: solo si lo ordena el usuario).
+- **C1:** labels de relación alineados al enum del contrato (`Record<RelationType,string>` en `format.ts`; fuera `builds_on/part_of/...` inventados).
+- **C2:** hooks del release con `staleTime/gcTime: Infinity` declarados en `lib/release.tsx` (el default global de `main.tsx` ya existía; ahora es explícito por hook). Test de remontado sin refetch.
+- **C3:** `clasificar_alcance` por word boundaries (`_contiene_termino`): "ganó" ya no cuenta como "go". Tests en `test_chat.py`.
+- **C4:** docs `v2_13/16/17/19/20/21/26` actualizados (PYEOF, contexto, leak, verifier, budget, XFF/TTL, suite verde). Queda una mención stale fuera de la lista C4: `v2_12_c9_package_release.md:326` (PYEOF).
+- **C5:** `JourneyRecordView` renderiza un registro desde `journey/records.json` cuando existe (título, kind, período+basis, descripción, decisiones, resultados, herramientas, evidencia placeholder, links a conceptos); ausente → estado vacío honesto. Índice de registros en `/journey` cuando hay. Fixture + tests en `src/test/`.
+- **C6:** auditoría a11y — foco visible en el textarea del chat (`focus-within`), `aria-label` en el toggle 2D/3D, íconos decorativos `aria-hidden`, y `--c-faint` corregido a AA en ambos temas (era 4.34/3.03:1 sobre raised; ahora ≥5.1:1, con test de contraste).
+- **C7 (Playwright): NO ejecutado** — requiere aprobación explícita (charter A.3). Propuesta en el reporte de la sesión.
+- **Verificación:** backend 127 passed · frontend 71 passed + build OK · golden set 12/12 reglas duras.
