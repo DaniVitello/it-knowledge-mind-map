@@ -35,19 +35,28 @@ def _tokenizar(texto: str) -> List[str]:
 
 def _dividir_en_chunks(texto: str, max_tokens: int = TOKENS_POR_CHUNK,
                        solapamiento: int = SOLAPAMIENTO) -> List[str]:
-    """Divide texto en chunks de ~max_tokens tokens con solapamiento."""
-    tokens = _tokenizar(texto)
-    if not tokens:
+    """Divide texto en chunks de ~max_tokens palabras con solapamiento.
+
+    Los cortes caen entre palabras del texto ORIGINAL: cada chunk es un
+    recorte textual (substring), asi que puntuacion, saltos de linea y
+    formato se preservan. Determinista: mismo texto => mismos chunks.
+    """
+    if not texto or not texto.strip():
         return []
+    palabras = list(re.finditer(r"\S+", texto))
+    if not palabras:
+        return []
+    if len(palabras) <= max_tokens:
+        return [texto.strip()]
     chunks = []
     paso = max(1, max_tokens - solapamiento)
     i = 0
-    while i < len(tokens):
-        bloque = tokens[i:i + max_tokens]
-        chunks.append(" ".join(bloque))
-        i += paso
-        if i >= len(tokens):
+    while i < len(palabras):
+        bloque = palabras[i:i + max_tokens]
+        chunks.append(texto[bloque[0].start():bloque[-1].end()])
+        if i + max_tokens >= len(palabras):
             break
+        i += paso
     return chunks
 
 
@@ -65,6 +74,10 @@ def generar_chunks(conceptos: List[Any]) -> List[Dict[str, Any]]:
         titulo = getattr(c, "title", None) or (c.get("title") if isinstance(c, dict) else "")
         area_uid = getattr(c, "area_uid", None) or (c.get("area_uid") if isinstance(c, dict) else None)
         sections = getattr(c, "sections", None) or (c.get("sections") if isinstance(c, dict) else {}) or {}
+        # Aceptar modelos Pydantic (ConceptSections) ademas de dicts:
+        # sin esto, un modelo se trataba como vacio y producia 0 chunks.
+        if hasattr(sections, "model_dump"):
+            sections = sections.model_dump()
         if not isinstance(sections, dict):
             sections = {}
 

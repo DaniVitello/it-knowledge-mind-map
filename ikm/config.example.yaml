@@ -35,9 +35,13 @@ auth:
   redirect_uri: "http://localhost:8000/api/auth/google/callback"
 
 # Limites
+# IKM_TRUST_PROXY=1 solo detras de un proxy que sanitiza X-Forwarded-For
+# (deploy). Sin la marca, la API usa la IP del socket e ignora el header.
 limits:
   max_message_chars: 800
   max_output_tokens: 700
   user_tokens_per_day: 40000
   global_tokens_per_day_ratio: 0.8
-PYEOF
+  # Bases explicitas de presupuesto (estimaciones: ajustar al plan real)
+  global_tokens_per_day: 100000
+  provider_tokens_per_minute: 30000

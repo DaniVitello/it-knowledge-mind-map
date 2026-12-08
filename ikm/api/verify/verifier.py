@@ -29,26 +29,66 @@ class ResponseVerifier:
         self.valid_record_uids: Set[str] = set()
         self._load_valid_uids()
 
+    def _load_json(self, relative_path: str) -> Any:
+        """Carga un JSON del release; None si el archivo no esta."""
+        if not hasattr(self.release, "load_json"):
+            return None
+        try:
+            return self.release.load_json(relative_path)
+        except Exception:
+            return None
+
+    @staticmethod
+    def _uids_from(data: Any, list_keys: tuple, *uid_keys: str) -> Set[str]:
+        """Extrae uids de las listas conocidas dentro de `data` (dict o lista)."""
+        items: List[Any] = []
+        if isinstance(data, list):
+            items = data
+        elif isinstance(data, dict):
+            for key in list_keys:
+                value = data.get(key)
+                if isinstance(value, list):
+                    items = value
+                    break
+        out: Set[str] = set()
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            for key in uid_keys:
+                uid = item.get(key)
+                if uid:
+                    out.add(uid)
+                    break
+        return out
+
     def _load_valid_uids(self) -> None:
-        """Carga uids validos desde el release."""
+        """Carga uids validos desde el release.
+
+        Conceptos: nodos de graph.json (y concepts/index.json si existe).
+        Relaciones: relations.json (lista de Relation o dict con "relations").
+        Journey: solo si el release trae registros; sin archivo el conjunto
+        queda vacio, que es el comportamiento honesto (no un error).
+        """
         if self.release is None:
             return
-        manifest = getattr(self.release, "manifest", None) or {}
-        # Try to load concepts
-        try:
-            concepts = self.release.load_json("concepts/index.json") if hasattr(self.release, "load_json") else None
-        except Exception:
-            concepts = None
-        # Fallback: try graph.json
-        try:
-            graph = self.release.load_json("graph.json") if hasattr(self.release, "load_json") else None
-            if graph and isinstance(graph, dict):
-                for node in graph.get("nodes", []):
-                    uid = node.get("uid") if isinstance(node, dict) else None
-                    if uid:
-                        self.valid_concept_uids.add(uid)
-        except Exception:
-            pass
+        # Concept uids
+        graph = self._load_json("graph.json")
+        self.valid_concept_uids |= self._uids_from(graph, ("nodes",), "uid")
+        self.valid_concept_uids |= self._uids_from(
+            self._load_json("concepts/index.json"),
+            ("concepts", "items", "nodes"), "uid")
+        # Relation uids
+        self.valid_relation_uids |= self._uids_from(
+            self._load_json("relations.json"),
+            ("relations",), "uid", "relation_uid")
+        self.valid_relation_uids |= self._uids_from(
+            graph, ("relations", "edges"), "uid", "relation_uid")
+        # Journey record uids (ausente en releases sin registros curados)
+        for path in ("journey.json", "journey/records.json",
+                     "journey/index.json", "records.json"):
+            self.valid_record_uids |= self._uids_from(
+                self._load_json(path),
+                ("records", "journey_records", "items"), "uid", "record_uid")
 
     def _is_valid_uid(self, uid: str) -> bool:
         return uid in self.valid_concept_uids or uid in self.valid_relation_uids or uid in self.valid_record_uids
@@ -73,8 +113,10 @@ class ResponseVerifier:
                 block["sources"] = [s for s in sources if s in self.retrieved_ids]
 
         # V3: bloque documented tiene al menos una fuente valida
+        kept_blocks = []
         for block in blocks:
             if not isinstance(block, dict):
+                kept_blocks.append(block)
                 continue
             basis = block.get("basis", "")
             sources = block.get("sources", [])
@@ -82,9 +124,10 @@ class ResponseVerifier:
                 # Si menciona entidades del proyecto, eliminar; si no, pasar a general
                 text = block.get("text", "")
                 if re.search(r"\bc_[A-Z0-9]+\b", text):
-                    blocks.remove(block)
-                else:
-                    block["basis"] = "general"
+                    continue
+                block["basis"] = "general"
+            kept_blocks.append(block)
+        blocks = kept_blocks
 
         # V4: relation_claim documentado referencia relacion existente
         relation_claims = respuesta.get("relation_claims", [])
@@ -104,13 +147,12 @@ class ResponseVerifier:
         # V6: journey_claim corresponde al kind del registro
         journey_claims = respuesta.get("journey_claims", [])
         if isinstance(journey_claims, list):
-            for jc in journey_claims:
-                if not isinstance(jc, dict):
-                    continue
-                # Validar que el record_uid existe
-                ruid = jc.get("record_uid")
-                if ruid and ruid not in self.valid_record_uids:
-                    journey_claims.remove(jc)
+            respuesta["journey_claims"] = [
+                jc for jc in journey_claims
+                if not isinstance(jc, dict)
+                or not jc.get("record_uid")
+                or jc.get("record_uid") in self.valid_record_uids
+            ]
 
         # V7: acciones y sugerencias usan uid del release y tipo permitido
         ui_actions = respuesta.get("ui_actions", [])

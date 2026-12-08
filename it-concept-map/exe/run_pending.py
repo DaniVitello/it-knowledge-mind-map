@@ -4,6 +4,8 @@ import asyncio, argparse, os, sys, json
 from pathlib import Path
 os.chdir(r"C:\Users\DGVit\Proyectos\IT Career\it-concept-map")
 sys.path.insert(0, os.getcwd())
+print("DEPRECATED (legacy v1): este script importa el paquete `main/` eliminado y ya no se mantiene. Usar `py -m cli ...` desde it-concept-map/ (ver AGENTS.md).", file=sys.stderr)
+sys.exit(2)
 from main import cli, runner as RN
 from main.llm_groq import groq_llm
 

@@ -198,7 +198,7 @@ def cmd_validate(args):
         concepts = [c for c in concepts if c.area == args.area]
     if args.limit:
         concepts = concepts[:args.limit]
-    from . import validation as V
+    import validation as V
     for c in concepts:
         cdir = None
         try:

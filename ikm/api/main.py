@@ -4,11 +4,17 @@
 Chat ABIERTO con rate-limit por IP (QuotaManager). Google auth OIDC disponible
 como base (flag IKM_REQUIRE_AUTH=0 por ahora: no se exige login). El LLM es Groq
 (openai/gpt-oss-120b) con las keys de la sintesis. Portable a HF Spaces.
+
+Limitacion de despliegue: las sesiones y los intentos OIDC pendientes viven en
+memoria del proceso (SessionManager, _pending_oidc). Correcto para UNA
+instancia; con varias replicas o reinicios se pierden las sesiones abiertas.
+Para multi-instancia hace falta un almacen compartido (no implementado).
 """
 from __future__ import annotations
 
 import os
 import secrets
+import time
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -55,7 +61,37 @@ _config: Optional[Config] = None
 _release: Any = None
 _orchestrator: Optional[ChatOrchestrator] = None
 _sessions = SessionManager(SESSION_SECRET)
-_pending_oidc: Dict[str, Dict[str, str]] = {}
+# Intentos OIDC incompletos, con TTL: sin expiracion crecen para siempre
+# porque solo se consumen en el callback.
+PENDING_OIDC_TTL_SECONDS = 600
+_pending_oidc: Dict[str, Dict[str, Any]] = {}
+
+
+def _pending_oidc_prune(now: Optional[float] = None) -> None:
+    """Descarta intentos OIDC pendientes vencidos (mas de TTL)."""
+    ahora = time.monotonic() if now is None else now
+    vencidos = [
+        state for state, entry in _pending_oidc.items()
+        if not isinstance(entry.get("created_at"), (int, float))
+        or ahora - entry["created_at"] > PENDING_OIDC_TTL_SECONDS
+    ]
+    for state in vencidos:
+        _pending_oidc.pop(state, None)
+
+
+def _pending_oidc_put(state: str, nonce: str, verifier: str) -> None:
+    """Registra un intento OIDC, podando primero los vencidos."""
+    _pending_oidc_prune()
+    _pending_oidc[state] = {
+        "nonce": nonce, "verifier": verifier,
+        "created_at": time.monotonic(),
+    }
+
+
+def _pending_oidc_pop(state: str) -> Optional[Dict[str, Any]]:
+    """Consume un intento OIDC si existe y no vencio; poda los vencidos."""
+    _pending_oidc_prune()
+    return _pending_oidc.pop(state, None)
 
 
 def get_config() -> Config:
@@ -113,9 +149,17 @@ def get_orchestrator() -> ChatOrchestrator:
 
 
 def client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for")
-    if fwd:
-        return fwd.split(",")[0].strip()
+    """IP del cliente para limites por IP.
+
+    `X-Forwarded-For` solo se confia cuando IKM_TRUST_PROXY=1 (detras de un
+    proxy/edge que sanitiza el header, como en el deploy). Sin esa marca se
+    usa la IP del socket: un cliente directo podria falsificar el header y
+    evadir los limites por IP.
+    """
+    if os.environ.get("IKM_TRUST_PROXY", "0") == "1":
+        fwd = request.headers.get("x-forwarded-for")
+        if fwd:
+            return fwd.split(",")[0].strip()
     return request.client.host if request.client else "unknown"
 
 
@@ -214,7 +258,7 @@ def google_login(request: Request) -> Any:
     nonce = oidc.generar_nonce()
     verifier = oidc.generar_pkce_verifier()
     challenge = oidc.generar_pkce_challenge(verifier)
-    _pending_oidc[state] = {"nonce": nonce, "verifier": verifier}
+    _pending_oidc_put(state, nonce, verifier)
     url = oidc.construir_url_autorizacion(
         GOOGLE_CLIENT_ID, _redirect_uri(request), state, nonce, challenge
     )
@@ -223,7 +267,7 @@ def google_login(request: Request) -> Any:
 
 @app.get("/api/auth/google/callback")
 def google_callback(request: Request, code: str = "", state: str = "") -> Any:
-    pending = _pending_oidc.pop(state, None)
+    pending = _pending_oidc_pop(state)
     if not pending:
         raise HTTPException(status_code=400, detail="invalid_state")
     try:

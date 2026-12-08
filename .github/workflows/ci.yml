@@ -24,3 +24,35 @@ jobs:
         run: ruff check sources synthesis validation writer state models areas research pipeline llm exe utility registry.py cli.py --select E9,F63,F7,F82
       - name: Tests
         run: python -m pytest -q
+
+  test-v2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: ikm/web/package-lock.json
+      - name: Install backend dependencies
+        run: pip install pytest -r ikm/requirements.txt
+      - name: Backend tests (ikm)
+        run: python -m pytest ikm/tests -q --ignore=ikm/tests/test_integration.py
+      - name: Import smoke test
+        run: |
+          python -c "import ikm.api.main"
+          python -c "import ikm.content.cli"
+          python -c "import ikm.content.release_build"
+          python -c "import ikm.eval.run"
+      - name: Frontend install
+        working-directory: ikm/web
+        run: npm ci
+      - name: Frontend tests
+        working-directory: ikm/web
+        run: npm test
+      - name: Frontend build
+        working-directory: ikm/web
+        run: npm run build

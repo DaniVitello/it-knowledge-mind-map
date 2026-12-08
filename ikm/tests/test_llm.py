@@ -20,6 +20,11 @@ def test_render_p1():
     assert "que es HTTP?" in prompt
 
 
+def test_render_p1_incluye_contexto():
+    p = render_p1('<doc id="x">HOLA</doc>', [], "", "q")
+    assert "HOLA" in p
+
+
 def test_render_p2():
     prompt = render_p2("nota A", "nota B", "fragmentos", ["chunk1"])
     assert "ROL: Generador" in prompt

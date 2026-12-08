@@ -64,12 +64,14 @@ def construir_url_autorizacion(client_id: str, redirect_uri: str,
     return f"https://accounts.google.com/o/oauth2/v2/auth?{query}"
 
 
-def verificar_id_token(id_token: str, client_id: str, nonce: str) -> Dict[str, Any]:
-    """Verifica el ID token: firma, iss, aud, exp, nonce, email_verified.
+def verificar_id_token_SOLO_TESTS(id_token: str, client_id: str, nonce: str) -> Dict[str, Any]:
+    """SOLO TESTS — NUNCA usar en produccion.
 
-    En produccion, usar google-auth o PyJWT para verificar la firma.
-    Este es un stub que valida la estructura.
+    Stub que valida solo la estructura/claims del JWT SIN verificar la firma:
+    aceptaria tokens falsificados por cualquiera. El unico camino de
+    produccion es verificar_id_token_real (google-auth/JWKS o tokeninfo).
     """
+    # Stub SOLO TESTS: en produccion, verificar con google.oauth2.id_token
     # Stub: en produccion, verificar con google.oauth2.id_token
     # Aqui solo validamos que no este vacio
     if not id_token:
@@ -130,7 +132,7 @@ def callback(code: str, state: str, expected_state: str, nonce: str,
         raise AuthError("state_mismatch", etapa="auth")
     # En produccion: intercambiar code por tokens con Google
     # id_token = intercambiar_code(code, client_id, code_verifier)
-    # data = verificar_id_token(id_token, client_id, nonce)
+    # data = verificar_id_token_real(id_token, client_id, nonce)
     # user_id = buscar_o_crear_usuario(data["sub"], data["email"], data["email_verified"])
     return {"user_id": "stub", "session_token": secrets.token_urlsafe(32)}
 

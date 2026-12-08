@@ -88,3 +88,12 @@ El plano de contenido C2–C9 y el plano de servicio `api/`/`eval/` fueron imple
 - Frontend L10–L11 + fix labels + calidad 3D (MSAA/HDR) deployado. Build autocontenido (contratos vendorizados en src/contracts, release versionado).
 - Rama v2/L10-frontend con commits hasta 49bddc8. Push a GitHub pendiente de confirmación de Dan (dry-run: rama nueva, seguro).
 - Tests frontend 64/64. JS inicial ~120 KB gz, chunk 3D lazy ~131 KB gz.
+
+## Hardening pass — HANDOFF_coding_agent.md (2026-12-07)
+
+- Rama `v2/handoff-hardening` creada desde `main`. **Sin commit ni push** (spec §6: solo si el usuario lo pide). Vault `IT-Mind-Map/` intacto (fuera de `git status`).
+- **P0:** PYEOF eliminado (cli + config.example); fixture vault restaurada en `ikm/fixtures/vault/` (opción A, asserts intactos); `render_p1` interpola el contexto; `procesar_consulta` libera concurrencia/reserva en `finally` (+ rollback en `verificar_limites_baratos`).
+- **P1:** verifier carga relation/record uids reales y sin remove-while-iterating; `X-Forwarded-For` solo con `IKM_TRUST_PROXY=1` (seteado en `render.yaml`); pending OIDC con TTL 600s podado en cada acceso; stub renombrado `verificar_id_token_SOLO_TESTS`; v1 `cli.py validate` corregido y `exe/*` con guarda DEPRECATED.
+- **P2:** job CI `test-v2` (backend + import smoke + frontend); budget con `provider_tokens_per_minute`/`global_tokens_per_day` explícitos y TPM por tokens reales; manifest con `content_hash`; chunking por spans del texto original + aceptación de modelos Pydantic; BM25 reutiliza `lexical-index.json` si el release lo trae (fallback en memoria construido una vez); golden set `ikm/eval/chat.yml` (12 casos) + `run_golden_set.py` — reglas duras 12/12 sobre el release vigente, recall N/A (sin ids inventados).
+- **Verificación:** backend 124 passed (base 99 + 25 nuevos), frontend 65 tests + build OK, v1 `test_imports` 3 passed.
+- **Pendientes/notas:** (1) commitear a decisión del usuario; (2) el próximo release build recoge chunking nuevo + `content_hash`, y debería decidir si shippea `lexical-index.json` en payloads (hoy solo va a `workdir/derivados/`); (3) `clasificar_alcance` matchea términos por substring: "ganó"→`gano` contiene `go` y clasifica in-topic (hallazgo del golden set, no corregido: fuera del scope del paso 15); (4) defaults de budget son estimaciones a calibrar con el plan real del proveedor.
