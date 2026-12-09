@@ -229,7 +229,7 @@ export default function Journey() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
       <header className="mb-8 text-center">
-        <p className="chip bg-accent/12 text-accent border border-accent/25 mx-auto mb-4">
+        <p className="chip bg-accent/12 text-accent-ink border border-accent/25 mx-auto mb-4">
           <Sparkles className="h-3 w-3" aria-hidden /> Cómo se hizo
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold mb-3">Tres recorridos por el proyecto</h1>
@@ -249,7 +249,7 @@ export default function Journey() {
               i === active ? 'border-accent/70 bg-accent/10' : 'hover:bg-raised/60'
             }`}
           >
-            <span className="font-mono text-[11px] text-accent">{j.label}</span>
+            <span className="font-mono text-[11px] text-accent-ink">{j.label}</span>
             <span className="block font-semibold text-sm mt-0.5">{j.title}</span>
             <span className="block text-xs text-muted mt-1">{j.subtitle}</span>
           </button>
@@ -284,7 +284,7 @@ export default function Journey() {
             exit={{ opacity: 0, x: -16 }}
             transition={{ duration }}
           >
-            <p className="font-mono text-xs text-accent mb-2">{current.tag}</p>
+            <p className="font-mono text-xs text-accent-ink mb-2">{current.tag}</p>
             <h2 className="text-2xl font-semibold mb-3">{current.title}</h2>
             <p className="text-sm sm:text-base text-muted leading-relaxed">{current.body}</p>
 
@@ -296,7 +296,7 @@ export default function Journey() {
             {(current.metric || current.ref) && (
               <div className="flex flex-wrap gap-2 mt-5">
                 {current.metric && (
-                  <span className="chip bg-accent/12 text-accent border border-accent/25">
+                  <span className="chip bg-accent/12 text-accent-ink border border-accent/25">
                     {current.metric} <span className="opacity-70">{current.metricLabel}</span>
                   </span>
                 )}
@@ -366,7 +366,7 @@ export default function Journey() {
             {records.map((r) => (
               <li key={r.uid}>
                 <Link to={`/journey/r/${r.uid}/${r.slug}`} className="panel block px-4 py-3 hover:border-line group">
-                  <span className="block font-semibold text-sm group-hover:text-accent">{r.title}</span>
+                  <span className="block font-semibold text-sm group-hover:text-accent-ink">{r.title}</span>
                   {r.period && (
                     <span className="block text-xs text-muted mt-1">
                       {r.period.start}{r.period.end ? ` — ${r.period.end}` : ''}
@@ -381,7 +381,7 @@ export default function Journey() {
 
       {records.length === 0 && (
         <section className="mt-10 panel p-5 flex items-start gap-3">
-          <BookOpen className="h-5 w-5 text-accent shrink-0 mt-0.5" aria-hidden />
+          <BookOpen className="h-5 w-5 text-accent-ink shrink-0 mt-0.5" aria-hidden />
           <p className="text-xs text-muted leading-relaxed">
             Los registros formales del Journey siguen en 0 en el manifest. Estos recorridos son la
             explicación pública del proceso, escrita con la documentación del proyecto, no un

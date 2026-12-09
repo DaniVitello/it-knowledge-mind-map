@@ -15,6 +15,7 @@
   --c-faint: 105 105 105; /* gris mínimo AA sobre surface/raised; #999999 queda para disabled */
   --c-accent: 230 92 0;
   --c-accent-hover: 255 122 26;
+  --c-accent-ink: 154 52 18; /* naranja oscuro para TEXTO (AA sobre blanco y sobre tinte 12%) */
   --c-on-accent: 10 10 10;
   --c-disabled: 153 153 153;
   color-scheme: light;
@@ -31,6 +32,7 @@
   --c-faint: 143 143 143; /* gris mínimo AA sobre surface/raised; #666666 queda para disabled */
   --c-accent: 255 107 0;
   --c-accent-hover: 255 140 51;
+  --c-accent-ink: 255 107 0; /* en oscuro el naranja ya es AA como texto */
   --c-on-accent: 10 10 10;
   --c-disabled: 102 102 102;
   color-scheme: dark;

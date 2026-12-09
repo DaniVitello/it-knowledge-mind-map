@@ -91,7 +91,7 @@ export default function KbArea() {
                   {c.numero != null ? String(c.numero).padStart(2, '0') : '—'}
                 </span>
                 <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-medium truncate group-hover:text-accent transition-colors">{c.title}</span>
+                  <span className="block text-sm font-medium truncate group-hover:text-accent-ink transition-colors">{c.title}</span>
                   {c.sections_missing.length > 0 && (
                     <span className="block text-[11px] text-faint">
                       Faltan secciones: {c.sections_missing.join(', ')}
@@ -99,7 +99,7 @@ export default function KbArea() {
                   )}
                 </span>
                 {c.marks_count > 0 && <MarkBadge kind="sin_verificar" />}
-                <ChevronRight className="h-4 w-4 text-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden />
+                <ChevronRight className="h-4 w-4 text-faint group-hover:text-accent-ink group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden />
               </Link>
             </motion.li>
           );

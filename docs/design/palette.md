@@ -51,12 +51,15 @@
 | Text secondary | `--c-muted` | `#E0E0E0` | `#333333` | exact |
 | Muted / disabled | `--c-disabled` | `#666666` | `#999999` | exact, available for disabled states |
 | (tertiary text) | `--c-faint` | `#8F8F8F` | `#696969` | **adapted for AA** (see §3) |
-| Primary orange | `--c-accent` | `#FF6B00` | `#E65C00` | exact |
+| Primary orange | `--c-accent` | `#FF6B00` | `#E65C00` | exact (fills, borders, rings) |
 | Accent / hover orange | `--c-accent-hover` | `#FF8C33` | `#FF7A1A` | exact |
+| Orange text (links, chips) | `--c-accent-ink` | `#FF6B00` | `#9A3412` | light-mode text needs AA: `#E65C00` is ≈3.6:1 on white and ≈3.2:1 on its 12% tint |
 | Text on orange | `--c-on-accent` | `#0A0A0A` | `#0A0A0A` | chosen for contrast |
 
-Tailwind exposes them as `bg-base`, `text-ink`, `bg-accent`, `text-on-accent`,
-`hover:bg-accent-hover`, `text-disabled`, etc.
+Tailwind exposes them as `bg-canvas`, `text-ink`, `bg-accent`, `text-accent-ink`,
+`text-on-accent`, `hover:bg-accent-hover`, `text-disabled`, etc. The color key
+is `canvas` (not `base`) on purpose: a color named `base` would collide with
+Tailwind's `text-base` font-size utility and silently turn text white.
 
 The 10 **area colors** (`--area-*`) are data colors used by the graph, badges
 and concept pages. They are not part of the brand chrome and were kept: each
@@ -85,10 +88,11 @@ So:
 Every text token over `base`/`surface`/`raised` is verified by
 `ikm/web/src/test/a11y-tokens.test.ts` (≥ 4.5:1 in both themes).
 
-**Known caveat:** the light-theme orange `#E65C00` reaches ≈3.6:1 on white.
-That is acceptable for large text and non-text UI (3:1), but not for small link
-text. If small orange text becomes common in the light theme, use a darker
-variant (e.g. `#C2410C`, ≈5.2:1) for text-only usage.
+**Known caveat:** the light-theme orange `#E65C00` reaches ≈3.6:1 on white,
+which is acceptable for large text and non-text UI (3:1) but not for small
+text. Text usages therefore use `--c-accent-ink` (`#9A3412` in the light
+theme, ≈6.3:1 on white and on the 12% orange tint); fills, borders and rings
+keep the bright `#E65C00`.
 
 ---
 

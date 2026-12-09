@@ -61,7 +61,7 @@ export function JourneyRecordView({ record }: { record: JourneyRecordData }) {
         <h1 className="text-3xl font-bold">{record.title}</h1>
         <div className="flex flex-wrap gap-2 mt-3">
           {record.kind?.map((kind) => (
-            <span key={kind} className="chip bg-accent/12 text-accent border border-accent/25">
+            <span key={kind} className="chip bg-accent/12 text-accent-ink border border-accent/25">
               {KIND_LABELS[kind] ?? kind}
             </span>
           ))}
@@ -123,7 +123,7 @@ export function JourneyRecordView({ record }: { record: JourneyRecordData }) {
           <ul className="flex flex-wrap gap-2">
             {record.concept_uids!.map((cuid) => (
               <li key={cuid}>
-                <Link to={`/kb/c/${cuid}/${cuid}`} className="chip bg-accent/12 text-accent border border-accent/25">
+                <Link to={`/kb/c/${cuid}/${cuid}`} className="chip bg-accent/12 text-accent-ink border border-accent/25">
                   {cuid}
                 </Link>
               </li>

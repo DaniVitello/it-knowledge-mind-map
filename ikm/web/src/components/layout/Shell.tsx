@@ -21,7 +21,7 @@ const NAV = [
 
 function navClass({ isActive }: { isActive: boolean }): string {
   return `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-    isActive ? 'bg-accent/15 text-accent' : 'text-muted hover:text-ink hover:bg-raised/70'
+    isActive ? 'bg-accent/15 text-accent-ink' : 'text-muted hover:text-ink hover:bg-raised/70'
   }`;
 }
 
@@ -81,7 +81,7 @@ function MobileTabBar() {
           to={to}
           end={end}
           className={({ isActive }) =>
-            `flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${isActive ? 'text-accent' : 'text-muted'}`
+            `flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${isActive ? 'text-accent-ink' : 'text-muted'}`
           }
         >
           <Icon className="h-5 w-5" aria-hidden />
@@ -153,7 +153,7 @@ function ShellInner() {
       </AnimatePresence>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 border-b border-line/50 bg-base/80 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-line/50 bg-canvas/80 backdrop-blur-md">
           <div className="flex items-center gap-2 px-4 h-14">
             <button className="btn-ghost !p-2 lg:hidden" onClick={() => setMobileNav(true)} aria-label="Abrir menú">
               <Menu className="h-4 w-4" />

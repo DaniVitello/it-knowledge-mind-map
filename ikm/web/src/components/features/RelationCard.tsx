@@ -31,18 +31,18 @@ export default function RelationCard({ relation, perspectiveUid, compact = false
             <span aria-hidden className="h-1.5 w-1.5 rounded-full shrink-0" style={{ backgroundColor: areaColor(other?.area_uid) }} />
             <Link
               to={`/kb/c/${otherUid}/${other?.slug ?? ''}`}
-              className="font-medium text-accent hover:underline underline-offset-2 truncate"
+              className="font-medium text-accent-ink hover:underline underline-offset-2 truncate"
             >
               {other?.title ?? otherUid}
             </Link>
           </span>
         ) : (
           <>
-            <Link to={`/kb/c/${source.uid}/${source.slug}`} className="font-medium hover:text-accent truncate">
+            <Link to={`/kb/c/${source.uid}/${source.slug}`} className="font-medium hover:text-accent-ink truncate">
               {source.title}
             </Link>
             <ArrowRight className="h-3.5 w-3.5 text-faint shrink-0" aria-hidden />
-            <Link to={`/kb/c/${target.uid}/${target.slug}`} className="font-medium hover:text-accent truncate">
+            <Link to={`/kb/c/${target.uid}/${target.slug}`} className="font-medium hover:text-accent-ink truncate">
               {target.title}
             </Link>
           </>

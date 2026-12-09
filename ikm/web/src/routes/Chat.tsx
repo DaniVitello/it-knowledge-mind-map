@@ -144,11 +144,11 @@ export default function Chat() {
     <div className="h-[calc(100vh-3.5rem)] flex flex-col">
       <header className="px-4 sm:px-6 py-3 border-b border-line/50 flex items-center gap-3 flex-wrap shrink-0">
         <h1 className="text-lg font-bold inline-flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-accent" aria-hidden /> Chat
+          <MessageSquare className="h-5 w-5 text-accent-ink" aria-hidden /> Chat
         </h1>
         <AvailabilityChip state={availability} onRetry={probe} />
         <button
-          className={`btn-ghost !py-1.5 !text-xs ml-auto hidden lg:inline-flex ${showGraph ? '!border-accent/50 !text-accent' : ''}`}
+          className={`btn-ghost !py-1.5 !text-xs ml-auto hidden lg:inline-flex ${showGraph ? '!border-accent/50 !text-accent-ink' : ''}`}
           onClick={() => setShowGraph((s) => !s)}
           aria-pressed={showGraph}
         >
@@ -224,7 +224,7 @@ export default function Chat() {
                 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                 className="mx-4 mb-2 panel px-3.5 py-2.5 flex items-center gap-2.5 border-accent/30"
               >
-                <Network className="h-4 w-4 text-accent shrink-0" aria-hidden />
+                <Network className="h-4 w-4 text-accent-ink shrink-0" aria-hidden />
                 <span className="text-xs flex-1 min-w-0">
                   <span className="text-faint">{actionVerb(action)} </span>
                   <span className="font-medium text-ink">{action.label}</span>
@@ -274,13 +274,13 @@ export default function Chat() {
         {showGraph && (
           <div className="hidden lg:flex flex-1 min-w-0 relative flex-col">
             <Suspense fallback={
-              <div className="flex-1 bg-base flex items-center justify-center text-sm text-muted">
+              <div className="flex-1 bg-canvas flex items-center justify-center text-sm text-muted">
                 <span className="inline-block h-5 w-5 rounded-full border-2 border-line border-t-accent animate-spin mr-2.5" />
                 Cargando grafo 3D…
               </div>
             }>
               <Graph3D
-                className="flex-1 bg-base"
+                className="flex-1 bg-canvas"
                 nodes={graph.nodes}
                 edges={graph.edges}
                 highlightUids={graphView!.highlightUids}
@@ -292,7 +292,7 @@ export default function Chat() {
             </Suspense>
             <div className="absolute left-3 top-3 panel px-3 py-1.5 text-[11px] text-muted max-w-[70%]">
               {action
-                ? <span><span className="text-accent font-medium">{action.label}</span> · click en un nodo para abrir su vecindad</span>
+                ? <span><span className="text-accent-ink font-medium">{action.label}</span> · click en un nodo para abrir su vecindad</span>
                 : <span>Nombrá conceptos o áreas en el chat para activar sus conexiones</span>}
             </div>
           </div>

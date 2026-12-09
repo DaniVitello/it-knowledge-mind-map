@@ -173,12 +173,12 @@ export default function GraphPage() {
               <ArrowLeft className="h-4 w-4" />
             </button>
             <h1 className="text-sm font-semibold truncate">
-              Vecindad de <span className="text-accent">{byUid.get(contextUid!)?.title}</span>
+              Vecindad de <span className="text-accent-ink">{byUid.get(contextUid!)?.title}</span>
             </h1>
           </>
         ) : (
           <h1 className="text-sm font-semibold inline-flex items-center gap-1.5">
-            <Network className="h-4 w-4 text-accent" aria-hidden />
+            <Network className="h-4 w-4 text-accent-ink" aria-hidden />
             {path ? 'Camino entre conceptos' : 'Grafo completo'}
             <span className="text-faint font-normal hidden sm:inline">· {view.nodes.length} nodos · {view.edges.length} relaciones</span>
           </h1>
@@ -197,7 +197,7 @@ export default function GraphPage() {
             </select>
           )}
           <button
-            className={`btn-ghost !py-1.5 !text-xs ${pathMode ? '!border-accent/50 !text-accent' : ''}`}
+            className={`btn-ghost !py-1.5 !text-xs ${pathMode ? '!border-accent/50 !text-accent-ink' : ''}`}
             onClick={() => {
               setPathMode((m) => !m);
               if (pathMode) { setParam('from', null); setParam('to', null); }
@@ -217,7 +217,7 @@ export default function GraphPage() {
             {viewMode === '3d' ? '2D' : '3D'}
           </button>
           <button
-            className={`btn-ghost !py-1.5 !text-xs ${obsidianMode ? '!border-accent/50 !text-accent' : ''}`}
+            className={`btn-ghost !py-1.5 !text-xs ${obsidianMode ? '!border-accent/50 !text-accent-ink' : ''}`}
             onClick={() => setParam('mode', obsidianMode ? null : 'obsidian')}
             aria-pressed={obsidianMode}
             title={obsidianMode ? 'Volver al mapa por áreas' : 'Vista Obsidian (mind-map jerárquico)'}
@@ -226,7 +226,7 @@ export default function GraphPage() {
           </button>
           {obsidianMode && (
             <button
-              className={`btn-ghost !py-1.5 !text-xs ${colorEditorOpen ? '!border-accent/50 !text-accent' : ''}`}
+              className={`btn-ghost !py-1.5 !text-xs ${colorEditorOpen ? '!border-accent/50 !text-accent-ink' : ''}`}
               onClick={() => setColorEditorOpen((o) => !o)}
               aria-pressed={colorEditorOpen}
               title="Editar colores de los nodos"
@@ -258,13 +258,13 @@ export default function GraphPage() {
         {/* Grafo 3D (default) o 2D (toggle) */}
         {viewMode === '3d' ? (
           <Suspense fallback={
-            <div className="flex-1 bg-base flex items-center justify-center text-sm text-muted">
+            <div className="flex-1 bg-canvas flex items-center justify-center text-sm text-muted">
               <span className="inline-block h-5 w-5 rounded-full border-2 border-line border-t-accent animate-spin mr-2.5" />
               Cargando grafo 3D…
             </div>
           }>
             <Graph3D
-              className="flex-1 bg-base"
+              className="flex-1 bg-canvas"
               nodes={view.nodes}
               edges={view.edges}
               selectedUid={selected}
@@ -283,7 +283,7 @@ export default function GraphPage() {
           </Suspense>
         ) : (
           <GraphCanvas
-            className="flex-1 bg-base"
+            className="flex-1 bg-canvas"
             nodes={view.nodes}
             edges={view.edges}
             selectedUid={selected}
@@ -307,7 +307,7 @@ export default function GraphPage() {
 
         {hintOpen && (contextual ? (
           <div className="graph-hint" role="status">
-            <Network className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden />
+            <Network className="h-3.5 w-3.5 text-accent-ink shrink-0" aria-hidden />
             <span>
               Vecindad de <strong className="font-semibold text-ink">{byUid.get(contextUid!)?.title}</strong>:{' '}
               {view.nodes.length - 1} conexiones directas. Es un recorte del mapa, no un submapa temático.{' '}
@@ -319,7 +319,7 @@ export default function GraphPage() {
           </div>
         ) : !panelOpen ? (
           <div className="graph-hint" role="status">
-            <Waypoints className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden />
+            <Waypoints className="h-3.5 w-3.5 text-accent-ink shrink-0" aria-hidden />
             <span>
               Tocá un <strong className="font-semibold text-ink">nodo</strong> para ver su ficha y su vecindad · tocá una{' '}
               <strong className="font-semibold text-ink">línea</strong> para ver la conexión
@@ -376,7 +376,7 @@ export default function GraphPage() {
                   <div>
                     <Link
                       to={`/kb/c/${selectedEntry.uid}/${selectedEntry.slug}`}
-                      className="text-lg font-bold hover:text-accent leading-tight block"
+                      className="text-lg font-bold hover:text-accent-ink leading-tight block"
                     >
                       {selectedEntry.title}
                     </Link>
@@ -417,7 +417,7 @@ export default function GraphPage() {
                         return (
                           <button
                             key={nb.uid + nb.direction}
-                            className="chip bg-raised/70 border border-line/50 text-muted hover:text-accent hover:border-accent/40"
+                            className="chip bg-raised/70 border border-line/50 text-muted hover:text-accent-ink hover:border-accent/40"
                             onClick={() => goVecindad(nb.uid)}
                           >
                             {e.title}
@@ -440,7 +440,7 @@ export default function GraphPage() {
                       return (
                         <button
                           key={nb.uid + nb.direction}
-                          className="chip bg-raised/70 border border-line/50 text-muted hover:text-accent hover:border-accent/40"
+                          className="chip bg-raised/70 border border-line/50 text-muted hover:text-accent-ink hover:border-accent/40"
                           onClick={() => selectNode(nb.uid, true)}
                         >
                           {e.title}
@@ -462,7 +462,7 @@ export default function GraphPage() {
                       <li key={uid} className="flex items-center gap-2">
                         <span className="text-[10px] text-faint tabular-nums w-4">{i + 1}</span>
                         <button
-                          className="text-sm text-left hover:text-accent flex-1 truncate"
+                          className="text-sm text-left hover:text-accent-ink flex-1 truncate"
                           onClick={() => selectNode(uid, true)}
                         >
                           {e?.title ?? uid}
@@ -495,7 +495,7 @@ export default function GraphPage() {
             {listConcepts.map((c) => (
               <li key={c.uid}>
                 <button
-                  className={`w-full text-left text-xs py-1 px-1.5 rounded hover:bg-raised/70 truncate ${selected === c.uid ? 'text-accent font-semibold' : 'text-muted'}`}
+                  className={`w-full text-left text-xs py-1 px-1.5 rounded hover:bg-raised/70 truncate ${selected === c.uid ? 'text-accent-ink font-semibold' : 'text-muted'}`}
                   onClick={() => selectNode(c.uid, true)}
                 >
                   {c.title}
