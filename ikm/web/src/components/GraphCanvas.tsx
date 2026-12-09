@@ -14,6 +14,7 @@ import { forceSimulation, forceLink, forceManyBody, forceCollide, forceX, forceY
 import type { GraphEdge, GraphNode } from '../lib/types';
 import { computeHeads } from '../lib/forceLayout';
 import { nodeKind, ROOT_UID } from '../lib/obsidianGraph';
+import { GraphWorkerSim } from '../lib/graphWorker';
 
 export interface GraphCanvasProps {
   nodes: GraphNode[];
@@ -45,6 +46,16 @@ interface SimNode2 {
   isRoot?: boolean;
   anchor?: { x: number; y: number };
   headRef?: SimNode2 | null;
+}
+
+/** Resultado del layout: simulación d3 (modo áreas) o worker de Obsidian (modo Obsidian). */
+interface SimData {
+  sim: ReturnType<typeof forceSimulation> | null;
+  simNodes: SimNode2[];
+  byUid: Map<string, SimNode2>;
+  heads: ReturnType<typeof computeHeads>;
+  /** true = física en el worker sim.js de Obsidian; false = d3-force en el hilo principal. */
+  worker: boolean;
 }
 
 const MIN_K = 0.12;
@@ -97,6 +108,7 @@ export default function GraphCanvas({
   const pinch = useRef<{ dist: number; k: number } | null>(null);
   const reduced = useRef(false);
   const didFit = useRef(false);
+  const workerSim = useRef<GraphWorkerSim | null>(null);
 
   const nodeByUid = useMemo(() => new Map(nodes.map((n) => [n.uid, n])), [nodes]);
   const neighbors = useMemo(() => {
@@ -111,31 +123,18 @@ export default function GraphCanvas({
 
   // Simulación de fuerzas 2D (Obsidian): link + repulsión + colisión + gravedad
   // suave por área. Se detiene el timer interno de d3 y se tick-ea en el rAF.
-  const simData = useMemo(() => {
+  const simData = useMemo<SimData>(() => {
     const isReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (obsidian) {
-      // Mind-map jerárquico: fuerza pura, raíz fija al centro. El grado alto de
-      // la raíz la lleva al centro; las áreas quedan alrededor y las hojas en la
-      // periferia (como Obsidian). Sin cabezas fijadas por área.
+      // Mind-map jerárquico con la física real de Obsidian (worker sim.js):
+      // el worker corre su kernel WASM de simulación y devuelve posiciones.
       const simNodes: SimNode2[] = nodes.map((n, i) => {
         const a = i * GOLDEN;
         const rr = n.uid === ROOT_UID ? 0 : 30 + 14 * Math.sqrt((i % 60) + 1);
         return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: n.uid === ROOT_UID, x: Math.cos(a) * rr, y: Math.sin(a) * rr, vx: 0, vy: 0 };
       });
       const byUid = new Map(simNodes.map((sn) => [sn.uid, sn]));
-      for (const sn of simNodes) if (sn.isRoot) { sn.fx = 0; sn.fy = 0; }
-      const links = edges.map((e) => ({ source: e.source, target: e.target }));
-      const sim = forceSimulation(simNodes as any, 2)
-        .force('link', forceLink(links as any).id((d: any) => d.uid).distance(55).strength(0.2))
-        .force('charge', forceManyBody().strength(-55))
-        .force('collide', forceCollide().radius((d: any) => obsR(d.grado) + 2).strength(0.85).iterations(2))
-        .force('x', forceX(0).strength(0.03))
-        .force('y', forceY(0).strength(0.03))
-        .alpha(1).alphaDecay(0.028).velocityDecay(0.4).alphaMin(0.003)
-        .stop();
-      const pre = isReduced ? 300 : 14;
-      for (let i = 0; i < pre; i++) sim.tick();
-      return { sim, simNodes, byUid, heads: computeHeads(nodes) };
+      return { sim: null, simNodes, byUid, heads: computeHeads(nodes), worker: true };
     }
     const areaUids = [...new Set(nodes.map((n) => n.area_uid).filter(Boolean))] as string[];
     // Radio proporcional al tamaño: el mapa completo usa 340, una vecindad (recorte) queda compacta.
@@ -166,7 +165,7 @@ export default function GraphCanvas({
     // Pre-tick: con reduced-motion se resuelve ya; si no, parcial y sigue animando.
     const pre = isReduced ? 300 : 14;
     for (let i = 0; i < pre; i++) sim.tick();
-    return { sim, simNodes, byUid, heads };
+    return { sim, simNodes, byUid, heads, worker: false };
   }, [nodes, edges, obsidian]);
 
   // Paleta resuelta desde tokens CSS (se recalcula si cambia el tema).
@@ -242,6 +241,36 @@ export default function GraphCanvas({
     }
     dirty.current = true;
   }, [simData]);
+
+  // Física en worker (modo Obsidian): mismo sim.js que usa Obsidian 1.15.1.
+  // Corre en su propio hilo y devuelve posiciones por tick; el canvas solo dibuja.
+  useEffect(() => {
+    if (!simData.worker) return;
+    const ws = new GraphWorkerSim();
+    workerSim.current = ws;
+    ws.setData(
+      simData.simNodes.map((n) => ({ id: n.uid, x: n.x, y: n.y })),
+      edges.map((e) => [e.source, e.target] as [string, string]),
+    );
+    // Equivalen a las fuerzas que usaba la simulación d3 del modo Obsidian.
+    ws.setForces({ centerStrength: 0.03, linkStrength: 0.2, linkDistance: 55, repelStrength: 55 });
+    ws.reheat(1);
+    let ticks = 0;
+    const off = ws.onPositions((positions) => {
+      for (const n of simData.simNodes) {
+        const p = positions.get(n.uid);
+        if (p) { n.x = p.x; n.y = p.y; }
+      }
+      dirty.current = true;
+      // El layout se expande al asentarse: re-encuadrar una vez (~1 s).
+      if (++ticks === 60) fitView(true);
+    });
+    return () => {
+      off();
+      ws.destroy();
+      workerSim.current = null;
+    };
+  }, [simData, edges, fitView]);
 
   // Resize + fit inicial
   useEffect(() => {
@@ -494,8 +523,10 @@ export default function GraphCanvas({
         }
       }
       // Simulación en vivo (salvo reduced-motion): los nodos se asientan animados.
-      if (!reduced.current && simData.sim.alpha() > simData.sim.alphaMin()) {
-        simData.sim.tick();
+      // En modo Obsidian tickea el worker (sim.js); acá solo se redibuja.
+      const d3sim = simData.sim;
+      if (!simData.worker && !reduced.current && d3sim && d3sim.alpha() > d3sim.alphaMin()) {
+        d3sim.tick();
         dirty.current = true;
       }
       const anim = camAnim.current;
@@ -578,11 +609,18 @@ export default function GraphCanvas({
       if (n) {
         // Arrastrar nodo: fijarlo y recalentar la simulación (como Obsidian).
         dragNode.current = n;
-        n.fx = n.x; n.fy = n.y;
-        simData.sim.alphaTarget(0.3);
-        simData.sim.alpha(Math.max(simData.sim.alpha(), 0.3));
         drag.current = null;
         canvasRef.current!.style.cursor = 'grabbing';
+        if (simData.worker) {
+          workerSim.current?.pinNode(n.uid, n.x, n.y);
+        } else {
+          n.fx = n.x; n.fy = n.y;
+          const sim = simData.sim;
+          if (sim) {
+            sim.alphaTarget(0.3);
+            sim.alpha(Math.max(sim.alpha(), 0.3));
+          }
+        }
       } else {
         drag.current = { x: p.x, y: p.y, tx: cam.current.tx, ty: cam.current.ty, moved: false };
       }
@@ -590,7 +628,17 @@ export default function GraphCanvas({
       const [a, b] = [...pointers.current.values()];
       pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), k: cam.current.k };
       drag.current = null;
-      if (dragNode.current) { const dn = dragNode.current; if (dn.isHead && dn.anchor) { dn.fx = dn.anchor.x; dn.fy = dn.anchor.y; } else { dn.fx = null; dn.fy = null; } dragNode.current = null; simData.sim.alphaTarget(0); }
+      if (dragNode.current) {
+        const dn = dragNode.current;
+        if (simData.worker) {
+          workerSim.current?.releaseNode(dn.uid);
+        } else {
+          if (dn.isHead && dn.anchor) { dn.fx = dn.anchor.x; dn.fy = dn.anchor.y; }
+          else { dn.fx = null; dn.fy = null; }
+          simData.sim?.alphaTarget(0);
+        }
+        dragNode.current = null;
+      }
     }
   };
 
@@ -613,8 +661,8 @@ export default function GraphCanvas({
 
     if (dragNode.current && pointers.current.size === 1) {
       const w = toWorld(p);
-      dragNode.current.fx = w.x;
-      dragNode.current.fy = w.y;
+      if (simData.worker) workerSim.current?.pinNode(dragNode.current.uid, w.x, w.y);
+      else { dragNode.current.fx = w.x; dragNode.current.fy = w.y; }
       dirty.current = true;
       return;
     }
@@ -651,10 +699,14 @@ export default function GraphCanvas({
     if (pointers.current.size < 2) pinch.current = null;
     if (dragNode.current) {
       const dn = dragNode.current;
-      if (dn.isHead && dn.anchor) { dn.fx = dn.anchor.x; dn.fy = dn.anchor.y; }
-      else { dn.fx = null; dn.fy = null; }
+      if (simData.worker) {
+        workerSim.current?.releaseNode(dn.uid);
+      } else {
+        if (dn.isHead && dn.anchor) { dn.fx = dn.anchor.x; dn.fy = dn.anchor.y; }
+        else { dn.fx = null; dn.fy = null; }
+        simData.sim?.alphaTarget(0);
+      }
       dragNode.current = null;
-      simData.sim.alphaTarget(0);
     }
     if (pointers.current.size === 0) {
       if (clickedNode) {
