@@ -4,20 +4,20 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Home, Menu, MessageSquare, Moon, Network, Route, Search, Sun, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronRight, Menu, MessageSquare, Moon, Network, Search, Sun, X } from 'lucide-react';
 import { useRelease } from '../../lib/release';
 import { ExplorationProvider } from '../../hooks/useExploration';
 import { useTheme } from '../../lib/theme';
 import { areaColor } from '../../lib/format';
 import CommandPalette from '../features/CommandPalette';
+import Onboarding from '../features/Onboarding';
 
 const NAV = [
-  { to: '/', label: 'Inicio', icon: Home, end: true },
   { to: '/graph', label: 'Grafo', icon: Network },
-  { to: '/kb', label: 'Knowledge Base', icon: BookOpen },
-  { to: '/journey', label: 'Journey', icon: Route },
   { to: '/chat', label: 'Chat', icon: MessageSquare },
 ];
+
+const KB_TREE_KEY = 'ikm-kb-tree';
 
 function navClass({ isActive }: { isActive: boolean }): string {
   return `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
@@ -27,6 +27,22 @@ function navClass({ isActive }: { isActive: boolean }): string {
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { areas } = useRelease();
+  // §6.1: KB como item colapsable con las areas adentro; persiste en localStorage.
+  const [kbOpen, setKbOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(KB_TREE_KEY) === 'open';
+    } catch {
+      return false;
+    }
+  });
+  const toggleKb = () =>
+    setKbOpen((o) => {
+      const next = !o;
+      try {
+        localStorage.setItem(KB_TREE_KEY, next ? 'open' : 'closed');
+      } catch { /* sin storage: solo memoria */ }
+      return next;
+    });
   return (
     <div className="flex flex-col h-full">
       <NavLink to="/" className="flex items-center gap-2.5 px-4 pt-5 pb-4" onClick={onNavigate}>
@@ -40,27 +56,39 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </NavLink>
 
       <nav aria-label="Principal" className="px-3 space-y-0.5">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end} className={navClass} onClick={onNavigate}>
+        {NAV.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} className={navClass} onClick={onNavigate}>
             <Icon className="h-4 w-4" aria-hidden /> {label}
           </NavLink>
         ))}
+        <button
+          type="button"
+          className={`${navClass({ isActive: false })} w-full text-left`}
+          onClick={toggleKb}
+          aria-expanded={kbOpen}
+          aria-controls="kb-areas"
+        >
+          <BookOpen className="h-4 w-4" aria-hidden /> Knowledge Base
+          {kbOpen
+            ? <ChevronDown className="ml-auto h-3.5 w-3.5" aria-hidden />
+            : <ChevronRight className="ml-auto h-3.5 w-3.5" aria-hidden />}
+        </button>
+        {kbOpen && (
+          <ul id="kb-areas" className="space-y-0.5 pl-4" aria-label="Áreas de la Knowledge Base">
+            {areas.map((a) => (
+              <li key={a.uid}>
+                <NavLink to={`/kb/${a.uid}`} className={navClass} onClick={onNavigate} title={a.name}>
+                  <span aria-hidden className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: areaColor(a.uid) }} />
+                  <span className="truncate">{a.name}</span>
+                  <span className="ml-auto text-xs text-faint tabular-nums">{a.count}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        )}
       </nav>
 
-      <div className="mt-5 px-3 flex-1 overflow-y-auto pb-4">
-        <p className="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-faint">Áreas</p>
-        <ul className="space-y-0.5">
-          {areas.map((a) => (
-            <li key={a.uid}>
-              <NavLink to={`/kb/${a.uid}`} className={navClass} onClick={onNavigate} title={a.name}>
-                <span aria-hidden className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: areaColor(a.uid) }} />
-                <span className="truncate">{a.name}</span>
-                <span className="ml-auto text-xs text-faint tabular-nums">{a.count}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <div className="flex-1" />
 
       <div className="px-4 py-3 border-t border-line/50 text-[11px] text-faint space-y-1">
         <NavLink to="/privacy" className="hover:text-muted underline-offset-2 hover:underline" onClick={onNavigate}>
@@ -72,20 +100,24 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function MobileTabBar() {
-  const tabs = NAV.filter((n) => ['/', '/graph', '/kb', '/chat'].includes(n.to));
+  // §6.1: en móvil la solapa KB abre /concepts (la pagina /kb ya no existe).
+  const tabs = [
+    { to: '/graph', label: 'Grafo', icon: Network },
+    { to: '/concepts', label: 'KB', icon: BookOpen },
+    { to: '/chat', label: 'Chat', icon: MessageSquare },
+  ];
   return (
     <nav aria-label="Navegación móvil" className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line/60 bg-surface/95 backdrop-blur flex">
-      {tabs.map(({ to, label, icon: Icon, end }) => (
+      {tabs.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
           to={to}
-          end={end}
           className={({ isActive }) =>
             `flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${isActive ? 'text-accent-ink' : 'text-muted'}`
           }
         >
           <Icon className="h-5 w-5" aria-hidden />
-          {label === 'Knowledge Base' ? 'KB' : label}
+          {label}
         </NavLink>
       ))}
     </nav>
@@ -195,6 +227,7 @@ function ShellInner() {
 
       <MobileTabBar />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <Onboarding />
     </div>
   );
 }

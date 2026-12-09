@@ -4,9 +4,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Clock, CornerDownLeft, MessageSquare, Network, Route, Search, Shield } from 'lucide-react';
+import { BookOpen, Clock, CornerDownLeft, MessageSquare, Network, Search, Shield } from 'lucide-react';
 import { useRelease, useClientIndex } from '../../lib/release';
-import { buildSearchIndex, search } from '../../lib/search';
+import { areaIntentUid, getSearchIndex, search } from '../../lib/search';
 import { useExploration } from '../../hooks/useExploration';
 import { areaColor } from '../../lib/format';
 import type { ExplorationEntry } from '../../state/exploration';
@@ -23,7 +23,6 @@ interface Item {
 const ACTIONS: Item[] = [
   { key: 'a-graph', kind: 'action', title: 'Ir al grafo completo', subtitle: '255 conceptos · 472 relaciones', to: '/graph' },
   { key: 'a-kb', kind: 'action', title: 'Explorar Knowledge Base', subtitle: 'Conceptos por área', to: '/kb' },
-  { key: 'a-journey', kind: 'action', title: 'Development Journey', subtitle: 'Cómo se construyó este mapa', to: '/journey' },
   { key: 'a-chat', kind: 'action', title: 'Abrir chat', subtitle: 'Preguntá sobre el mapa', to: '/chat' },
   { key: 'a-privacy', kind: 'action', title: 'Política de privacidad', to: '/privacy' },
 ];
@@ -56,27 +55,50 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   const restoreFocus = useRef<HTMLElement | null>(null);
 
   const { data: clientIndex } = useClientIndex(open);
-  const index = useMemo(() => buildSearchIndex(bootstrap, clientIndex ?? null), [bootstrap, clientIndex]);
+  // Índice construido una vez por release (cache por identidad), no por apertura.
+  const index = useMemo(() => getSearchIndex(bootstrap, clientIndex ?? null), [bootstrap, clientIndex]);
+
+  // Debounce de 80 ms sobre la query (§6.2).
+  const [dq, setDq] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setDq(q), 80);
+    return () => clearTimeout(t);
+  }, [q]);
 
   const items = useMemo<Item[]>(() => {
     const slugOf = (uid: string) => byUid.get(uid)?.slug ?? '';
-    if (!q.trim()) {
+    if (!dq.trim()) {
       const recents = recent.map((e: any) => entryToItem(e, slugOf)).filter((x: any): x is Item => x !== null);
       return [...recents, ...ACTIONS];
     }
-    const lower = q.toLowerCase();
-    const conceptItems: Item[] = search(index, q, { limit: 9 }).map((r) => ({
+    const lower = dq.toLowerCase();
+    const conceptItems: Item[] = search(index, dq, { limit: 9 }).map((r) => ({
       key: r.uid, kind: 'concept', title: r.title,
-      subtitle: r.snippet, areaUid: r.areaUid,
+      subtitle: `${r.section ? `${r.section} · ` : ''}${r.snippet}`, areaUid: r.areaUid,
       to: `/kb/c/${r.uid}/${r.slug}`,
     }));
-    const areaItems: Item[] = areas
+    const allAreaItems: Item[] = areas
       .filter((a) => a.name.toLowerCase().includes(lower) || a.uid.includes(lower))
       .slice(0, 3)
       .map((a) => ({ key: `area-${a.uid}`, kind: 'area', title: a.name, subtitle: `${a.count} conceptos`, areaUid: a.uid, to: `/kb/${a.uid}` }));
+    // Intención de área (D9): el área nombrada va primera (aunque el filtro
+    // textual de arriba no la haya incluido, p. ej. query "ux ui" vs "UX / UI").
+    const intentUid = areaIntentUid(index, dq);
+    let areaItems = allAreaItems;
+    if (intentUid) {
+      const rest = allAreaItems.filter((a) => a.areaUid !== intentUid);
+      const ya = allAreaItems.find((a) => a.areaUid === intentUid);
+      const ia = areas.find((a) => a.uid === intentUid);
+      const intentItem: Item | null = ya ?? (ia
+        ? { key: `area-${ia.uid}`, kind: 'area', title: ia.name, subtitle: `${ia.count} conceptos`, areaUid: ia.uid, to: `/kb/${ia.uid}` }
+        : null);
+      areaItems = intentItem ? [intentItem, ...rest] : allAreaItems;
+    }
     const actionItems = ACTIONS.filter((a) => a.title.toLowerCase().includes(lower));
-    return [...conceptItems, ...areaItems, ...actionItems];
-  }, [q, index, areas, recent, byUid]);
+    return intentUid
+      ? [...areaItems, ...conceptItems, ...actionItems]
+      : [...conceptItems, ...areaItems, ...actionItems];
+  }, [dq, index, areas, recent, byUid]);
 
   useEffect(() => {
     if (open) {
@@ -124,7 +146,6 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     if (item.kind === 'action') {
       if (item.to === '/graph') return <Network className="h-4 w-4 text-muted" aria-hidden />;
       if (item.to === '/chat') return <MessageSquare className="h-4 w-4 text-muted" aria-hidden />;
-      if (item.to === '/journey') return <Route className="h-4 w-4 text-muted" aria-hidden />;
       if (item.to === '/privacy') return <Shield className="h-4 w-4 text-muted" aria-hidden />;
       return <BookOpen className="h-4 w-4 text-muted" aria-hidden />;
     }
@@ -188,7 +209,10 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
                     {item.subtitle && <span className="block text-xs text-muted truncate">{item.subtitle}</span>}
                   </span>
                   {item.areaUid && item.kind === 'concept' && (
-                    <span aria-hidden className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: areaColor(item.areaUid) }} />
+                    <span className="chip bg-raised/70 border border-line/50 !text-[10px] shrink-0 inline-flex items-center gap-1.5">
+                      <span aria-hidden className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: areaColor(item.areaUid) }} />
+                      {areas.find((a) => a.uid === item.areaUid)?.name ?? item.areaUid}
+                    </span>
                   )}
                   {i === active && <CornerDownLeft className="h-3.5 w-3.5 text-faint shrink-0" aria-hidden />}
                 </li>

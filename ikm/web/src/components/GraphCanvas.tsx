@@ -9,12 +9,13 @@
  * - prefers-reduced-motion: layout resuelto sin animación continua.
  * - Colores resueltos desde los tokens CSS (canvas no lee variables).
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react';
 import { forceSimulation, forceLink, forceManyBody, forceCollide, forceX, forceY } from 'd3-force-3d';
 import type { GraphEdge, GraphNode } from '../lib/types';
 import { computeHeads } from '../lib/forceLayout';
 import { nodeKind, ROOT_UID } from '../lib/obsidianGraph';
 import { GraphWorkerSim } from '../lib/graphWorker';
+import type { GraphNavControls } from './GraphNav';
 
 export interface GraphCanvasProps {
   nodes: GraphNode[];
@@ -103,11 +104,11 @@ function areaSeeds(areaUids: string[], radius = 340): Map<string, { x: number; y
   return m;
 }
 
-export default function GraphCanvas({
+const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function GraphCanvas({
   nodes, edges, selectedUid = null, highlightUids = null, highlightEdgeUids = null,
   highlightAreas = null, focusUid = null, areaFilter = null, fitSignal = 0, onSelect, onEdgeSelect, onHover, className = '',
   obsidian = false, monoColor = '#94a3b8', areaColors = {}, rootColor, bossColor,
-}: GraphCanvasProps) {
+}, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const cam = useRef<Camera>({ tx: 0, ty: 0, k: 1 });
@@ -814,6 +815,33 @@ export default function GraphCanvas({
     return () => canvas.removeEventListener('wheel', prevent);
   }, []);
 
+  // Controles para GraphNav (§5.2): zoom centrado, paneo directo (sin tween,
+  // por eso respeta prefers-reduced-motion) y encuadre con la via existente.
+  useImperativeHandle(ref, () => {
+    const zoomBy = (factor: number) => {
+      const { w, h } = size.current;
+      const c = cam.current;
+      const k = Math.max(MIN_K, Math.min(MAX_K, c.k * factor));
+      const cx = w / 2;
+      const cy = h / 2;
+      const wx = (cx - c.tx) / c.k;
+      const wy = (cy - c.ty) / c.k;
+      camAnim.current = null;
+      cam.current = { k, tx: cx - wx * k, ty: cy - wy * k };
+      dirty.current = true;
+    };
+    return {
+      zoomIn: () => zoomBy(1.25),
+      zoomOut: () => zoomBy(1 / 1.25),
+      pan: (dx, dy) => {
+        camAnim.current = null;
+        cam.current = { ...cam.current, tx: cam.current.tx + dx, ty: cam.current.ty + dy };
+        dirty.current = true;
+      },
+      fit: () => fitView(true),
+    };
+  });
+
   return (
     <div ref={wrapRef} className={`relative overflow-hidden ${className}`}>
       <canvas
@@ -831,4 +859,6 @@ export default function GraphCanvas({
       />
     </div>
   );
-}
+});
+
+export default GraphCanvas;

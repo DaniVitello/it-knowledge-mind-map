@@ -35,10 +35,17 @@ const PROBE_TIMEOUT_MS = 2500;
 async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Promise<Response> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
+  // Cancelación externa (§6.3): si el caller pasa signal, abortar tambien cancela.
+  const onExternalAbort = () => ctrl.abort();
+  if (init?.signal) {
+    if (init.signal.aborted) ctrl.abort();
+    else init.signal.addEventListener('abort', onExternalAbort, { once: true });
+  }
   try {
     return await fetch(url, { ...init, signal: ctrl.signal });
   } finally {
     clearTimeout(timer);
+    init?.signal?.removeEventListener('abort', onExternalAbort);
   }
 }
 
@@ -80,11 +87,13 @@ function basisToKind(basis: string): ProvenanceKind {
   return 'general';
 }
 
-/** Envía un mensaje al orquestador. Respuesta sin procedencia => general + aviso. */
-export async function sendChat(message: string, history: ChatTurn[]): Promise<ChatReply> {
+/** Envía un mensaje al orquestador. Respuesta sin procedencia => general + aviso.
+ * `signal` permite cancelar el envío desde la UI (§6.3). */
+export async function sendChat(message: string, history: ChatTurn[], signal?: AbortSignal): Promise<ChatReply> {
   const res = await fetchWithTimeout(`${API_BASE}/chat`, 60000, {
     method: 'POST',
     credentials: 'include',
+    signal,
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
       message,

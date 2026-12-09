@@ -55,6 +55,16 @@ export default function RelationCard({ relation, perspectiveUid, compact = false
             cross-área
           </span>
         )}
+        {explanation?.status === 'derived' && (
+          <span className="chip bg-amber-400/15 text-amber-600 dark:text-amber-400 border border-amber-400/30 !text-[10px]">
+            Borrador IA
+          </span>
+        )}
+        {explanation?.status === 'stale' && (
+          <span className="chip bg-raised/80 text-muted border border-line/50 !text-[10px]">
+            Desactualizado
+          </span>
+        )}
       </div>
       {text && (
         <p className="mt-1.5 text-xs text-muted leading-relaxed">{text}</p>

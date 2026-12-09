@@ -5,8 +5,8 @@
  * traza el camino; un concepto abre su vecindad. La intención se resuelve en el
  * cliente contra datos documentados (funciona aunque el backend sea stub).
  */
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, MessageSquare, Network, Send, WifiOff, X } from 'lucide-react';
 import {
@@ -18,8 +18,25 @@ import { useRecordView } from '../hooks/useExploration';
 import { useRelease } from '../lib/release';
 import { buildAdjacency, edgesAlongPath, neighborsOf, shortestPath } from '../lib/graph';
 import { linkEntities, deriveAction, actionToUrl, actionVerb, type GraphAction } from '../services/chatBridge';
+import GraphCanvas from '../components/GraphCanvas';
+import { buildObsidianGraph } from '../lib/obsidianGraph';
 
-const Graph3D = lazy(() => import('../components/features/Graph3D'));
+const CHAT_TURNS_KEY = 'ikm-chat-turns';
+
+function loadPersistedTurns(): ChatTurn[] {
+  try {
+    const raw = sessionStorage.getItem(CHAT_TURNS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (t): t is ChatTurn =>
+        !!t && ((t as ChatTurn).role === 'user' || (t as ChatTurn).role === 'assistant') && typeof (t as ChatTurn).text === 'string',
+    );
+  } catch {
+    return [];
+  }
+}
 
 const SUGGESTIONS = [
   '¿Cómo se relacionan Frontend y Backend?',
@@ -37,7 +54,7 @@ function AvailabilityChip({ state, onRetry }: { state: ChatAvailability; onRetry
   if (state === 'degradado') {
     return (
       <span className="chip bg-amber-400/15 text-amber-600 dark:text-amber-300 border border-amber-400/30">
-        <AlertTriangle className="h-3 w-3" aria-hidden /> Chat degradado (backend en desarrollo)
+        <AlertTriangle className="h-3 w-3" aria-hidden /> Chat degradado: responde sin verificar en las notas
       </span>
     );
   }
@@ -52,7 +69,7 @@ export default function Chat() {
   const { graph, bootstrap, areas } = useRelease();
   const navigate = useNavigate();
   const [availability, setAvailability] = useState<ChatAvailability>('comprobando');
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
+  const [turns, setTurns] = useState<ChatTurn[]>(loadPersistedTurns);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,10 +77,21 @@ export default function Chat() {
   const [showGraph, setShowGraph] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // Persistir la conversacion en la sesion (§6.3): un reload la conserva.
+  useEffect(() => {
+    try {
+      if (turns.length > 0) sessionStorage.setItem(CHAT_TURNS_KEY, JSON.stringify(turns));
+      else sessionStorage.removeItem(CHAT_TURNS_KEY);
+    } catch { /* sin storage: conversacion solo en memoria */ }
+  }, [turns]);
 
   useRecordView(null, '');
 
   const adj = useMemo(() => buildAdjacency(graph), [graph]);
+  // §5.3: el panel del chat usa el grafo 2D Obsidian, sensible al contexto.
+  const obsidianGraph = useMemo(() => buildObsidianGraph(graph, areas), [graph, areas]);
 
   // Acción de grafo derivada de la última consulta (entidades documentadas).
   const graphView = useMemo(() => {
@@ -72,7 +100,7 @@ export default function Chat() {
       case 'path': {
         const path = shortestPath(adj, action.from, action.to);
         if (!path) return { highlightUids: new Set([action.from, action.to]), highlightEdgeUids: null, highlightAreas: null, focusUid: action.from };
-        return { highlightUids: new Set(path), highlightEdgeUids: new Set(edgesAlongPath(graph, path).map((e) => e.uid)), highlightAreas: null, focusUid: null };
+        return { highlightUids: new Set(path), highlightEdgeUids: new Set(edgesAlongPath(graph, path).map((e) => e.uid)), highlightAreas: null, focusUid: path[0] ?? action.from };
       }
       case 'areas':
         return { highlightUids: null, highlightEdgeUids: null, highlightAreas: new Set(action.areas), focusUid: null };
@@ -117,17 +145,28 @@ export default function Chat() {
     const nextTurns: ChatTurn[] = [...turns, { role: 'user', text: message }];
     setTurns(nextTurns);
     setSending(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      const reply = await sendChat(message, turns);
+      const reply = await sendChat(message, turns, controller.signal);
       setTurns([...nextTurns, {
         role: 'assistant', text: reply.text || '(respuesta vacía)',
         provenance: reply.provenance, degraded: reply.degraded, note: reply.note,
       }]);
     } catch (e) {
-      const msg = e instanceof ChatApiError ? (e as ChatApiError).message : 'No se pudo contactar al backend de chat.';
-      setError(msg);
-      if (e instanceof ChatApiError && (e as ChatApiError).code === 'red') { setAvailability('no-disponible'); }
+      if (controller.signal.aborted) {
+        setError('Envío cancelado.');
+      } else {
+        const base = e instanceof ChatApiError ? (e as ChatApiError).message : 'No se pudo contactar al backend de chat.';
+        // requiere-login: mensaje claro, sin callejón sin salida (§6.3).
+        const msg = e instanceof ChatApiError && (e as ChatApiError).code === 'requiere-login'
+          ? `${base} Mientras tanto podés seguir explorando el mapa y el grafo.`
+          : base;
+        setError(msg);
+        if (e instanceof ChatApiError && (e as ChatApiError).code === 'red') { setAvailability('no-disponible'); }
+      }
     } finally {
+      abortRef.current = null;
       setSending(false);
       inputRef.current?.focus();
     }
@@ -147,6 +186,14 @@ export default function Chat() {
           <MessageSquare className="h-5 w-5 text-accent-ink" aria-hidden /> Chat
         </h1>
         <AvailabilityChip state={availability} onRetry={probe} />
+        {turns.length > 0 && (
+          <button
+            className="btn-ghost !py-1.5 !text-xs"
+            onClick={() => { setTurns([]); setAction(null); setError(null); }}
+          >
+            Limpiar
+          </button>
+        )}
         <button
           className={`btn-ghost !py-1.5 !text-xs ml-auto hidden lg:inline-flex ${showGraph ? '!border-accent/50 !text-accent-ink' : ''}`}
           onClick={() => setShowGraph((s) => !s)}
@@ -258,6 +305,16 @@ export default function Chat() {
                 aria-label="Mensaje para el chat"
                 disabled={sending}
               />
+              {sending && (
+                <button
+                  type="button"
+                  className="btn-ghost !p-2.5 shrink-0"
+                  onClick={() => abortRef.current?.abort()}
+                  aria-label="Cancelar envío"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </button>
+              )}
               <button
                 type="submit"
                 className="btn-primary !p-2.5 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
@@ -273,27 +330,29 @@ export default function Chat() {
         {/* Panel de grafo en vivo (desktop) */}
         {showGraph && (
           <div className="hidden lg:flex flex-1 min-w-0 relative flex-col">
-            <Suspense fallback={
-              <div className="flex-1 bg-canvas flex items-center justify-center text-sm text-muted">
-                <span className="inline-block h-5 w-5 rounded-full border-2 border-line border-t-accent animate-spin mr-2.5" />
-                Cargando grafo 3D…
-              </div>
-            }>
-              <Graph3D
-                className="flex-1 bg-canvas"
-                nodes={graph.nodes}
-                edges={graph.edges}
-                highlightUids={graphView!.highlightUids}
-                highlightEdgeUids={graphView!.highlightEdgeUids}
-                highlightAreas={graphView!.highlightAreas}
-                focusUid={graphView!.focusUid}
-                onSelect={(uid: string | null) => uid && navigate(`/graph/view/${uid}`)}
-              />
-            </Suspense>
-            <div className="absolute left-3 top-3 panel px-3 py-1.5 text-[11px] text-muted max-w-[70%]">
-              {action
-                ? <span><span className="text-accent-ink font-medium">{action.label}</span> · click en un nodo para abrir su vecindad</span>
-                : <span>Nombrá conceptos o áreas en el chat para activar sus conexiones</span>}
+            <GraphCanvas
+              className="flex-1 bg-canvas"
+              nodes={obsidianGraph.nodes}
+              edges={obsidianGraph.edges}
+              obsidian
+              highlightUids={graphView!.highlightUids}
+              highlightEdgeUids={graphView!.highlightEdgeUids}
+              highlightAreas={graphView!.highlightAreas}
+              focusUid={graphView!.focusUid}
+              onSelect={(uid: string | null) => uid && navigate(`/graph/view/${uid}`)}
+            />
+            <div className="absolute left-3 top-3 panel px-3 py-1.5 text-[11px] text-muted max-w-[70%] flex items-center gap-2">
+              <span>
+                {action
+                  ? <><span className="text-accent-ink font-medium">{action.label}</span> · click en un nodo para abrir su vecindad</>
+                  : <>Nombrá conceptos o áreas en el chat para activar sus conexiones</>}
+              </span>
+              <Link
+                to={action ? actionToUrl(action) : '/graph'}
+                className="btn-ghost !py-1 !px-2 !text-[11px] shrink-0"
+              >
+                Ver en el grafo
+              </Link>
             </div>
           </div>
         )}

@@ -118,6 +118,9 @@ export default function Concept() {
               <Link to={`/graph/view/${ficha.uid}`} className="btn-ghost !py-1.5 text-xs">
                 <Network className="h-3.5 w-3.5" aria-hidden /> Ver en el grafo
               </Link>
+              <Link to={`/graph?from=${ficha.uid}&path=1`} className="btn-ghost !py-1.5 text-xs">
+                ¿Cómo se conecta con…?
+              </Link>
             </div>
           </motion.header>
 

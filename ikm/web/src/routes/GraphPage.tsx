@@ -3,19 +3,22 @@
  * lista de conceptos para navegación por teclado (§15.5).
  * Vistas simples codificadas en la URL: ?focus= &area= &from= &to= (§15.2).
  */
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Box, GitBranch, Maximize, Network, Palette, Square, Waypoints, X } from 'lucide-react';
 import { useRelease, useRelations } from '../lib/release';
 import { buildAdjacency, edgesAlongPath, neighborsOf, shortestPath, subgraphAround } from '../lib/graph';
 import GraphCanvas from '../components/GraphCanvas';
+import GraphNav, { type GraphNavControls } from '../components/GraphNav';
 const Graph3D = lazy(() => import('../components/features/Graph3D'));
 import RelationCard from '../components/features/RelationCard';
 import { AreaBadge } from '../components/ui';
-import { areaColor } from '../lib/format';
+import { areaColor, relationTypeLabel } from '../lib/format';
+import { cleanExplanationText } from '../lib/wikilinks';
 import { normalizeText } from '../lib/search';
 import { useRecordView } from '../hooks/useExploration';
 import type { ConceptIndexEntry } from '../lib/types';
+import type { RelationType } from '@contracts/index';
 import { buildObsidianGraph } from '../lib/obsidianGraph';
 import { useObsidianColors } from '../lib/obsidianColors';
 import ObsidianColorPanel from '../components/features/ObsidianColors';
@@ -65,20 +68,31 @@ export default function GraphPage() {
 
   const [selected, setSelected] = useState<string | null>(contextUid ?? focusParam);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
-  const [pathMode, setPathMode] = useState(Boolean(from && to));
+  const [pathMode, setPathMode] = useState(() => params.get('path') === '1' || Boolean(from && to));
   const [centerRequest, setCenterRequest] = useState<string | null>(null);
   const [fitSignal, setFitSignal] = useState(0);
   const [listFilter, setListFilter] = useState('');
   const [hintOpen, setHintOpen] = useState(true);
-  const obsidianMode = params.get('mode') === 'obsidian';
   const { colors: obsColors, setMono, setRoot, setBoss, setArea, reset: resetColors } = useObsidianColors();
   const [colorEditorOpen, setColorEditorOpen] = useState(false);
   const obsidianGraph = useMemo(() => buildObsidianGraph(graph, areas), [graph, areas]);
 
+  // §5.1: sin modo mapa. Overview = grafo Obsidian; contextual = vecindad force.
   const view = useMemo(
-    () => (obsidianMode ? obsidianGraph : contextual ? subgraphAround(graph, adj, contextUid!, 1) : graph),
-    [obsidianMode, obsidianGraph, contextual, contextUid, graph, adj],
+    () => (contextual ? subgraphAround(graph, adj, contextUid!, 1) : obsidianGraph),
+    [obsidianGraph, contextual, contextUid, graph, adj],
   );
+
+  // §5.2: controles de navegacion del renderer activo (2D o 3D) via refs.
+  const canvasNavRef = useRef<GraphNavControls | null>(null);
+  const graph3DNavRef = useRef<GraphNavControls | null>(null);
+  const activeNav = () => (viewMode === '3d' ? graph3DNavRef.current : canvasNavRef.current);
+  const navControls: GraphNavControls = {
+    zoomIn: () => activeNav()?.zoomIn(),
+    zoomOut: () => activeNav()?.zoomOut(),
+    pan: (dx, dy) => activeNav()?.pan(dx, dy),
+    fit: () => activeNav()?.fit(),
+  };
   // Adyacencia del grafo visible: en modo Obsidian incluye la jerarquía (raíz/áreas).
   const viewAdj = useMemo(() => buildAdjacency(view), [view]);
 
@@ -179,7 +193,7 @@ export default function GraphPage() {
         ) : (
           <h1 className="text-sm font-semibold inline-flex items-center gap-1.5">
             <Network className="h-4 w-4 text-accent-ink" aria-hidden />
-            {path ? 'Camino entre conceptos' : 'Grafo completo'}
+            {path ? 'Camino más corto' : 'Grafo completo'}
             <span className="text-faint font-normal hidden sm:inline">· {view.nodes.length} nodos · {view.edges.length} relaciones</span>
           </h1>
         )}
@@ -204,7 +218,7 @@ export default function GraphPage() {
             }}
             aria-pressed={pathMode}
           >
-            <GitBranch className="h-3.5 w-3.5" aria-hidden /> Camino
+            <GitBranch className="h-3.5 w-3.5" aria-hidden /> Camino más corto
           </button>
           <button
             className="btn-ghost !py-1.5 !text-xs"
@@ -216,15 +230,7 @@ export default function GraphPage() {
             {viewMode === '3d' ? <Square className="h-3.5 w-3.5" aria-hidden /> : <Box className="h-3.5 w-3.5" aria-hidden />}
             {viewMode === '3d' ? '2D' : '3D'}
           </button>
-          <button
-            className={`btn-ghost !py-1.5 !text-xs ${obsidianMode ? '!border-accent/50 !text-accent-ink' : ''}`}
-            onClick={() => setParam('mode', obsidianMode ? null : 'obsidian')}
-            aria-pressed={obsidianMode}
-            title={obsidianMode ? 'Volver al mapa por áreas' : 'Vista Obsidian (mind-map jerárquico)'}
-          >
-            <Waypoints className="h-3.5 w-3.5" aria-hidden /> {obsidianMode ? 'Mapa' : 'Obsidian'}
-          </button>
-          {obsidianMode && (
+          {!contextual && (
             <button
               className={`btn-ghost !py-1.5 !text-xs ${colorEditorOpen ? '!border-accent/50 !text-accent-ink' : ''}`}
               onClick={() => setColorEditorOpen((o) => !o)}
@@ -248,7 +254,8 @@ export default function GraphPage() {
           <ConceptSelect value={to} onChange={(v) => setParam('to', v || null)} concepts={bootstrap.concepts} areas={areas} label="Concepto destino" />
           {from && to && (
             <span className="text-xs text-muted" role="status">
-              {path ? `${path.length - 1} saltos` : 'No hay camino entre estos conceptos'}
+              {byUid.get(from)?.title ?? from} → {byUid.get(to)?.title ?? to} ·{' '}
+              {path ? `${path.length - 1} saltos` : 'Sin camino'}
             </span>
           )}
         </div>
@@ -264,6 +271,7 @@ export default function GraphPage() {
             </div>
           }>
             <Graph3D
+              ref={graph3DNavRef}
               className="flex-1 bg-canvas"
               nodes={view.nodes}
               edges={view.edges}
@@ -274,7 +282,7 @@ export default function GraphPage() {
               focusUid={contextual ? null : centerRequest}
               areaFilter={contextual ? null : areaFilter}
               fitSignal={fitSignal}
-              obsidian={obsidianMode}
+              obsidian={!contextual}
               monoColor={obsColors.mono}
               areaColors={obsColors.areas}
               onSelect={onNodeSelect}
@@ -283,6 +291,7 @@ export default function GraphPage() {
           </Suspense>
         ) : (
           <GraphCanvas
+            ref={canvasNavRef}
             className="flex-1 bg-canvas"
             nodes={view.nodes}
             edges={view.edges}
@@ -293,7 +302,7 @@ export default function GraphPage() {
             focusUid={contextual ? null : centerRequest}
             areaFilter={contextual ? null : areaFilter}
             fitSignal={fitSignal}
-            obsidian={obsidianMode}
+            obsidian={!contextual}
             monoColor={obsColors.mono}
             areaColors={obsColors.areas}
             rootColor={obsColors.root}
@@ -303,9 +312,11 @@ export default function GraphPage() {
           />
         )}
 
-        {obsidianMode && colorEditorOpen && (
+        {!contextual && colorEditorOpen && (
           <ObsidianColorPanel colors={obsColors} setMono={setMono} setRoot={setRoot} setBoss={setBoss} setArea={setArea} reset={resetColors} areas={areas} />
         )}
+
+        <GraphNav controls={navControls} className={panelOpen ? 'lg:right-[21rem]' : ''} />
 
         {hintOpen && (contextual ? (
           <div className="graph-hint" role="status">
@@ -333,7 +344,7 @@ export default function GraphPage() {
         ) : null)}
 
         {/* Leyenda de áreas */}
-        {!contextual && !obsidianMode && (
+        {contextual && (
           <div className="absolute left-2 bottom-16 lg:bottom-3 lg:left-3 panel px-2.5 py-1.5 flex flex-wrap gap-x-2.5 gap-y-1 max-w-[calc(100%-1rem)] lg:max-w-[70%] text-[10px] lg:text-[11px]">
             {areas.map((a) => (
               <button
@@ -457,23 +468,46 @@ export default function GraphPage() {
               )}
 
               {path && !selectedEntry && !selectedEdgeRecord && (
-                <ol className="space-y-1.5" aria-label="Pasos del camino">
-                  {path.map((uid, i) => {
-                    const e = byUid.get(uid);
-                    return (
-                      <li key={uid} className="flex items-center gap-2">
-                        <span className="text-[10px] text-faint tabular-nums w-4">{i + 1}</span>
-                        <button
-                          className="text-sm text-left hover:text-accent-ink flex-1 truncate"
-                          onClick={() => selectNode(uid, true)}
-                        >
-                          {e?.title ?? uid}
-                        </button>
-                        {e && <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: areaColor(e.area_uid) }} />}
-                      </li>
-                    );
-                  })}
-                </ol>
+                <div>
+                  <h3 className="text-xs font-semibold text-faint uppercase tracking-wide mb-1">
+                    {byUid.get(path[0])?.title ?? path[0]} → {byUid.get(path[path.length - 1])?.title ?? path[path.length - 1]}
+                    {' '}· {path.length - 1} saltos
+                  </h3>
+                  <p className="text-[11px] text-faint mb-2">Tocá un paso para ver y enfocar su relación.</p>
+                  <ol className="space-y-1.5" aria-label="Pasos del camino">
+                    {path.slice(0, -1).map((uid, i) => {
+                      const next = path[i + 1];
+                      const a = byUid.get(uid);
+                      const b = byUid.get(next);
+                      const edge = graph.edges.find(
+                        (e) => (e.source === uid && e.target === next) || (e.source === next && e.target === uid),
+                      );
+                      const rel = edge && relations ? relations.find((r) => r.uid === edge.uid) : undefined;
+                      const explText = rel?.explanation ? cleanExplanationText(rel.explanation.text) : '';
+                      return (
+                        <li key={`${uid}-${next}`}>
+                          <button
+                            className="w-full text-left panel px-3 py-2 hover:border-accent/40"
+                            onClick={() => { if (edge) { setSelected(null); setSelectedEdge(edge.uid); } }}
+                          >
+                            <span className="flex items-center gap-2">
+                              <span className="text-[10px] text-faint tabular-nums">{i + 1}.</span>
+                              <span className="text-sm flex-1 truncate">
+                                {a?.title ?? uid} → {b?.title ?? next}
+                              </span>
+                              <span className="chip bg-raised/80 text-muted border border-line/50 !text-[10px]">
+                                {relationTypeLabel(rel?.type ?? ((edge?.type ?? 'untyped') as RelationType))}
+                              </span>
+                            </span>
+                            {explText && (
+                              <span className="block text-[11px] text-muted leading-relaxed mt-1 line-clamp-2">{explText}</span>
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
               )}
             </div>
           </aside>

@@ -58,8 +58,8 @@ export default function Concepts() {
           </h1>
           <p className="text-muted max-w-2xl mx-auto leading-relaxed">
             {formatCount(counts.concepts)} conceptos de una carrera IT, conectados por{' '}
-            {formatCount(counts.relations)} relaciones con su explicación. Explorá el grafo,
-            leé los conceptos y recorré el journey de cómo se construyó este mapa.
+            {formatCount(counts.relations)} relaciones con su explicación. Explorá el grafo
+            y leé los conceptos.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 mt-7">
             <Link to="/graph" className="btn-primary !px-5 !py-2.5">
@@ -67,9 +67,6 @@ export default function Concepts() {
             </Link>
             <Link to="/kb" className="btn-ghost !px-5 !py-2.5">
               <BookOpen className="h-4 w-4" aria-hidden /> Knowledge Base
-            </Link>
-            <Link to="/journey" className="btn-ghost !px-5 !py-2.5">
-              <Sparkles className="h-4 w-4" aria-hidden /> Cómo se hizo
             </Link>
           </div>
         </motion.div>

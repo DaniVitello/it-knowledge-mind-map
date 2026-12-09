@@ -19,6 +19,8 @@ export interface SearchDoc {
 export interface SearchIndex {
   docs: SearchDoc[];
   byUid: Map<string, SearchDoc>;
+  /** Areas del bootstrap con nombre normalizado (para intención de área, D9). */
+  areas: { uid: string; nameNorm: string }[];
 }
 
 export interface SearchResult {
@@ -75,7 +77,46 @@ export function buildSearchIndex(bootstrap: ReleaseBootstrap, clientIndex: Clien
       sections,
     };
   });
-  return { docs, byUid: new Map(docs.map((d) => [d.uid, d])) };
+  const areas = (bootstrap.areas ?? []).map((a) => ({ uid: a.uid, nameNorm: normalizeText(a.name) }));
+  return { docs, byUid: new Map(docs.map((d) => [d.uid, d])), areas };
+}
+
+/** ¿El término aparece como palabra completa (no dentro de una palabra más larga)? */
+export function containsWord(textNorm: string, term: string): boolean {
+  if (!term) return false;
+  return new RegExp(`(^|[^a-z0-9])${term}([^a-z0-9]|$)`).test(textNorm);
+}
+
+function areaTokens(uid: string, nameNorm: string): string[] {
+  return [...tokenize(nameNorm), ...tokenize(uid.replace(/-/g, ' '))];
+}
+
+/** Intención de área (D9): todas las palabras de la query nombran al área
+ * (por nombre o por uid). Devuelve el uid del área o null. */
+export function areaIntentUid(index: SearchIndex, query: string): string | null {
+  const terms = tokenize(query);
+  if (terms.length === 0) return null;
+  for (const area of index.areas) {
+    const tokens = new Set(areaTokens(area.uid, area.nameNorm));
+    if (terms.every((t) => tokens.has(t))) return area.uid;
+  }
+  return null;
+}
+
+/** Índice cacheado por identidad de bootstrap+clientIndex (una sola
+ * construcción por release, no en cada apertura de la paleta, §6.2). */
+let cacheBootstrap: ReleaseBootstrap | null = null;
+let cacheClientIndex: ClientIndex | null = null;
+let cacheIndex: SearchIndex | null = null;
+
+export function getSearchIndex(bootstrap: ReleaseBootstrap, clientIndex: ClientIndex | null): SearchIndex {
+  if (cacheIndex && cacheBootstrap === bootstrap && cacheClientIndex === clientIndex) {
+    return cacheIndex;
+  }
+  cacheIndex = buildSearchIndex(bootstrap, clientIndex);
+  cacheBootstrap = bootstrap;
+  cacheClientIndex = clientIndex;
+  return cacheIndex;
 }
 
 function snippetAround(text: string, term: string, radius = 70): string {
@@ -95,6 +136,7 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
   const terms = tokenize(query);
   if (terms.length === 0) return [];
   const limit = opts.limit ?? 20;
+  const intentArea = areaIntentUid(index, query);
   const results: SearchResult[] = [];
 
   for (const doc of index.docs) {
@@ -106,14 +148,18 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
 
     for (const term of terms) {
       let termScore = 0;
+      // Word-boundary (D9): el término debe ser palabra completa, nunca un
+      // fragmento dentro de una palabra más larga ("go" ≠ "gano"/"golang").
       if (doc.titleNorm === term) termScore += 40;
-      else if (doc.titleNorm.startsWith(term)) termScore += 22;
-      else if (doc.titleNorm.includes(term)) termScore += 14;
+      else if (containsWord(doc.titleNorm, term)) {
+        const firstWord = doc.titleNorm.split(/[^a-z0-9]+/).filter(Boolean)[0];
+        termScore += firstWord === term ? 22 : 14;
+      }
 
-      if (doc.bodyNorm.includes(term)) {
+      if (containsWord(doc.bodyNorm, term)) {
         termScore += 4;
         for (const [section, text] of doc.sections) {
-          if (text.includes(term)) {
+          if (containsWord(text, term)) {
             termScore += 1;
             if (!bestSection) {
               bestSection = section;
@@ -128,7 +174,9 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
 
     // Todas las palabras deben aparecer en algún lado (AND suave).
     if (!matchedAll || score === 0) continue;
-    if (terms.length > 1 && doc.titleNorm.includes(normalizeText(query))) score += 12;
+    if (terms.length > 1 && containsWord(doc.titleNorm, normalizeText(query))) score += 12;
+    // Intención de área: los conceptos de esa área suben primero (D9).
+    if (intentArea && doc.areaUid === intentArea) score += 30;
 
     const snippet = bestSection
       ? snippetAround(doc.sections.get(bestSection) ?? '', bestTerm)

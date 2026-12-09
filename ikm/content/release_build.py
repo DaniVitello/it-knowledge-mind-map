@@ -21,7 +21,7 @@ from ikm.content.inventory import C0_inventario, _iter_archivos
 from ikm.content.parse import C1_parseo
 from ikm.content.identity import asignar_uids
 from ikm.content.graph import resolver_links
-from ikm.content.relations import enriquecer_relaciones, colapsar_reciprocas
+from ikm.content.relations import enriquecer_relaciones, colapsar_reciprocas, aplicar_explicaciones_curadas
 from ikm.content.derivados import (
     generar_chunks, generar_indice_bm25, generar_indice_cliente, calcular_posiciones_grafo,
 )
@@ -39,6 +39,10 @@ from ikm.content.publish_config import PublishConfig
 from ikm.content.schemas import IdentifiedConcept, Inventory, ParsedConcept
 
 WORKDIR = Path(__file__).resolve().parent.parent / "workdir"
+
+# Explicaciones de relaciones revisadas por un humano (Batch 2, §4.3-4.4):
+# el build determinista nunca llama al modelo; solo lee este archivo curado.
+CURATED_RELATIONS_PATH = Path(__file__).resolve().parent / "curated" / "relation-explanations.yml"
 
 
 def release_build() -> Dict[str, Any]:
@@ -154,7 +158,11 @@ def release_build() -> Dict[str, Any]:
                 })
 
     def ejecutar_c4():
-        return colapsar_reciprocas(enriquecer_relaciones(list(rels), wikilinks_info))
+        # Curado DESPUES del colapso: los uid canonicos recien ahi existen.
+        return aplicar_explicaciones_curadas(
+            colapsar_reciprocas(enriquecer_relaciones(list(rels), wikilinks_info)),
+            CURATED_RELATIONS_PATH,
+        )
     def validar_c4(x):
         return x
     etapa_c4 = ejecutar_etapa("C4", {"notas": len(parsed)}, cfg, WORKDIR, ejecutar_c4, validar_c4, None)

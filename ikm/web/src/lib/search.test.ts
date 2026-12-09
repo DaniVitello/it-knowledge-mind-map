@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchIndex, normalizeText, search, tokenize } from './search';
+import { areaIntentUid, buildSearchIndex, getSearchIndex, normalizeText, search, tokenize } from './search';
 import type { ClientIndex, ReleaseBootstrap } from './types';
 
 const bootstrap: ReleaseBootstrap = {
@@ -76,5 +76,50 @@ describe('buildSearchIndex + search', () => {
   it('respeta el límite y ordena por score', () => {
     const r = search(index, 'e', { limit: 2 });
     expect(r.length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('word-boundary + intención de área (§6.2, D9)', () => {
+  const bootstrap2: ReleaseBootstrap = {
+    schema_version: 1,
+    counts: { concepts: 4 },
+    areas: [
+      { uid: 'ux-ui', name: 'UX / UI', order: 8, count: 2 },
+      { uid: 'backend', name: 'Backend', order: 3, count: 2 },
+    ],
+    concepts: [
+      { uid: 'c_UXAAAAAAAA', title: 'Research UX', slug: 'research-ux', area_uid: 'ux-ui', numero: 1, marks_count: 0, sections_missing: [] },
+      { uid: 'c_OTAAAAAAAA', title: 'Patrones varios', slug: 'patrones', area_uid: 'backend', numero: 2, marks_count: 0, sections_missing: [] },
+      { uid: 'c_GOAAAAAAAA', title: 'Ganó con Golang', slug: 'gano-golang', area_uid: 'backend', numero: 3, marks_count: 0, sections_missing: [] },
+    ],
+  };
+  const clientIndex2: ClientIndex = {
+    total: 3,
+    chunks: [
+      { chunk_id: 'c_UX#o#0', entity_uid: 'c_UXAAAAAAAA', area_uid: 'ux-ui', section: 'objetivo', text: 'Concepto: Research UX | Area: ux-ui | Seccion: objetivo\nprincipios de ui y research centrado en usuarios' },
+      { chunk_id: 'c_OT#o#0', entity_uid: 'c_OTAAAAAAAA', area_uid: 'backend', section: 'objetivo', text: 'Concepto: Patrones | Area: backend | Seccion: objetivo\nmenciono ux y ui de pasada en una lista larga' },
+      { chunk_id: 'c_GO#o#0', entity_uid: 'c_GOAAAAAAAA', area_uid: 'backend', section: 'objetivo', text: 'Concepto: Ganó | Area: backend | Seccion: objetivo\nel lenguaje golang compila binarios rapido, gano el benchmark' },
+    ],
+  };
+  const index2 = buildSearchIndex(bootstrap2, clientIndex2);
+
+  it('"go" no matchea dentro de "gano" ni de "golang" (word-boundary)', () => {
+    expect(search(index2, 'go')).toEqual([]);
+  });
+
+  it('"ux ui" pone primero el concepto del área UX y detecta la intención', () => {
+    expect(areaIntentUid(index2, 'ux ui')).toBe('ux-ui');
+    const r = search(index2, 'ux ui');
+    expect(r.length).toBeGreaterThan(0);
+    expect(r[0].uid).toBe('c_UXAAAAAAAA');
+    expect(r[0].areaUid).toBe('ux-ui');
+    const otroIdx = r.findIndex((x) => x.uid === 'c_OTAAAAAAAA');
+    expect(otroIdx).toBeGreaterThan(0);
+  });
+
+  it('getSearchIndex cachea por identidad de bootstrap (no reconstruye)', () => {
+    const a = getSearchIndex(bootstrap2, clientIndex2);
+    const b = getSearchIndex(bootstrap2, clientIndex2);
+    expect(a).toBe(b);
   });
 });

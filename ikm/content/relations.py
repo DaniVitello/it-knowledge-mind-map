@@ -10,6 +10,8 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import yaml
+
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.release import Explanation, ExplanationStatus, Relation, RelationType, TypeBasis
 from ikm.contracts.ids import uid_relacion
@@ -152,6 +154,58 @@ def colapsar_reciprocas(relaciones: List[Relation]) -> List[Relation]:
             cross_area=base.cross_area,
         ))
     return out
+
+
+def aplicar_explicaciones_curadas(relaciones: List[Relation],
+                                  curated_path) -> List[Relation]:
+    """Aplica el archivo curado de explicaciones revisadas por humanos.
+
+    Se llama DESPUES de `colapsar_reciprocas`: solo entonces los uid son
+    canonicos. Si el archivo no existe, no-op (el build sigue determinista).
+    Un uid curado que ya no existe es un bug de curaduria: aborta la etapa,
+    no se ignora en silencio.
+    """
+    path = Path(curated_path)
+    if not path.exists():
+        return relaciones
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    curadas = data.get("explanations") or {}
+    if not isinstance(curadas, dict):
+        raise AbortStage("curated_explanations_invalid", etapa="C4",
+                         detalle={"motivo": "`explanations` debe ser un mapa uid -> entrada"})
+
+    por_uid = {r.uid: r for r in relaciones}
+    for uid in sorted(curadas):
+        entrada = curadas[uid] or {}
+        rel = por_uid.get(uid)
+        if rel is None:
+            raise AbortStage("curated_relation_missing", etapa="C4",
+                             detalle={"uid": uid,
+                                      "motivo": "explicacion curada para una relacion inexistente"})
+        texto = (entrada.get("text") or "").strip()
+        if not texto:
+            raise AbortStage("curated_explanation_invalid", etapa="C4",
+                             detalle={"uid": uid, "motivo": "falta `text`"})
+        estado_raw = str(entrada.get("status") or "reviewed")
+        try:
+            estado = ExplanationStatus(estado_raw)
+        except ValueError:
+            raise AbortStage("curated_explanation_invalid", etapa="C4",
+                             detalle={"uid": uid, "motivo": f"status invalido: {estado_raw}"}) from None
+        evidencia_previa = list(rel.explanation.evidence_chunk_ids) if rel.explanation else []
+        rel.explanation = Explanation(
+            text=texto,
+            status=estado,
+            evidence_chunk_ids=evidencia_previa,
+        )
+        tipo = entrada.get("type")
+        if tipo:
+            if tipo not in TIPOS_VALIDOS:
+                raise AbortStage("curated_explanation_invalid", etapa="C4",
+                                 detalle={"uid": uid, "motivo": f"tipo invalido: {tipo}"})
+            rel.type = RelationType(tipo)
+            rel.type_basis = TypeBasis.reviewed
+    return relaciones
 
 
 # Excepciones

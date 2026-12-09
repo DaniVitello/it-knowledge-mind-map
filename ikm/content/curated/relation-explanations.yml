@@ -1,0 +1,5 @@
+# Explicaciones de relaciones revisadas por un humano (Batch 2, §4.3).
+# El release build es determinista: nunca llama al modelo, solo lee este archivo.
+# Gestionado con: py -m ikm.tools.review_relations <list|show|approve|edit|reject>
+version: 1
+explanations: {}

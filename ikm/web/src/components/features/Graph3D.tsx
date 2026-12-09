@@ -6,7 +6,7 @@
  * - Cámara orbital, raycasting de nodos y aristas, animaciones fluidas.
  * - prefers-reduced-motion: sin tween de cámara ni pulso.
  */
-import { useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
@@ -19,6 +19,7 @@ import {
 import type { GraphNode, GraphEdge } from '../../lib/types';
 import { areaCentroids, initialPositions, computeHeads, type SimNode, type HeadInfo } from '../../lib/forceLayout';
 import { nodeKind, ROOT_UID } from '../../lib/obsidianGraph';
+import type { GraphNavControls } from '../GraphNav';
 
 /** Modo Obsidian 3D: la raíz (grado ~265) debe verse mucho mayor; tope alto. */
 const obsR3D = (grado: number) => Math.min(4 + Math.sqrt(grado) * 2.2, 80);
@@ -256,7 +257,7 @@ function stepCamTween(s: State, now: number) {
   if (k >= 1) s.camTween = null;
 }
 
-export default function Graph3D(props: Graph3DProps) {
+const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(props, ref) {
   const mountRef = useRef<HTMLDivElement>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
@@ -536,6 +537,47 @@ export default function Graph3D(props: Graph3DProps) {
     }
   }, [props.highlightUids]);
 
+  // Controles para GraphNav (§5.2): zoom por distancia a la camara, paneo en
+  // el plano de pantalla (camara y target se mueven juntos, directo sin tween:
+  // respeta prefers-reduced-motion) y encuadre con la via existente.
+  useImperativeHandle(ref, () => {
+    const zoomBy = (factor: number) => {
+      const s = st.current;
+      if (!s) return;
+      s.camTween = null;
+      s.lastPointer = performance.now();
+      const offset = s.camera.position.clone().sub(s.controls.target);
+      const dist = Math.min(3200, Math.max(120, offset.length() * factor));
+      offset.setLength(dist);
+      s.camera.position.copy(s.controls.target).add(offset);
+      s.controls.update();
+    };
+    return {
+      zoomIn: () => zoomBy(0.8),
+      zoomOut: () => zoomBy(1.25),
+      pan: (dx, dy) => {
+        const s = st.current;
+        if (!s) return;
+        s.camTween = null;
+        s.lastPointer = performance.now();
+        const forward = s.controls.target.clone().sub(s.camera.position).normalize();
+        const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0));
+        if (right.lengthSq() < 1e-6) return;
+        right.normalize();
+        const camUp = new THREE.Vector3().crossVectors(right, forward).normalize();
+        const dist = s.camera.position.distanceTo(s.controls.target);
+        const scale = dist * 0.0016;
+        const move = right.multiplyScalar(-dx * scale).add(camUp.multiplyScalar(-dy * scale));
+        s.camera.position.add(move);
+        s.controls.target.add(move);
+        s.controls.update();
+      },
+      fit: () => {
+        if (st.current) fitCamera(st.current);
+      },
+    };
+  });
+
   return (
     <div
       ref={mountRef}
@@ -544,4 +586,6 @@ export default function Graph3D(props: Graph3DProps) {
       aria-label="Grafo 3D de conceptos. Arrastrá para rotar, rueda para zoom, click para seleccionar. La lista de conceptos ofrece navegación por teclado."
     />
   );
-}
+});
+
+export default Graph3D;
