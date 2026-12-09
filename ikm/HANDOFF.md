@@ -31,7 +31,7 @@ junction de `node_modules`, `vercel link --project it-knowledge-map-v2 --yes` y
 Si el deploy se bloquea, no reintentar en loop: avisar al usuario.
 
 ## Comandos
-- Build / tests: `cd ikm/web; npm run build` · `npm test` (64 tests).
+- Build / tests: `cd ikm/web; npm run build` · `npm test` (74 tests).
 - Python: `.venv/Scripts/python.exe -m pytest ikm/tests -q`.
 
 ## Secretos

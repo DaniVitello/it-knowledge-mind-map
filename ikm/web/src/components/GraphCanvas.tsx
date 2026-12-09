@@ -14,6 +14,7 @@ import { forceSimulation, forceLink, forceManyBody, forceCollide, forceX, forceY
 import type { GraphEdge, GraphNode } from '../lib/types';
 import { computeHeads } from '../lib/forceLayout';
 import { nodeKind, ROOT_UID } from '../lib/obsidianGraph';
+import { GraphWorkerSim } from '../lib/graphWorker';
 
 export interface GraphCanvasProps {
   nodes: GraphNode[];
@@ -30,10 +31,14 @@ export interface GraphCanvasProps {
   onEdgeSelect?: (edgeUid: string) => void;
   onHover?: (uid: string | null) => void;
   className?: string;
-  /** Modo Obsidian: mind-map jerárquico (raíz+áreas+conceptos), color uniforme editable. */
+  /** Modo Obsidian: mind-map jerárquico (raíz+áreas+conceptos), colores por jerarquía editables. */
   obsidian?: boolean;
   monoColor?: string;
   areaColors?: Record<string, string>;
+  /** Color del nodo central (raíz) en modo Obsidian; si falta, usa monoColor. */
+  rootColor?: string;
+  /** Color de los jefes de área en modo Obsidian; si falta, usa el color del área o monoColor. */
+  bossColor?: string;
 }
 
 interface Camera { tx: number; ty: number; k: number }
@@ -47,14 +52,34 @@ interface SimNode2 {
   headRef?: SimNode2 | null;
 }
 
+/** Resultado del layout: simulación d3 (modo áreas) o worker de Obsidian (modo Obsidian). */
+interface SimData {
+  sim: ReturnType<typeof forceSimulation> | null;
+  simNodes: SimNode2[];
+  byUid: Map<string, SimNode2>;
+  heads: ReturnType<typeof computeHeads>;
+  /** true = física en el worker sim.js de Obsidian; false = d3-force en el hilo principal. */
+  worker: boolean;
+}
+
 const MIN_K = 0.12;
 const MAX_K = 9;
 const GOLDEN = 2.399963229728653;
 
 /** Jerarquía visual: radio por grado (hubs notablemente mayores); cabezas realzadas. */
 const nodeR = (grado: number, isHead = false) => Math.min(3 + Math.sqrt(grado) * 2.8 + (isHead ? 8 : 0), 34);
-/** Modo Obsidian: la raíz (grado ~265) debe verse mucho mayor; tope más alto. */
-const obsR = (grado: number) => Math.min(3 + Math.sqrt(grado) * 2.8, 60);
+/** Modo Obsidian: tamaño exacto del renderer real — `getSize() =
+ * max(8, min(sqrt(weight + 1) * 3, 30))` (fNodeSizeMult = 1 por defecto).
+ * La raíz (grado ~275) topa en 30; una hoja típica (grado ~4) queda en 8. */
+const obsR = (grado: number) => Math.max(8, Math.min(Math.sqrt(grado + 1) * 3, 30));
+
+/** Radio en pantalla. En modo Obsidian el nodo se dibuja en unidades de mundo con
+ * `nodeScale = 1/sqrt(scale)` (como el renderer de Obsidian), así que en pantalla
+ * crece con sqrt(k), no linealmente: hacer zoom no infla los nodos. */
+function screenRadius(grado: number, isHead: boolean, k: number, obsidian: boolean): number {
+  const base = obsidian ? obsR(grado) : nodeR(grado, isHead);
+  return Math.max(obsidian ? base * Math.sqrt(k) : base * k, 1.6);
+}
 function toRgb(c: string): string {
   if (c.startsWith('#') && c.length === 7) {
     const r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16);
@@ -81,7 +106,7 @@ function areaSeeds(areaUids: string[], radius = 340): Map<string, { x: number; y
 export default function GraphCanvas({
   nodes, edges, selectedUid = null, highlightUids = null, highlightEdgeUids = null,
   highlightAreas = null, focusUid = null, areaFilter = null, fitSignal = 0, onSelect, onEdgeSelect, onHover, className = '',
-  obsidian = false, monoColor = '#94a3b8', areaColors = {},
+  obsidian = false, monoColor = '#94a3b8', areaColors = {}, rootColor, bossColor,
 }: GraphCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -97,6 +122,7 @@ export default function GraphCanvas({
   const pinch = useRef<{ dist: number; k: number } | null>(null);
   const reduced = useRef(false);
   const didFit = useRef(false);
+  const workerSim = useRef<GraphWorkerSim | null>(null);
 
   const nodeByUid = useMemo(() => new Map(nodes.map((n) => [n.uid, n])), [nodes]);
   const neighbors = useMemo(() => {
@@ -111,31 +137,36 @@ export default function GraphCanvas({
 
   // Simulación de fuerzas 2D (Obsidian): link + repulsión + colisión + gravedad
   // suave por área. Se detiene el timer interno de d3 y se tick-ea en el rAF.
-  const simData = useMemo(() => {
+  const simData = useMemo<SimData>(() => {
     const isReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (obsidian) {
-      // Mind-map jerárquico: fuerza pura, raíz fija al centro. El grado alto de
-      // la raíz la lleva al centro; las áreas quedan alrededor y las hojas en la
-      // periferia (como Obsidian). Sin cabezas fijadas por área.
-      const simNodes: SimNode2[] = nodes.map((n, i) => {
-        const a = i * GOLDEN;
-        const rr = n.uid === ROOT_UID ? 0 : 30 + 14 * Math.sqrt((i % 60) + 1);
-        return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: n.uid === ROOT_UID, x: Math.cos(a) * rr, y: Math.sin(a) * rr, vx: 0, vy: 0 };
+      // Mind-map jerárquico con la física real de Obsidian (worker sim.js):
+      // el worker corre su kernel WASM de simulación y devuelve posiciones.
+      // Semillas a escala de Obsidian (linkDistance 250, colisión 60): raíz en
+      // el centro, áreas en un anillo y cada concepto junto a su área — como
+      // el `setData` real, que siembra cada nodo cerca de sus relacionados.
+      // Una espiral chica inicial explotaba en el primer tick y dejaba el
+      // layout librado al azar del choque.
+      const obsAreaUids = [...new Set(nodes.map((n) => n.area_uid).filter(Boolean))] as string[];
+      const obsAreaR = 46 * Math.sqrt(Math.max(nodes.length, 1));
+      const obsSeeds = areaSeeds(obsAreaUids, obsAreaR);
+      const perArea = new Map<string, number>();
+      const simNodes: SimNode2[] = nodes.map((n) => {
+        if (n.uid === ROOT_UID) {
+          return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: true, x: 0, y: 0, vx: 0, vy: 0 };
+        }
+        const c = obsSeeds.get(n.area_uid ?? '') ?? { x: 0, y: 0 };
+        if (nodeKind(n.uid) === 'area') {
+          return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: false, x: c.x, y: c.y, vx: 0, vy: 0 };
+        }
+        const j = perArea.get(n.area_uid ?? '') ?? 0;
+        perArea.set(n.area_uid ?? '', j + 1);
+        const a = j * GOLDEN;
+        const rr = (obsAreaR / 12) * Math.sqrt(j + 1);
+        return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: false, x: c.x + Math.cos(a) * rr, y: c.y + Math.sin(a) * rr, vx: 0, vy: 0 };
       });
       const byUid = new Map(simNodes.map((sn) => [sn.uid, sn]));
-      for (const sn of simNodes) if (sn.isRoot) { sn.fx = 0; sn.fy = 0; }
-      const links = edges.map((e) => ({ source: e.source, target: e.target }));
-      const sim = forceSimulation(simNodes as any, 2)
-        .force('link', forceLink(links as any).id((d: any) => d.uid).distance(55).strength(0.2))
-        .force('charge', forceManyBody().strength(-55))
-        .force('collide', forceCollide().radius((d: any) => obsR(d.grado) + 2).strength(0.85).iterations(2))
-        .force('x', forceX(0).strength(0.03))
-        .force('y', forceY(0).strength(0.03))
-        .alpha(1).alphaDecay(0.028).velocityDecay(0.4).alphaMin(0.003)
-        .stop();
-      const pre = isReduced ? 300 : 14;
-      for (let i = 0; i < pre; i++) sim.tick();
-      return { sim, simNodes, byUid, heads: computeHeads(nodes) };
+      return { sim: null, simNodes, byUid, heads: computeHeads(nodes), worker: true };
     }
     const areaUids = [...new Set(nodes.map((n) => n.area_uid).filter(Boolean))] as string[];
     // Radio proporcional al tamaño: el mapa completo usa 340, una vecindad (recorte) queda compacta.
@@ -166,7 +197,7 @@ export default function GraphCanvas({
     // Pre-tick: con reduced-motion se resuelve ya; si no, parcial y sigue animando.
     const pre = isReduced ? 300 : 14;
     for (let i = 0; i < pre; i++) sim.tick();
-    return { sim, simNodes, byUid, heads };
+    return { sim, simNodes, byUid, heads, worker: false };
   }, [nodes, edges, obsidian]);
 
   // Paleta resuelta desde tokens CSS (se recalcula si cambia el tema).
@@ -243,6 +274,38 @@ export default function GraphCanvas({
     dirty.current = true;
   }, [simData]);
 
+  // Física en worker (modo Obsidian): mismo sim.js que usa Obsidian 1.15.1.
+  // Corre en su propio hilo y devuelve posiciones por tick; el canvas solo dibuja.
+  useEffect(() => {
+    if (!simData.worker) return;
+    const ws = new GraphWorkerSim();
+    workerSim.current = ws;
+    ws.setData(
+      simData.simNodes.map((n) => ({ id: n.uid, x: n.x, y: n.y })),
+      edges.map((e) => [e.source, e.target] as [string, string]),
+    );
+    // Sin setForces: el worker arranca con los defaults de Obsidian
+    // (centro 0.1, link 1/250, repulsión 1000, colisión 60), que son los que
+    // producen el layout real de Obsidian. Pisarlos con valores de d3 rompía
+    // el equilibrio (la colisión fija de 60 dominaba y colapsaba todo).
+    ws.reheat(1);
+    let ticks = 0;
+    const off = ws.onPositions((positions) => {
+      for (const n of simData.simNodes) {
+        const p = positions.get(n.uid);
+        if (p) { n.x = p.x; n.y = p.y; }
+      }
+      dirty.current = true;
+      // El layout se expande al asentarse: re-encuadrar una vez (~1 s).
+      if (++ticks === 60) fitView(true);
+    });
+    return () => {
+      off();
+      ws.destroy();
+      workerSim.current = null;
+    };
+  }, [simData, edges, fitView]);
+
   // Resize + fit inicial
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -303,9 +366,6 @@ export default function GraphCanvas({
     const { tx, ty, k } = cam.current;
     const pal = palette.current;
     const P = simData.byUid;
-    const __dbg = document.getElementById('ikm-dbg');
-    if (__dbg) __dbg.textContent = JSON.stringify({ sel: selectedUid, cam: { k: +cam.current.k.toFixed(2), tx: Math.round(cam.current.tx), ty: Math.round(cam.current.ty) }, w: w, h: h,
-      ns: nodes.map((n) => { const q = P.get(n.uid); return [n.title, q ? Math.round(q.x) : null, q ? Math.round(q.y) : null, q && q.isHead ? 1 : 0]; }) });
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -338,8 +398,10 @@ export default function GraphCanvas({
       const nb = nodeByUid.get(e.target);
       if (obsidian) {
         const isHl = highlightEdgeUids?.has(e.uid) || (anchor && (e.source === anchor || e.target === anchor));
-        const al = isHl ? 0.85 : 0.1;
-        const col = isHl ? pal.accent : pal.line;
+        // Aristas tenues pero visibles (color del renderer de Obsidian sobre
+        // fondo oscuro/claro): la tinta del tema al 20%, no el color de borde.
+        const al = isHl ? 0.85 : 0.2;
+        const col = isHl ? pal.accent : pal.ink;
         ctx.beginPath();
         ctx.moveTo(sx(a.x), sy(a.y));
         ctx.lineTo(sx(b.x), sy(b.y));
@@ -384,8 +446,15 @@ export default function GraphCanvas({
       const p = P.get(n.uid);
       if (!p) continue;
       const alpha = nodeAlpha(n);
-      const r = Math.max((obsidian ? obsR(n.grado) : nodeR(n.grado, p.isHead)) * k, 1.6);
-      const color = obsidian ? toRgb(areaColors[n.area_uid ?? ''] ?? monoColor) : (pal.areas.get(n.area_uid ?? '') ?? pal.line);
+      const r = screenRadius(n.grado, p.isHead ?? false, k, obsidian);
+      // Modo Obsidian: color por jerarquía (centro > jefe de área > conceptos
+      // del área > mono). El jefe usa bossColor si está definido, no el color
+      // de su área: así los tres niveles se pueden colorear distinto.
+      const kind = nodeKind(n.uid);
+      const areaCol = areaColors[n.area_uid ?? ''];
+      const color = obsidian
+        ? toRgb(kind === 'root' ? (rootColor ?? monoColor) : kind === 'area' ? (bossColor ?? areaCol ?? monoColor) : (areaCol ?? monoColor))
+        : (pal.areas.get(n.area_uid ?? '') ?? pal.line);
       const x = sx(p.x);
       const y = sy(p.y);
       if (x < -40 || x > w + 40 || y < -40 || y > h + 40) continue;
@@ -431,11 +500,12 @@ export default function GraphCanvas({
       const x = sx(p.x);
       const y = sy(p.y);
       if (x < -120 || x > w + 120 || y < -20 || y > h + 20) continue;
-      const r = Math.max((obsidian ? obsR(n.grado) : nodeR(n.grado)) * k, 1.6);
+      const r = screenRadius(n.grado, false, k, obsidian);
       ctx.font = isStructural ? '600 10px system-ui, sans-serif' : '9px system-ui, sans-serif';
       const text = n.title;
       const tw = ctx.measureText(text).width;
-      const lx = x + r + 5;
+      // Si la etiqueta no entra a la derecha (borde en pantallas chicas), va a la izquierda del nodo.
+      const lx = x + r + 5 + tw + 6 > w ? x - r - 5 - tw : x + r + 5;
       const ly = y;
       const a = isRevealed ? 1 : 0.95;
       ctx.fillStyle = pal.bg.replace('rgb(', 'rgba(').replace(')', ` / ${0.82 * a})`);
@@ -446,7 +516,7 @@ export default function GraphCanvas({
         .replace('rgb(', 'rgba(').replace(')', ` / ${a})`);
       ctx.fillText(text, lx, ly);
     }
-  }, [nodes, edges, nodeByUid, neighbors, simData, selectedUid, highlightUids, highlightEdgeUids, highlightAreas, areaFilter, obsidian, monoColor, areaColors]);
+  }, [nodes, edges, nodeByUid, neighbors, simData, selectedUid, highlightUids, highlightEdgeUids, highlightAreas, areaFilter, obsidian, monoColor, areaColors, rootColor, bossColor]);
 
   // Primer paint síncrono: no depender de rAF (pestañas en background lo
   // throttlean; el grafo debe verse igual al montar). Mide, encuadra y dibuja.
@@ -494,8 +564,10 @@ export default function GraphCanvas({
         }
       }
       // Simulación en vivo (salvo reduced-motion): los nodos se asientan animados.
-      if (!reduced.current && simData.sim.alpha() > simData.sim.alphaMin()) {
-        simData.sim.tick();
+      // En modo Obsidian tickea el worker (sim.js); acá solo se redibuja.
+      const d3sim = simData.sim;
+      if (!simData.worker && !reduced.current && d3sim && d3sim.alpha() > d3sim.alphaMin()) {
+        d3sim.tick();
         dirty.current = true;
       }
       const anim = camAnim.current;
@@ -531,11 +603,13 @@ export default function GraphCanvas({
     let bestD = Infinity;
     for (const n of simData.simNodes) {
       const d = Math.hypot(n.x - wx, n.y - wy);
-      const r = nodeR(n.grado, n.isHead) + 6 / k;
+      // Radio en unidades de mundo: el de pantalla dividido por k (en Obsidian
+      // es getSize() * nodeScale), más 6px de pantalla de margen.
+      const r = screenRadius(n.grado, n.isHead ?? false, k, obsidian) / k + 6 / k;
       if (d < Math.max(r, 8 / k) && d < bestD) { best = n; bestD = d; }
     }
     return best;
-  }, [simData]);
+  }, [simData, obsidian]);
 
   const hitEdge = useCallback((px: number, py: number): GraphEdge | null => {
     const { tx, ty, k } = cam.current;
@@ -578,11 +652,18 @@ export default function GraphCanvas({
       if (n) {
         // Arrastrar nodo: fijarlo y recalentar la simulación (como Obsidian).
         dragNode.current = n;
-        n.fx = n.x; n.fy = n.y;
-        simData.sim.alphaTarget(0.3);
-        simData.sim.alpha(Math.max(simData.sim.alpha(), 0.3));
         drag.current = null;
         canvasRef.current!.style.cursor = 'grabbing';
+        if (simData.worker) {
+          workerSim.current?.pinNode(n.uid, n.x, n.y);
+        } else {
+          n.fx = n.x; n.fy = n.y;
+          const sim = simData.sim;
+          if (sim) {
+            sim.alphaTarget(0.3);
+            sim.alpha(Math.max(sim.alpha(), 0.3));
+          }
+        }
       } else {
         drag.current = { x: p.x, y: p.y, tx: cam.current.tx, ty: cam.current.ty, moved: false };
       }
@@ -590,7 +671,17 @@ export default function GraphCanvas({
       const [a, b] = [...pointers.current.values()];
       pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), k: cam.current.k };
       drag.current = null;
-      if (dragNode.current) { const dn = dragNode.current; if (dn.isHead && dn.anchor) { dn.fx = dn.anchor.x; dn.fy = dn.anchor.y; } else { dn.fx = null; dn.fy = null; } dragNode.current = null; simData.sim.alphaTarget(0); }
+      if (dragNode.current) {
+        const dn = dragNode.current;
+        if (simData.worker) {
+          workerSim.current?.releaseNode(dn.uid);
+        } else {
+          if (dn.isHead && dn.anchor) { dn.fx = dn.anchor.x; dn.fy = dn.anchor.y; }
+          else { dn.fx = null; dn.fy = null; }
+          simData.sim?.alphaTarget(0);
+        }
+        dragNode.current = null;
+      }
     }
   };
 
@@ -613,8 +704,8 @@ export default function GraphCanvas({
 
     if (dragNode.current && pointers.current.size === 1) {
       const w = toWorld(p);
-      dragNode.current.fx = w.x;
-      dragNode.current.fy = w.y;
+      if (simData.worker) workerSim.current?.pinNode(dragNode.current.uid, w.x, w.y);
+      else { dragNode.current.fx = w.x; dragNode.current.fy = w.y; }
       dirty.current = true;
       return;
     }
@@ -651,10 +742,14 @@ export default function GraphCanvas({
     if (pointers.current.size < 2) pinch.current = null;
     if (dragNode.current) {
       const dn = dragNode.current;
-      if (dn.isHead && dn.anchor) { dn.fx = dn.anchor.x; dn.fy = dn.anchor.y; }
-      else { dn.fx = null; dn.fy = null; }
+      if (simData.worker) {
+        workerSim.current?.releaseNode(dn.uid);
+      } else {
+        if (dn.isHead && dn.anchor) { dn.fx = dn.anchor.x; dn.fy = dn.anchor.y; }
+        else { dn.fx = null; dn.fy = null; }
+        simData.sim?.alphaTarget(0);
+      }
       dragNode.current = null;
-      simData.sim.alphaTarget(0);
     }
     if (pointers.current.size === 0) {
       if (clickedNode) {

@@ -40,6 +40,16 @@ SMALLTALK_TERMS = {
 }
 
 
+def _contiene_termino(texto_n: str, termino: str) -> bool:
+    """True si `termino` aparece como palabra/frase completa en el texto.
+
+    Boundaries de palabra: "go" no matchea dentro de "gano". Los terminos
+    de varias palabras aceptan cualquier whitespace entre palabras.
+    """
+    patron = r"\b" + r"\s+".join(re.escape(p) for p in termino.split()) + r"\b"
+    return re.search(patron, texto_n) is not None
+
+
 def _normalizar(s: str) -> str:
     import unicodedata
     s = unicodedata.normalize("NFKD", s or "")
@@ -62,7 +72,7 @@ def clasificar_alcance(pregunta: str, recuperacion: Any) -> Literal[
 
     # Smalltalk
     for term in SMALLTALK_TERMS:
-        if term in pregunta_n:
+        if _contiene_termino(pregunta_n, term):
             # Solo si la pregunta es corta (saludo)
             if len(pregunta_n.split()) <= 4:
                 return "smalltalk"
@@ -70,13 +80,13 @@ def clasificar_alcance(pregunta: str, recuperacion: Any) -> Literal[
     # Meta
     meta_terms = {"plataforma", "recorrido", "tour", "como funciona el sitio", "que es it knowledge map"}
     for term in meta_terms:
-        if term in pregunta_n:
+        if _contiene_termino(pregunta_n, term):
             return "meta"
 
     # Buscar terminos SE
     tiene_se = False
     for term in SE_TERMS:
-        if term in pregunta_n:
+        if _contiene_termino(pregunta_n, term):
             tiene_se = True
             break
 

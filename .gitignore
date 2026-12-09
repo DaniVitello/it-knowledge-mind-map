@@ -31,6 +31,9 @@ it-concept-map/workdir/notebooks.json
 it-concept-map/workdir/golden_set.json
 it-concept-map/workdir/progress.json
 it-concept-map/workdir/manifest.json
+it-concept-map/workdir/audit.csv
+it-concept-map/workdir/audit_summary.md
+it-concept-map/workdir/run.jsonl
 it-concept-map/workdir/*.log
 it-concept-map/workdir/*.pid
 
@@ -39,6 +42,8 @@ it-concept-map/test/.tmp-*/
 it-concept-map/test/.tmp-workdir/
 
 # Temp scripts / generated files
+_local/
+ikm/_local/
 it-concept-map/generate_pdf.py
 it-concept-map/delete_all_notebooks.py
 it-concept-map/explicacion_pipeline.pdf

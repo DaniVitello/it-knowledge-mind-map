@@ -13,4 +13,8 @@ _*.ps1
 *.log
 *.pid
 
+# Salida de Playwright
+test-results/
+playwright-report/
+
 .vercel

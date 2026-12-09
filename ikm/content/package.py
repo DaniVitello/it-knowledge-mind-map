@@ -33,6 +33,16 @@ def calcular_release_id(archivos: List[Dict[str, Any]]) -> str:
     return f"{fecha}-{contenido_hash[:8]}"
 
 
+def calcular_content_hash(archivos: List[Dict[str, Any]]) -> str:
+    """Hash estable y completo del contenido del release (sin fecha).
+
+    Es el identificador para comparar releases: mismo contenido => mismo
+    content_hash, aunque el release_id (que incluye la fecha) difiera.
+    Se calcula solo sobre los archivos de payload, nunca sobre el manifest.
+    """
+    return _hash_contenido_release(archivos)
+
+
 def _hash_contenido_release(archivos: List[Dict[str, Any]]) -> str:
     """Hash del contenido del release (orden estable por path, sin fecha)."""
     h = hashlib.sha256()
@@ -102,6 +112,7 @@ def empaquetar(workdir: Path, conceptos: int, areas: int, relaciones: int,
     manifest = {
         "schema_version": 1,
         "release_id": calcular_release_id(archivos),
+        "content_hash": calcular_content_hash(archivos),
         "pipeline_version": "0.1.0",
         "vault_hash": "",  # se llena desde el runner
         "counts": {

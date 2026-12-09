@@ -1,39 +1,68 @@
 /* Tokens de diseño IKM — dark-first (DR-L10-03).
-   Valores RGB separados por espacios para alpha con Tailwind. */
+   Valores RGB separados por espacios para alpha con Tailwind.
+
+   Paleta de alto contraste: negro/blanco prioritario + naranja de acento.
+   Spec y mapeo completo: docs/design/palette.md.
+   Contrastes de texto verificados AA (>=4.5:1) en src/test/a11y-tokens.test.ts. */
 :root {
-  --c-base: 248 250 252;
-  --c-surface: 255 255 255;
-  --c-raised: 241 245 249;
-  --c-line: 203 213 225;
-  --c-ink: 15 23 42;
-  --c-muted: 71 85 105;
-  --c-faint: 100 116 139;
-  --c-accent: 37 99 235;
+  /* Tema claro: blanco prioritario. */
+  --c-base: 255 255 255;
+  --c-surface: 248 248 248;
+  --c-raised: 240 240 240;
+  --c-line: 229 229 229;
+  --c-ink: 10 10 10;
+  --c-muted: 51 51 51;
+  --c-faint: 105 105 105; /* gris mínimo AA sobre surface/raised; #999999 queda para disabled */
+  --c-accent: 230 92 0;
+  --c-accent-hover: 255 122 26;
+  --c-accent-ink: 154 52 18; /* naranja oscuro para TEXTO (AA sobre blanco y sobre tinte 12%) */
+  --c-on-accent: 10 10 10;
+  --c-disabled: 153 153 153;
   color-scheme: light;
 }
 
 .dark {
-  --c-base: 10 15 30;
-  --c-surface: 17 24 39;
-  --c-raised: 30 41 59;
-  --c-line: 51 65 85;
-  --c-ink: 229 231 235;
-  --c-muted: 156 163 175;
-  --c-faint: 107 114 128;
-  --c-accent: 96 165 250;
+  /* Tema oscuro: negro prioritario. */
+  --c-base: 10 10 10;
+  --c-surface: 20 20 20;
+  --c-raised: 28 28 28;
+  --c-line: 42 42 42;
+  --c-ink: 255 255 255;
+  --c-muted: 224 224 224;
+  --c-faint: 143 143 143; /* gris mínimo AA sobre surface/raised; #666666 queda para disabled */
+  --c-accent: 255 107 0;
+  --c-accent-hover: 255 140 51;
+  --c-accent-ink: 255 107 0; /* en oscuro el naranja ya es AA como texto */
+  --c-on-accent: 10 10 10;
+  --c-disabled: 102 102 102;
   color-scheme: dark;
 }
 
-/* Paleta por área (uid de area -> color). Consistente en grafo, badges y fichas. */
+/* Paleta por área (uid de área -> color). Consistente en grafo, badges y fichas.
+   Dos escalas del mismo matiz: oscura para texto sobre fondos claros (tema claro),
+   clara y luminosa para el grafo y los chips sobre fondos oscuros (tema oscuro). */
 :root {
-  --area-software-engineering: 96 165 250;
+  --area-software-engineering: 29 78 216;
+  --area-frontend: 157 23 77;
+  --area-backend: 6 95 70;
+  --area-database: 146 64 14;
+  --area-networking: 21 94 117;
+  --area-os-linux: 109 40 217;
+  --area-ai-engineering: 190 18 60;
+  --area-ux-ui: 154 52 18;
+  --area-product-management: 63 98 18;
+  --area-project-management: 71 85 105;
+}
+
+.dark {
+  --area-software-engineering: 124 184 255;
   --area-frontend: 244 114 182;
   --area-backend: 52 211 153;
   --area-database: 251 191 36;
   --area-networking: 34 211 238;
-  --area-os-linux: 167 139 250;
+  --area-os-linux: 192 132 252;
   --area-ai-engineering: 251 113 133;
-  --area-ux-ui: 249 115 22;
-  --area-product-management: 74 222 128;
+  --area-ux-ui: 251 146 60;
+  --area-product-management: 163 230 53;
   --area-project-management: 148 163 184;
 }

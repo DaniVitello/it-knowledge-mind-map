@@ -26,12 +26,12 @@ export default function AreaCard({ area, index = 0 }: { area: AreaInfo; index?: 
             {String(area.order).padStart(2, '0')}
           </span>
           <div className="min-w-0">
-            <h3 className="font-semibold text-sm leading-tight truncate group-hover:text-accent transition-colors">
+            <h3 className="font-semibold text-sm leading-tight truncate group-hover:text-accent-ink transition-colors">
               {area.name}
             </h3>
             <p className="text-xs text-faint">{area.count} conceptos</p>
           </div>
-          <ArrowRight className="h-4 w-4 ml-auto text-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all" aria-hidden />
+          <ArrowRight className="h-4 w-4 ml-auto text-faint group-hover:text-accent-ink group-hover:translate-x-0.5 transition-all" aria-hidden />
         </div>
         {area.context_framing && (
           <p className="text-xs text-muted leading-relaxed line-clamp-2">{area.context_framing}</p>

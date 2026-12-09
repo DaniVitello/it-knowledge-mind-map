@@ -33,7 +33,7 @@
   - Explicación: `ikm/docs/L10b_grafo3d_chat_explicacion.md` (+ copia en Escritorio). Decisiones: `ikm/docs/decisions/DR-L10b-grafo3d-chat.md`.
 - **L10c — Grafo 2D como Obsidian (corrección, verificada).** `GraphCanvas.tsx` reescrito: layout de fuerzas d3-force 2D en vivo (reutiliza d3-force-3d), jerarquía por grado (`nodeR=3+sqrt(grado)*2.8`), nodos arrastrables (fx/fy + reheat), foco al hover/selección, labels con text-fade por zoom, sin halos de área. Reemplaza el phyllotaxis fijo. Modos L10b siguen funcionando. DR-L10c + §9 en el doc L10b.
 - **L10d — Jerarquía por área: cada área con su cabeza (corrección, verificada).** `computeHeads` (forceLayout.ts) elige la cabeza de cada área = mayor grado (data-driven, sin inventar nodos/relaciones). Cabeza fija en el centroide, miembros orbitándola (gravedad 0.25, links débiles 0.06), cabezas realzadas (radio ×2.1+10 en 3D, anillo en 2D, label fijo bold accent, cabeza global en accent). Spokes visibles, inter-área tenues. 2D y 3D. 6 tests nuevos (58 total). DR-L10d + §10 en el doc L10b.
-- **L11 — Modo Obsidian: mind-map del vault con raíz y color editable (verificada).** Segundo modo de vista (toggle Obsidian/Mapa, `?mode=obsidian`). `buildObsidianGraph` (obsidianGraph.ts) replica la jerarquía del vault IT-Mind-Map: raíz "Mercado IT" (grado ~265, gigante al centro) + 10 cabezas de área (nombre del área, medianas) + 255 conceptos hoja + enlaces jerárquicos (raíz→área, raíz→concepto, área→concepto) + 472 relaciones reales = 266 nodos / 992 enlaces. Color uniforme editable (obsidianColors.ts + ObsidianColors.tsx, global + por área, localStorage). 2D replica la imagen de referencia; 3D con bloom reducido. Modo mapa L10d intacto. 6 tests nuevos (64 total). DR-L11 + §11 en el doc L10b.
+- **L11 — Modo Obsidian: mind-map del vault con raíz y color editable (verificada).** Segundo modo de vista (toggle Obsidian/Mapa, `?mode=obsidian`). `buildObsidianGraph` (obsidianGraph.ts) replica la jerarquía del vault IT-Mind-Map: raíz "Mercado IT" (grado ~265, gigante al centro) + 10 cabezas de área (nombre del área, medianas) + 255 conceptos hoja + enlaces jerárquicos (raíz→área, raíz→concepto, área→concepto) + 472 relaciones reales = 266 nodos / 992 enlaces (520 de jerarquía del vault + 472 relaciones reales: los 992 son aristas, no relaciones). Color uniforme editable (obsidianColors.ts + ObsidianColors.tsx, global + por área, localStorage). 2D replica la imagen de referencia; 3D con bloom reducido. Modo mapa L10d intacto. 6 tests nuevos (74 en el frontend hoy). DR-L11 + §11 en el doc L10b.
 
 ## Base de release corregida en L10 (100% reutilizable)
 
@@ -83,8 +83,31 @@ El release estaba incompleto (C9 solo escribía manifest). Se corrigió el plano
 
 El plano de contenido C2–C9 y el plano de servicio `api/`/`eval/` fueron implementados por OpenCode en sesiones previas (estaban sin commitear). Esta sesión (Hermes) implementó **L10 frontend**, la **base de release** (C9 autocontenido, áreas, layout, imports TS) y **L10b** (dedup de relaciones, grafo 3D client-side, puente chat↔grafo, motion), y commiteó el conjunto v2 funcional en `v2/L10-frontend` para preservarlo. Sin push.
 
-## Deploy público (Netlify) — 2026-11-19
-- Sitio: https://it-knowledge-map-v2.netlify.app (siteId 59f9bd3c-f52a-43ba-a5b7-fc34da3bfa7b, público sin SSO).
-- Frontend L10–L11 + fix labels + calidad 3D (MSAA/HDR) deployado. Build autocontenido (contratos vendorizados en src/contracts, release versionado).
-- Rama v2/L10-frontend con commits hasta 49bddc8. Push a GitHub pendiente de confirmación de Dan (dry-run: rama nueva, seguro).
-- Tests frontend 64/64. JS inicial ~120 KB gz, chunk 3D lazy ~131 KB gz.
+## Deploy público (Vercel) — canal vigente
+- Sitio: https://it-knowledge-map-v2.vercel.app (front + chat).
+- Proyecto `it-knowledge-map-v2` (team hobby). Functions: `ikm/web/api/chat.ts`, `ikm/web/api/health.ts`; rewrites SPA en `ikm/web/vercel.json`.
+- Deploy: ver `ikm/HANDOFF.md` §"Deploy a Vercel" (temp fuera del repo git + `vercel --prod` por restricción del plan Hobby).
+- API alternativa: Render (`render.yaml`, servicio `ikm-api`).
+- Tests frontend 74/74. JS inicial ~131.5 KB gz (< 250 KB), chunk 3D lazy ~131.6 KB gz.
+
+## Hardening pass — HANDOFF_coding_agent.md (2026-12-07)
+
+- Rama `v2/handoff-hardening` creada desde `main`. **Sin commit ni push** (spec §6: solo si el usuario lo pide). Vault `IT-Mind-Map/` intacto (fuera de `git status`).
+- **P0:** PYEOF eliminado (cli + config.example); fixture vault restaurada en `ikm/fixtures/vault/` (opción A, asserts intactos); `render_p1` interpola el contexto; `procesar_consulta` libera concurrencia/reserva en `finally` (+ rollback en `verificar_limites_baratos`).
+- **P1:** verifier carga relation/record uids reales y sin remove-while-iterating; `X-Forwarded-For` solo con `IKM_TRUST_PROXY=1` (seteado en `render.yaml`); pending OIDC con TTL 600s podado en cada acceso; stub renombrado `verificar_id_token_SOLO_TESTS`; v1 `cli.py validate` corregido y `exe/*` con guarda DEPRECATED.
+- **P2:** job CI `test-v2` (backend + import smoke + frontend); budget con `provider_tokens_per_minute`/`global_tokens_per_day` explícitos y TPM por tokens reales; manifest con `content_hash`; chunking por spans del texto original + aceptación de modelos Pydantic; BM25 reutiliza `lexical-index.json` si el release lo trae (fallback en memoria construido una vez); golden set `ikm/eval/chat.yml` (12 casos) + `run_golden_set.py` — reglas duras 12/12 sobre el release vigente, recall N/A (sin ids inventados).
+- **Verificación:** backend 124 passed (base 99 + 25 nuevos), frontend 65 tests + build OK, v1 `test_imports` 3 passed.
+- **Pendientes/notas:** (1) commitear a decisión del usuario; (2) el próximo release build recoge chunking nuevo + `content_hash`, y debería decidir si shippea `lexical-index.json` en payloads (hoy solo va a `workdir/derivados/`); (3) `clasificar_alcance` matchea términos por substring: "ganó"→`gano` contiene `go` y clasifica in-topic (hallazgo del golden set, no corregido: fuera del scope del paso 15); (4) defaults de budget son estimaciones a calibrar con el plan real del proveedor.
+- **Commit del hardening:** `9452640` en `v2/handoff-hardening` (sin push), a pedido del usuario.
+
+## Lote C1–C6 — HANDOFF responsabilidades (2026-12-07)
+
+Rama `v2/c1-c6-fixes` desde `v2/handoff-hardening`. Sin commit todavía (charter A.4: solo si lo ordena el usuario).
+- **C1:** labels de relación alineados al enum del contrato (`Record<RelationType,string>` en `format.ts`; fuera `builds_on/part_of/...` inventados).
+- **C2:** hooks del release con `staleTime/gcTime: Infinity` declarados en `lib/release.tsx` (el default global de `main.tsx` ya existía; ahora es explícito por hook). Test de remontado sin refetch.
+- **C3:** `clasificar_alcance` por word boundaries (`_contiene_termino`): "ganó" ya no cuenta como "go". Tests en `test_chat.py`.
+- **C4:** docs `v2_13/16/17/19/20/21/26` actualizados (PYEOF, contexto, leak, verifier, budget, XFF/TTL, suite verde). Queda una mención stale fuera de la lista C4: `v2_12_c9_package_release.md:326` (PYEOF).
+- **C5:** `JourneyRecordView` renderiza un registro desde `journey/records.json` cuando existe (título, kind, período+basis, descripción, decisiones, resultados, herramientas, evidencia placeholder, links a conceptos); ausente → estado vacío honesto. Índice de registros en `/journey` cuando hay. Fixture + tests en `src/test/`.
+- **C6:** auditoría a11y — foco visible en el textarea del chat (`focus-within`), `aria-label` en el toggle 2D/3D, íconos decorativos `aria-hidden`, y `--c-faint` corregido a AA en ambos temas (era 4.34/3.03:1 sobre raised; ahora ≥5.1:1, con test de contraste).
+- **C7 (Playwright): NO ejecutado** — requiere aprobación explícita (charter A.3). Propuesta en el reporte de la sesión.
+- **Verificación:** backend 127 passed · frontend 71 passed + build OK · golden set 12/12 reglas duras.

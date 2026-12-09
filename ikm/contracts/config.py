@@ -34,6 +34,12 @@ class LimitsConfig(_Base):
     user_requests_per_hour: int = 20
     user_tokens_per_day: int = 40000        # ~10 consultas
     global_tokens_per_day_ratio: float = 0.8  # 80% del tope del proveedor o gasto
+    # Base del ratio global (tokens/dia del proveedor). ESTIMACION por defecto:
+    # ajustar al plan real; el tope global efectivo es ratio * este valor.
+    global_tokens_per_day: int = 100000
+    # Tokens/minuto del proveedor. ESTIMACION por defecto: ajustar al plan
+    # real (el free tier varia por modelo). Se aplica provider_tpm_margin.
+    provider_tokens_per_minute: int = 30000
     provider_tpm_margin: float = 0.20
     offtopic_per_day: int = 2
     new_account_factor: float = 0.5         # primeras 24 h

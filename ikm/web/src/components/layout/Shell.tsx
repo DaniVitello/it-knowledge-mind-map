@@ -21,7 +21,7 @@ const NAV = [
 
 function navClass({ isActive }: { isActive: boolean }): string {
   return `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-    isActive ? 'bg-accent/15 text-accent' : 'text-muted hover:text-ink hover:bg-raised/70'
+    isActive ? 'bg-accent/15 text-accent-ink' : 'text-muted hover:text-ink hover:bg-raised/70'
   }`;
 }
 
@@ -30,8 +30,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col h-full">
       <NavLink to="/" className="flex items-center gap-2.5 px-4 pt-5 pb-4" onClick={onNavigate}>
-        <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-accent to-violet-500 flex items-center justify-center shadow-glow">
-          <Network className="h-5 w-5 text-white" aria-hidden />
+        <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-orange-600 to-amber-400 flex items-center justify-center shadow-glow">
+          <Network className="h-5 w-5 text-on-accent" aria-hidden />
         </span>
         <span>
           <span className="block font-semibold leading-tight">IT Knowledge Map</span>
@@ -81,7 +81,7 @@ function MobileTabBar() {
           to={to}
           end={end}
           className={({ isActive }) =>
-            `flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${isActive ? 'text-accent' : 'text-muted'}`
+            `flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium ${isActive ? 'text-accent-ink' : 'text-muted'}`
           }
         >
           <Icon className="h-5 w-5" aria-hidden />
@@ -153,7 +153,7 @@ function ShellInner() {
       </AnimatePresence>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 border-b border-line/50 bg-base/80 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-line/50 bg-canvas/80 backdrop-blur-md">
           <div className="flex items-center gap-2 px-4 h-14">
             <button className="btn-ghost !p-2 lg:hidden" onClick={() => setMobileNav(true)} aria-label="Abrir menú">
               <Menu className="h-4 w-4" />

@@ -34,7 +34,7 @@ cd "C:\Users\DGVit\Proyectos\IT Career"
 $env:PYTHONPATH = "C:\Users\DGVit\Proyectos\IT Career"
 py -m ikm.content.cli release build
 ```
-Produce: `ikm/workdir/releases/<release_id>/manifest.json` con 255 conceptos, 913 relaciones, 2295 chunks.
+Produce: `ikm/workdir/releases/<release_id>/manifest.json` con 255 conceptos, 472 relaciones únicas (913 aristas dirigidas antes del dedup), 2295 chunks.
 
 ### Plano de servicio (L2-L3) — `ikm/api/`
 

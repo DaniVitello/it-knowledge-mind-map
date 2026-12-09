@@ -1,6 +1,6 @@
 /** Grafo 3D (Three.js + d3-force-3d, layout client-side). Estética tech neón
  * con bloom. Misma interfaz que GraphCanvas para alternar 2D/3D.
- * - Nodos instanciados (255 esferas), aristas con glow aditivo.
+ * - Nodos instanciados (un InstancedMesh), aristas con glow aditivo.
  * - Layout por fuerza con clustering por área (centroides en esfera).
  * - Labels CSS2D solo en hover/selección/vecinos (criterio §15.3).
  * - Cámara orbital, raycasting de nodos y aristas, animaciones fluidas.

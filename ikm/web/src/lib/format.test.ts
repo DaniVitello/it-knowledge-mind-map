@@ -29,6 +29,15 @@ describe('etiquetas', () => {
     expect(relationTypeLabel('prerequisite')).toBe('Prerrequisito');
     expect(relationTypeLabel('untyped')).toBe('Relación');
   });
+  it('relationTypeLabel cubre todo el enum del contrato', () => {
+    expect(relationTypeLabel('depends_on')).toBe('Depende de');
+    expect(relationTypeLabel('uses')).toBe('Usa');
+    expect(relationTypeLabel('implements')).toBe('Implementa');
+    expect(relationTypeLabel('communicates_with')).toBe('Se comunica con');
+    expect(relationTypeLabel('complements')).toBe('Complementa');
+    expect(relationTypeLabel('specializes')).toBe('Especializa');
+    expect(relationTypeLabel('applied_in')).toBe('Se aplica en');
+  });
   it('areaColor usa el token del área con fallback', () => {
     expect(areaColor('frontend')).toContain('--area-frontend');
     expect(areaColor(null)).toContain('148 163 184');

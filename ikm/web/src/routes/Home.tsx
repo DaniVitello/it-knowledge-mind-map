@@ -18,7 +18,7 @@ export default function Home() {
           style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgb(var(--c-accent) / 0.18), transparent)' }}
         />
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-          <p className="chip bg-accent/12 text-accent border border-accent/25 mx-auto mb-5">
+          <p className="chip bg-accent/12 text-accent-ink border border-accent/25 mx-auto mb-5">
             <Sparkles className="h-3 w-3" aria-hidden /> Knowledge Map v2
           </p>
           <h1 className="text-4xl sm:text-6xl font-bold tracking-tight mb-5">
@@ -41,15 +41,15 @@ export default function Home() {
 
       <section className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-12">
         <div className="panel px-5 py-4 text-center">
-          <p className="text-2xl font-bold tabular-nums text-accent">{formatCount(counts.concepts)}</p>
+          <p className="text-2xl font-bold tabular-nums text-accent-ink">{formatCount(counts.concepts)}</p>
           <p className="text-xs text-muted mt-0.5">Conceptos</p>
         </div>
         <div className="panel px-5 py-4 text-center">
-          <p className="text-2xl font-bold tabular-nums text-accent">{formatCount(counts.relations)}</p>
+          <p className="text-2xl font-bold tabular-nums text-accent-ink">{formatCount(counts.relations)}</p>
           <p className="text-xs text-muted mt-0.5">Relaciones</p>
         </div>
         <div className="panel px-5 py-4 text-center">
-          <p className="text-2xl font-bold tabular-nums text-accent">{formatCount(counts.areas)}</p>
+          <p className="text-2xl font-bold tabular-nums text-accent-ink">{formatCount(counts.areas)}</p>
           <p className="text-xs text-muted mt-0.5">Áreas</p>
         </div>
       </section>

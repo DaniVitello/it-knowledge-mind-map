@@ -23,7 +23,13 @@ class SessionRevokedError(SessionError):
 
 
 class SessionManager:
-    """Gestiona sesiones de usuario por cookie."""
+    """Gestiona sesiones de usuario por cookie.
+
+    Limitacion: las sesiones viven en memoria de UN proceso. Correcto para
+    una sola instancia; con varias replicas las sesiones no se comparten y
+    un reinicio las pierde a todas. Multi-instancia requiere un almacen
+    compartido (no implementado; no construir una DB solo para esto).
+    """
 
     def __init__(self, secret_key: str, sliding_days: int = 14, max_days: int = 30):
         self.secret_key = secret_key

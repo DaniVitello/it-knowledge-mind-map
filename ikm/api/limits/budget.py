@@ -32,7 +32,7 @@ class BudgetManager:
         self.config = config
         self._user_tokens: Dict[str, Dict[str, int]] = {}  # user_id -> {day: tokens}
         self._global_tokens: Dict[str, int] = {}  # day -> tokens
-        self._provider_tpm: List[float] = []  # timestamps de tokens del proveedor
+        self._provider_tpm: List = []  # (timestamp, tokens reales) del proveedor
         self._reservations: Dict[str, BudgetReservation] = {}
 
     def _today(self) -> str:
@@ -67,21 +67,25 @@ class BudgetManager:
                 },
             )
 
-        # Verificar presupuesto global
+        # Verificar presupuesto global: ratio sobre la base explicita de
+        # config (global_tokens_per_day), no un numero magico local.
         global_used = self._global_tokens_today()
-        global_limit = int(self.config.global_tokens_per_day_ratio * 100000)  # placeholder
+        global_limit = int(self.config.global_tokens_per_day_ratio
+                           * self.config.global_tokens_per_day)
         if global_used + estimacion_tokens > global_limit:
             raise BudgetExceededError(
                 "global_budget_exceeded", etapa="limits",
                 detalle={"retry_after": "tomorrow"},
             )
 
-        # Verificar TPM del proveedor (margen del 20%)
+        # Verificar TPM del proveedor: suma de tokens REALES contabilizados
+        # en la ventana de 60s, contra el tope de config con su margen.
         now = time.monotonic()
-        window = [t for t in self._provider_tpm if t > now - 60]
+        window = [(t, tok) for t, tok in self._provider_tpm if t > now - 60]
         self._provider_tpm = window
-        # Estimacion simple: si hay muchos requests recientes, rechazar
-        if len(window) > 10:
+        tpm_limit = int(self.config.provider_tokens_per_minute
+                        * (1 - self.config.provider_tpm_margin))
+        if sum(tok for _t, tok in window) + estimacion_tokens > tpm_limit:
             raise BudgetExceededError(
                 "provider_tpm_exceeded", etapa="limits",
                 detalle={"retry_after": 60},
@@ -102,8 +106,8 @@ class BudgetManager:
         user_data[day] = user_data.get(day, 0) + tokens_reales
         # Actualizar contador global
         self._global_tokens[day] = self._global_tokens.get(day, 0) + tokens_reales
-        # Registrar TPM del proveedor
-        self._provider_tpm.append(time.monotonic())
+        # Registrar TPM del proveedor (tokens reales, no requests)
+        self._provider_tpm.append((time.monotonic(), tokens_reales))
         reservation.actual_tokens = tokens_reales
         reservation.released = True
         self._reservations.pop(reservation.reservation_id, None)

@@ -35,7 +35,8 @@ FORMATO: responde UNICAMENTE un objeto JSON con esta forma, sin texto fuera del 
  "suggestions":[{{"label":"...","uid":"<uid de ALLOWED_UIDS>"}}]}}
 Reglas de formato: basis "documented" exige sources con chunk_id reales del CONTEXTO;
 "general" no lleva sources; "inferred" es asociacion propia. Maximo 4 blocks, texto claro y breve.
-CONTEXTO: <doc id="..." class="A|B|D">...</doc> ...
+CONTEXTO:
+{contexto}
 ALLOWED_UIDS: [{uids_str}]
 HISTORIAL: {historial}
 PREGUNTA: {pregunta}

@@ -26,7 +26,7 @@ ikm/
     taxonomia de errores (`errors.py`), utilidades (`utils.py`).
   - Generacion JSON Schema -> TypeScript (`generate.py`) y validacion (`validate.py`).
   - 22 tests en `tests/test_l0_contracts.py` (round-trip, ids, config, schemas).
-- **L1+:** pendiente. Ver `PROJECT_STATE_v2.md`.
+- **L1–L11:** implementados (pipeline de contenido C0–C9, API de chat, frontend navegable + chat, eval). Estado vigente, releases y pendientes en `PROJECT_STATE_v2.md`; arquitectura por área en `docs/explicaciones/v2/`.
 
 ## Comandos
 

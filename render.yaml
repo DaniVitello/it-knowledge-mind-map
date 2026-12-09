@@ -12,9 +12,11 @@ services:
       - key: IKM_RELEASE_DIR
         value: web/public/release
       - key: IKM_CORS_ORIGINS
-        value: https://it-knowledge-map-v2.netlify.app,http://localhost:5173,http://192.168.0.107:5173
+        value: https://it-knowledge-map-v2.vercel.app,http://localhost:5173,http://192.168.0.107:5173
       - key: IKM_FRONTEND_URL
-        value: https://it-knowledge-map-v2.netlify.app
+        value: https://it-knowledge-map-v2.vercel.app
+      - key: IKM_TRUST_PROXY
+        value: "1"
       - key: GROQ_API_KEYS
         sync: false
       - key: IKM_SESSION_SECRET

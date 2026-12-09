@@ -86,5 +86,10 @@ class QuotaManager:
         self.check_length(message)
         self.check_interval(user_id)
         self.check_concurrency(user_id)
-        self.check_hourly(user_id)
-        self.check_ip(ip)
+        try:
+            self.check_hourly(user_id)
+            self.check_ip(ip)
+        except Exception:
+            # La concurrencia ya se incremento: revertir antes de propagar.
+            self.release_concurrency(user_id)
+            raise

@@ -29,7 +29,7 @@ function Stat({ value, label, delay, format }: { value: number; label: string; d
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay }}
     >
-      <p className="text-2xl font-bold tabular-nums text-accent"><CountUp to={value} format={format} /></p>
+      <p className="text-2xl font-bold tabular-nums text-accent-ink"><CountUp to={value} format={format} /></p>
       <p className="text-xs text-muted mt-0.5">{label}</p>
     </motion.div>
   );
@@ -50,7 +50,7 @@ export default function Concepts() {
           style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgb(var(--c-accent) / 0.16), transparent)' }}
         />
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <p className="chip bg-accent/12 text-accent border border-accent/25 mx-auto mb-4">
+          <p className="chip bg-accent/12 text-accent-ink border border-accent/25 mx-auto mb-4">
             <Sparkles className="h-3 w-3" aria-hidden /> Knowledge Map v2
           </p>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">
@@ -80,7 +80,7 @@ export default function Concepts() {
         <h2 className="text-xl font-semibold mb-4">Cómo se usa</h2>
         <div className="grid gap-3 md:grid-cols-3">
           <div className="panel p-5">
-            <Network className="h-5 w-5 text-accent mb-2.5" aria-hidden />
+            <Network className="h-5 w-5 text-accent-ink mb-2.5" aria-hidden />
             <h3 className="font-semibold text-sm mb-1.5">1 · Explorar el grafo</h3>
             <p className="text-xs text-muted leading-relaxed">
               Tocá un <strong className="font-semibold text-ink">nodo</strong> para abrir su ficha y su vecindad.
@@ -89,7 +89,7 @@ export default function Concepts() {
             </p>
           </div>
           <div className="panel p-5">
-            <BookOpen className="h-5 w-5 text-accent mb-2.5" aria-hidden />
+            <BookOpen className="h-5 w-5 text-accent-ink mb-2.5" aria-hidden />
             <h3 className="font-semibold text-sm mb-1.5">2 · Navegar la base</h3>
             <p className="text-xs text-muted leading-relaxed">
               Cada concepto tiene una ficha con 10 secciones. Usá{' '}
@@ -98,7 +98,7 @@ export default function Concepts() {
             </p>
           </div>
           <div className="panel p-5">
-            <MessageSquare className="h-5 w-5 text-accent mb-2.5" aria-hidden />
+            <MessageSquare className="h-5 w-5 text-accent-ink mb-2.5" aria-hidden />
             <h3 className="font-semibold text-sm mb-1.5">3 · Preguntar al chat</h3>
             <p className="text-xs text-muted leading-relaxed">
               El chat responde sobre lo documentado en el release. Nombrá un concepto o un Área y el
@@ -119,7 +119,7 @@ export default function Concepts() {
       <section aria-label="Áreas de conocimiento" className="mb-12">
         <div className="flex items-baseline justify-between mb-4">
           <h2 className="text-xl font-semibold">Áreas de conocimiento</h2>
-          <Link to="/kb" className="text-sm text-accent hover:underline underline-offset-2">Ver todos los conceptos</Link>
+          <Link to="/kb" className="text-sm text-accent-ink hover:underline underline-offset-2">Ver todos los conceptos</Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {areas.map((a, i) => <AreaCard key={a.uid} area={a} index={i} />)}
@@ -131,7 +131,7 @@ export default function Concepts() {
         <h2 className="text-xl font-semibold mb-4">Cómo leer este mapa</h2>
         <div className="grid gap-3 md:grid-cols-3">
           <div className="panel p-5">
-            <BookOpen className="h-5 w-5 text-accent mb-2.5" aria-hidden />
+            <BookOpen className="h-5 w-5 text-accent-ink mb-2.5" aria-hidden />
             <h3 className="font-semibold text-sm mb-1.5">Conceptos con 10 secciones</h3>
             <p className="text-xs text-muted leading-relaxed">
               Cada concepto tiene objetivo, ideas clave, cómo funciona, ejemplo mínimo,
@@ -139,7 +139,7 @@ export default function Concepts() {
             </p>
           </div>
           <div className="panel p-5">
-            <Quote className="h-5 w-5 text-accent mb-2.5" aria-hidden />
+            <Quote className="h-5 w-5 text-accent-ink mb-2.5" aria-hidden />
             <h3 className="font-semibold text-sm mb-1.5">Relaciones explicadas</h3>
             <p className="text-xs text-muted leading-relaxed">
               Los links entre conceptos vienen del autor del vault y se muestran con su

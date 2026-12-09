@@ -122,7 +122,7 @@ export default function Concept() {
           </motion.header>
 
           {/* Navegación de secciones */}
-          <nav aria-label="Secciones de la ficha" className="flex flex-wrap gap-1.5 pb-2 mb-6 sticky top-14 z-20 bg-base/90 backdrop-blur-sm -mx-1 px-1">
+          <nav aria-label="Secciones de la ficha" className="flex flex-wrap gap-1.5 pb-2 mb-6 sticky top-14 z-20 bg-canvas/90 backdrop-blur-sm -mx-1 px-1">
             {SECTION_ORDER.map((key) => {
               const has = Boolean(ficha.sections?.[key]);
               return (
@@ -131,7 +131,7 @@ export default function Concept() {
                   href={`#sec-${key}`}
                   className={`chip whitespace-nowrap border transition-colors ${
                     has
-                      ? 'bg-raised/70 border-line/60 text-muted hover:text-accent hover:border-accent/40'
+                      ? 'bg-raised/70 border-line/60 text-muted hover:text-accent-ink hover:border-accent/40'
                       : 'bg-transparent border-line/30 text-faint/60'
                   }`}
                 >
@@ -180,13 +180,13 @@ export default function Concept() {
             {siblings.prev ? (
               <Link to={`/kb/c/${siblings.prev.uid}/${siblings.prev.slug}`} className="panel p-3.5 hover:border-line group">
                 <span className="text-[11px] text-faint inline-flex items-center gap-1"><ArrowLeft className="h-3 w-3" aria-hidden /> Anterior</span>
-                <span className="block text-sm font-medium truncate group-hover:text-accent">{siblings.prev.title}</span>
+                <span className="block text-sm font-medium truncate group-hover:text-accent-ink">{siblings.prev.title}</span>
               </Link>
             ) : <span />}
             {siblings.next && (
               <Link to={`/kb/c/${siblings.next.uid}/${siblings.next.slug}`} className="panel p-3.5 hover:border-line group text-right">
                 <span className="text-[11px] text-faint inline-flex items-center gap-1">Siguiente <ArrowRight className="h-3 w-3" aria-hidden /></span>
-                <span className="block text-sm font-medium truncate group-hover:text-accent">{siblings.next.title}</span>
+                <span className="block text-sm font-medium truncate group-hover:text-accent-ink">{siblings.next.title}</span>
               </Link>
             )}
           </nav>
@@ -214,14 +214,14 @@ export default function Concept() {
               <ul className="space-y-1.5">
                 {(ficha.sources_detail ?? []).map((s) => (
                   <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline inline-flex items-center gap-1 break-all">
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent-ink hover:underline inline-flex items-center gap-1 break-all">
                       <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />{s.title || s.url}
                     </a>
                   </li>
                 ))}
                 {(ficha.sources_detail ?? []).length === 0 && (ficha.sources ?? []).map((url) => (
                   <li key={url}>
-                    <a href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent hover:underline break-all">{url}</a>
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent-ink hover:underline break-all">{url}</a>
                   </li>
                 ))}
               </ul>

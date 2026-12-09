@@ -5,7 +5,7 @@ export default function Privacy() {
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
       <h1 className="text-2xl font-bold mb-6 inline-flex items-center gap-2.5">
-        <Shield className="h-6 w-6 text-accent" aria-hidden /> Privacidad
+        <Shield className="h-6 w-6 text-accent-ink" aria-hidden /> Privacidad
       </h1>
       <div className="panel p-6 space-y-5 text-sm leading-relaxed text-muted">
         <section>

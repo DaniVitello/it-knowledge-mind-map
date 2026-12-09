@@ -84,6 +84,40 @@ def test_content_runner_registrar():
     assert (workdir / "run.json").exists()
 
 
+def test_division_chunks_preserva_puntuacion_y_saltos():
+    from ikm.content.derivados import _dividir_en_chunks
+    texto = "Hola, mundo.\n\nSegundo parrafo (con parentesis): ¿que tal?\n"
+    chunks = _dividir_en_chunks(texto)
+    assert chunks == [texto.strip()]
+
+
+def test_division_chunks_largos_solapa_y_preserva():
+    from ikm.content.derivados import _dividir_en_chunks
+    texto = " ".join([f"palabra-{i}." for i in range(900)])
+    chunks = _dividir_en_chunks(texto, max_tokens=400, solapamiento=50)
+    assert len(chunks) == 3
+    assert chunks[0].startswith("palabra-0.")
+    assert chunks[0].endswith("palabra-399.")
+    # El segundo chunk empieza en la zona de solapamiento (token 350).
+    assert chunks[1].startswith("palabra-350.")
+    assert "palabra-899." in chunks[-1]
+
+
+def test_generar_chunks_acepta_modelo_pydantic():
+    from ikm.content.derivados import generar_chunks
+    from ikm.content.schemas import ConceptSections
+    concepto = {
+        "uid": "c_TEST000001",
+        "title": "Prueba",
+        "area_uid": "area-a",
+        "sections": ConceptSections(objetivo="Entender la prueba."),
+    }
+    chunks = generar_chunks([concepto])
+    assert len(chunks) == 1
+    assert chunks[0]["chunk_id"] == "c_TEST000001#objetivo#0"
+    assert "Entender la prueba." in chunks[0]["text"]
+
+
 def test_etapa_a_registro():
     etapa = Etapa("C0", {"v": 1}, "hash123", 0.5, cache_hit=False, warnings=["w1"])
     reg = etapa.a_registro()

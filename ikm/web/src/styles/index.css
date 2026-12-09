@@ -8,7 +8,7 @@
     @apply antialiased;
   }
   body {
-    @apply bg-base text-ink font-sans;
+    @apply bg-canvas text-ink font-sans;
     margin: 0;
     min-height: 100vh;
   }
@@ -16,7 +16,7 @@
     @apply bg-accent/30;
   }
   :focus-visible {
-    @apply outline-none ring-2 ring-accent/70 ring-offset-2 ring-offset-base;
+    @apply outline-none ring-2 ring-accent/70 ring-offset-2 ring-offset-canvas;
   }
   /* Scrollbar discreta */
   * {
@@ -45,7 +45,7 @@
       transition-colors duration-150 select-none cursor-pointer;
   }
   .btn-primary {
-    @apply btn bg-accent text-white hover:bg-accent/85;
+    @apply btn bg-accent text-on-accent hover:bg-accent-hover;
   }
   .btn-ghost {
     @apply btn border border-line/70 text-ink hover:bg-raised/70;
@@ -89,7 +89,7 @@
 .prose-ikm blockquote {
   @apply border-l-2 border-accent/50 pl-3.5 text-muted italic my-3;
 }
-.prose-ikm a { @apply text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent; }
+.prose-ikm a { @apply text-accent-ink underline decoration-accent/40 underline-offset-2 hover:decoration-accent; }
 .prose-ikm table { @apply w-full text-sm my-3 border-collapse; }
 .prose-ikm th, .prose-ikm td { @apply border border-line/60 px-2.5 py-1.5 text-left; }
 .prose-ikm th { @apply bg-raised/70 font-semibold; }
