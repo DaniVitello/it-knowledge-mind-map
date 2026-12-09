@@ -517,7 +517,7 @@ export default function GraphPage() {
       {/* Lista accesible de conceptos (alternativa por teclado al canvas) */}
       <details className="border-t border-line/50 bg-surface/60 shrink-0">
         <summary className="px-4 py-2 text-xs text-muted cursor-pointer select-none hover:text-ink">
-          Lista de conceptos ({listConcepts.length}) — navegación por teclado sin canvas
+          Lista de conceptos ({listConcepts.length}): navegación por teclado sin canvas
         </summary>
         <div className="px-4 pb-3">
           <input

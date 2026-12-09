@@ -9,7 +9,7 @@ export default function Tours() {
     <div className="p-8">
       <EmptyState
         icon={<Compass className="h-5 w-5" />}
-        title="Recorridos guiados — próximamente"
+        title="Recorridos guiados: próximamente"
         action={<Link to="/graph" className="btn-primary">Explorar el grafo libremente</Link>}
       >
         El recorrido “{id}” aún no está publicado. Los tours son secuencias curadas de

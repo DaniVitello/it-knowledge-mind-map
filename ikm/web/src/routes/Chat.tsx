@@ -137,7 +137,7 @@ export default function Chat() {
     if (act) { setAction(act); setShowGraph(true); }
 
     if (availability === 'no-disponible') {
-      setError('El backend de chat no está corriendo. Igual podés explorar el grafo activado abajo.');
+      setError('El backend de chat no está corriendo. Podés explorar el grafo de todos modos.');
       return;
     }
     setError(null);

@@ -13,22 +13,22 @@ const MECANISMO = [
     n: '01',
     icon: BookOpen,
     title: 'Explorá por área',
-    text: 'Entrá por tu área en el árbol lateral y avanzá concepto a concepto, sin perder el hilo.',
-    momento: 'Vos elegís el punto de entrada.',
+    text: 'Entrá por tu área en el árbol lateral y avanzá concepto a concepto.',
+    momento: 'El árbol muestra cuántos conceptos hay en cada área.',
   },
   {
     n: '02',
     icon: Network,
     title: 'Seguí una conexión',
     text: 'Tocá una línea y leé por qué esos dos conceptos se relacionan, con la explicación citada del vault.',
-    momento: 'La explicación se lee, no se adivina.',
+    momento: 'Podés seguir una conexión hasta llegar a otra área.',
   },
   {
     n: '03',
     icon: MessageSquare,
     title: 'Preguntá al chat',
-    text: 'Escribí una pregunta y mirá cómo el grafo resalta los conceptos involucrados, con la procedencia de cada respuesta.',
-    momento: 'Si el backend no está, el mapa igual funciona.',
+    text: 'Escribí una pregunta y mirá cómo el grafo resalta los conceptos que nombrás. Cada respuesta muestra de dónde sale.',
+    momento: 'Con el backend apagado, el grafo del chat igual resalta esos conceptos.',
   },
 ];
 
@@ -36,7 +36,7 @@ const PRUEBAS = [
   {
     to: '/concepts',
     nombre: 'Fichas completas',
-    detalle: '10 secciones por concepto, con marcas de integridad visibles en cada una.',
+    detalle: '10 secciones por concepto. Cada sección muestra si su contenido está verificado.',
   },
   {
     to: '/graph',
@@ -61,11 +61,11 @@ const FAQ = [
   },
   {
     q: '¿El chat inventa respuestas?',
-    a: 'No debería: responde desde las notas y etiqueta la procedencia de cada respuesta. Y si el backend no está corriendo, el chat lo dice — el mapa sigue funcionando sin él.',
+    a: 'No debería: responde desde las notas y muestra de dónde sale cada respuesta. Si el backend no está corriendo, el chat lo avisa. El mapa se puede seguir usando sin él.',
   },
   {
     q: '¿Cómo se construyó?',
-    a: 'Un pipeline parsea el vault, resuelve sus enlaces y publica un release estático. Mismo vault + misma configuración = mismo mapa, siempre.',
+    a: 'Un pipeline lee el vault, resuelve sus enlaces y publica un release estático. Si el vault y la configuración no cambian, el mapa publicado tampoco cambia.',
   },
   {
     q: '¿Puedo reutilizarlo?',
@@ -114,7 +114,7 @@ export default function Landing() {
         <span className="font-semibold">IT Knowledge Map</span>
         <nav aria-label="Secciones de la landing" className="ml-auto hidden md:flex items-center gap-5 text-sm text-muted">
           <a className="hover:text-ink" href="#como-funciona">Cómo funciona</a>
-          <a className="hover:text-ink" href="#prueba">La prueba</a>
+          <a className="hover:text-ink" href="#prueba">Contenido</a>
           <a className="hover:text-ink" href="#faq">FAQ</a>
         </nav>
         <Link
@@ -151,8 +151,8 @@ export default function Landing() {
             </span>
           </h1>
           <p className="relative text-muted max-w-2xl mx-auto leading-relaxed text-base sm:text-lg">
-            No es otra lista de definiciones: es el mapa de cómo se relacionan
-            255 conceptos de una carrera IT, construido desde un vault de estudio real.
+            Un mapa de cómo se relacionan 255 conceptos de una carrera IT,
+            construido desde un vault de estudio real.
           </p>
           <div className="relative mt-9">
             <Link to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
@@ -172,17 +172,16 @@ export default function Landing() {
           <div className="reveal">
             <Eyebrow>El problema</Eyebrow>
             <h2 id="problema-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-4">
-              Tenés las notas. Lo que no tenés es el mapa.
+              Las notas no muestran cómo se conectan
             </h2>
             <p className="text-muted leading-relaxed mb-3">
               Guardás cada tema en su nota: prolija, completa, con sus fuentes. Pero al rato
-              querés saber cómo se conecta HTTP con DNS, o qué separa a TCP de UDP — y las
+              querés saber cómo se conecta HTTP con DNS, o qué separa a TCP de UDP, y las
               notas, solas, no dialogan.
             </p>
             <p className="text-muted leading-relaxed">
-              El conocimiento no está en cada definición. Está en las{' '}
-              <strong className="font-semibold text-ink">relaciones entre ellas</strong>. Eso
-              es exactamente lo que este mapa hace visible.
+              Para entender un concepto, ayuda ver con qué otros se conecta. Este mapa
+              muestra esas relaciones.
             </p>
           </div>
           <div className="reveal panel p-4" aria-label="Diagrama: conceptos aislados que se conectan">
@@ -213,16 +212,16 @@ export default function Landing() {
                 <text x="245" y="154" textAnchor="middle" fontSize="12" fill="currentColor">TLS</text>
               </g>
             </svg>
-            <p className="text-center text-xs text-faint mt-2">Sin relaciones, cada nota es una isla.</p>
+            <p className="text-center text-xs text-faint mt-2">Cada línea es una relación documentada en el vault.</p>
           </div>
         </section>
 
         {/* Mecanismo: 3 pasos con el momento de aprobacion del lector */}
         <section id="como-funciona" className="pb-20 scroll-mt-8" aria-labelledby="mecanismo-titulo">
           <div className="reveal">
-            <Eyebrow>Cómo funciona</Eyebrow>
+            <Eyebrow>Tres pasos</Eyebrow>
             <h2 id="mecanismo-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">
-              El mapa hace el trabajo sucio. Vos elegís por dónde entrar.
+              Cómo se usa el mapa
             </h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -243,9 +242,9 @@ export default function Landing() {
         {/* Prueba: numeros falsables + superficies reales linkeadas */}
         <section id="prueba" className="pb-20 scroll-mt-8" aria-labelledby="prueba-titulo">
           <div className="reveal">
-            <Eyebrow>La prueba</Eyebrow>
+            <Eyebrow>Contenido</Eyebrow>
             <h2 id="prueba-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">
-              Abrilo y juzgá vos mismo.
+              Qué hay adentro
             </h2>
           </div>
           <dl className="reveal grid grid-cols-3 gap-3 mb-3 text-center">
@@ -275,14 +274,14 @@ export default function Landing() {
         {/* Fit: para quien si / para quien no */}
         <section className="pb-20" aria-labelledby="fit-titulo">
           <div className="reveal">
-            <Eyebrow>El filtro honesto</Eyebrow>
+            <Eyebrow>El público</Eyebrow>
             <h2 id="fit-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">¿Para quién es?</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="reveal panel p-5">
               <h3 className="font-semibold text-sm text-accent-ink mb-3">Para quién sí</h3>
               <ul className="space-y-2 text-sm text-muted leading-relaxed">
-                <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Estudiás una carrera IT y querés ver el panorama completo, no notas sueltas.</li>
+                <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Estudiás una carrera IT y querés ver el panorama completo.</li>
                 <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Te preparás para entrevistas o exámenes y necesitás conectar temas.</li>
                 <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Aprendés siguiendo relaciones: «¿y esto con qué se conecta?».</li>
               </ul>
@@ -290,9 +289,9 @@ export default function Landing() {
             <div className="reveal panel p-5">
               <h3 className="font-semibold text-sm text-faint mb-3">Para quién no</h3>
               <ul className="space-y-2 text-sm text-muted leading-relaxed">
-                <li><span aria-hidden>— </span>Buscás la respuesta de un examen sin leer el porqué.</li>
-                <li><span aria-hidden>— </span>Necesitás la documentación oficial de una librería, no un mapa conceptual.</li>
-                <li><span aria-hidden>— </span>Querés un curso guiado paso a paso con ejercicios corregidos.</li>
+                <li><span aria-hidden>✕ </span>Buscás la respuesta de un examen sin leer el porqué.</li>
+                <li><span aria-hidden>✕ </span>Necesitás la documentación oficial de una librería.</li>
+                <li><span aria-hidden>✕ </span>Querés un curso guiado paso a paso con ejercicios corregidos.</li>
               </ul>
             </div>
           </div>
@@ -302,7 +301,7 @@ export default function Landing() {
         <section id="faq" className="pb-20 scroll-mt-8" aria-labelledby="faq-titulo">
           <div className="reveal">
             <Eyebrow>FAQ</Eyebrow>
-            <h2 id="faq-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">Lo que todos preguntan</h2>
+            <h2 id="faq-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">Antes de entrar</h2>
           </div>
           <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {FAQ.map(({ q, a }) => (
@@ -319,10 +318,10 @@ export default function Landing() {
         {/* Cierre: unidad de conversion repetida verbatim */}
         <section className="reveal text-center pb-16" aria-labelledby="cierre-titulo">
           <h2 id="cierre-titulo" className="text-3xl sm:text-5xl font-bold tracking-tight mb-4">
-            Tus notas, conectadas.
+            Empezá por un área
           </h2>
           <p className="text-muted max-w-xl mx-auto leading-relaxed mb-8">
-            255 conceptos y 472 relaciones te están esperando — sin cuenta y sin backend.
+            255 conceptos y 472 relaciones, listos para abrir. Sin cuenta y sin backend.
           </p>
           <Link to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
             Explorar el mapa
@@ -334,7 +333,7 @@ export default function Landing() {
           <span>Proyecto personal · vault privado · MIT</span>
           <span className="ml-auto inline-flex gap-4">
             <a className="hover:text-ink" href="#como-funciona">Cómo funciona</a>
-            <a className="hover:text-ink" href="#prueba">La prueba</a>
+            <a className="hover:text-ink" href="#prueba">Contenido</a>
             <Link className="hover:text-ink" to="/privacy">Privacidad</Link>
           </span>
         </footer>

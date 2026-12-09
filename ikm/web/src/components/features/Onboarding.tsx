@@ -15,12 +15,12 @@ const STEPS = [
   {
     icon: Network,
     title: 'Follow the connections',
-    text: 'El grafo muestra por qué los conceptos se relacionan, no solo que se relacionan.',
+    text: 'El grafo muestra por qué se relacionan los conceptos.',
   },
   {
     icon: MessageSquare,
     title: 'Ask the chat',
-    text: 'El chat responde desde las notas del vault y muestra la procedencia de cada respuesta.',
+    text: 'El chat responde desde las notas del vault y muestra de dónde sale cada respuesta.',
   },
 ];
 
