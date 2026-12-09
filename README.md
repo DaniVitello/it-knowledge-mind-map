@@ -1,117 +1,184 @@
 # IT Knowledge Map
 
-[![CI](https://github.com/DaniVitello/it-knowledge-map/actions/workflows/ci.yml/badge.svg)](https://github.com/DaniVitello/it-knowledge-map/actions/workflows/ci.yml)
+[![CI](https://github.com/DaniVitello/it-knowledge-mind-map/actions/workflows/ci.yml/badge.svg)](https://github.com/DaniVitello/it-knowledge-mind-map/actions/workflows/ci.yml)
 
-**Un vault de Obsidian con 255 conceptos de ingeniería de software + un pipeline agentico que investiga, sintetiza y publica notas con trazabilidad.**
+A private Obsidian vault of 255 IT concepts, turned into a public, navigable map
+and a chatbot that answers from the notes.
 
-Las notas son la unidad de conocimiento. El producto es el mapa de relaciones entre ellas, navegable en 2D/3D con un chat que responde sobre el vault.
+---
+
+## The story
+
+It started as a vault: 255 markdown notes about software engineering, each one
+explaining a concept and linking to its neighbours. Useful on one machine, in
+one Obsidian window.
+
+The notes were never the problem. Everything around them was: the links were
+invisible outside Obsidian, the content came out of a research pipeline nobody
+could reproduce, and asking a question meant scrolling.
+
+So the project grew a second half. A pipeline that reads the vault and emits an
+immutable **release**. A static site that renders that release as pages, a
+search index and a 2D/3D graph. A chat API that retrieves from the same release
+and answers with provenance instead of confidence.
+
+The vault stays private and read-only. The release is what ships.
+
+---
+
+## What it is
+
+Two systems in one repository:
+
+- **The content pipeline (v2)** turns the vault into a release: hashed,
+  validated, deterministic JSON with a content-derived id.
+- **The product** on top of it: React frontend, FastAPI chat backend, lexical
+  retrieval expanded through the graph, optional LLM (Groq), deterministic
+  answer verification.
+
+Plus the **v1 pipeline** that generated the vault in the first place. It is
+legacy, kept because it documents how the content was made.
+
+Current release shape: 255 concepts across 10 areas, 472 unique relations
+(913 directed edges collapsed), 2295 retrieval chunks.
+
+---
+
+## How it works
+
+```
+IT-Mind-Map/  (private vault, read-only)
+      |
+      |  C0 inventory -> C1 parse -> C2 identity -> C3 graph
+      |  -> C4 relations -> C5 journey -> C6 links -> C7 gate
+      |  -> C8 derivados -> C9 package
+      v
+release/  (immutable JSON + manifest with sha256 per file)
+     |                      |
+     v                      v
+web (static files)      api (chat: retrieval -> verify -> llm -> answer)
+```
+
+The vault is never written to: the pipeline hashes the tree before and after
+every stage and aborts if it changed. Everything is classified `private` by
+default; the gate is the only thing that can let an artifact through.
+
+---
+
+## Design principles
+
+- **Contracts first.** One Pydantic definition generates the JSON Schemas and
+  the TypeScript types. No layer redefines an id or a hash.
+- **Deterministic by construction.** Same vault + same config => same release.
+  No timestamps, randomness or filesystem order in content.
+- **Fail closed.** A doubtful artifact aborts the build; the gate blocks before
+  packaging.
+- **Provenance over fluency.** Chat answers are labelled documented, general or
+  inferred. The verifier deletes claims that cite a source that was not
+  retrieved.
+- **Degrade, don't invent.** No model available: answer from retrieval. No
+  context: say so.
+- **Static first.** The site is navigable with the backend off; the chatbot is
+  an addition, not a dependency.
+
+---
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `ikm/` | Current product: contracts, content pipeline, API, web |
+| `ikm/contracts/` | L0 schemas, ids, hashes, config, error taxonomy |
+| `ikm/content/` | L1 pipeline C0–C9 + release build + CLI |
+| `ikm/api/` | L2–L3 FastAPI: release loader, auth, limits, retrieval, verify, LLM, chat |
+| `ikm/web/` | L4 React/Vite/TS frontend: KB, concept pages, graph, chat client |
+| `ikm/eval/`, `ikm/tests/` | L5 evaluation harness and test suites |
+| `it-concept-map/` | Legacy v1 pipeline (research → synthesis → validation → writer) |
+| `docs/` | Design docs, audits and per-area explanations (`docs/explicaciones/v2/`) |
+| `data/archive/` | Raw source text per area |
+| `PROJECT_MAP.md` | What is published vs what stays local |
+| `IT-Mind-Map/` | The vault. **Local only**, gitignored, never in the remote |
 
 ---
 
 ## Quickstart
 
+The vault is not in this repository; the frontend builds from the tracked
+release in `ikm/web/public/release/`.
+
+### Frontend
+
 ```powershell
-# Clonar
-git clone https://github.com/DaniVitello/it-knowledge-map.git
-cd it-knowledge-map
-
-# Pipeline (v1)
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r it-concept-map/requirements.txt
-
-# Correr un concepto con backend fake (sin credenciales)
-$env:BACKEND_PROVIDER = "fake"
-py it-concept-map/cli.py run --concept frontend-01-internet-web
-
-# Tests
-py -m pytest it-concept-map/test/
-```
-
-Para el frontend (v2):
-```bash
 cd ikm/web
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
+npm test           # Vitest
+npm run build      # tsc + vite
 ```
 
-> Las credenciales de Groq / NotebookLM se configuran afuera del repo (`config.yaml` está en `.gitignore`; usar `config.example.yaml` como plantilla).
+### Chat API
 
----
-
-## Qué hay en este repo
-
-| Ruta | Qué contiene |
-|---|---|
-| `ikm/` | Producto actual (v2): contratos, pipeline de contenido, API de chat y frontend web |
-| `ikm/web/` | Frontend React/Vite: grafo 2D/3D, notas, chat y journeys |
-| `it-concept-map/` | Pipeline v1 (legacy): research → synthesis → validation → writing |
-| `docs/` | Documentación: diseño, auditorías y explicación por área (`docs/explicaciones/v2/`) |
-| `data/archive/` | Fuentes `.txt` por área (referencia) |
-| `render.yaml` | Blueprint del backend FastAPI en Render |
-| `PROJECT_MAP.md` | Qué va al remoto y qué queda local (leer antes de mover archivos) |
-| `IT-Mind-Map/` | El vault de Obsidian. **Solo local**: está en `.gitignore`, no va al remoto |
-| `.opencode/`, `.agents/` | Configuración local del agente (ignorada por git) |
-
----
-
-## Arquitectura
-
-```
-Vault de Obsidian (.md)
-        │
-        ▼
-Research (NotebookLM)  →  Synthesis (Groq)  →  Validation  →  Writer (atómico)
-        │                                                          │
-        └──────────── estado.json / run.jsonl ◄───────────────────┘
-                              │
-                              ▼
-                   ikm API (chat sobre el release)
-                              │
-                              ▼
-                   Frontend: grafo 3D + notas + chat
+```powershell
+py -m uvicorn ikm.api.main:app --port 8000
 ```
 
-Cada fase deja artefactos en `workdir/.pipeline/<id>/` y transiciona un estado persistente. Si una fase falla, al re-corret retoma desde el último estado válido. El writer reemplaza solo el bloque `ai:start / ai:end` y detecta ediciones manuales mediante hash.
+Optional environment variables: `GROQ_API_KEYS`, `IKM_RELEASE_DIR`,
+`IKM_CORS_ORIGINS`, `IKM_REQUIRE_AUTH`, `GOOGLE_CLIENT_ID/SECRET`.
+Copy `ikm/config.example.yaml` to `ikm/config.yaml` (gitignored) for local values.
+
+### Content pipeline
+
+```powershell
+py -m ikm.content.cli release build    # C0..C9 -> ikm/workdir/releases/<release_id>/
+py -m pytest ikm/tests -q
+```
+
+### Legacy v1 pipeline
+
+```powershell
+cd it-concept-map
+py -m pytest test/ -q
+$env:BACKEND_PROVIDER = "fake"
+py cli.py run --concept frontend-01-internet-web
+```
 
 ---
 
-## Workflow agentico
+## Quality
 
-El proyecto está organizado en **15 scopes**, cada uno con una skill en `.opencode/skills/<scope>/SKILL.md` que define qué puede tocar y qué no:
-
-| Proyecto | Scopes |
-|---|---|
-| `it-concept-map` | sources, synthesis, validation, writer, state, pipeline, registry, areas, models, cli |
-| `ikm/web` | graph-ui, notes-ui, chat-ui, exploration-ui |
-| `ikm` | ikm-backend |
-
-El orquestador (`pipeline/runner.py`) consulta el estado y delega a cada scope en el momento indicado. Las reglas transversales están en `AGENTS.md`.
-
----
-
-## Calidad
-
-- **CI:** `.github/workflows/ci.yml` — job v1 (compileall, ruff, pytest) + job v2 (pytest de `ikm`, smoke de imports, tests y build del frontend, e2e Playwright).
-- **Tests:** 127 backend (`ikm/tests`), 74 frontend (Vitest), 5 e2e (Playwright).
-- **Sin secretos en el árbol actual:** `config.yaml` y credenciales quedan fuera del repo. La historia antigua de git sí contiene secretos: ver `CHANGELOG.md` y `PROJECT_MAP.md` §5.
+- CI: `.github/workflows/ci.yml` runs the v1 suite and a v2 job (backend tests,
+  import smoke test, frontend tests and build, Playwright e2e).
+- Backend: pytest suites for contracts, content stages, release loader,
+  verifier, LLM adapter and chat orchestrator.
+- Frontend: Vitest for graph, search, wikilinks, exploration, chat bridge and
+  layout; Playwright for the real browser navigation with the backend off.
+- The current tree contains no secrets. `config.yaml` and credentials stay out
+  of the repo.
 
 ---
 
-## Documentación
+## Deployment
 
-- [Mapa del proyecto](PROJECT_MAP.md) — qué va al remoto y qué queda local
-- [Explicaciones por área (v2)](docs/explicaciones/v2/README.md)
-- [Arquitectura por capas](docs/)
-- [Auditoría spec vs implementación](docs/auditoria_spec_vs_impl.md)
-- [Decisiones](ikm/docs/decisions/)
+- Frontend + serverless chat functions: Vercel
+  (https://it-knowledge-map-v2.vercel.app).
+- FastAPI backend: Render (`render.yaml`).
+
+The frontend deploy does not depend on the backend: it ships static files.
 
 ---
 
-## Uso
+## Documentation
 
-Proyecto personal. El vault es la fuente de verdad; el código del pipeline se puede reutilizar, pero las notas son parte de un estudio individual.
+- [Project map](PROJECT_MAP.md) — what goes to the remote and what stays local
+- [Per-area explanations (v2)](docs/explicaciones/v2/README.md) — every module,
+  why it exists and how it was resolved
+- [Technical design](docs/diseno-tecnico-pipeline-v3.md)
+- [Master specification](docs/especificacion-maestra-v2.md)
+- [Spec vs implementation audit](docs/auditoria_spec_vs_impl.md)
 
-## Licencia
+---
 
-MIT — ver [LICENSE](LICENSE).
+## License
+
+MIT. See [LICENSE](LICENSE). The pipeline code is reusable; the vault content is
+personal study material and is not distributed.
