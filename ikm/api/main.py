@@ -36,14 +36,14 @@ app = FastAPI(title="IT Knowledge Map API", version="2.0.0")
 
 # --- Configuracion por entorno ---------------------------------------------
 _DEFAULT_ORIGINS = (
-    "https://it-knowledge-map-v2.netlify.app,"
+    "https://it-knowledge-map-v2.vercel.app,"
     "http://localhost:5173,http://localhost:3000,"
     "http://192.168.0.107:5173"
 )
 CORS_ORIGINS = [o.strip() for o in os.environ.get("IKM_CORS_ORIGINS", _DEFAULT_ORIGINS).split(",") if o.strip()]
 REQUIRE_AUTH = os.environ.get("IKM_REQUIRE_AUTH", "0") == "1"
 RELEASES_DIR = Path(os.environ.get("IKM_RELEASE_DIR", r"C:/Users/DGVit/Proyectos/IT Career/ikm/workdir/releases"))
-FRONTEND_URL = os.environ.get("IKM_FRONTEND_URL", "https://it-knowledge-map-v2.netlify.app")
+FRONTEND_URL = os.environ.get("IKM_FRONTEND_URL", "https://it-knowledge-map-v2.vercel.app")
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
 SESSION_SECRET = os.environ.get("IKM_SESSION_SECRET", secrets.token_urlsafe(32))

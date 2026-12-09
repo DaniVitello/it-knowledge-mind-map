@@ -188,7 +188,7 @@ export default function Chat() {
                   className={`flex ${t.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
-                    t.role === 'user' ? 'bg-accent text-white rounded-br-md' : 'panel rounded-bl-md'
+                    t.role === 'user' ? 'bg-accent text-on-accent rounded-br-md' : 'panel rounded-bl-md'
                   }`}>
                     {t.text}
                     {t.role === 'assistant' && (

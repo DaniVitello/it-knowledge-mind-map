@@ -56,3 +56,9 @@ jobs:
       - name: Frontend build
         working-directory: ikm/web
         run: npm run build
+      - name: Install Playwright browsers
+        working-directory: ikm/web
+        run: npx playwright install --with-deps chromium
+      - name: Frontend e2e (backend off)
+        working-directory: ikm/web
+        run: npx playwright test

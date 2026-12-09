@@ -8,12 +8,15 @@
     "build": "tsc && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "test:watch": "vitest",
     "sync:release": "node scripts/sync-release.mjs",
     "lint": "eslint . --ext ts,tsx"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.56.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "d3-force-3d": "^3.0.5",
     "framer-motion": "^11.11.0",
     "lucide-react": "^0.454.0",
@@ -22,9 +25,11 @@
     "react-markdown": "^9.0.1",
     "react-router-dom": "^6.26.0",
     "remark-gfm": "^4.0.0",
+    "tailwind-merge": "^3.7.3",
     "three": "^0.169.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.1",
     "@types/node": "^22.9.0",

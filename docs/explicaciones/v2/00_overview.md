@@ -170,7 +170,7 @@ that pin every layer's behavior.
 - L0 contracts: implemented and tested.
 - L1 content C0–C9: implemented; a release exists (255 concepts, 472 unique
   relations, 2295 chunks, 10 areas).
-- L10 web: implemented and deployed (Netlify), with 2D, 3D and Obsidian modes.
+- L10 web: implemented and deployed (Vercel), with 2D, 3D and Obsidian modes.
 - API: real chat pipeline wired (retrieval + verification + Groq adapter), with
   some pieces still stubbed (OIDC token verification, session persistence,
   conversation storage).

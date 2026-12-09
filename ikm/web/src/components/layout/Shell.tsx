@@ -30,8 +30,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col h-full">
       <NavLink to="/" className="flex items-center gap-2.5 px-4 pt-5 pb-4" onClick={onNavigate}>
-        <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-accent to-violet-500 flex items-center justify-center shadow-glow">
-          <Network className="h-5 w-5 text-white" aria-hidden />
+        <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-orange-600 to-amber-400 flex items-center justify-center shadow-glow">
+          <Network className="h-5 w-5 text-on-accent" aria-hidden />
         </span>
         <span>
           <span className="block font-semibold leading-tight">IT Knowledge Map</span>

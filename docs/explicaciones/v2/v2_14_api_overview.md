@@ -94,7 +94,7 @@ get_release():
 CORS_ORIGINS = os.environ.get("IKM_CORS_ORIGINS", _DEFAULT_ORIGINS).split(",")
 REQUIRE_AUTH = os.environ.get("IKM_REQUIRE_AUTH", "0") == "1"
 RELEASES_DIR = Path(os.environ.get("IKM_RELEASE_DIR", r"C:/Users/DGVit/..."))
-FRONTEND_URL = os.environ.get("IKM_FRONTEND_URL", "https://it-knowledge-map-v2.netlify.app")
+FRONTEND_URL = os.environ.get("IKM_FRONTEND_URL", "https://it-knowledge-map-v2.vercel.app")
 GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
 SESSION_SECRET = os.environ.get("IKM_SESSION_SECRET", secrets.token_urlsafe(32))
 ```
@@ -118,7 +118,7 @@ def session_user(request):
     return _sessions.obtener_usuario(sid)
 ```
 
-`X-Forwarded-For` is trusted when present: behind a proxy (Netlify, Render,
+`X-Forwarded-For` is trusted when present: behind a proxy (Vercel, Render,
 Cloudflare) the direct peer is the proxy, not the client. This is only safe if
 the deployment strips client-supplied XFF headers at the edge; otherwise a
 client can spoof its IP. Worth knowing for abuse limits.
@@ -163,7 +163,7 @@ resp.set_cookie("ikm_session", sess["session_id"],
                 httponly=True, secure=True, samesite="none", max_age=14 * 24 * 3600)
 ```
 
-`SameSite=None` is required for a cross-site frontend (Netlify) calling the API
+`SameSite=None` is required for a cross-site frontend (Vercel) calling the API
 (Render/HF). It only works over HTTPS.
 
 ---
@@ -237,7 +237,7 @@ except Exception:
 - **Sessions in memory**: a restart logs everyone out; multiple instances do not share sessions.
 - **`_pending_oidc` grows unbounded**: each login attempt adds an entry that is only removed on callback. A cleanup/expiry is missing.
 - **X-Forwarded-For spoofing**: if the edge proxy does not sanitize it, IP-based limits can be bypassed.
-- **CORS**: the default list includes localhost, the LAN dev host and the Netlify site. A new frontend origin needs an env update.
+- **CORS**: the default list includes localhost, the LAN dev host and the Vercel site. A new frontend origin needs an env update.
 - **`SameSite=None` cookie**: useless without HTTPS; browsers reject it on plain HTTP.
 
 ---
