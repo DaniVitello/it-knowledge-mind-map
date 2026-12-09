@@ -37,9 +37,30 @@ export interface GraphWorkerTick {
   buffer: ArrayBufferLike;
 }
 
+/**
+ * Mensaje tal como lo manda `sim.js`: el campo de ids se llama `id` (singular).
+ * Ojo: acá nació el bug que dejó el grafo congelado en las semillas — el
+ * handler leía `msg.ids` (undefined) y `decodeTick` explotaba en cada tick.
+ */
 export type GraphWorkerMessage =
   | { ignore: true; shared?: SharedArrayBuffer }
-  | { ignore?: false; ids: string[]; buffer: ArrayBufferLike; v?: number };
+  | { ignore?: false; id: string[]; buffer: ArrayBufferLike; v?: number };
+
+/**
+ * Decodifica el tick CRUDO del worker (`{ id, buffer }` de sim.js) a un Map.
+ * Si el mensaje no trae `id`/`buffer` válidos devuelve el Map intacto (sin
+ * lanzar): un tick malformado no debe romper el loop de mensajes.
+ */
+export function decodeRawTick(
+  msg: { id?: unknown; buffer?: unknown; v?: unknown },
+  into: Map<string, GraphWorkerPosition> = new Map(),
+): Map<string, GraphWorkerPosition> {
+  const buf = msg.buffer;
+  const isBuf = buf instanceof ArrayBuffer
+    || (typeof SharedArrayBuffer !== 'undefined' && buf instanceof SharedArrayBuffer);
+  if (!Array.isArray(msg.id) || !isBuf) return into;
+  return decodeTick({ ids: msg.id as string[], buffer: buf as ArrayBufferLike }, into);
+}
 
 /** Decodifica un tick a un Map id -> posición, reusando el Map previo. */
 export function decodeTick(
@@ -67,18 +88,18 @@ export class GraphWorkerSim {
       // ArrayBuffer se transfiere en cada tick; SharedArrayBuffer se reusa y
       // trae un contador de versión al final.
       if (msg.buffer instanceof ArrayBuffer) {
-        this.apply(msg.ids, msg.buffer);
+        this.apply(msg);
         return;
       }
       const version = new Uint32Array(msg.buffer, msg.buffer.byteLength - 4, 1);
       if (msg.v === version[0]) return;
       msg.v = version[0];
-      this.apply(msg.ids, msg.buffer);
+      this.apply(msg);
     };
   }
 
-  private apply(ids: string[], buffer: ArrayBufferLike) {
-    this.positions = decodeTick({ ids, buffer }, this.positions);
+  private apply(msg: { id: string[]; buffer: ArrayBufferLike }) {
+    this.positions = decodeRawTick(msg, this.positions);
     for (const listener of this.listeners) listener(this.positions);
   }
 
@@ -109,9 +130,14 @@ export class GraphWorkerSim {
     this.worker.postMessage({ alphaTarget: 0, forceNode: { id, x: null, y: null } });
   }
 
-  /** Recalienta la simulación (p. ej. al cambiar fuerzas). */
+  /**
+   * Recalienta la simulación y la deja enfriar (alphaTarget 0, como el
+   * `setData` de Obsidian). OJO: alphaTarget 0.3 es solo para arrastrar
+   * (pinNode); dejarlo fijo hace que `alpha` nunca baje del mínimo y el
+   * worker tickee para siempre a energía alta.
+   */
   reheat(alpha = 0.3): void {
-    this.worker.postMessage({ alpha, alphaTarget: 0.3, run: true });
+    this.worker.postMessage({ alpha, alphaTarget: 0, run: true });
   }
 
   destroy(): void {

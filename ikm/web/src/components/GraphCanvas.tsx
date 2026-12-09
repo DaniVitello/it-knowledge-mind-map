@@ -64,8 +64,10 @@ const GOLDEN = 2.399963229728653;
 
 /** Jerarquía visual: radio por grado (hubs notablemente mayores); cabezas realzadas. */
 const nodeR = (grado: number, isHead = false) => Math.min(3 + Math.sqrt(grado) * 2.8 + (isHead ? 8 : 0), 34);
-/** Modo Obsidian: la raíz (grado ~265) debe verse mucho mayor; tope más alto. */
-const obsR = (grado: number) => Math.min(3 + Math.sqrt(grado) * 2.8, 60);
+/** Modo Obsidian: tamaño exacto del renderer real — `getSize() =
+ * max(8, min(sqrt(weight + 1) * 3, 30))` (fNodeSizeMult = 1 por defecto).
+ * La raíz (grado ~275) topa en 30; una hoja típica (grado ~4) queda en 8. */
+const obsR = (grado: number) => Math.max(8, Math.min(Math.sqrt(grado + 1) * 3, 30));
 
 /** Radio en pantalla. En modo Obsidian el nodo se dibuja en unidades de mundo con
  * `nodeScale = 1/sqrt(scale)` (como el renderer de Obsidian), así que en pantalla
@@ -136,10 +138,28 @@ export default function GraphCanvas({
     if (obsidian) {
       // Mind-map jerárquico con la física real de Obsidian (worker sim.js):
       // el worker corre su kernel WASM de simulación y devuelve posiciones.
-      const simNodes: SimNode2[] = nodes.map((n, i) => {
-        const a = i * GOLDEN;
-        const rr = n.uid === ROOT_UID ? 0 : 30 + 14 * Math.sqrt((i % 60) + 1);
-        return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: n.uid === ROOT_UID, x: Math.cos(a) * rr, y: Math.sin(a) * rr, vx: 0, vy: 0 };
+      // Semillas a escala de Obsidian (linkDistance 250, colisión 60): raíz en
+      // el centro, áreas en un anillo y cada concepto junto a su área — como
+      // el `setData` real, que siembra cada nodo cerca de sus relacionados.
+      // Una espiral chica inicial explotaba en el primer tick y dejaba el
+      // layout librado al azar del choque.
+      const obsAreaUids = [...new Set(nodes.map((n) => n.area_uid).filter(Boolean))] as string[];
+      const obsAreaR = 46 * Math.sqrt(Math.max(nodes.length, 1));
+      const obsSeeds = areaSeeds(obsAreaUids, obsAreaR);
+      const perArea = new Map<string, number>();
+      const simNodes: SimNode2[] = nodes.map((n) => {
+        if (n.uid === ROOT_UID) {
+          return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: true, x: 0, y: 0, vx: 0, vy: 0 };
+        }
+        const c = obsSeeds.get(n.area_uid ?? '') ?? { x: 0, y: 0 };
+        if (nodeKind(n.uid) === 'area') {
+          return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: false, x: c.x, y: c.y, vx: 0, vy: 0 };
+        }
+        const j = perArea.get(n.area_uid ?? '') ?? 0;
+        perArea.set(n.area_uid ?? '', j + 1);
+        const a = j * GOLDEN;
+        const rr = (obsAreaR / 12) * Math.sqrt(j + 1);
+        return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: false, x: c.x + Math.cos(a) * rr, y: c.y + Math.sin(a) * rr, vx: 0, vy: 0 };
       });
       const byUid = new Map(simNodes.map((sn) => [sn.uid, sn]));
       return { sim: null, simNodes, byUid, heads: computeHeads(nodes), worker: true };
@@ -342,9 +362,6 @@ export default function GraphCanvas({
     const { tx, ty, k } = cam.current;
     const pal = palette.current;
     const P = simData.byUid;
-    const __dbg = document.getElementById('ikm-dbg');
-    if (__dbg) __dbg.textContent = JSON.stringify({ sel: selectedUid, cam: { k: +cam.current.k.toFixed(2), tx: Math.round(cam.current.tx), ty: Math.round(cam.current.ty) }, w: w, h: h,
-      ns: nodes.map((n) => { const q = P.get(n.uid); return [n.title, q ? Math.round(q.x) : null, q ? Math.round(q.y) : null, q && q.isHead ? 1 : 0]; }) });
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -377,8 +394,10 @@ export default function GraphCanvas({
       const nb = nodeByUid.get(e.target);
       if (obsidian) {
         const isHl = highlightEdgeUids?.has(e.uid) || (anchor && (e.source === anchor || e.target === anchor));
-        const al = isHl ? 0.85 : 0.1;
-        const col = isHl ? pal.accent : pal.line;
+        // Aristas tenues pero visibles (color del renderer de Obsidian sobre
+        // fondo oscuro/claro): la tinta del tema al 20%, no el color de borde.
+        const al = isHl ? 0.85 : 0.2;
+        const col = isHl ? pal.accent : pal.ink;
         ctx.beginPath();
         ctx.moveTo(sx(a.x), sy(a.y));
         ctx.lineTo(sx(b.x), sy(b.y));
@@ -474,7 +493,8 @@ export default function GraphCanvas({
       ctx.font = isStructural ? '600 10px system-ui, sans-serif' : '9px system-ui, sans-serif';
       const text = n.title;
       const tw = ctx.measureText(text).width;
-      const lx = x + r + 5;
+      // Si la etiqueta no entra a la derecha (borde en pantallas chicas), va a la izquierda del nodo.
+      const lx = x + r + 5 + tw + 6 > w ? x - r - 5 - tw : x + r + 5;
       const ly = y;
       const a = isRevealed ? 1 : 0.95;
       ctx.fillStyle = pal.bg.replace('rgb(', 'rgba(').replace(')', ` / ${0.82 * a})`);
@@ -572,7 +592,9 @@ export default function GraphCanvas({
     let bestD = Infinity;
     for (const n of simData.simNodes) {
       const d = Math.hypot(n.x - wx, n.y - wy);
-      const r = screenRadius(n.grado, n.isHead ?? false, k, obsidian) + 6 / k;
+      // Radio en unidades de mundo: el de pantalla dividido por k (en Obsidian
+      // es getSize() * nodeScale), más 6px de pantalla de margen.
+      const r = screenRadius(n.grado, n.isHead ?? false, k, obsidian) / k + 6 / k;
       if (d < Math.max(r, 8 / k) && d < bestD) { best = n; bestD = d; }
     }
     return best;

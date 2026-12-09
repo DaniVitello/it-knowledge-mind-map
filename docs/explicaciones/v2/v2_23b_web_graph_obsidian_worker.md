@@ -257,11 +257,11 @@ export class GraphWorkerSim {
     this.worker.onmessage = (event: MessageEvent<GraphWorkerMessage>) => {
       const msg = event.data;
       if (!msg || msg.ignore) return;
-      if (msg.buffer instanceof ArrayBuffer) { this.apply(msg.ids, msg.buffer); return; }
+      if (msg.buffer instanceof ArrayBuffer) { this.apply(msg.id, msg.buffer); return; }
       const version = new Uint32Array(msg.buffer, msg.buffer.byteLength - 4, 1);
       if (msg.v === version[0]) return;
       msg.v = version[0];
-      this.apply(msg.ids, msg.buffer);
+      this.apply(msg.id, msg.buffer);
     };
   }
 
@@ -270,7 +270,7 @@ export class GraphWorkerSim {
   setForces(forces) { this.worker.postMessage({ forces, alpha: 0.3, run: true }); }
   pinNode(id, x, y) { this.worker.postMessage({ alpha: 0.3, alphaTarget: 0.3, run: true, forceNode: { id, x, y } }); }
   releaseNode(id) { this.worker.postMessage({ alphaTarget: 0, forceNode: { id, x: null, y: null } }); }
-  reheat(alpha = 0.3) { this.worker.postMessage({ alpha, alphaTarget: 0.3, run: true }); }
+  reheat(alpha = 0.3) { this.worker.postMessage({ alpha, alphaTarget: 0, run: true }); } // 0.3 solo al arrastrar (pinNode)
   destroy() { this.listeners.clear(); this.worker.terminate(); }
 }
 ```
@@ -283,11 +283,10 @@ The Obsidian branch no longer builds a d3 simulation:
 if (obsidian) {
   // Mind-map jerárquico con la física real de Obsidian (worker sim.js):
   // el worker corre su kernel WASM de simulación y devuelve posiciones.
-  const simNodes: SimNode2[] = nodes.map((n, i) => {
-    const a = i * GOLDEN;
-    const rr = n.uid === ROOT_UID ? 0 : 30 + 14 * Math.sqrt((i % 60) + 1);
-    return { uid: n.uid, area_uid: n.area_uid, grado: n.grado, isRoot: n.uid === ROOT_UID, x: Math.cos(a) * rr, y: Math.sin(a) * rr, vx: 0, vy: 0 };
-  });
+  // Seeds at Obsidian scale (linkDistance 250, collision 60): root at 0, area
+  // heads on a ring, each concept beside its area head (golden-angle jitter).
+  // The old tiny modulo spiral (radius <= ~140) exploded on tick 1. See §6.13.
+  const simNodes: SimNode2[] = nodes.map((n) => { /* … */ });
   const byUid = new Map(simNodes.map((sn) => [sn.uid, sn]));
   return { sim: null, simNodes, byUid, heads: computeHeads(nodes), worker: true };
 }
@@ -554,6 +553,30 @@ drew radius `· scale` (linear): when the worker layout was compact and
 map). Zooming still enlarges nodes, but at the same rate as Obsidian, and hit
 testing uses the same radius as drawing.
 
+### 6.13 Correction (2026-12-09): the worker tick field is `id`, not `ids`
+
+**Why it stayed broken.** `sim.js` posts each tick as `{ id, buffer, v }`
+(singular `id`). The wrapper read `msg.ids`, got `undefined`, and
+`decodeTick` threw `Cannot read properties of undefined (reading 'length')`
+on every tick. Positions were never applied, so the canvas drew the seed
+positions forever and `fitView` framed the tiny seed cloud: giant root,
+spiral arms of overlapping blobs (the golden-angle phyllotaxis seeds with
+`i % 60` radius are literally visible in the bad screenshot). The physics,
+the synthetic hierarchy and the fit timing were all fine — verified by
+running the real `sim.js` in a Node worker with the same graph: bounds
+~2200×2150 and zero overlaps already at tick 60.
+
+**Fix.** Read `msg.id` (via the new `decodeRawTick`, which also ignores
+malformed ticks instead of throwing), plus three faithfulness fixes found
+while measuring: `reheat` now sends `alphaTarget: 0` (0.3 is drag-only;
+fixed, the worker could never cool below alphaMin), node size is Obsidian's
+exact `getSize()` (`max(8, min(√(grado+1)·3, 30))`, was capped at 60), and
+seeds are area-clustered at simulation scale (§4.3). Regression tests feed
+`decodeRawTick` the exact raw shape `{ id, buffer, v }` and the old wrong
+shape. The vault's real graph was checked read-only: master → all concepts
+and area → concepts are real links there too, so `buildObsidianGraph`'s
+hierarchy is faithful and was kept.
+
 ---
 
 ## 7. What did not change
@@ -589,8 +612,9 @@ testing uses the same radius as drawing.
 ## 9. Verification
 
 - `npx tsc --noEmit` → clean.
-- `npm test` → 14 files, 74 tests passing, including the 3 new
-  `graphWorker.test.ts` tests (Float32 decoding, Map reuse, `SharedArrayBuffer`).
+- `npm test` → 14 files, 76 tests passing, including the `graphWorker.test.ts`
+  tests (Float32 decoding, Map reuse, `SharedArrayBuffer`, raw `{ id, buffer, v }`
+  tick shape and malformed-tick tolerance).
 - `npm run build` → succeeds; `dist/sim.js` is emitted from `public/`.
 
 ---
