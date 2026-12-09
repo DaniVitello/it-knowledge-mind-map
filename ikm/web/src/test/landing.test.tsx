@@ -21,7 +21,33 @@ describe('Landing', () => {
         <Landing />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('link', { name: 'Explorar el mapa' })).toHaveAttribute('href', '/concepts');
-    expect(screen.getByRole('link', { name: 'Ver el grafo' })).toHaveAttribute('href', '/graph');
+    expect(screen.getAllByRole('link', { name: 'Explorar el mapa' })[0]).toHaveAttribute('href', '/concepts');
+    for (const a of screen.getAllByRole('link', { name: /grafo/ })) {
+      expect(a).toHaveAttribute('href', '/graph');
+    }
+  });
+
+  it('auditoría de conversión: CTA primaria repetida con misma etiqueta y destino', () => {
+    render(
+      <MemoryRouter>
+        <Landing />
+      </MemoryRouter>,
+    );
+    const primarios = screen.getAllByRole('link', { name: 'Explorar el mapa' });
+    expect(primarios.length).toBeGreaterThanOrEqual(2);
+    for (const a of primarios) expect(a).toHaveAttribute('href', '/concepts');
+    // Microcopy de la unidad de conversión, repetida verbatim (hero + cierre).
+    expect(screen.getAllByText('Gratis · Sin cuenta · Sin backend para navegar').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('prueba con números reales y FAQ visible sin JS', () => {
+    render(
+      <MemoryRouter>
+        <Landing />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('472')).toBeInTheDocument();
+    expect(screen.getByText('¿El chat inventa respuestas?')).toBeInTheDocument();
+    expect(screen.getByText(/responde desde las notas/)).toBeInTheDocument();
   });
 });
