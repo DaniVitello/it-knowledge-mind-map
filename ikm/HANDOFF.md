@@ -10,7 +10,7 @@ Mapa navegable de 255 conceptos de ingeniería de software. Release `2026-11-19-
 grafo 2D (canvas), grafo 3D (Three) y chat con RAG (BM25 sobre el release) + Groq.
 
 ## Dónde
-- Repo: https://github.com/DaniVitello/it-knowledge-map · rama `v2/L10-frontend`.
+- Repo: https://github.com/DaniVitello/it-knowledge-mind-map · rama `v2/L10-frontend`.
 - Laptop 1: `C:/Users/DGVit/Proyectos/IT Career` (subdir `ikm/web`). Bash = git-bash.
 - Release estático: `ikm/web/public/release` (4.75 MB, 263 archivos), versionado a propósito.
 

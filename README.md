@@ -1,6 +1,6 @@
 # IT Knowledge Map
 
-[![CI](https://github.com/DaniVitello/it-knowledge-map/actions/workflows/ci.yml/badge.svg)](https://github.com/DaniVitello/it-knowledge-map/actions/workflows/ci.yml)
+[![CI](https://github.com/DaniVitello/it-knowledge-mind-map/actions/workflows/ci.yml/badge.svg)](https://github.com/DaniVitello/it-knowledge-mind-map/actions/workflows/ci.yml)
 
 **Un vault de Obsidian con 255 conceptos de ingeniería de software + un pipeline agentico que investiga, sintetiza y publica notas con trazabilidad.**
 
@@ -12,7 +12,7 @@ Las notas son la unidad de conocimiento. El producto es el mapa de relaciones en
 
 ```powershell
 # Clonar
-git clone https://github.com/DaniVitello/it-knowledge-map.git
+git clone https://github.com/DaniVitello/it-knowledge-mind-map.git
 cd it-knowledge-map
 
 # Pipeline (v1)
