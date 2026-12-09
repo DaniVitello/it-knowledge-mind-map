@@ -152,7 +152,7 @@ const JOURNEYS: JourneyDef[] = [
       },
       {
         tag: 'DATOS',
-        title: '913 aristas, 472 relaciones',
+        title: 'De aristas duplicadas a relaciones únicas',
         body: 'Obsidian guarda cada vínculo en ambas notas, así que el pipeline emitía dos aristas dirigidas por relación mutua. Colapsé el par canónico y conservé la explicación que tenía texto.',
         why: 'No era información nueva, era duplicación del formato de origen. El vault quedó intacto.',
         metric: '472',

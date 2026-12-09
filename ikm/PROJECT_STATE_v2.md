@@ -33,7 +33,7 @@
   - Explicación: `ikm/docs/L10b_grafo3d_chat_explicacion.md` (+ copia en Escritorio). Decisiones: `ikm/docs/decisions/DR-L10b-grafo3d-chat.md`.
 - **L10c — Grafo 2D como Obsidian (corrección, verificada).** `GraphCanvas.tsx` reescrito: layout de fuerzas d3-force 2D en vivo (reutiliza d3-force-3d), jerarquía por grado (`nodeR=3+sqrt(grado)*2.8`), nodos arrastrables (fx/fy + reheat), foco al hover/selección, labels con text-fade por zoom, sin halos de área. Reemplaza el phyllotaxis fijo. Modos L10b siguen funcionando. DR-L10c + §9 en el doc L10b.
 - **L10d — Jerarquía por área: cada área con su cabeza (corrección, verificada).** `computeHeads` (forceLayout.ts) elige la cabeza de cada área = mayor grado (data-driven, sin inventar nodos/relaciones). Cabeza fija en el centroide, miembros orbitándola (gravedad 0.25, links débiles 0.06), cabezas realzadas (radio ×2.1+10 en 3D, anillo en 2D, label fijo bold accent, cabeza global en accent). Spokes visibles, inter-área tenues. 2D y 3D. 6 tests nuevos (58 total). DR-L10d + §10 en el doc L10b.
-- **L11 — Modo Obsidian: mind-map del vault con raíz y color editable (verificada).** Segundo modo de vista (toggle Obsidian/Mapa, `?mode=obsidian`). `buildObsidianGraph` (obsidianGraph.ts) replica la jerarquía del vault IT-Mind-Map: raíz "Mercado IT" (grado ~265, gigante al centro) + 10 cabezas de área (nombre del área, medianas) + 255 conceptos hoja + enlaces jerárquicos (raíz→área, raíz→concepto, área→concepto) + 472 relaciones reales = 266 nodos / 992 enlaces. Color uniforme editable (obsidianColors.ts + ObsidianColors.tsx, global + por área, localStorage). 2D replica la imagen de referencia; 3D con bloom reducido. Modo mapa L10d intacto. 6 tests nuevos (64 total). DR-L11 + §11 en el doc L10b.
+- **L11 — Modo Obsidian: mind-map del vault con raíz y color editable (verificada).** Segundo modo de vista (toggle Obsidian/Mapa, `?mode=obsidian`). `buildObsidianGraph` (obsidianGraph.ts) replica la jerarquía del vault IT-Mind-Map: raíz "Mercado IT" (grado ~265, gigante al centro) + 10 cabezas de área (nombre del área, medianas) + 255 conceptos hoja + enlaces jerárquicos (raíz→área, raíz→concepto, área→concepto) + 472 relaciones reales = 266 nodos / 992 enlaces (520 de jerarquía del vault + 472 relaciones reales: los 992 son aristas, no relaciones). Color uniforme editable (obsidianColors.ts + ObsidianColors.tsx, global + por área, localStorage). 2D replica la imagen de referencia; 3D con bloom reducido. Modo mapa L10d intacto. 6 tests nuevos (74 en el frontend hoy). DR-L11 + §11 en el doc L10b.
 
 ## Base de release corregida en L10 (100% reutilizable)
 
@@ -88,7 +88,7 @@ El plano de contenido C2–C9 y el plano de servicio `api/`/`eval/` fueron imple
 - Proyecto `it-knowledge-map-v2` (team hobby). Functions: `ikm/web/api/chat.ts`, `ikm/web/api/health.ts`; rewrites SPA en `ikm/web/vercel.json`.
 - Deploy: ver `ikm/HANDOFF.md` §"Deploy a Vercel" (temp fuera del repo git + `vercel --prod` por restricción del plan Hobby).
 - API alternativa: Render (`render.yaml`, servicio `ikm-api`).
-- Tests frontend 71/71. JS inicial ~120.75 KB gz, chunk 3D lazy ~131.56 KB gz.
+- Tests frontend 74/74. JS inicial ~131.5 KB gz (< 250 KB), chunk 3D lazy ~131.6 KB gz.
 
 ## Hardening pass — HANDOFF_coding_agent.md (2026-12-07)
 

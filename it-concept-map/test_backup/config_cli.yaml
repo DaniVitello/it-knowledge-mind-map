@@ -1,4 +1,0 @@
-vault_path: "C:/Users/DGVit/Proyectos/IT Career/it-concept-map/test/.tmp-vault-cli"
-workdir: "C:/Users/DGVit/Proyectos/IT Career/it-concept-map/test/.tmp-workdir-cli"
-backend:
-  provider: fake

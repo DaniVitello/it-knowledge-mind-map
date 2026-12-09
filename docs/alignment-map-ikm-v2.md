@@ -24,7 +24,7 @@
 | 16.1c | Exploración libre + recorridos guiados | PARTIAL | libre ALIGNED; recorridos guiados GAP (`routes/Tours.tsx` stub honesto, §5.4) |
 | 16.1d | Chatbot no es el único mecanismo | ALIGNED | sitio navegable completo sin backend; chat es vía adicional (`routes/Chat.tsx`) |
 | 16.2a | Conceptos desde contenido existente | ALIGNED | `routes/Concept.tsx` consume `concepts/<uid>.json` del release; vault solo lectura |
-| 16.2b | Relaciones con explicación accesible | ALIGNED | 913 relaciones quoted; `components/RelationCard.tsx`; release `relations.json` |
+| 16.2b | Relaciones con explicación accesible | ALIGNED | 472 relaciones únicas quoted (913 aristas dirigidas antes del dedup); `components/RelationCard.tsx`; release `relations.json` |
 | 16.2c | Selección de nodos/relaciones profundiza | ALIGNED | `routes/GraphPage.tsx` (panel selección→ficha), `GraphCanvas.tsx` hit-testing |
 | 16.2d | Fuentes consultables cuando existen | PARTIAL | `Concept.tsx` renderiza `sources_detail`; muchos conceptos con fuentes vacías o placeholder `example.com` (dato del vault, no bug de UI) |
 | 16.2e | No altera contenido original destructivamente | ALIGNED | `content/pipeline.py` hash vault antes/después; release `vault_hash` verificado; gate PASSED |

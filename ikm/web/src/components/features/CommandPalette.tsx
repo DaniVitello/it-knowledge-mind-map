@@ -21,7 +21,7 @@ interface Item {
 }
 
 const ACTIONS: Item[] = [
-  { key: 'a-graph', kind: 'action', title: 'Ir al grafo completo', subtitle: '255 nodos · 913 relaciones', to: '/graph' },
+  { key: 'a-graph', kind: 'action', title: 'Ir al grafo completo', subtitle: '255 conceptos · 472 relaciones', to: '/graph' },
   { key: 'a-kb', kind: 'action', title: 'Explorar Knowledge Base', subtitle: 'Conceptos por área', to: '/kb' },
   { key: 'a-journey', kind: 'action', title: 'Development Journey', subtitle: 'Cómo se construyó este mapa', to: '/journey' },
   { key: 'a-chat', kind: 'action', title: 'Abrir chat', subtitle: 'Preguntá sobre el mapa', to: '/chat' },

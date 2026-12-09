@@ -43,12 +43,15 @@ npm run dev
 
 | Ruta | Qué contiene |
 |---|---|
-| `IT-Mind-Map/` | El vault: 10 áreas, 255 conceptos y sus índices |
-| `it-concept-map/` | Pipeline v1: research → synthesis → validation → writing |
-| `ikm/` | Backend v2 (API de chat + content pipeline) y frontend web |
-| `ikm/web/` | Frontend React: grafo 2D/3D, chat, notas, journeys |
-| `.opencode/skills/` | 15 skills con scopes para trabajo agentico |
-| `docs/` | Documentación técnica y decisiones de arquitectura |
+| `ikm/` | Producto actual (v2): contratos, pipeline de contenido, API de chat y frontend web |
+| `ikm/web/` | Frontend React/Vite: grafo 2D/3D, notas, chat y journeys |
+| `it-concept-map/` | Pipeline v1 (legacy): research → synthesis → validation → writing |
+| `docs/` | Documentación: diseño, auditorías y explicación por área (`docs/explicaciones/v2/`) |
+| `data/archive/` | Fuentes `.txt` por área (referencia) |
+| `render.yaml` | Blueprint del backend FastAPI en Render |
+| `PROJECT_MAP.md` | Qué va al remoto y qué queda local (leer antes de mover archivos) |
+| `IT-Mind-Map/` | El vault de Obsidian. **Solo local**: está en `.gitignore`, no va al remoto |
+| `.opencode/`, `.agents/` | Configuración local del agente (ignorada por git) |
 
 ---
 
@@ -89,14 +92,16 @@ El orquestador (`pipeline/runner.py`) consulta el estado y delega a cada scope e
 
 ## Calidad
 
-- **CI:** `.github/workflows/ci.yml` — compileall, ruff y pytest sobre el pipeline.
-- **Tests:** 8 en el pipeline, 65 en el frontend.
-- **Sin secretos versionados:** `config.yaml` y credenciales quedan fuera del repo.
+- **CI:** `.github/workflows/ci.yml` — job v1 (compileall, ruff, pytest) + job v2 (pytest de `ikm`, smoke de imports, tests y build del frontend, e2e Playwright).
+- **Tests:** 127 backend (`ikm/tests`), 74 frontend (Vitest), 5 e2e (Playwright).
+- **Sin secretos en el árbol actual:** `config.yaml` y credenciales quedan fuera del repo. La historia antigua de git sí contiene secretos: ver `CHANGELOG.md` y `PROJECT_MAP.md` §5.
 
 ---
 
 ## Documentación
 
+- [Mapa del proyecto](PROJECT_MAP.md) — qué va al remoto y qué queda local
+- [Explicaciones por área (v2)](docs/explicaciones/v2/README.md)
 - [Arquitectura por capas](docs/)
 - [Auditoría spec vs implementación](docs/auditoria_spec_vs_impl.md)
 - [Decisiones](ikm/docs/decisions/)
