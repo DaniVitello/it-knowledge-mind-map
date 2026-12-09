@@ -304,8 +304,10 @@ useEffect(() => {
     simData.simNodes.map((n) => ({ id: n.uid, x: n.x, y: n.y })),
     edges.map((e) => [e.source, e.target] as [string, string]),
   );
-  // Equivalen a las fuerzas que usaba la simulación d3 del modo Obsidian.
-  ws.setForces({ centerStrength: 0.03, linkStrength: 0.2, linkDistance: 55, repelStrength: 55 });
+  // Sin setForces: el worker arranca con los defaults de Obsidian
+  // (centro 0.1, link 1/250, repulsión 1000, colisión 60), que son los que
+  // producen el layout real de Obsidian. Pisarlos con valores de d3 rompía
+  // el equilibrio (la colisión fija de 60 dominaba y colapsaba todo).
   ws.reheat(1);
   let ticks = 0;
   const off = ws.onPositions((positions) => {
@@ -407,13 +409,14 @@ on release:
 | Engine | d3-force-3d (JS) | Obsidian kernel (WASM, JS fallback) |
 | Tick source | `requestAnimationFrame` | Worker `setTimeout(1000/60)` |
 | Position delivery | Object fields, synchronous | Message buffer (transfer or shared) |
-| Link strength | Constant `0.2` | `0.2 / min(deg(source), deg(target))` |
+| Link strength | Constant `0.2` | `1 / min(deg(source), deg(target))` (worker default) |
 | Collision radius | `obsR(grado) + 2` (node sized) | Fixed 60 |
 | Alpha decay | `0.028` | `0.0228` (fixed) |
 | Velocity decay | `0.4` | `0.6` (fixed) |
 | Root | Pinned `fx=fy=0` | Not pinned; center force |
 | Pre-tick | 14 synchronous ticks | None (worker starts from seeds) |
 | Drag | Write `fx/fy` | `forceNode` message |
+| Node radius on screen | `r · k` | `r · √k` (Obsidian's `nodeScale`)
 | `prefers-reduced-motion` | 300 ticks, static | Not specially handled (see §8) |
 | Modes covered | Obsidian + area map | Obsidian only |
 | 3D | `Graph3D` (three.js) | Not applicable (2D worker) |
@@ -449,10 +452,10 @@ d3 port; the visual result stays close.
 **Why.** In Obsidian a hub should not collapse its neighborhood.
 
 **How it modifies behavior.** Old: every edge pulled with `0.2`. New: an edge
-between nodes of degree `d1`, `d2` pulls with `0.2 / min(d1, d2)`. The root's
-~275 hierarchical edges are individually hundreds of times weaker than a leaf
-edge, so the root becomes a soft center instead of a black hole. Clusters
-breathe more evenly.
+between nodes of degree `d1`, `d2` pulls with `1 / min(d1, d2)` (the worker's
+default). The root's ~275 hierarchical edges are individually hundreds of times
+weaker than a leaf edge, so the root becomes a soft center instead of a black
+hole. Clusters breathe more evenly.
 
 ### 6.4 Collision radius is fixed
 
@@ -522,6 +525,34 @@ map depends on per-head anchors and per-node anchor gravity.
 **How it modifies behavior.** Nothing changes for the area map: same forces,
 same synchronous d3 tick. `simData.sim` is `null` in Obsidian mode and a d3
 simulation otherwise, so every consumer guards accordingly.
+
+### 6.11 Force values must respect the engine's collision radius
+
+**Why.** The first integration reused the old d3 numbers
+(`center 0.03, link 0.2/55, repel 55`) through `setForces`. In `sim.js` the
+collision radius is fixed at 60, so the collision diameter is 120 while the
+link distance was 55: every spring asked nodes to be closer than collision
+allows. Collision won, the center force squeezed the rest, and the result was
+a shell of overlapping blobs (the "donut"). The worker's own defaults
+(`center 0.1, link 1/250, repel 1000`) are the values Obsidian tunes for its
+renderer.
+
+**How it modifies behavior.** The integration no longer overrides the forces:
+the layout is exactly what Obsidian would produce for the same graph. Tuning is
+still possible through `GraphWorkerSim.setForces`, but link distance should
+stay above the collision diameter.
+
+### 6.12 Node radius scales with √zoom
+
+**Why.** Obsidian renders nodes in world units with
+`nodeScale = 1 / √scale`, so their on-screen size is `size · √scale`. Our canvas
+drew radius `· scale` (linear): when the worker layout was compact and
+`fitView` zoomed in, nodes ballooned.
+
+**How it modifies behavior.** `screenRadius()` now returns
+`obsR(grado) · √k` for Obsidian mode (and keeps the linear scaling for the area
+map). Zooming still enlarges nodes, but at the same rate as Obsidian, and hit
+testing uses the same radius as drawing.
 
 ---
 

@@ -66,6 +66,14 @@ const GOLDEN = 2.399963229728653;
 const nodeR = (grado: number, isHead = false) => Math.min(3 + Math.sqrt(grado) * 2.8 + (isHead ? 8 : 0), 34);
 /** Modo Obsidian: la raíz (grado ~265) debe verse mucho mayor; tope más alto. */
 const obsR = (grado: number) => Math.min(3 + Math.sqrt(grado) * 2.8, 60);
+
+/** Radio en pantalla. En modo Obsidian el nodo se dibuja en unidades de mundo con
+ * `nodeScale = 1/sqrt(scale)` (como el renderer de Obsidian), así que en pantalla
+ * crece con sqrt(k), no linealmente: hacer zoom no infla los nodos. */
+function screenRadius(grado: number, isHead: boolean, k: number, obsidian: boolean): number {
+  const base = obsidian ? obsR(grado) : nodeR(grado, isHead);
+  return Math.max(obsidian ? base * Math.sqrt(k) : base * k, 1.6);
+}
 function toRgb(c: string): string {
   if (c.startsWith('#') && c.length === 7) {
     const r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16);
@@ -252,8 +260,10 @@ export default function GraphCanvas({
       simData.simNodes.map((n) => ({ id: n.uid, x: n.x, y: n.y })),
       edges.map((e) => [e.source, e.target] as [string, string]),
     );
-    // Equivalen a las fuerzas que usaba la simulación d3 del modo Obsidian.
-    ws.setForces({ centerStrength: 0.03, linkStrength: 0.2, linkDistance: 55, repelStrength: 55 });
+    // Sin setForces: el worker arranca con los defaults de Obsidian
+    // (centro 0.1, link 1/250, repulsión 1000, colisión 60), que son los que
+    // producen el layout real de Obsidian. Pisarlos con valores de d3 rompía
+    // el equilibrio (la colisión fija de 60 dominaba y colapsaba todo).
     ws.reheat(1);
     let ticks = 0;
     const off = ws.onPositions((positions) => {
@@ -413,7 +423,7 @@ export default function GraphCanvas({
       const p = P.get(n.uid);
       if (!p) continue;
       const alpha = nodeAlpha(n);
-      const r = Math.max((obsidian ? obsR(n.grado) : nodeR(n.grado, p.isHead)) * k, 1.6);
+      const r = screenRadius(n.grado, p.isHead ?? false, k, obsidian);
       const color = obsidian ? toRgb(areaColors[n.area_uid ?? ''] ?? monoColor) : (pal.areas.get(n.area_uid ?? '') ?? pal.line);
       const x = sx(p.x);
       const y = sy(p.y);
@@ -460,7 +470,7 @@ export default function GraphCanvas({
       const x = sx(p.x);
       const y = sy(p.y);
       if (x < -120 || x > w + 120 || y < -20 || y > h + 20) continue;
-      const r = Math.max((obsidian ? obsR(n.grado) : nodeR(n.grado)) * k, 1.6);
+      const r = screenRadius(n.grado, false, k, obsidian);
       ctx.font = isStructural ? '600 10px system-ui, sans-serif' : '9px system-ui, sans-serif';
       const text = n.title;
       const tw = ctx.measureText(text).width;
@@ -562,11 +572,11 @@ export default function GraphCanvas({
     let bestD = Infinity;
     for (const n of simData.simNodes) {
       const d = Math.hypot(n.x - wx, n.y - wy);
-      const r = nodeR(n.grado, n.isHead) + 6 / k;
+      const r = screenRadius(n.grado, n.isHead ?? false, k, obsidian) + 6 / k;
       if (d < Math.max(r, 8 / k) && d < bestD) { best = n; bestD = d; }
     }
     return best;
-  }, [simData]);
+  }, [simData, obsidian]);
 
   const hitEdge = useCallback((px: number, py: number): GraphEdge | null => {
     const { tx, ty, k } = cam.current;
