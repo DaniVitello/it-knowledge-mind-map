@@ -14,9 +14,9 @@ export default function ObsidianColorPanel({ colors, setMono, setRoot, setBoss, 
   areas: { uid: string; name: string }[];
 }) {
   const hierarchy: { label: string; value: string; onChange: (c: string) => void; aria: string }[] = [
-    { label: 'Centro (Mercado IT)', value: colors.root, onChange: setRoot, aria: 'Color del nodo central' },
+    { label: 'Mercado IT', value: colors.root, onChange: setRoot, aria: 'Color del nodo central' },
     { label: 'Jefes de área', value: colors.boss, onChange: setBoss, aria: 'Color de los jefes de área' },
-    { label: 'Conceptos (los chicos)', value: colors.mono, onChange: setMono, aria: 'Color de los conceptos' },
+    { label: 'Conceptos', value: colors.mono, onChange: setMono, aria: 'Color de los conceptos' },
   ];
   return (
     <div className="absolute right-3 top-3 z-30 panel p-3 w-64 max-h-[75%] overflow-y-auto" role="dialog" aria-label="Colores del grafo Obsidian">
