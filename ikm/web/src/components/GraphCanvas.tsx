@@ -31,10 +31,14 @@ export interface GraphCanvasProps {
   onEdgeSelect?: (edgeUid: string) => void;
   onHover?: (uid: string | null) => void;
   className?: string;
-  /** Modo Obsidian: mind-map jerárquico (raíz+áreas+conceptos), color uniforme editable. */
+  /** Modo Obsidian: mind-map jerárquico (raíz+áreas+conceptos), colores por jerarquía editables. */
   obsidian?: boolean;
   monoColor?: string;
   areaColors?: Record<string, string>;
+  /** Color del nodo central (raíz) en modo Obsidian; si falta, usa monoColor. */
+  rootColor?: string;
+  /** Color de los jefes de área en modo Obsidian; si falta, usa el color del área o monoColor. */
+  bossColor?: string;
 }
 
 interface Camera { tx: number; ty: number; k: number }
@@ -102,7 +106,7 @@ function areaSeeds(areaUids: string[], radius = 340): Map<string, { x: number; y
 export default function GraphCanvas({
   nodes, edges, selectedUid = null, highlightUids = null, highlightEdgeUids = null,
   highlightAreas = null, focusUid = null, areaFilter = null, fitSignal = 0, onSelect, onEdgeSelect, onHover, className = '',
-  obsidian = false, monoColor = '#94a3b8', areaColors = {},
+  obsidian = false, monoColor = '#94a3b8', areaColors = {}, rootColor, bossColor,
 }: GraphCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -443,7 +447,14 @@ export default function GraphCanvas({
       if (!p) continue;
       const alpha = nodeAlpha(n);
       const r = screenRadius(n.grado, p.isHead ?? false, k, obsidian);
-      const color = obsidian ? toRgb(areaColors[n.area_uid ?? ''] ?? monoColor) : (pal.areas.get(n.area_uid ?? '') ?? pal.line);
+      // Modo Obsidian: color por jerarquía (centro > jefe de área > conceptos
+      // del área > mono). El jefe usa bossColor si está definido, no el color
+      // de su área: así los tres niveles se pueden colorear distinto.
+      const kind = nodeKind(n.uid);
+      const areaCol = areaColors[n.area_uid ?? ''];
+      const color = obsidian
+        ? toRgb(kind === 'root' ? (rootColor ?? monoColor) : kind === 'area' ? (bossColor ?? areaCol ?? monoColor) : (areaCol ?? monoColor))
+        : (pal.areas.get(n.area_uid ?? '') ?? pal.line);
       const x = sx(p.x);
       const y = sy(p.y);
       if (x < -40 || x > w + 40 || y < -40 || y > h + 40) continue;
@@ -505,7 +516,7 @@ export default function GraphCanvas({
         .replace('rgb(', 'rgba(').replace(')', ` / ${a})`);
       ctx.fillText(text, lx, ly);
     }
-  }, [nodes, edges, nodeByUid, neighbors, simData, selectedUid, highlightUids, highlightEdgeUids, highlightAreas, areaFilter, obsidian, monoColor, areaColors]);
+  }, [nodes, edges, nodeByUid, neighbors, simData, selectedUid, highlightUids, highlightEdgeUids, highlightAreas, areaFilter, obsidian, monoColor, areaColors, rootColor, bossColor]);
 
   // Primer paint síncrono: no depender de rAF (pestañas en background lo
   // throttlean; el grafo debe verse igual al montar). Mide, encuadra y dibuja.

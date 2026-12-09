@@ -71,7 +71,7 @@ export default function GraphPage() {
   const [listFilter, setListFilter] = useState('');
   const [hintOpen, setHintOpen] = useState(true);
   const obsidianMode = params.get('mode') === 'obsidian';
-  const { colors: obsColors, setMono, setArea, reset: resetColors } = useObsidianColors();
+  const { colors: obsColors, setMono, setRoot, setBoss, setArea, reset: resetColors } = useObsidianColors();
   const [colorEditorOpen, setColorEditorOpen] = useState(false);
   const obsidianGraph = useMemo(() => buildObsidianGraph(graph, areas), [graph, areas]);
 
@@ -296,13 +296,15 @@ export default function GraphPage() {
             obsidian={obsidianMode}
             monoColor={obsColors.mono}
             areaColors={obsColors.areas}
+            rootColor={obsColors.root}
+            bossColor={obsColors.boss}
             onSelect={onNodeSelect}
             onEdgeSelect={(edgeUid) => { setSelectedEdge(edgeUid); setSelected(null); }}
           />
         )}
 
         {obsidianMode && colorEditorOpen && (
-          <ObsidianColorPanel colors={obsColors} setMono={setMono} setArea={setArea} reset={resetColors} areas={areas} />
+          <ObsidianColorPanel colors={obsColors} setMono={setMono} setRoot={setRoot} setBoss={setBoss} setArea={setArea} reset={resetColors} areas={areas} />
         )}
 
         {hintOpen && (contextual ? (
