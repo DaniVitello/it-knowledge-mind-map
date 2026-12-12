@@ -42,7 +42,9 @@ export default function MotionExample() {
   }, []);
 
   return (
-    <div ref={rootRef} className="min-h-screen relative overflow-x-clip">
+    <div ref={rootRef} className="min-h-screen relative overflow-x-clip has-generative-bg">
+      <GenerativeCanvas className="fixed inset-0 z-0 h-full w-full pointer-events-none opacity-50" />
+      <div className="relative z-10">
       <header className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex items-center gap-2.5 relative z-10">
         <Link to="/" className="flex items-center gap-2.5 font-semibold">
           <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-orange-600 to-amber-400 flex items-center justify-center shadow-glow shrink-0">
@@ -58,7 +60,6 @@ export default function MotionExample() {
         <section className="relative text-center pt-10 pb-16" aria-labelledby="motion-titulo">
           <div aria-hidden className="hero-aurora absolute inset-x-0 -top-10 h-72 pointer-events-none"
             style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgb(var(--c-accent) / 0.18), transparent)' }} />
-          <GenerativeCanvas className="absolute inset-0 w-full h-full pointer-events-none opacity-70" />
           <div data-hero-drift className="relative">
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent-ink mb-5">GSAP · ScrollTrigger · SplitText · Lenis</p>
             <h1 id="motion-titulo" data-split className="text-4xl sm:text-6xl font-bold tracking-tight mb-6">
@@ -148,6 +149,7 @@ export default function MotionExample() {
           <Link to="/" className="ml-auto hover:text-ink">← Volver a la landing</Link>
         </footer>
       </main>
+      </div>
     </div>
   );
 }

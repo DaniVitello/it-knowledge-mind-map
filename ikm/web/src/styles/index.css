@@ -126,12 +126,14 @@
   box-shadow: 0 0 12px rgb(var(--c-accent) / 0.25);
 }
 
-/* Aurora sutil del hero: deriva lenta, solo transform/opacity (GPU). */
+/* Aurora sutil del hero: deriva lenta, SOLO transform (compositor).
+ * Animar opacity repintaría el degradado cada frame; la opacidad va fija.
+ * Sin will-change permanente: el browser promueve lo que ya anima. */
 @keyframes aurora-drift {
-  0%, 100% { transform: translate3d(-3%, 0, 0) scale(1); opacity: 0.75; }
-  50% { transform: translate3d(3%, 2%, 0) scale(1.07); opacity: 1; }
+  0%, 100% { transform: translate3d(-3%, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, 2%, 0) scale(1.07); }
 }
-.hero-aurora { animation: aurora-drift 9s ease-in-out infinite; will-change: transform, opacity; }
+.hero-aurora { animation: aurora-drift 9s ease-in-out infinite; opacity: 0.9; }
 @media (prefers-reduced-motion: reduce) {
   .hero-aurora { animation: none; }
 }
@@ -156,7 +158,9 @@
  * grupos cuando su contenedor entra en pantalla. */
 .js-motion .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
 .js-motion .reveal.is-visible { opacity: 1; transform: none; }
-.js-motion .scene-node { opacity: .35; transition: opacity .8s ease; }
+/* La escena arranca con UN solo nodo (TCP); los demás aparecen al conectar. */
+.js-motion .scene-node { opacity: 0; transition: opacity .8s ease; }
+.js-motion .scene-node.scene-hero { opacity: 1; }
 .js-motion .scene-link { opacity: 0; transition: opacity .9s ease; }
 .js-motion .is-visible .scene-node { opacity: 1; }
 .js-motion .is-visible .scene-link { opacity: 1; }
@@ -193,7 +197,11 @@ html.js-motion [data-split].is-visible { opacity: 1; transform: none; }
 @property --split {
   syntax: '<percentage>';
   inherits: true; /* las capas hijas (clip y handle) leen el valor del contenedor */
-  initial-value: 63%;
+  initial-value: 50%;
 }
-[data-compare] { --split: 63%; }
+[data-compare] { --split: 50%; }
 .compare-after { clip-path: inset(0 0 0 var(--split)); }
+
+/* Con canvas fijo animado detrás, el backdrop-blur de las cards obligaría a
+ * re-difuminar cada frame: sin blur en esas páginas (fondo translúcido). */
+.has-generative-bg .panel { backdrop-filter: none; }

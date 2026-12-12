@@ -87,7 +87,9 @@ export default function Landing() {
   const rootRef = useScrollMotion({ lenis: true });
 
   return (
-    <div ref={rootRef} className="min-h-screen">
+    <div ref={rootRef} className="min-h-screen has-generative-bg">
+      <GenerativeCanvas className="fixed inset-0 z-0 h-full w-full pointer-events-none opacity-50" />
+      <div className="relative z-10">
       {/* Nav: logo + anclas + CTA outline (el CTA lleno vive en la pagina) */}
       <header className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex items-center gap-2.5">
         <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-orange-600 to-amber-400 flex items-center justify-center shadow-glow shrink-0">
@@ -115,7 +117,6 @@ export default function Landing() {
             className="hero-aurora absolute inset-x-0 -top-10 h-72 pointer-events-none"
             style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgb(var(--c-accent) / 0.18), transparent)' }}
           />
-          <GenerativeCanvas className="absolute inset-0 w-full h-full pointer-events-none opacity-60" />
           <div data-hero-drift className="relative">
           <p className="relative text-[11px] font-bold uppercase tracking-[0.18em] text-accent-ink mb-5">
             255 conceptos · 472 relaciones · 10 áreas
@@ -180,7 +181,7 @@ export default function Landing() {
                 <circle cx="70" cy="55" r="26" fill="none" stroke="currentColor" strokeWidth="1.5" />
                 <text x="70" y="59" textAnchor="middle" fontSize="12" fill="currentColor">HTTP</text>
               </g>
-              <g className="scene-node" style={{ transitionDelay: '150ms' }}>
+              <g className="scene-node scene-hero" style={{ transitionDelay: '150ms' }}>
                 <circle cx="165" cy="95" r="30" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent" />
                 <text x="165" y="99" textAnchor="middle" fontSize="12" fill="currentColor">TCP</text>
               </g>
@@ -324,6 +325,7 @@ export default function Landing() {
           </span>
         </footer>
       </main>
+      </div>
     </div>
   );
 }

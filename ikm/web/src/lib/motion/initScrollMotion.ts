@@ -39,9 +39,12 @@ export async function initScrollMotion(
   const gsap = gsapMod.default;
   const { ScrollTrigger } = stMod;
   gsap.registerPlugin(ScrollTrigger);
+  // Menos recálculos al mostrar/ocultar la barra del navegador móvil.
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   let lenisCleanup: (() => void) | undefined;
   const splits: Array<{ revert: () => void }> = [];
+  const splitCleanups: Array<() => void> = [];
 
   try {
     // Lenis: un solo driver de scroll, sincronizado con el ticker de GSAP.
@@ -129,11 +132,15 @@ export async function initScrollMotion(
       });
 
       // Headings: líneas enmascaradas que suben (yPercent 100 → 0).
-      if (SplitTextCtor) {
+      // Re-split al cambiar el viewport (las líneas se recalculan); si el
+      // heading ya se reveló, no se repite la animación.
+      const buildSplits = () => {
+        if (!SplitTextCtor) return;
         root.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
           const split = SplitTextCtor.create(el, { type: 'lines', mask: 'lines' });
           splits.push(split);
           gsap.set(el, { opacity: 1 });
+          if (el.classList.contains('is-visible')) return;
           gsap.fromTo(split.lines, { yPercent: 100 }, {
             yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08,
             clearProps: 'transform',
@@ -141,7 +148,23 @@ export async function initScrollMotion(
             onComplete: () => el.classList.add('is-visible'),
           });
         });
-      }
+      };
+      buildSplits();
+      let splitResizeTimer: ReturnType<typeof setTimeout> | undefined;
+      const onSplitResize = () => {
+        clearTimeout(splitResizeTimer);
+        splitResizeTimer = setTimeout(() => {
+          splits.forEach((s) => s.revert());
+          splits.length = 0;
+          ctx.add(buildSplits);
+          ScrollTrigger.refresh();
+        }, 250);
+      };
+      window.addEventListener('resize', onSplitResize);
+      splitCleanups.push(() => {
+        window.removeEventListener('resize', onSplitResize);
+        clearTimeout(splitResizeTimer);
+      });
 
       // Parallax por scroll: la posición ES el easing (ease 'none', scrub true).
       root.querySelectorAll<HTMLElement>('[data-float]').forEach((el) => {
@@ -158,17 +181,21 @@ export async function initScrollMotion(
       });
 
       // Magnético en CTAs primarias (solo puntero fino, clamp 12px).
+      // El rect se cachea en pointerenter: cero lecturas de layout por move,
+      // y el centro de reposo (sin transform) evita feedback con el propio desplazamiento.
       if (canUsePointerMotion()) {
         root.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
           const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
           const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
           const clamp = (v: number) => Math.max(-12, Math.min(12, v));
+          let restRect: DOMRect | null = null;
+          el.addEventListener('pointerenter', (e) => { restRect = e.currentTarget instanceof HTMLElement ? e.currentTarget.getBoundingClientRect() : null; });
           el.addEventListener('pointermove', (e) => {
-            const r = el.getBoundingClientRect();
-            xTo(clamp((e.clientX - (r.left + r.width / 2)) * 0.3));
-            yTo(clamp((e.clientY - (r.top + r.height / 2)) * 0.3));
+            if (!restRect) restRect = el.getBoundingClientRect();
+            xTo(clamp((e.clientX - (restRect.left + restRect.width / 2)) * 0.3));
+            yTo(clamp((e.clientY - (restRect.top + restRect.height / 2)) * 0.3));
           });
-          el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+          el.addEventListener('pointerleave', () => { restRect = null; xTo(0); yTo(0); });
         });
       }
     }, root);
@@ -181,11 +208,13 @@ export async function initScrollMotion(
     return () => {
       if (cleaned) return;
       cleaned = true;
+      splitCleanups.forEach((fn) => fn());
       splits.forEach((s) => s.revert());
       ctx.revert();
       lenisCleanup?.();
     };
   } catch (err) {
+    splitCleanups.forEach((fn) => fn());
     splits.forEach((s) => s.revert());
     lenisCleanup?.();
     throw err;

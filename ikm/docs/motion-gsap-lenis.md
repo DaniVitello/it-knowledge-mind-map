@@ -76,8 +76,29 @@ capturaron estados de hover ni scroll profundo en los sitios de referencia.
 - **No ejecutado:** Playwright e2e (requiere aprobación explícita, charter A.3) —
   pendiente si se quiere verificar navegación A→B→A sin leaks de listeners.
 
+## Iteración 2 (feedback del usuario + investigación de performance)
+
+- **Before/after con UN solo nodo:** la capa "antes" del comparador muestra
+  únicamente a TCP; HTTP/DNS/IP/TLS existen solo en la capa conectada y el
+  clip de `--split` los revela a medida que la conexión llega. Default 50%.
+  La escena de la Landing aplica la misma idea (`.scene-hero` visible desde el
+  inicio; el resto opacity 0 hasta `.is-visible`).
+- **Canvas a pantalla completa:** `fixed inset-0` detrás de todo el contenido
+  (wrapper `relative z-10`) en Landing y `/motion-example`, no solo en el hero.
+  En esas páginas `.has-generative-bg .panel` apaga el `backdrop-blur` (re-difuminar
+  un fondo animado cada frame es de lo más caro que hay).
+- **Optimizaciones aplicadas** (web.dev *stick to compositor-only*, GSAP
+  *performance skill*, foro GSAP 2025 — minimizar el área de repintado):
+  canvas con paths batched (un solo stroke/fill por frame), throttle ambiente
+  a ~30fps, render al 65% de resolución (DPR×0.65), tope de 48 nodos por área;
+  aurora solo-`transform` (la opacidad animada repintaba el degradado) y sin
+  `will-change` permanente; magnético con rect cacheado en `pointerenter`
+  (cero lecturas de layout por `pointermove`); `ScrollTrigger.config({
+  ignoreMobileResize: true })`; SplitText con re-split debounced ante resize
+  (sin repetir la animación en headings ya revelados).
+
 ## Pendiente / notas
 
-- Commit local en `v2/motion-gsap-lenis` solo si el usuario lo pide; push nunca automático.
+- Commit local `304baad` en `v2/motion-gsap-lenis` (a pedido del usuario); push nunca automático. Iteración 2 commiteada encima, mismo criterio.
 - El `install-scripts` de esbuild quedó en warn durante `npm install` (allowScripts):
   el build funcionó porque el binario ya existía en `node_modules`.
