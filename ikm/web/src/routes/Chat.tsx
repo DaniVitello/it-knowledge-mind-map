@@ -7,7 +7,6 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, MessageSquare, Network, Send, WifiOff, X } from 'lucide-react';
 import {
   probeChatAvailability, sendChat, ChatApiError,
@@ -15,6 +14,7 @@ import {
 } from '../services/api';
 import { ProvenanceBadge, Spinner } from '../components/ui';
 import { useRecordView } from '../hooks/useExploration';
+import { useGsapEntrance } from '../hooks/useGsapEntrance';
 import { useRelease } from '../lib/release';
 import { buildAdjacency, edgesAlongPath, neighborsOf, shortestPath } from '../lib/graph';
 import { linkEntities, deriveAction, actionToUrl, actionVerb, type GraphAction } from '../services/chatBridge';
@@ -65,6 +65,43 @@ function AvailabilityChip({ state, onRetry }: { state: ChatAvailability; onRetry
   );
 }
 
+function ChatTurnBubble({ turn, animateEntrance }: { turn: ChatTurn; animateEntrance: boolean }) {
+  const ref = useGsapEntrance<HTMLDivElement>([], { y: 10, duration: 0.22, enabled: animateEntrance });
+  return (
+    <div ref={ref} className={`flex ${turn.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+      <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
+        turn.role === 'user' ? 'bg-accent text-on-accent rounded-br-md' : 'panel rounded-bl-md'
+      }`}>
+        {turn.text}
+        {turn.role === 'assistant' && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5 items-center">
+            {(turn.provenance ?? []).map((p: any, j: number) => <ProvenanceBadge key={j} kind={p.kind} />)}
+            {turn.degraded && (
+              <span className="chip bg-amber-400/15 text-amber-600 dark:text-amber-300 border border-amber-400/30">
+                <AlertTriangle className="h-3 w-3" aria-hidden /> degradado
+              </span>
+            )}
+          </div>
+        )}
+        {turn.note && <p className="mt-2 text-[11px] text-faint">{turn.note}</p>}
+      </div>
+    </div>
+  );
+}
+
+function SuggestionChip({ text, delay, onPick }: { text: string; delay: number; onPick: () => void }) {
+  const ref = useGsapEntrance<HTMLButtonElement>([], { y: 8, duration: 0.22, delay });
+  return (
+    <button
+      ref={ref}
+      className="panel block w-full text-left px-4 py-3 text-sm text-muted hover:text-ink hover:border-line transition-colors"
+      onClick={onPick}
+    >
+      {text}
+    </button>
+  );
+}
+
 export default function Chat() {
   const { graph, bootstrap, areas } = useRelease();
   const navigate = useNavigate();
@@ -78,6 +115,9 @@ export default function Chat() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // Las burbujas persistidas al montar no animan (como el initial={false} anterior).
+  const initialTurnCountRef = useRef(turns.length);
+  const actionBannerRef = useGsapEntrance<HTMLDivElement>([action], { y: 8, duration: 0.22, enabled: Boolean(action) });
 
   // Persistir la conversacion en la sesion (§6.3): un reload la conserva.
   useEffect(() => {
@@ -189,7 +229,7 @@ export default function Chat() {
         {turns.length > 0 && (
           <button
             className="btn-ghost !py-1.5 !text-xs"
-            onClick={() => { setTurns([]); setAction(null); setError(null); }}
+            onClick={() => { initialTurnCountRef.current = 0; setTurns([]); setAction(null); setError(null); }}
           >
             Limpiar
           </button>
@@ -210,14 +250,8 @@ export default function Chat() {
             {turns.length === 0 && (
               <div className="space-y-2">
                 <p className="text-xs text-faint uppercase tracking-wide font-semibold">Probá preguntando</p>
-                {SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    className="panel block w-full text-left px-4 py-3 text-sm text-muted hover:text-ink hover:border-line transition-colors"
-                    onClick={() => void submit(s)}
-                  >
-                    {s}
-                  </button>
+                {SUGGESTIONS.map((s, i) => (
+                  <SuggestionChip key={s} text={s} delay={i * 0.05} onPick={() => void submit(s)} />
                 ))}
                 <p className="text-[11px] text-faint pt-1">
                   El chat activa el grafo: nombrá conceptos o áreas y mirá cómo se resaltan sus conexiones.
@@ -225,66 +259,39 @@ export default function Chat() {
               </div>
             )}
 
-            <AnimatePresence initial={false}>
-              {turns.map((t, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22 }}
-                  className={`flex ${t.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
-                    t.role === 'user' ? 'bg-accent text-on-accent rounded-br-md' : 'panel rounded-bl-md'
-                  }`}>
-                    {t.text}
-                    {t.role === 'assistant' && (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5 items-center">
-                        {(t.provenance ?? []).map((p: any, j: number) => <ProvenanceBadge key={j} kind={p.kind} />)}
-                        {t.degraded && (
-                          <span className="chip bg-amber-400/15 text-amber-600 dark:text-amber-300 border border-amber-400/30">
-                            <AlertTriangle className="h-3 w-3" aria-hidden /> degradado
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {t.note && <p className="mt-2 text-[11px] text-faint">{t.note}</p>}
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
+            {turns.map((t, i) => (
+              <ChatTurnBubble key={i} turn={t} animateEntrance={i >= initialTurnCountRef.current} />
+            ))}
 
             {sending && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
+              <div className="flex justify-start animate-pulse">
                 <div className="panel rounded-2xl rounded-bl-md px-4 py-3 inline-flex items-center gap-2 text-sm text-muted">
                   <Spinner className="h-4 w-4" /> Pensando…
                 </div>
-              </motion.div>
+              </div>
             )}
             <div ref={bottomRef} />
           </div>
 
           {/* Banner de acción de grafo */}
-          <AnimatePresence>
-            {action && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="mx-4 mb-2 panel px-3.5 py-2.5 flex items-center gap-2.5 border-accent/30"
-              >
-                <Network className="h-4 w-4 text-accent-ink shrink-0" aria-hidden />
-                <span className="text-xs flex-1 min-w-0">
-                  <span className="text-faint">{actionVerb(action)} </span>
-                  <span className="font-medium text-ink">{action.label}</span>
-                </span>
-                <button className="btn-primary !py-1 !px-2.5 !text-[11px] shrink-0" onClick={() => navigate(actionToUrl(action))}>
-                  Abrir
-                </button>
-                <button className="btn-ghost !p-1 shrink-0" onClick={() => setAction(null)} aria-label="Quitar acción">
-                  <X className="h-3 w-3" aria-hidden />
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {action && (
+            <div
+              ref={actionBannerRef}
+              className="mx-4 mb-2 panel px-3.5 py-2.5 flex items-center gap-2.5 border-accent/30"
+            >
+              <Network className="h-4 w-4 text-accent-ink shrink-0" aria-hidden />
+              <span className="text-xs flex-1 min-w-0">
+                <span className="text-faint">{actionVerb(action)} </span>
+                <span className="font-medium text-ink">{action.label}</span>
+              </span>
+              <button className="btn-primary !py-1 !px-2.5 !text-[11px] shrink-0" onClick={() => navigate(actionToUrl(action))}>
+                Abrir
+              </button>
+              <button className="btn-ghost !p-1 shrink-0" onClick={() => setAction(null)} aria-label="Quitar acción">
+                <X className="h-3 w-3" aria-hidden />
+              </button>
+            </div>
+          )}
 
           {error && (
             <p role="alert" className="mx-4 mb-2 text-xs text-amber-600 dark:text-amber-300 bg-amber-400/10 border border-amber-400/30 rounded-lg px-3 py-2">

@@ -151,22 +151,6 @@
 }
 @keyframes hint-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-/* Landing: reveal por scroll gateado por .js-motion (solo si JS confirmo que
- * puede correr); sin JS, todo visible. La escena del problema se enciende por
- * grupos cuando su contenedor entra en pantalla. */
-.js-motion .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
-.js-motion .reveal.is-visible { opacity: 1; transform: none; }
-/* La escena arranca con UN solo nodo (TCP); los demás aparecen al conectar. */
-.js-motion .scene-node { opacity: 0; transition: opacity .8s ease; }
-.js-motion .scene-node.scene-hero { opacity: 1; }
-.js-motion .scene-link { opacity: 0; transition: opacity .9s ease; }
-.js-motion .is-visible .scene-node { opacity: 1; }
-.js-motion .is-visible .scene-link { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .js-motion .reveal { opacity: 1; transform: none; transition: none; }
-  .js-motion .scene-node, .js-motion .scene-link { opacity: 1; transition: none; }
-}
-
 /* Sistema GSAP/Lenis (skills motion-*): el contenido se oculta SOLO bajo
  * html.js-motion, clase que el hook agrega cuando los gates pasan y el
  * import dinámico confirmó que puede correr. Sin JS o con tier static,

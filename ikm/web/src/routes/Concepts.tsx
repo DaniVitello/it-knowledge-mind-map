@@ -1,37 +1,47 @@
 /** Presentación (/concepts): hero, métricas del release, Áreas y cómo leer el mapa. */
-import { useEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { AlertTriangle, BookOpen, MessageSquare, Network, Quote, Sparkles } from 'lucide-react';
 import { useRelease } from '../lib/release';
 import { formatCount } from '../lib/format';
 import AreaCard from '../components/features/AreaCard';
 import { useRecordView } from '../hooks/useExploration';
+import { useScrollMotion } from '../hooks/useScrollMotion';
+import { canAnimate } from '../lib/motion/gates';
 
 /** Cuenta desde 0 hasta el valor real al montar (respeta reduced-motion). */
 function CountUp({ to, format }: { to: number; format: (n: number) => string }) {
-  const reduced = useReducedMotion();
-  const mv = useMotionValue(reduced ? to : 0);
-  const text = useTransform(mv, (v) => format(Math.round(v)));
-  useEffect(() => {
-    if (reduced) { mv.set(to); return; }
-    const c = animate(mv, to, { duration: 1.2, ease: [0.22, 1, 0.36, 1] });
-    return () => c.stop();
-  }, [to, reduced, mv]);
-  return <motion.span>{text}</motion.span>;
+  const spanRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = spanRef.current;
+    if (!el) return;
+    if (!canAnimate()) { el.textContent = format(to); return; }
+    el.textContent = format(0);
+    let cancelled = false;
+    let tween: { kill: () => void } | undefined;
+    const settle = () => { if (!cancelled && spanRef.current) spanRef.current.textContent = format(to); };
+    (async () => {
+      const gsapMod = await import('gsap');
+      if (cancelled || !spanRef.current) return;
+      const gsap = gsapMod.default;
+      const state = { v: 0 };
+      tween = gsap.to(state, {
+        v: to, duration: 1.2, ease: 'expo.out',
+        onUpdate: () => { if (spanRef.current) spanRef.current.textContent = format(Math.round(state.v)); },
+        onComplete: settle,
+      });
+    })().catch(settle);
+    return () => { cancelled = true; tween?.kill(); };
+  }, [to, format]);
+  return <span ref={spanRef}>{format(to)}</span>;
 }
 
-function Stat({ value, label, delay, format }: { value: number; label: string; delay: number; format: (n: number) => string }) {
+function Stat({ value, label, format }: { value: number; label: string; format: (n: number) => string }) {
   return (
-    <motion.div
-      className="panel px-5 py-4 text-center"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay }}
-    >
+    <div className="panel px-5 py-4 text-center">
       <p className="text-2xl font-bold tabular-nums text-accent-ink"><CountUp to={value} format={format} /></p>
       <p className="text-xs text-muted mt-0.5">{label}</p>
-    </motion.div>
+    </div>
   );
 }
 
@@ -39,9 +49,10 @@ export default function Concepts() {
   const { manifest, areas } = useRelease();
   useRecordView(null, '');
   const counts = manifest.counts;
+  const rootRef = useScrollMotion({ lenis: false });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <div ref={rootRef} className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
       {/* Hero */}
       <section className="relative text-center mb-12">
         <div
@@ -49,7 +60,7 @@ export default function Concepts() {
           className="hero-aurora absolute inset-x-0 -top-10 h-64 pointer-events-none"
           style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgb(var(--c-accent) / 0.16), transparent)' }}
         />
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+        <div data-reveal>
           <p className="chip bg-accent/12 text-accent-ink border border-accent/25 mx-auto mb-4">
             <Sparkles className="h-3 w-3" aria-hidden /> Knowledge Map v2
           </p>
@@ -69,7 +80,7 @@ export default function Concepts() {
               <BookOpen className="h-4 w-4" aria-hidden /> Knowledge Base
             </Link>
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* Cómo se usa */}
@@ -106,10 +117,10 @@ export default function Concepts() {
       </section>
 
       {/* Métricas */}
-      <section aria-label="Métricas del release" className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-12">
-        <Stat value={counts.concepts} label="Conceptos" delay={0.05} format={formatCount} />
-        <Stat value={counts.relations} label="Relaciones" delay={0.1} format={formatCount} />
-        <Stat value={counts.areas} label="Áreas" delay={0.15} format={formatCount} />
+      <section aria-label="Métricas del release" data-stagger-group className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-12">
+        <Stat value={counts.concepts} label="Conceptos" format={formatCount} />
+        <Stat value={counts.relations} label="Relaciones" format={formatCount} />
+        <Stat value={counts.areas} label="Áreas" format={formatCount} />
       </section>
 
       {/* Áreas */}
@@ -118,7 +129,7 @@ export default function Concepts() {
           <h2 className="text-xl font-semibold">Áreas de conocimiento</h2>
           <Link to="/kb" className="text-sm text-accent-ink hover:underline underline-offset-2">Ver todos los conceptos</Link>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div data-stagger-group className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {areas.map((a, i) => <AreaCard key={a.uid} area={a} index={i} />)}
         </div>
       </section>

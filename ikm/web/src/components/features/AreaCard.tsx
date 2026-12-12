@@ -1,17 +1,12 @@
 /** Tarjeta de área: color propio, conteo, framing y roles profesionales. */
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import type { AreaInfo } from '../../lib/types';
 import { areaColor, areaColorAlpha } from '../../lib/format';
 
-export default function AreaCard({ area, index = 0 }: { area: AreaInfo; index?: number }) {
+export default function AreaCard({ area }: { area: AreaInfo; index?: number }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: Math.min(index * 0.04, 0.4) }}
-    >
+    <div>
       <Link
         to={`/kb/${area.uid}`}
         className="panel block p-4 h-full hover:border-line transition-colors group"
@@ -40,6 +35,6 @@ export default function AreaCard({ area, index = 0 }: { area: AreaInfo; index?: 
           <p className="mt-2 text-[11px] text-faint truncate">{area.professional_roles.join(' · ')}</p>
         )}
       </Link>
-    </motion.div>
+    </div>
   );
 }

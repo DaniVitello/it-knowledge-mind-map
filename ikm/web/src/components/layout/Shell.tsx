@@ -1,9 +1,9 @@
 /** Shell de la app: sidebar de áreas, topbar con búsqueda global (Ctrl+K),
  * transiciones por ruta y navegación móvil. Accesible por teclado.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 import { BookOpen, ChevronDown, ChevronRight, Menu, MessageSquare, Moon, Network, Search, Sun, X } from 'lucide-react';
 import { useRelease } from '../../lib/release';
 import { ExplorationProvider } from '../../hooks/useExploration';
@@ -124,6 +124,44 @@ function MobileTabBar() {
   );
 }
 
+function MobileDrawer({ onClose }: { onClose: () => void }) {
+  const backdropRef = useGsapEntrance<HTMLDivElement>([], { autoAlpha: 0, duration: 0.2 });
+  const panelRef = useGsapEntrance<HTMLElement>([], { x: '-100%', autoAlpha: false, duration: 0.35, ease: 'power3.out' });
+  return (
+    <>
+      <div
+        ref={backdropRef}
+        className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+        onClick={onClose}
+        aria-hidden
+      />
+      <aside
+        ref={panelRef}
+        className="fixed inset-y-0 left-0 z-50 w-72 bg-surface border-r border-line/60 lg:hidden"
+        aria-label="Menú de navegación"
+      >
+        <button
+          className="absolute top-3 right-3 btn-ghost !p-1.5"
+          onClick={onClose}
+          aria-label="Cerrar menú"
+        >
+          <X className="h-4 w-4" />
+        </button>
+        <SidebarContent onNavigate={onClose} />
+      </aside>
+    </>
+  );
+}
+
+function RouteTransition({ routeKey, children }: { routeKey: string; children: ReactNode }) {
+  const ref = useGsapEntrance<HTMLDivElement>([routeKey], { y: 8, duration: 0.22 });
+  return (
+    <div ref={ref} key={routeKey}>
+      {children}
+    </div>
+  );
+}
+
 function ShellInner() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
@@ -156,33 +194,7 @@ function ShellInner() {
         <SidebarContent />
       </aside>
 
-      <AnimatePresence>
-        {mobileNav && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-40 bg-black/50 lg:hidden"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              onClick={() => setMobileNav(false)}
-              aria-hidden
-            />
-            <motion.aside
-              className="fixed inset-y-0 left-0 z-50 w-72 bg-surface border-r border-line/60 lg:hidden"
-              initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              aria-label="Menú de navegación"
-            >
-              <button
-                className="absolute top-3 right-3 btn-ghost !p-1.5"
-                onClick={() => setMobileNav(false)}
-                aria-label="Cerrar menú"
-              >
-                <X className="h-4 w-4" />
-              </button>
-              <SidebarContent onNavigate={() => setMobileNav(false)} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      {mobileNav && <MobileDrawer onClose={() => setMobileNav(false)} />}
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="shell-glass sticky top-0 z-30 border-b border-line/50 bg-canvas/80 backdrop-blur-md">
@@ -211,17 +223,9 @@ function ShellInner() {
         </header>
 
         <main id="contenido" className="flex-1 min-w-0 pb-16 lg:pb-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.12, ease: 'easeIn' } }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-            >
-              <Outlet />
-            </motion.div>
-          </AnimatePresence>
+          <RouteTransition routeKey={location.pathname}>
+            <Outlet />
+          </RouteTransition>
         </main>
       </div>
 

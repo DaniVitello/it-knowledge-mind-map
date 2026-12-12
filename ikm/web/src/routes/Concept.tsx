@@ -4,7 +4,6 @@
  */
 import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { AlertTriangle, ArrowLeft, ArrowRight, ExternalLink, Hash, Network } from 'lucide-react';
 import { useConcept, useRelease, useRelations } from '../lib/release';
 import { SECTION_HINTS, SECTION_LABELS, SECTION_ORDER, canonicalSectionKey, type SectionKey } from '../lib/format';
@@ -12,6 +11,7 @@ import { AreaBadge, EmptyState, MarkBadge, PageSkeleton } from '../components/ui
 import Markdown from '../components/ui/Markdown';
 import RelationCard from '../components/features/RelationCard';
 import { useRecordView } from '../hooks/useExploration';
+import { useGsapEntrance } from '../hooks/useGsapEntrance';
 
 export default function Concept() {
   const { uid, slug } = useParams();
@@ -43,6 +43,8 @@ export default function Concept() {
     const i = list.findIndex((c) => c.uid === uid);
     return { prev: i > 0 ? list[i - 1] : undefined, next: i >= 0 && i < list.length - 1 ? list[i + 1] : undefined };
   }, [entry, byArea, uid]);
+
+  const headerRef = useGsapEntrance<HTMLElement>([ficha?.uid], { y: 8, duration: 0.25, enabled: Boolean(ficha) });
 
   if (!uid || !entry) {
     return (
@@ -90,7 +92,7 @@ export default function Concept() {
       <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
         <article className="min-w-0">
           {/* Encabezado */}
-          <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="mb-6">
+          <header ref={headerRef} className="mb-6">
             <div className="flex items-start gap-3 flex-wrap mb-2">
               <h1 className="text-3xl font-bold tracking-tight">{ficha.title}</h1>
               {ficha.numero != null && (
@@ -122,7 +124,7 @@ export default function Concept() {
                 ¿Cómo se conecta con…?
               </Link>
             </div>
-          </motion.header>
+          </header>
 
           {/* Navegación de secciones */}
           <nav aria-label="Secciones de la ficha" className="flex flex-wrap gap-1.5 pb-2 mb-6 sticky top-14 z-20 bg-canvas/90 backdrop-blur-sm -mx-1 px-1">

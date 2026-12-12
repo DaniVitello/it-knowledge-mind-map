@@ -1,9 +1,10 @@
 /** /journey — tres recorridos interactivos sobre cómo se construyó el mapa. */
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpen, Network, Route as RouteIcon, Sparkles } from 'lucide-react';
 import { useRecordView } from '../hooks/useExploration';
+import { useGsapEntrance } from '../hooks/useGsapEntrance';
+import { canAnimate } from '../lib/motion/gates';
 import { fetchJourneyRecords } from './JourneyRecord';
 import type { JourneyRecordData } from '../lib/types';
 
@@ -206,11 +207,25 @@ export default function Journey() {
   }, []);
   const [active, setActive] = useState(0);
   const [step, setStep] = useState(0);
-  const reduceMotion = useReducedMotion();
-  const duration = reduceMotion ? 0 : 0.28;
   const journey = JOURNEYS[active];
   const current = journey.steps[step];
   const progress = ((step + 1) / journey.steps.length) * 100;
+  const stepRef = useGsapEntrance<HTMLDivElement>([`${journey.id}-${step}`], { x: 16, duration: 0.28 });
+  const progressRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = progressRef.current;
+    if (!el) return;
+    if (!canAnimate()) { el.style.width = `${progress}%`; return; }
+    let cancelled = false;
+    let tween: { kill: () => void } | undefined;
+    (async () => {
+      const gsapMod = await import('gsap');
+      if (cancelled || !progressRef.current) return;
+      tween = gsapMod.default.to(el, { width: `${progress}%`, duration: 0.28, ease: 'power2.out', overwrite: true });
+    })().catch(() => { if (!cancelled && progressRef.current) progressRef.current.style.width = `${progress}%`; });
+    return () => { cancelled = true; tween?.kill(); };
+  }, [progress]);
 
   useEffect(() => {
     setStep(0);
@@ -261,11 +276,10 @@ export default function Journey() {
           Paso {step + 1} de {journey.steps.length}
         </span>
         <div className="h-1.5 flex-1 rounded-full bg-raised overflow-hidden">
-          <motion.div
+          <div
+            ref={progressRef}
             className="h-full bg-accent rounded-full"
-            initial={false}
-            animate={{ width: `${progress}%` }}
-            transition={{ duration }}
+            style={{ width: `${progress}%` }}
           />
         </div>
       </div>
@@ -276,39 +290,31 @@ export default function Journey() {
         aria-label={`${journey.label}: ${journey.title}. Usá las flechas para navegar.`}
         className="panel p-6 sm:p-8 outline-none"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={`${journey.id}-${step}`}
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ duration }}
-          >
-            <p className="font-mono text-xs text-accent-ink mb-2">{current.tag}</p>
-            <h2 className="text-2xl font-semibold mb-3">{current.title}</h2>
-            <p className="text-sm sm:text-base text-muted leading-relaxed">{current.body}</p>
+        <div ref={stepRef} key={`${journey.id}-${step}`}>
+          <p className="font-mono text-xs text-accent-ink mb-2">{current.tag}</p>
+          <h2 className="text-2xl font-semibold mb-3">{current.title}</h2>
+          <p className="text-sm sm:text-base text-muted leading-relaxed">{current.body}</p>
 
-            <div className="mt-5 border-l-2 border-accent/60 pl-4">
-              <p className="text-xs uppercase tracking-wide text-faint mb-1">Por qué</p>
-              <p className="text-sm text-ink/90 leading-relaxed">{current.why}</p>
+          <div className="mt-5 border-l-2 border-accent/60 pl-4">
+            <p className="text-xs uppercase tracking-wide text-faint mb-1">Por qué</p>
+            <p className="text-sm text-ink/90 leading-relaxed">{current.why}</p>
+          </div>
+
+          {(current.metric || current.ref) && (
+            <div className="flex flex-wrap gap-2 mt-5">
+              {current.metric && (
+                <span className="chip bg-accent/12 text-accent-ink border border-accent/25">
+                  {current.metric} <span className="opacity-70">{current.metricLabel}</span>
+                </span>
+              )}
+              {current.ref && (
+                <span className="chip bg-raised/70 text-muted border border-line/60 font-mono">
+                  {current.ref}
+                </span>
+              )}
             </div>
-
-            {(current.metric || current.ref) && (
-              <div className="flex flex-wrap gap-2 mt-5">
-                {current.metric && (
-                  <span className="chip bg-accent/12 text-accent-ink border border-accent/25">
-                    {current.metric} <span className="opacity-70">{current.metricLabel}</span>
-                  </span>
-                )}
-                {current.ref && (
-                  <span className="chip bg-raised/70 text-muted border border-line/60 font-mono">
-                    {current.ref}
-                  </span>
-                )}
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
+          )}
+        </div>
 
         <div className="flex items-center justify-between gap-3 mt-8 pt-5 border-t border-line/60">
           <button

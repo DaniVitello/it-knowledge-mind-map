@@ -3,11 +3,11 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Clock, CornerDownLeft, MessageSquare, Network, Search, Shield } from 'lucide-react';
 import { useRelease, useClientIndex } from '../../lib/release';
 import { areaIntentUid, getSearchIndex, search } from '../../lib/search';
 import { useExploration } from '../../hooks/useExploration';
+import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 import { areaColor } from '../../lib/format';
 import type { ExplorationEntry } from '../../state/exploration';
 
@@ -53,6 +53,8 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const restoreFocus = useRef<HTMLElement | null>(null);
+  const backdropRef = useGsapEntrance<HTMLDivElement>([open], { autoAlpha: 0, duration: 0.12, enabled: open });
+  const panelRef = useGsapEntrance<HTMLDivElement>([open], { y: -6, scale: 0.97, autoAlpha: 0, duration: 0.14, enabled: open });
 
   const { data: clientIndex } = useClientIndex(open);
   // Índice construido una vez por release (cache por identidad), no por apertura.
@@ -152,81 +154,72 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     return <Search className="h-4 w-4 text-faint" aria-hidden />;
   };
 
+  if (!open) return null;
+
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          transition={{ duration: 0.12 }}
-        >
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden />
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Búsqueda global"
-            className="relative w-full max-w-xl panel shadow-panel overflow-hidden"
-            initial={{ opacity: 0, scale: 0.97, y: -6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.14, ease: 'easeOut' }}
-            onKeyDown={onKeyDown}
-          >
-            <div className="flex items-center gap-2.5 px-4 border-b border-line/50">
-              <Search className="h-4 w-4 text-faint shrink-0" aria-hidden />
-              <input
-                ref={inputRef}
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Buscar conceptos, áreas, acciones…"
-                className="w-full bg-transparent py-3.5 text-sm outline-none placeholder:text-faint"
-                aria-label="Texto de búsqueda"
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <kbd className="text-[10px] border border-line/70 rounded px-1.5 py-0.5 text-faint shrink-0">Esc</kbd>
-            </div>
+    <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]">
+      <div ref={backdropRef} className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Búsqueda global"
+        className="relative w-full max-w-xl panel shadow-panel overflow-hidden"
+        onKeyDown={onKeyDown}
+      >
+        <div className="flex items-center gap-2.5 px-4 border-b border-line/50">
+          <Search className="h-4 w-4 text-faint shrink-0" aria-hidden />
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar conceptos, áreas, acciones…"
+            className="w-full bg-transparent py-3.5 text-sm outline-none placeholder:text-faint"
+            aria-label="Texto de búsqueda"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <kbd className="text-[10px] border border-line/70 rounded px-1.5 py-0.5 text-faint shrink-0">Esc</kbd>
+        </div>
 
-            <ul ref={listRef} role="listbox" aria-label="Resultados" className="max-h-[46vh] overflow-y-auto p-1.5">
-              {items.length === 0 && (
-                <li className="px-3 py-8 text-center text-sm text-muted">
-                  Sin resultados para “{q}”. Probá con otro término.
-                </li>
+        <ul ref={listRef} role="listbox" aria-label="Resultados" className="max-h-[46vh] overflow-y-auto p-1.5">
+          {items.length === 0 && (
+            <li className="px-3 py-8 text-center text-sm text-muted">
+              Sin resultados para “{q}”. Probá con otro término.
+            </li>
+          )}
+          {items.map((item, i) => (
+            <li
+              key={item.key}
+              data-idx={i}
+              role="option"
+              aria-selected={i === active}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 cursor-pointer ${i === active ? 'bg-accent/15' : 'hover:bg-raised/60'}`}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => go(item)}
+            >
+              {iconFor(item)}
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium truncate">{item.title}</span>
+                {item.subtitle && <span className="block text-xs text-muted truncate">{item.subtitle}</span>}
+              </span>
+              {item.areaUid && item.kind === 'concept' && (
+                <span className="chip bg-raised/70 border border-line/50 !text-[10px] shrink-0 inline-flex items-center gap-1.5">
+                  <span aria-hidden className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: areaColor(item.areaUid) }} />
+                  {areas.find((a) => a.uid === item.areaUid)?.name ?? item.areaUid}
+                </span>
               )}
-              {items.map((item, i) => (
-                <li
-                  key={item.key}
-                  data-idx={i}
-                  role="option"
-                  aria-selected={i === active}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 cursor-pointer ${i === active ? 'bg-accent/15' : 'hover:bg-raised/60'}`}
-                  onMouseEnter={() => setActive(i)}
-                  onClick={() => go(item)}
-                >
-                  {iconFor(item)}
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium truncate">{item.title}</span>
-                    {item.subtitle && <span className="block text-xs text-muted truncate">{item.subtitle}</span>}
-                  </span>
-                  {item.areaUid && item.kind === 'concept' && (
-                    <span className="chip bg-raised/70 border border-line/50 !text-[10px] shrink-0 inline-flex items-center gap-1.5">
-                      <span aria-hidden className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: areaColor(item.areaUid) }} />
-                      {areas.find((a) => a.uid === item.areaUid)?.name ?? item.areaUid}
-                    </span>
-                  )}
-                  {i === active && <CornerDownLeft className="h-3.5 w-3.5 text-faint shrink-0" aria-hidden />}
-                </li>
-              ))}
-            </ul>
+              {i === active && <CornerDownLeft className="h-3.5 w-3.5 text-faint shrink-0" aria-hidden />}
+            </li>
+          ))}
+        </ul>
 
-            <div className="flex items-center gap-3 px-4 py-2 border-t border-line/50 text-[11px] text-faint">
-              <span><kbd className="border border-line/70 rounded px-1">↑↓</kbd> navegar</span>
-              <span><kbd className="border border-line/70 rounded px-1">Enter</kbd> abrir</span>
-              <span className="ml-auto">{items.length} resultados</span>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        <div className="flex items-center gap-3 px-4 py-2 border-t border-line/50 text-[11px] text-faint">
+          <span><kbd className="border border-line/70 rounded px-1">↑↓</kbd> navegar</span>
+          <span><kbd className="border border-line/70 rounded px-1">Enter</kbd> abrir</span>
+          <span className="ml-auto">{items.length} resultados</span>
+        </div>
+      </div>
+    </div>
   );
 }

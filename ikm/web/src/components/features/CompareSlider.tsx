@@ -10,20 +10,39 @@
 import { useCallback, useRef } from 'react';
 
 const NODES = [
-  { id: 'HTTP', x: 70, y: 55 },
-  { id: 'TCP', x: 165, y: 95 },
-  { id: 'DNS', x: 265, y: 55 },
-  { id: 'IP', x: 120, y: 150 },
-  { id: 'TLS', x: 245, y: 150 },
+  { id: 'HTTP', x: 70, y: 55, r: 24 },
+  { id: 'TCP', x: 165, y: 95, r: 30 },
+  { id: 'DNS', x: 265, y: 55, r: 24 },
+  { id: 'IP', x: 120, y: 150, r: 24 },
+  { id: 'TLS', x: 245, y: 150, r: 24 },
 ];
 const LINKS: Array<[number, number]> = [[0, 1], [1, 2], [1, 3], [1, 4], [0, 3]];
 
-function Node({ x, y, label, hero }: { x: number; y: number; label: string; hero?: boolean }) {
+type NodeDef = (typeof NODES)[number];
+
+/** Puntos borde a borde: la línea nace y muere en el perímetro del nodo
+ * (con un puerto visible), nunca cruza el interior, la etiqueta ni el punto. */
+function edgePoints(a: NodeDef, b: NodeDef) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const ux = dx / d;
+  const uy = dy / d;
+  const gap = 3;
+  return {
+    x1: a.x + ux * (a.r + gap),
+    y1: a.y + uy * (a.r + gap),
+    x2: b.x - ux * (b.r + gap),
+    y2: b.y - uy * (b.r + gap),
+  };
+}
+
+function Node({ n, hero }: { n: NodeDef; hero?: boolean }) {
   return (
     <g>
-      <circle cx={x} cy={y} r={hero ? 30 : 24} fill="none" stroke="currentColor" strokeWidth="1.5"
+      <circle cx={n.x} cy={n.y} r={n.r} fill="none" stroke="currentColor" strokeWidth="1.5"
         className={hero ? 'text-accent' : ''} />
-      <text x={x} y={y + 4} textAnchor="middle" fontSize="12" fill="currentColor">{label}</text>
+      <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="12" fill="currentColor">{n.id}</text>
     </g>
   );
 }
@@ -33,18 +52,26 @@ function Scene({ mode }: { mode: 'single' | 'connected' }) {
   if (mode === 'single') {
     return (
       <svg viewBox="0 0 340 200" className="w-full h-full" role="img" aria-label="Un solo concepto, TCP, sin conexiones">
-        <Node x={tcp.x} y={tcp.y} label={tcp.id} hero />
+        <Node n={tcp} hero />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 340 200" className="w-full h-full" role="img" aria-label="TCP conectado con HTTP, DNS, IP y TLS">
-      {LINKS.map(([a, b], i) => (
-        <line key={i} x1={NODES[a].x} y1={NODES[a].y} x2={NODES[b].x} y2={NODES[b].y}
-          stroke="currentColor" strokeWidth="1.5" className={i % 2 ? 'text-accent' : ''} />
-      ))}
+      {LINKS.map(([ai, bi], i) => {
+        const p = edgePoints(NODES[ai], NODES[bi]);
+        const accent = i % 2 === 1;
+        return (
+          <g key={i}>
+            <line x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2}
+              stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className={accent ? 'text-accent' : ''} />
+            <circle cx={p.x1} cy={p.y1} r="2.5" fill="currentColor" className={accent ? 'text-accent' : ''} />
+            <circle cx={p.x2} cy={p.y2} r="2.5" fill="currentColor" className={accent ? 'text-accent' : ''} />
+          </g>
+        );
+      })}
       {NODES.map((n, i) => (
-        <Node key={n.id} x={n.x} y={n.y} label={n.id} hero={i === 1} />
+        <Node key={n.id} n={n} hero={i === 1} />
       ))}
     </svg>
   );

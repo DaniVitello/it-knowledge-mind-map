@@ -1,8 +1,14 @@
 # Motion GSAP + Lenis — adaptación REA (pagxstudio.com + fibery.com)
 
 > Rama `v2/motion-gsap-lenis`. Sistema de motion por scroll con GSAP 3.15.1 +
-> Lenis 1.3.30, aplicado a la página ejemplo `/motion-example` y a la Landing.
-> El Shell conserva Framer Motion (ver §Adaptaciones): sin Lenis, a propósito.
+> Lenis 1.3.30, aplicado a la Landing y —tras la unificación— a todo el Shell
+> (reveals/entradas con GSAP; Lenis sigue solo en páginas de scroll único).
+>
+> **Estado actual (unificación):** la página ejemplo `/motion-example` se
+> borró (decisión del usuario): su comparador se mudó a la sección del
+> problema de la Landing con conexiones borde a borde, y todas las entradas
+> que vivían en Framer Motion pasaron al sistema GSAP (`useScrollMotion` +
+> hook de entrada por elemento). Framer Motion salió del proyecto.
 
 ## Evidencia REA (observaciones)
 
@@ -34,18 +40,21 @@ capturaron estados de hover ni scroll profundo en los sitios de referencia.
 | `web/src/lib/motion/canvasEngine.ts` | Red de nodos a la deriva; colores desde tokens `--c-accent/--c-ink`; DPR≤2; pausa fuera de pantalla/pestaña |
 | `web/src/hooks/useScrollMotion.ts` | Monta/desmonta el sistema por ruta; clase `js-motion`; teardown si aparece reduced-motion |
 | `web/src/components/features/GenerativeCanvas.tsx` | Slot lazy (IO + import dinámico); sin gates no monta nada |
-| `web/src/components/features/CompareSlider.tsx` | `--split` como único estado: JS escribe, CSS recorta/mueve, ARIA espeja |
-| `web/src/routes/MotionExample.tsx` | Página ejemplo fuera del Shell, con panel de gates en vivo |
+| `web/src/components/features/CompareSlider.tsx` | `--split` como único estado: JS escribe, CSS recorta/mueve, ARIA espeja. Vive en la sección del problema de la Landing; conexiones borde a borde con puertos (sin cruzar etiquetas ni nodos) |
+| `web/src/hooks/useGsapEntrance.ts` | Entrada por elemento para contenido dinámico (mensajes, pasos, palette): import dinámico + context scopeado + cleanup |
 | `web/index.html` | Script pre-paint: clase `js` + `data-tier=static` (saveData/2G/reduced-motion) |
 
 ## Adaptaciones (decisiones y por qué)
 
-- **Lenis solo en Landing y `/motion-example`.** La skill lo excluye de
-  dashboards/contenedores internos: el Shell tiene scroll interno (chat, grafo,
-  sidebar). Un solo driver (ticker de GSAP), `lenis.destroy()` en cleanup.
-- **Sin View Transitions API.** React Router 6 no la trae nativa y el Shell ya
-  anima rutas con Framer `AnimatePresence`. Se ajustó ese par: exit 0.12s
-  `easeIn` (acelera) < enter 0.22s `easeOut` (desacelera), total < 350ms.
+- **Lenis solo en la Landing.** La skill lo excluye de dashboards/contenedores
+  internos: el Shell tiene scroll interno (chat, grafo, sidebar). Un solo
+  driver (ticker de GSAP), `lenis.destroy()` en cleanup. El resto del Shell
+  usa el mismo sistema GSAP sin Lenis (reveals por scroll y entradas por
+  elemento gateadas por `canAnimate()`).
+- **Sin View Transitions API.** React Router 6 no la trae nativa; la transición
+  de ruta del Shell es una entrada GSAP corta ease-out al cambiar de ruta
+  (la salida animada de `AnimatePresence` se perdió en la migración a GSAP,
+  sin impacto perceptible).
 - **SplitText solo en líneas de H2** (atributo `data-split`). El H1 de la Landing
   lleva un SVG de subrayado anidado: queda intacto. SplitText pone el
   `aria-label` en el contenedor: verificado en Chromium, los headings se leen enteros.
@@ -102,10 +111,11 @@ capturaron estados de hover ni scroll profundo en los sitios de referencia.
   paneles sin blur con puntos detrás del texto). Versión final: **solo la
   Landing** lleva el fondo fijo a pantalla completa, con el motor restaurado
   de `304baad` (fade por distancia, DPR completo cap 2, 60fps), opacidad 40%
-  y panels **con** su blur. `/motion-example` queda solo-hero como estaba.
-  Aurora restaurada. Se conservan: comparador de un solo nodo, escena Landing
-  con `.scene-hero`, y las optimizaciones GSAP que no son del fondo
-  (`ignoreMobileResize`, rect cacheado en magnético, re-split ante resize).
+  y panels **con** su blur. Aurora restaurada. Se conservan: comparador de un
+  solo nodo (luego promovido a la Landing, ver Estado actual) y las
+  optimizaciones GSAP que no son del fondo (`ignoreMobileResize`, rect
+  cacheado en magnético, re-split ante resize). La escena SVG de la Landing
+  (`.scene-hero`) fue reemplazada por ese comparador interactivo.
 
 ## Pendiente / notas
 

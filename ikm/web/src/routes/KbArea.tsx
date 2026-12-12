@@ -1,13 +1,13 @@
 /** /kb/:area — listado de conceptos de un área, en orden del vault. */
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronRight, Search } from 'lucide-react';
 import { useRelease } from '../lib/release';
 import { normalizeText } from '../lib/search';
 import { areaColor, areaColorAlpha } from '../lib/format';
 import { EmptyState, MarkBadge } from '../components/ui';
 import { useRecordView } from '../hooks/useExploration';
+import { useScrollMotion } from '../hooks/useScrollMotion';
 
 export default function KbArea() {
   const { area: areaUid } = useParams();
@@ -16,6 +16,7 @@ export default function KbArea() {
   const [filter, setFilter] = useState('');
 
   useRecordView(area ? { type: 'area', area: area.uid, origin: 'manual' } : null, area?.name ?? '');
+  const rootRef = useScrollMotion({ lenis: false });
 
   const concepts = useMemo(() => {
     const list = areaUid ? byArea.get(areaUid) ?? [] : [];
@@ -34,7 +35,7 @@ export default function KbArea() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+    <div ref={rootRef} className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
       <Link to="/kb" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink mb-5">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Knowledge Base
       </Link>
@@ -74,15 +75,10 @@ export default function KbArea() {
         />
       </div>
 
-      <ul className="space-y-1.5" aria-label={`Conceptos de ${area.name}`}>
-        {concepts.map((c, i) => {
+      <ul data-stagger-group className="space-y-1.5" aria-label={`Conceptos de ${area.name}`}>
+        {concepts.map((c) => {
           return (
-            <motion.li
-              key={c.uid}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, delay: Math.min(i * 0.02, 0.3) }}
-            >
+            <li key={c.uid}>
               <Link
                 to={`/kb/c/${c.uid}/${c.slug}`}
                 className="panel flex items-center gap-3 px-4 py-3 hover:border-line transition-colors group"
@@ -101,7 +97,7 @@ export default function KbArea() {
                 {c.marks_count > 0 && <MarkBadge kind="sin_verificar" />}
                 <ChevronRight className="h-4 w-4 text-faint group-hover:text-accent-ink group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden />
               </Link>
-            </motion.li>
+            </li>
           );
         })}
         {concepts.length === 0 && (

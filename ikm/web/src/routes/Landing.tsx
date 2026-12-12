@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, MessageSquare, Network } from 'lucide-react';
 import { useScrollMotion } from '../hooks/useScrollMotion';
 import GenerativeCanvas from '../components/features/GenerativeCanvas';
+import CompareSlider from '../components/features/CompareSlider';
 
 const MICROCOPIA = 'Gratis · Sin cuenta · Sin backend para navegar';
 
@@ -170,35 +171,8 @@ export default function Landing() {
               muestra esas relaciones.
             </p>
           </div>
-          <div data-reveal className="panel p-4" aria-label="Diagrama: conceptos aislados que se conectan">
-            <svg viewBox="0 0 340 200" className="w-full h-auto" role="img" aria-label="HTTP, DNS, TCP e IP conectados por relaciones">
-              <line className="scene-link" x1="70" y1="55" x2="165" y2="95" stroke="currentColor" strokeWidth="1.5" style={{ transitionDelay: '250ms' }} />
-              <line className="scene-link text-accent" x1="165" y1="95" x2="265" y2="55" stroke="currentColor" strokeWidth="1.5" style={{ transitionDelay: '450ms' }} />
-              <line className="scene-link" x1="165" y1="95" x2="120" y2="150" stroke="currentColor" strokeWidth="1.5" style={{ transitionDelay: '650ms' }} />
-              <line className="scene-link text-accent" x1="165" y1="95" x2="245" y2="150" stroke="currentColor" strokeWidth="1.5" style={{ transitionDelay: '850ms' }} />
-              <line className="scene-link" x1="70" y1="55" x2="120" y2="150" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" style={{ transitionDelay: '1050ms' }} />
-              <g className="scene-node" style={{ transitionDelay: '0ms' }}>
-                <circle cx="70" cy="55" r="26" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <text x="70" y="59" textAnchor="middle" fontSize="12" fill="currentColor">HTTP</text>
-              </g>
-              <g className="scene-node scene-hero" style={{ transitionDelay: '150ms' }}>
-                <circle cx="165" cy="95" r="30" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-accent" />
-                <text x="165" y="99" textAnchor="middle" fontSize="12" fill="currentColor">TCP</text>
-              </g>
-              <g className="scene-node" style={{ transitionDelay: '300ms' }}>
-                <circle cx="265" cy="55" r="26" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <text x="265" y="59" textAnchor="middle" fontSize="12" fill="currentColor">DNS</text>
-              </g>
-              <g className="scene-node" style={{ transitionDelay: '450ms' }}>
-                <circle cx="120" cy="150" r="22" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <text x="120" y="154" textAnchor="middle" fontSize="12" fill="currentColor">IP</text>
-              </g>
-              <g className="scene-node" style={{ transitionDelay: '600ms' }}>
-                <circle cx="245" cy="150" r="22" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <text x="245" y="154" textAnchor="middle" fontSize="12" fill="currentColor">TLS</text>
-              </g>
-            </svg>
-            <p className="text-center text-xs text-faint mt-2">Cada línea es una relación documentada en el vault.</p>
+          <div data-reveal>
+            <CompareSlider />
           </div>
         </section>
 
@@ -321,7 +295,6 @@ export default function Landing() {
             <a className="hover:text-ink" href="#como-funciona">Cómo funciona</a>
             <a className="hover:text-ink" href="#prueba">Contenido</a>
             <Link className="hover:text-ink" to="/privacy">Privacidad</Link>
-            <Link className="hover:text-ink" to="/motion-example">Ejemplo de motion</Link>
           </span>
         </footer>
       </main>
