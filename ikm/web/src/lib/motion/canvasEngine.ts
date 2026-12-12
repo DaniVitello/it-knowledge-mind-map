@@ -38,36 +38,28 @@ export function mountGenerativeCanvas(canvas: HTMLCanvasElement): () => void {
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
   function seed() {
-    // Fondo ambiente de pantalla completa: cantidad por área, tope bajo.
-    const count = Math.max(16, Math.min(48, Math.round((w * h) / 26000)));
+    const count = Math.max(16, Math.min(56, Math.round((w * h) / 22000)));
     pts = Array.from({ length: count }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.22,
     }));
   }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    // Render a resolución reducida: puntos/líneas ambiente toleran el blur
-    // y el costo de píxeles baja ~60% (menos área de repintado por frame).
-    const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.65;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = rect.width;
     h = rect.height;
-    canvas.width = Math.max(1, Math.round(w * scale));
-    canvas.height = Math.max(1, Math.round(h * scale));
-    ctx?.setTransform(scale, 0, 0, scale, 0, 0);
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     seed();
   }
 
-  let lastFrame = 0;
-  function frame(ts: number) {
-    raf = requestAnimationFrame(frame);
-    // Ambient canvas a ~30fps: la deriva es imperceptible a mitad de frames
-    // y se libera el hilo principal el resto del tiempo.
-    if (!running || !inView || !tabVisible || !ctx || ts - lastFrame < 33) return;
-    lastFrame = ts;
+  function frame() {
+    if (!running || !inView || !tabVisible || !ctx) return;
     ctx.clearRect(0, 0, w, h);
     for (const p of pts) {
       p.x += p.vx;
@@ -75,26 +67,30 @@ export function mountGenerativeCanvas(canvas: HTMLCanvasElement): () => void {
       if (p.x < 0 || p.x > w) p.vx *= -1;
       if (p.y < 0 || p.y > h) p.vy *= -1;
     }
-    // Un solo path/stroke para todas las líneas (sin cambios de estado por línea).
-    ctx.strokeStyle = ink;
     ctx.lineWidth = 1;
-    ctx.beginPath();
     for (let i = 0; i < pts.length; i++) {
       for (let j = i + 1; j < pts.length; j++) {
         const dx = pts[i].x - pts[j].x;
         const dy = pts[i].y - pts[j].y;
-        if (dx * dx + dy * dy < 130 * 130) {
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 130 * 130) {
+          ctx.strokeStyle = ink;
+          ctx.globalAlpha = 1 - Math.sqrt(d2) / 130;
+          ctx.beginPath();
           ctx.moveTo(pts[i].x, pts[i].y);
           ctx.lineTo(pts[j].x, pts[j].y);
+          ctx.stroke();
         }
       }
     }
-    ctx.stroke();
-    // Un solo path/fill para todos los puntos.
+    ctx.globalAlpha = 1;
     ctx.fillStyle = accent;
-    ctx.beginPath();
-    for (const p of pts) ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
-    ctx.fill();
+    for (const p of pts) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    raf = requestAnimationFrame(frame);
   }
 
   function start() {

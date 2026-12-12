@@ -87,8 +87,8 @@ export default function Landing() {
   const rootRef = useScrollMotion({ lenis: true });
 
   return (
-    <div ref={rootRef} className="min-h-screen has-generative-bg">
-      <GenerativeCanvas className="fixed inset-0 z-0 h-full w-full pointer-events-none opacity-50" />
+    <div ref={rootRef} className="min-h-screen">
+      <GenerativeCanvas className="fixed inset-0 z-0 h-full w-full pointer-events-none opacity-40" />
       <div className="relative z-10">
       {/* Nav: logo + anclas + CTA outline (el CTA lleno vive en la pagina) */}
       <header className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex items-center gap-2.5">

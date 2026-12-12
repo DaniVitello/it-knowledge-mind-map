@@ -97,6 +97,16 @@ capturaron estados de hover ni scroll profundo en los sitios de referencia.
   ignoreMobileResize: true })`; SplitText con re-split debounced ante resize
   (sin repetir la animación en headings ya revelados).
 
+- **Iteración 3/4 (fondo, a pedido del usuario):** el primer intento de
+  pantalla completa se veía mal (render 0.65× borroso + líneas uniformes +
+  paneles sin blur con puntos detrás del texto). Versión final: **solo la
+  Landing** lleva el fondo fijo a pantalla completa, con el motor restaurado
+  de `304baad` (fade por distancia, DPR completo cap 2, 60fps), opacidad 40%
+  y panels **con** su blur. `/motion-example` queda solo-hero como estaba.
+  Aurora restaurada. Se conservan: comparador de un solo nodo, escena Landing
+  con `.scene-hero`, y las optimizaciones GSAP que no son del fondo
+  (`ignoreMobileResize`, rect cacheado en magnético, re-split ante resize).
+
 ## Pendiente / notas
 
 - Commit local `304baad` en `v2/motion-gsap-lenis` (a pedido del usuario); push nunca automático. Iteración 2 commiteada encima, mismo criterio.
