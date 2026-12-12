@@ -1,10 +1,7 @@
 /** Landing pública en "/" — fuera del Shell y sin datos del release
- * (contenido estático). Estructura por cadena narrativa (skill
+ * (contenido estático).Estructura por cadena narrativa (skill
  * landing-page-principles): promesa → problema → mecanismo → prueba →
- * fit → FAQ → cierre, con la unidad de conversión repetida verbatim.
- * Voz: la del proyecto, rioplatense y oral. Lo que se aprende hablando,
- * como el lunfardo: para la academia "origen oral poco claro", para
- * nosotros identidad. Nada de texto de relleno. */
+ * fit → FAQ → cierre, con la unidad de conversión repetida verbatim. */
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, MessageSquare, Network } from 'lucide-react';
 import { useScrollMotion } from '../hooks/useScrollMotion';
@@ -17,22 +14,22 @@ const MECANISMO = [
     n: '01',
     icon: BookOpen,
     title: 'Explorá por área',
-    text: 'Entrás por tu área en el árbol de la izquierda y vas concepto por concepto, sin apuro.',
-    momento: 'El árbol te dice cuántos conceptos hay en cada área antes de entrar.',
+    text: 'Entrá por tu área en el árbol lateral y avanzá concepto a concepto.',
+    momento: 'El árbol muestra cuántos conceptos hay en cada área.',
   },
   {
     n: '02',
     icon: Network,
     title: 'Seguí una conexión',
-    text: 'Tocás una línea y el mapa te cuenta, en criollo, por qué esos dos conceptos van juntos. La explicación es la del vault, citada tal cual.',
-    momento: 'Podés pasar de un área a otra sin darte cuenta, de conexión en conexión.',
+    text: 'Tocá una línea y leé por qué esos dos conceptos se relacionan, con la explicación citada del vault.',
+    momento: 'Podés seguir una conexión hasta llegar a otra área.',
   },
   {
     n: '03',
     icon: MessageSquare,
     title: 'Preguntá al chat',
-    text: 'Preguntás algo y el grafo resalta, al instante, los conceptos que nombraste. Cada respuesta te muestra de dónde salió.',
-    momento: 'Aunque el backend esté apagado, el grafo del chat resalta igual.',
+    text: 'Escribí una pregunta y mirá cómo el grafo resalta los conceptos que nombrás. Cada respuesta muestra de dónde sale.',
+    momento: 'Con el backend apagado, el grafo del chat igual resalta esos conceptos.',
   },
 ];
 
@@ -40,40 +37,40 @@ const PRUEBAS = [
   {
     to: '/concepts',
     nombre: 'Fichas completas',
-    detalle: 'Cada concepto tiene su ficha con 10 secciones. Y si algo no está verificado, también se ve.',
+    detalle: '10 secciones por concepto. Cada sección muestra si su contenido está verificado.',
   },
   {
     to: '/graph',
     nombre: 'El grafo',
-    detalle: '255 puntos y 472 conexiones para recorrer en 2D y 3D. Hasta podés pedir el camino más corto entre dos conceptos.',
+    detalle: '255 nodos y 472 conexiones navegables en 2D y 3D, con camino más corto entre conceptos.',
   },
   {
     to: '/chat',
     nombre: 'Chat con procedencia',
-    detalle: 'Responde desde las notas, no de memoria. Y te deja ver de dónde salió cada respuesta.',
+    detalle: 'Respuestas ancladas en las notas, cada una con su etiqueta de origen.',
   },
 ];
 
 const FAQ = [
   {
     q: '¿Necesito una cuenta?',
-    a: 'No. Entrás y empezás, sin cuenta ni seguimiento. Si querés el detalle fino, está en la política de privacidad.',
+    a: 'No. Sin registro ni tracking: abrís el mapa y explorás. El detalle está en la política de privacidad.',
   },
   {
     q: '¿De dónde salen los conceptos?',
-    a: 'De un vault de estudio privado, 255 conceptos en 10 áreas. Cada ficha muestra sus fuentes, para que no tengas que creerme a mí.',
+    a: 'De un vault de estudio privado: 255 conceptos en 10 áreas, cada ficha con sus fuentes visibles.',
   },
   {
     q: '¿El chat inventa respuestas?',
-    a: 'No debería: responde desde las notas y muestra de dónde salió cada cosa. Si el backend está apagado, el chat te avisa y el mapa sigue andando igual.',
+    a: 'No debería: responde desde las notas y muestra de dónde sale cada respuesta. Si el backend no está corriendo, el chat lo avisa. El mapa se puede seguir usando sin él.',
   },
   {
     q: '¿Cómo se construyó?',
-    a: 'Un proceso lee el vault, resuelve los enlaces entre notas y publica el mapa tal cual, sin tocarlo después. Si el vault no cambia, el mapa publicado tampoco.',
+    a: 'Un pipeline lee el vault, resuelve sus enlaces y publica un release estático. Si el vault y la configuración no cambian, el mapa publicado tampoco cambia.',
   },
   {
     q: '¿Puedo reutilizarlo?',
-    a: 'El mapa es un proyecto personal y sale con licencia MIT, para reutilizarlo. El vault del que sale es privado y no se reparte.',
+    a: 'El mapa se publica como proyecto personal bajo licencia MIT. El vault de origen es privado y no se distribuye.',
   },
 ];
 
@@ -139,9 +136,8 @@ export default function Landing() {
             </span>
           </h1>
           <p className="relative text-muted max-w-2xl mx-auto leading-relaxed text-base sm:text-lg">
-            Cómo se conectan 255 conceptos de una carrera IT, contados como se aprenden
-            de verdad: hablando, preguntando y siguiendo el hilo hasta otra área. Sale
-            de un vault de estudio, escrito en nuestra voz.
+            Un mapa de cómo se relacionan 255 conceptos de una carrera IT,
+            construido desde un vault de estudio real.
           </p>
           <div className="relative mt-9">
             <Link data-magnetic to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
@@ -165,15 +161,13 @@ export default function Landing() {
               Las notas no muestran cómo se conectan
             </h2>
             <p className="text-muted leading-relaxed mb-3">
-              Anotás cada tema en su nota, prolija, con sus fuentes y todo. Y al rato
-              querés saber cómo se conecta HTTP con DNS, o qué separa a TCP de UDP, y
-              la nota no te contesta. Sola no dialoga con ninguna.
+              Guardás cada tema en su nota: prolija, completa, con sus fuentes. Pero al rato
+              querés saber cómo se conecta HTTP con DNS, o qué separa a TCP de UDP, y las
+              notas, solas, no dialogan.
             </p>
             <p className="text-muted leading-relaxed">
-              Para la RAE, un origen oral poco claro alcanza para dejarlo afuera. Para
-              nosotros es al revés: lo que se aprende hablando, en lunfardo
-              rioplatense, es identidad. Este mapa hace lo mismo con los conceptos,
-              los pone a conversar entre sí con la explicación que ya estaba en el vault.
+              Para entender un concepto, ayuda ver con qué otros se conecta. Este mapa
+              muestra esas relaciones.
             </p>
           </div>
           <div data-reveal className="panel p-4" aria-label="Diagrama: conceptos aislados que se conectan">
@@ -273,17 +267,17 @@ export default function Landing() {
             <div data-reveal className="panel p-5">
               <h3 className="font-semibold text-sm text-accent-ink mb-3">Para quién sí</h3>
               <ul className="space-y-2 text-sm text-muted leading-relaxed">
-                <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Estudiás algo de sistemas y querés ver el mapa entero, no pedacitos sueltos.</li>
-                <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Te preparás para una entrevista o un examen y necesitás unir temas que en los apuntes van separados.</li>
-                <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Tu forma de aprender es preguntar: «¿y esto con qué se conecta?».</li>
+                <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Estudiás una carrera IT y querés ver el panorama completo.</li>
+                <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Te preparás para entrevistas o exámenes y necesitás conectar temas.</li>
+                <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Aprendés siguiendo relaciones: «¿y esto con qué se conecta?».</li>
               </ul>
             </div>
             <div data-reveal className="panel p-5">
               <h3 className="font-semibold text-sm text-faint mb-3">Para quién no</h3>
               <ul className="space-y-2 text-sm text-muted leading-relaxed">
-                <li><span aria-hidden>✕ </span>Buscás que te den la respuesta del examen sin leer el porqué.</li>
-                <li><span aria-hidden>✕ </span>Necesitás el manual oficial de una librería, palabra por palabra.</li>
-                <li><span aria-hidden>✕ </span>Querés que te lleven de la mano, paso a paso, con ejercicios corregidos.</li>
+                <li><span aria-hidden>✕ </span>Buscás la respuesta de un examen sin leer el porqué.</li>
+                <li><span aria-hidden>✕ </span>Necesitás la documentación oficial de una librería.</li>
+                <li><span aria-hidden>✕ </span>Querés un curso guiado paso a paso con ejercicios corregidos.</li>
               </ul>
             </div>
           </div>
@@ -313,8 +307,7 @@ export default function Landing() {
             Empezá por un área
           </h2>
           <p className="text-muted max-w-xl mx-auto leading-relaxed mb-8">
-            255 conceptos, 472 relaciones y un montón de hilos para seguir, listos para
-            abrir. Sin cuenta y sin backend, en nuestra voz.
+            255 conceptos y 472 relaciones, listos para abrir. Sin cuenta y sin backend.
           </p>
           <Link data-magnetic to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
             Explorar el mapa
@@ -323,7 +316,7 @@ export default function Landing() {
         </section>
 
         <footer className="border-t border-line/50 py-6 pb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-faint">
-          <span>Proyecto personal, hecho desde un vault privado · MIT</span>
+          <span>Proyecto personal · vault privado · MIT</span>
           <span className="ml-auto inline-flex gap-4">
             <a className="hover:text-ink" href="#como-funciona">Cómo funciona</a>
             <a className="hover:text-ink" href="#prueba">Contenido</a>
