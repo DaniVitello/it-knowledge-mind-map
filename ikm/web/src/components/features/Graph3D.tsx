@@ -284,6 +284,8 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    // El pinch lo maneja OrbitControls (app), nunca el navegador.
+    renderer.domElement.style.touchAction = 'none';
     mount.appendChild(renderer.domElement);
 
     const labelRenderer = new CSS2DRenderer();
@@ -469,6 +471,10 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     renderer.domElement.addEventListener('pointerup', onUp);
     const onWheel = () => { s.lastPointer = performance.now(); };
     renderer.domElement.addEventListener('wheel', onWheel, { passive: true });
+    // Safari/iOS: sin esto, gesturestart/touchmove hacen zoom de página y pixelan.
+    const preventGesture = (e: Event) => e.preventDefault();
+    renderer.domElement.addEventListener('touchmove', preventGesture, { passive: false });
+    renderer.domElement.addEventListener('gesturestart', preventGesture);
 
     // resize
     const ro = new ResizeObserver(() => {
@@ -504,6 +510,8 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
       renderer.domElement.removeEventListener('wheel', onWheel);
+      renderer.domElement.removeEventListener('touchmove', preventGesture);
+      renderer.domElement.removeEventListener('gesturestart', preventGesture);
       controls.dispose();
       sphere.dispose(); nodeMat.dispose(); edgesGeom.dispose(); edgeMat.dispose();
       for (const [, label] of s.labels) { scene.remove(label); (label.element as HTMLElement).remove(); }
@@ -581,7 +589,7 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
   return (
     <div
       ref={mountRef}
-      className={`relative overflow-hidden ${props.className ?? ''}`}
+      className={`relative overflow-hidden touch-none ${props.className ?? ''}`}
       role="application"
       aria-label="Grafo 3D de conceptos. Arrastrá para rotar, rueda para zoom, click para seleccionar. La lista de conceptos ofrece navegación por teclado."
     />

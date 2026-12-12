@@ -68,6 +68,9 @@ export default function GraphPage() {
 
   const [selected, setSelected] = useState<string | null>(contextUid ?? focusParam);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
+  // El panel se puede cerrar sin perder el nodo ancla: `selected` sigue
+  // resaltado en el grafo y el chip de ancla permite reabrir o quitarlo.
+  const [panelVisible, setPanelVisible] = useState(true);
   const [pathMode, setPathMode] = useState(() => params.get('path') === '1' || Boolean(from && to));
   const [centerRequest, setCenterRequest] = useState<string | null>(null);
   const [fitSignal, setFitSignal] = useState(0);
@@ -144,6 +147,7 @@ export default function GraphPage() {
   const selectNode = (uid: string | null, center = false) => {
     setSelected(uid);
     setSelectedEdge(null);
+    if (uid) setPanelVisible(true);
     if (center && uid) setCenterRequest(uid);
     if (!contextual) {
       const p = new URLSearchParams(params);
@@ -156,7 +160,10 @@ export default function GraphPage() {
   // Navegación por drill-down: en la vista de vecindad, tocar un vecino entra a SU vecindad.
   const goVecindad = (uid: string) => navigate(`/graph/view/${uid}`);
   const onNodeSelect = (uid: string | null) => {
-    if (uid && contextual && uid !== contextUid) { goVecindad(uid); return; }
+    // Tocar el fondo (o terminar un paneo) cierra el panel pero NO pierde
+    // el ancla: el nodo sigue resaltado para retomar desde ahí.
+    if (!uid) { setPanelVisible(false); return; }
+    if (contextual && uid !== contextUid) { goVecindad(uid); return; }
     selectNode(uid);
   };
 
@@ -168,14 +175,24 @@ export default function GraphPage() {
   };
 
   useEffect(() => {
-    if (contextUid) setSelected(contextUid);
+    if (contextUid) { setSelected(contextUid); setPanelVisible(true); }
   }, [contextUid]);
 
-  const panelOpen = Boolean(selected || selectedEdgeRecord || path);
+  const panelOpen = panelVisible && Boolean(selected || selectedEdgeRecord || path);
+
+  // Quitar el ancla es explícito (chip flotante): no pasa por cerrar el panel.
+  const clearAnchor = () => {
+    setSelected(null);
+    setSelectedEdge(null);
+    setPanelVisible(false);
+    if (path) { setParam('from', null); setParam('to', null); }
+    if (!contextual) setParam('focus', null);
+  };
   const selectedEntry = selected ? byUid.get(selected) : undefined;
   const selectedNode = view.nodes.find((n) => n.uid === selected) ?? graph.nodes.find((n) => n.uid === selected);
   const syntheticNode = selected && !selectedEntry ? selectedNode ?? null : null;
   const syntheticNeighbors = useMemo(() => (selected ? neighborsOf(viewAdj, selected) : []), [viewAdj, selected]);
+  const anchorLabel = selectedEntry?.title ?? selectedNode?.title ?? (selectedEdgeRecord ? 'Relación' : path ? 'Camino' : selected ?? '');
 
   return (
     <div className="h-[calc(100vh-3.5rem)] flex flex-col">
@@ -183,7 +200,7 @@ export default function GraphPage() {
       <div className="flex items-center gap-2 px-3 min-h-12 py-1.5 border-b border-line/50 bg-surface/60 flex-wrap shrink-0">
         {contextual ? (
           <>
-            <button className="btn-ghost !p-1.5" onClick={() => navigate('/graph')} aria-label="Volver al grafo completo">
+            <button className="btn-ghost !p-1.5" onClick={() => { setSelected(contextUid ?? null); setPanelVisible(false); navigate('/graph'); }} aria-label="Volver al grafo completo conservando el ancla">
               <ArrowLeft className="h-4 w-4" />
             </button>
             <h1 className="text-sm font-semibold truncate">
@@ -286,7 +303,7 @@ export default function GraphPage() {
               monoColor={obsColors.mono}
               areaColors={obsColors.areas}
               onSelect={onNodeSelect}
-              onEdgeSelect={(edgeUid) => { setSelectedEdge(edgeUid); setSelected(null); }}
+              onEdgeSelect={(edgeUid) => { setSelectedEdge(edgeUid); setPanelVisible(true); }}
             />
           </Suspense>
         ) : (
@@ -308,7 +325,7 @@ export default function GraphPage() {
             rootColor={obsColors.root}
             bossColor={obsColors.boss}
             onSelect={onNodeSelect}
-            onEdgeSelect={(edgeUid) => { setSelectedEdge(edgeUid); setSelected(null); }}
+            onEdgeSelect={(edgeUid) => { setSelectedEdge(edgeUid); setPanelVisible(true); }}
           />
         )}
 
@@ -316,7 +333,7 @@ export default function GraphPage() {
           <ObsidianColorPanel colors={obsColors} setMono={setMono} setRoot={setRoot} setBoss={setBoss} setArea={setArea} reset={resetColors} areas={areas} />
         )}
 
-        <GraphNav controls={navControls} className={panelOpen ? 'lg:right-[21rem]' : ''} />
+        <GraphNav controls={navControls} className={panelOpen ? 'lg:right-[21rem] max-lg:bottom-[calc(42dvh+0.75rem)]' : ''} />
 
         {hintOpen && (contextual ? (
           <div className="graph-hint" role="status">
@@ -345,7 +362,7 @@ export default function GraphPage() {
 
         {/* Leyenda de áreas */}
         {contextual && (
-          <div className="absolute left-2 bottom-16 lg:bottom-3 lg:left-3 panel px-2.5 py-1.5 flex flex-wrap gap-x-2.5 gap-y-1 max-w-[calc(100%-1rem)] lg:max-w-[70%] text-[10px] lg:text-[11px]">
+          <div className={`absolute left-2 bottom-16 lg:bottom-3 lg:left-3 panel px-2.5 py-1.5 flex flex-wrap gap-x-2.5 gap-y-1 max-w-[calc(100%-1rem)] lg:max-w-[70%] text-[10px] lg:text-[11px] ${panelOpen ? 'max-lg:hidden' : ''}`}>
             {areas.map((a) => (
               <button
                 key={a.uid}
@@ -360,10 +377,28 @@ export default function GraphPage() {
           </div>
         )}
 
-        {/* Panel lateral */}
+        {/* Ancla con el panel cerrado: reabre el detalle o la quita, a propósito */}
+        {!panelVisible && (selected || selectedEdgeRecord || path) && (
+          <div className="absolute left-3 top-14 z-30 flex items-center gap-1 panel !rounded-full py-1 pl-3 pr-1">
+            <button
+              className="inline-flex items-center gap-1.5 text-xs font-medium min-w-0"
+              onClick={() => setPanelVisible(true)}
+              aria-label={`Reabrir el detalle de ${anchorLabel}`}
+            >
+              <span aria-hidden className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: selectedEntry ? areaColor(selectedEntry.area_uid) : 'rgb(var(--c-accent))' }} />
+              <span className="truncate max-w-[42vw]">{anchorLabel}</span>
+              <span aria-hidden className="text-faint font-normal shrink-0">ancla</span>
+            </button>
+            <button className="btn-ghost !p-1 !rounded-full shrink-0" onClick={clearAnchor} aria-label="Quitar el ancla">
+              <X className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </div>
+        )}
+
+        {/* Panel lateral (desktop) / banda horizontal inferior (mobile) */}
         {panelOpen && (
           <aside
-            className="w-80 shrink-0 border-l border-line/50 bg-surface/95 backdrop-blur overflow-y-auto max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-30 max-lg:shadow-panel"
+            className="w-80 shrink-0 border-l border-line/50 bg-surface/95 backdrop-blur overflow-y-auto max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:top-auto max-lg:w-full max-lg:max-h-[42dvh] max-lg:border-l-0 max-lg:border-t max-lg:z-30 max-lg:shadow-panel"
             aria-label="Detalle de la selección"
           >
             <div className="p-4 space-y-4">
@@ -373,8 +408,8 @@ export default function GraphPage() {
                 </h2>
                 <button
                   className="btn-ghost !p-1"
-                  onClick={() => { setSelected(null); setSelectedEdge(null); if (path) { setParam('from', null); setParam('to', null); } }}
-                  aria-label="Cerrar panel"
+                  onClick={() => setPanelVisible(false)}
+                  aria-label="Cerrar panel conservando el ancla"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden />
                 </button>
@@ -386,19 +421,20 @@ export default function GraphPage() {
 
               {selectedEntry && !selectedEdgeRecord && (
                 <>
-                  <div>
-                    <Link
-                      to={`/kb/c/${selectedEntry.uid}/${selectedEntry.slug}`}
-                      className="text-lg font-bold hover:text-accent-ink leading-tight block"
-                    >
-                      {selectedEntry.title}
-                    </Link>
-                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                      <AreaBadge areaUid={selectedEntry.area_uid} />
-                      <span className="text-xs text-faint">{selectedNode?.grado ?? 0} relaciones</span>
+                  <div className="max-lg:flex max-lg:items-start max-lg:gap-3">
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to={`/kb/c/${selectedEntry.uid}/${selectedEntry.slug}`}
+                        className="text-lg font-bold hover:text-accent-ink leading-tight block"
+                      >
+                        {selectedEntry.title}
+                      </Link>
+                      <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                        <AreaBadge areaUid={selectedEntry.area_uid} />
+                        <span className="text-xs text-faint">{selectedNode?.grado ?? 0} relaciones</span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 max-lg:flex-col max-lg:w-28 max-lg:shrink-0">
                     <Link to={`/kb/c/${selectedEntry.uid}/${selectedEntry.slug}`} className="btn-primary !py-1.5 !text-xs flex-1">
                       Abrir ficha
                     </Link>
@@ -408,14 +444,17 @@ export default function GraphPage() {
                       </Link>
                     )}
                   </div>
+                  </div>
 
                   <div>
                     <h3 className="text-xs font-semibold text-faint uppercase tracking-wide mb-2">
                       Relaciones ({selectedRelations.length})
                     </h3>
-                    <div className="space-y-2.5">
+                    <div className="space-y-2.5 max-lg:flex max-lg:gap-2 max-lg:space-y-0 max-lg:overflow-x-auto max-lg:-mx-4 max-lg:px-4 max-lg:pb-2 max-lg:snap-x">
                       {selectedRelations.map((r) => (
-                        <RelationCard key={r.uid} relation={r} perspectiveUid={selectedEntry.uid} compact />
+                        <div key={r.uid} className="max-lg:w-64 max-lg:shrink-0 max-lg:snap-start max-lg:rounded-xl max-lg:border max-lg:border-line/60 max-lg:bg-raised/50 max-lg:px-3">
+                          <RelationCard relation={r} perspectiveUid={selectedEntry.uid} compact />
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -488,7 +527,7 @@ export default function GraphPage() {
                         <li key={`${uid}-${next}`}>
                           <button
                             className="w-full text-left panel px-3 py-2 hover:border-accent/40"
-                            onClick={() => { if (edge) { setSelected(null); setSelectedEdge(edge.uid); } }}
+                            onClick={() => { if (edge) { setSelectedEdge(edge.uid); setPanelVisible(true); } }}
                           >
                             <span className="flex items-center gap-2">
                               <span className="text-[10px] text-faint tabular-nums">{i + 1}.</span>

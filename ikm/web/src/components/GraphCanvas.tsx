@@ -806,13 +806,21 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     }
   };
 
-  // Wheel nativo no-pasivo (React marca wheel como passive en algunos casos).
+  // Zoom a nivel app, no del navegador: rueda no-pasiva + se bloquea el
+  // gesto táctil del navegador (touchmove/gesturestart) sobre el canvas,
+  // para que el pinch mueva la cámara y no escale la página (que pixela).
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const prevent = (e: WheelEvent) => e.preventDefault();
+    const prevent = (e: Event) => e.preventDefault();
     canvas.addEventListener('wheel', prevent, { passive: false });
-    return () => canvas.removeEventListener('wheel', prevent);
+    canvas.addEventListener('touchmove', prevent, { passive: false });
+    canvas.addEventListener('gesturestart', prevent);
+    return () => {
+      canvas.removeEventListener('wheel', prevent);
+      canvas.removeEventListener('touchmove', prevent);
+      canvas.removeEventListener('gesturestart', prevent);
+    };
   }, []);
 
   // Controles para GraphNav (§5.2): zoom centrado, paneo directo (sin tween,
@@ -849,7 +857,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
         tabIndex={0}
         role="application"
         aria-label="Grafo de conceptos con layout de fuerzas. Arrastrá un nodo para moverlo, arrastrá el fondo para paneo, rueda para zoom, click para seleccionar. Usá las flechas para moverte, más y menos para zoom, 0 para encuadrar. La lista de conceptos debajo ofrece navegación por teclado completa."
-        className="block outline-none cursor-grab focus-visible:ring-2 focus-visible:ring-accent/70"
+        className="block outline-none cursor-grab touch-none focus-visible:ring-2 focus-visible:ring-accent/70"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
