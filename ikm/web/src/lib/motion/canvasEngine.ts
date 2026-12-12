@@ -37,8 +37,12 @@ export function mountGenerativeCanvas(canvas: HTMLCanvasElement): () => void {
   let tabVisible = !document.hidden;
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
+  // Densidad y alcance de enlace relativos al slot: en pantallas altas y
+  // angostas (mobile) el divisor fijo dejaba ~16 puntos casi sin hilos.
+  let linkDist = 130;
+
   function seed() {
-    const count = Math.max(16, Math.min(56, Math.round((w * h) / 22000)));
+    const count = Math.max(28, Math.min(56, Math.round((w * h) / 14000)));
     pts = Array.from({ length: count }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
@@ -55,6 +59,7 @@ export function mountGenerativeCanvas(canvas: HTMLCanvasElement): () => void {
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    linkDist = Math.max(105, Math.min(130, Math.min(w, h) * 0.32));
     seed();
   }
 
@@ -73,9 +78,9 @@ export function mountGenerativeCanvas(canvas: HTMLCanvasElement): () => void {
         const dx = pts[i].x - pts[j].x;
         const dy = pts[i].y - pts[j].y;
         const d2 = dx * dx + dy * dy;
-        if (d2 < 130 * 130) {
+        if (d2 < linkDist * linkDist) {
           ctx.strokeStyle = ink;
-          ctx.globalAlpha = 1 - Math.sqrt(d2) / 130;
+          ctx.globalAlpha = 1 - Math.sqrt(d2) / linkDist;
           ctx.beginPath();
           ctx.moveTo(pts[i].x, pts[i].y);
           ctx.lineTo(pts[j].x, pts[j].y);

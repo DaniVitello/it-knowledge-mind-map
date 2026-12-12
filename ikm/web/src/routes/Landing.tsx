@@ -88,7 +88,7 @@ export default function Landing() {
 
   return (
     <div ref={rootRef} className="min-h-screen">
-      <GenerativeCanvas className="fixed inset-0 z-0 h-full w-full pointer-events-none opacity-40" />
+      <GenerativeCanvas className="fixed inset-0 z-0 h-full w-full pointer-events-none opacity-40 max-sm:opacity-60" />
       <div className="relative z-10">
       {/* Nav: logo + anclas + CTA outline (el CTA lleno vive en la pagina) */}
       <header className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex items-center gap-2.5">
