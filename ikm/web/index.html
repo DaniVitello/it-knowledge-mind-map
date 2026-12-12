@@ -15,6 +15,21 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      // Tier de animación antes del primer paint (skill motion-progressive-enhancement):
+      // static = sin GSAP/Lenis/canvas, contenido en estado final.
+      (function () {
+        try {
+          var d = document.documentElement;
+          d.classList.add('js');
+          var conn = navigator.connection || {};
+          var slow = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
+          if (slow || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            d.dataset.tier = 'static';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

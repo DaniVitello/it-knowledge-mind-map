@@ -13,11 +13,13 @@ const Concept = lazy(() => import('../routes/Concept'));
 const GraphPage = lazy(() => import('../routes/GraphPage'));
 const Chat = lazy(() => import('../routes/Chat'));
 const Tours = lazy(() => import('../routes/Tours'));
+const MotionExample = lazy(() => import('../routes/MotionExample'));
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="motion-example" element={<Suspense fallback={<PageSkeleton />}><MotionExample /></Suspense>} />
       <Route element={<Shell />}>
         <Route path="concepts" element={<Concepts />} />
         <Route path="kb" element={<Navigate to="/concepts" replace />} />

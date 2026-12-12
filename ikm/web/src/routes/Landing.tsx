@@ -2,9 +2,10 @@
  * (contenido estático).Estructura por cadena narrativa (skill
  * landing-page-principles): promesa → problema → mecanismo → prueba →
  * fit → FAQ → cierre, con la unidad de conversión repetida verbatim. */
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, MessageSquare, Network } from 'lucide-react';
+import { useScrollMotion } from '../hooks/useScrollMotion';
+import GenerativeCanvas from '../components/features/GenerativeCanvas';
 
 const MICROCOPIA = 'Gratis · Sin cuenta · Sin backend para navegar';
 
@@ -80,29 +81,10 @@ function Eyebrow({ children }: { children: string }) {
 }
 
 export default function Landing() {
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  // Reveal por scroll con IntersectionObserver, gateado por la clase
-  // `js-motion` en <html>: sin JS todo el contenido se ve igual.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !('IntersectionObserver' in window)) return;
-    document.documentElement.classList.add('js-motion');
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('is-visible');
-          io.unobserve(e.target);
-        }
-      }),
-      { threshold: 0.15 },
-    );
-    root.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-    return () => {
-      io.disconnect();
-      document.documentElement.classList.remove('js-motion');
-    };
-  }, []);
+  // Motion GSAP + Lenis gateado (skills motion-*): con reduced-motion o tier
+  // static el hook no toca nada y el contenido se ve completo. La escena del
+  // problema conserva su CSS por grupos bajo `.is-visible`.
+  const rootRef = useScrollMotion({ lenis: true });
 
   return (
     <div ref={rootRef} className="min-h-screen">
@@ -133,6 +115,8 @@ export default function Landing() {
             className="hero-aurora absolute inset-x-0 -top-10 h-72 pointer-events-none"
             style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgb(var(--c-accent) / 0.18), transparent)' }}
           />
+          <GenerativeCanvas className="absolute inset-0 w-full h-full pointer-events-none opacity-60" />
+          <div data-hero-drift className="relative">
           <p className="relative text-[11px] font-bold uppercase tracking-[0.18em] text-accent-ink mb-5">
             255 conceptos · 472 relaciones · 10 áreas
           </p>
@@ -155,7 +139,7 @@ export default function Landing() {
             construido desde un vault de estudio real.
           </p>
           <div className="relative mt-9">
-            <Link to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
+            <Link data-magnetic to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
               Explorar el mapa
             </Link>
             <p className="mt-3 text-xs text-faint">{MICROCOPIA}</p>
@@ -165,13 +149,14 @@ export default function Landing() {
               </Link>
             </p>
           </div>
+          </div>
         </section>
 
         {/* Problema: la escena enactua el fallo (notas isla -> conectadas) */}
         <section className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center pb-20" aria-labelledby="problema-titulo">
-          <div className="reveal">
+          <div data-reveal>
             <Eyebrow>El problema</Eyebrow>
-            <h2 id="problema-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-4">
+            <h2 id="problema-titulo" data-split className="text-2xl sm:text-3xl font-bold tracking-tight mb-4">
               Las notas no muestran cómo se conectan
             </h2>
             <p className="text-muted leading-relaxed mb-3">
@@ -184,7 +169,7 @@ export default function Landing() {
               muestra esas relaciones.
             </p>
           </div>
-          <div className="reveal panel p-4" aria-label="Diagrama: conceptos aislados que se conectan">
+          <div data-reveal className="panel p-4" aria-label="Diagrama: conceptos aislados que se conectan">
             <svg viewBox="0 0 340 200" className="w-full h-auto" role="img" aria-label="HTTP, DNS, TCP e IP conectados por relaciones">
               <line className="scene-link" x1="70" y1="55" x2="165" y2="95" stroke="currentColor" strokeWidth="1.5" style={{ transitionDelay: '250ms' }} />
               <line className="scene-link text-accent" x1="165" y1="95" x2="265" y2="55" stroke="currentColor" strokeWidth="1.5" style={{ transitionDelay: '450ms' }} />
@@ -218,15 +203,15 @@ export default function Landing() {
 
         {/* Mecanismo: 3 pasos con el momento de aprobacion del lector */}
         <section id="como-funciona" className="pb-20 scroll-mt-8" aria-labelledby="mecanismo-titulo">
-          <div className="reveal">
+          <div data-reveal>
             <Eyebrow>Tres pasos</Eyebrow>
-            <h2 id="mecanismo-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">
+            <h2 id="mecanismo-titulo" data-split className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">
               Cómo se usa el mapa
             </h2>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div data-stagger-group className="grid gap-3 sm:grid-cols-3">
             {MECANISMO.map(({ n, icon: Icon, title, text, momento }) => (
-              <article key={title} className="reveal panel p-5">
+              <article key={title} data-reveal className="panel p-5">
                 <div className="flex items-center justify-between mb-3">
                   <Icon className="h-5 w-5 text-accent-ink" aria-hidden />
                   <span className="text-xs font-bold tracking-[0.2em] text-accent-ink" aria-hidden>{n}</span>
@@ -241,13 +226,13 @@ export default function Landing() {
 
         {/* Prueba: numeros falsables + superficies reales linkeadas */}
         <section id="prueba" className="pb-20 scroll-mt-8" aria-labelledby="prueba-titulo">
-          <div className="reveal">
+          <div data-reveal>
             <Eyebrow>Contenido</Eyebrow>
-            <h2 id="prueba-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">
+            <h2 id="prueba-titulo" data-split className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">
               Qué hay adentro
             </h2>
           </div>
-          <dl className="reveal grid grid-cols-3 gap-3 mb-3 text-center">
+          <dl data-reveal className="grid grid-cols-3 gap-3 mb-3 text-center">
             {[
               ['255', 'conceptos'],
               ['472', 'relaciones explicadas'],
@@ -259,9 +244,9 @@ export default function Landing() {
               </div>
             ))}
           </dl>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div data-stagger-group className="grid gap-3 sm:grid-cols-3">
             {PRUEBAS.map(({ to, nombre, detalle }) => (
-              <Link key={to} to={to} className="reveal panel p-5 block hover:border-accent/40">
+              <Link key={to} to={to} data-reveal className="panel p-5 block hover:border-accent/40">
                 <span className="font-semibold text-sm block mb-1.5">
                   {nombre} <ArrowRight className="inline h-3.5 w-3.5 text-accent-ink" aria-hidden />
                 </span>
@@ -273,12 +258,12 @@ export default function Landing() {
 
         {/* Fit: para quien si / para quien no */}
         <section className="pb-20" aria-labelledby="fit-titulo">
-          <div className="reveal">
+          <div data-reveal>
             <Eyebrow>El público</Eyebrow>
-            <h2 id="fit-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">¿Para quién es?</h2>
+            <h2 id="fit-titulo" data-split className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">¿Para quién es?</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="reveal panel p-5">
+            <div data-reveal className="panel p-5">
               <h3 className="font-semibold text-sm text-accent-ink mb-3">Para quién sí</h3>
               <ul className="space-y-2 text-sm text-muted leading-relaxed">
                 <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Estudiás una carrera IT y querés ver el panorama completo.</li>
@@ -286,7 +271,7 @@ export default function Landing() {
                 <li><span aria-hidden className="text-accent-ink font-bold">✓ </span>Aprendés siguiendo relaciones: «¿y esto con qué se conecta?».</li>
               </ul>
             </div>
-            <div className="reveal panel p-5">
+            <div data-reveal className="panel p-5">
               <h3 className="font-semibold text-sm text-faint mb-3">Para quién no</h3>
               <ul className="space-y-2 text-sm text-muted leading-relaxed">
                 <li><span aria-hidden>✕ </span>Buscás la respuesta de un examen sin leer el porqué.</li>
@@ -299,13 +284,13 @@ export default function Landing() {
 
         {/* FAQ: respuestas siempre visibles, sin acordeon */}
         <section id="faq" className="pb-20 scroll-mt-8" aria-labelledby="faq-titulo">
-          <div className="reveal">
+          <div data-reveal>
             <Eyebrow>FAQ</Eyebrow>
-            <h2 id="faq-titulo" className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">Antes de entrar</h2>
+            <h2 id="faq-titulo" data-split className="text-2xl sm:text-3xl font-bold tracking-tight mb-6">Antes de entrar</h2>
           </div>
           <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {FAQ.map(({ q, a }) => (
-              <div key={q} className="reveal">
+              <div key={q} data-reveal>
                 <h3 className="font-semibold text-sm mb-1.5">
                   <span aria-hidden className="text-accent-ink font-bold">? </span>{q}
                 </h3>
@@ -316,14 +301,14 @@ export default function Landing() {
         </section>
 
         {/* Cierre: unidad de conversion repetida verbatim */}
-        <section className="reveal text-center pb-16" aria-labelledby="cierre-titulo">
-          <h2 id="cierre-titulo" className="text-3xl sm:text-5xl font-bold tracking-tight mb-4">
+        <section data-reveal className="text-center pb-16" aria-labelledby="cierre-titulo">
+          <h2 id="cierre-titulo" data-split className="text-3xl sm:text-5xl font-bold tracking-tight mb-4">
             Empezá por un área
           </h2>
           <p className="text-muted max-w-xl mx-auto leading-relaxed mb-8">
             255 conceptos y 472 relaciones, listos para abrir. Sin cuenta y sin backend.
           </p>
-          <Link to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
+          <Link data-magnetic to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
             Explorar el mapa
           </Link>
           <p className="mt-3 text-xs text-faint">{MICROCOPIA}</p>
@@ -335,6 +320,7 @@ export default function Landing() {
             <a className="hover:text-ink" href="#como-funciona">Cómo funciona</a>
             <a className="hover:text-ink" href="#prueba">Contenido</a>
             <Link className="hover:text-ink" to="/privacy">Privacidad</Link>
+            <Link className="hover:text-ink" to="/motion-example">Ejemplo de motion</Link>
           </span>
         </footer>
       </main>

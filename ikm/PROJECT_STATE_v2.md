@@ -111,3 +111,14 @@ Rama `v2/c1-c6-fixes` desde `v2/handoff-hardening`. Sin commit todavía (charter
 - **C6:** auditoría a11y — foco visible en el textarea del chat (`focus-within`), `aria-label` en el toggle 2D/3D, íconos decorativos `aria-hidden`, y `--c-faint` corregido a AA en ambos temas (era 4.34/3.03:1 sobre raised; ahora ≥5.1:1, con test de contraste).
 - **C7 (Playwright): NO ejecutado** — requiere aprobación explícita (charter A.3). Propuesta en el reporte de la sesión.
 - **Verificación:** backend 127 passed · frontend 71 passed + build OK · golden set 12/12 reglas duras.
+
+## Motion GSAP + Lenis — adaptación REA (2026-12-12)
+
+Rama `v2/motion-gsap-lenis` desde `main`. Sin commit ni push todavía (solo si el usuario lo pide). Detalle completo en `ikm/docs/motion-gsap-lenis.md`.
+
+- **REA re-ejecutado** con `capture_browser_scenario` sobre pagxstudio.com (`ev_e8299bb2…`) y fibery.com (`ev_9b5fc99c…`, cobertura de red incompleta tras req-190); implementación desde las skills destiladas, knobs re-derivados para ikm.
+- **Sistema nuevo** en `web/src/lib/motion/` (`gates.ts`, `initScrollMotion.ts`, `canvasEngine.ts`) + hook `useScrollMotion`: gates de capacidad (`data-tier` pre-paint en `index.html`, reduced-motion hard-off, puntero fino para magnético/Lenis), `gsap.context` por ruta con `ctx.revert()` al desmontar, imports dinámicos (GSAP/ScrollTrigger/SplitText/Lenis fuera del bundle inicial).
+- **Página ejemplo** `/motion-example` (lazy, fuera del Shell): hero con canvas generativo (tokens en runtime, DPR≤2, pausa off-screen), split enmascarado, CTA magnético, stagger, comparador `--split` con ARIA/teclado, scrub parallax y panel de gates en vivo.
+- **Landing promovida:** Lenis + canvas + split en H2 + stagger en Mecanismo/Prueba + drift de hero + magnético en CTAs; la escena SVG conserva su CSS por `.is-visible`. Copy y tests de conversión intactos.
+- **Shell sin Lenis a propósito** (scroll interno en chat/grafo): se retiene Framer `AnimatePresence`, con exit 0.12s easeIn < enter 0.22s easeOut. Tokens Fibery adaptados: `--shadow-m` único por tema en `.panel`, `--ease-out`, fallback `prefers-reduced-transparency` en paneles y header `.shell-glass`.
+- **Verificación:** frontend **105 tests passed** (97 + 5 gates + 2 slider + 1 ejemplo) · build OK, inicial 136.92 KB gz (<250) · smoke Chromium real (REA sobre preview): headings/slider accesibles intactos en `/` y `/motion-example`. Playwright e2e NO ejecutado (charter A.3).

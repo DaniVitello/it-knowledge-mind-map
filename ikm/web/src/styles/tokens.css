@@ -19,6 +19,10 @@
   --c-on-accent: 10 10 10;
   --c-disabled: 153 153 153;
   color-scheme: light;
+  /* Una sola elevación (skill surface-elevation): sombra en dos capas
+     teñida desde la tinta, nunca negro puro sobre paleta cálida. */
+  --shadow-m: 0 10px 16px -3px rgb(10 10 10 / 0.08), 0 1px 2px 0 rgb(10 10 10 / 0.05);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
@@ -36,6 +40,8 @@
   --c-on-accent: 10 10 10;
   --c-disabled: 102 102 102;
   color-scheme: dark;
+  --shadow-m: 0 10px 16px -3px rgb(0 0 0 / 0.45), 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Paleta por área (uid de área -> color). Consistente en grafo, badges y fichas.

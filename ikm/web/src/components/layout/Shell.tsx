@@ -185,7 +185,7 @@ function ShellInner() {
       </AnimatePresence>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 border-b border-line/50 bg-canvas/80 backdrop-blur-md">
+        <header className="shell-glass sticky top-0 z-30 border-b border-line/50 bg-canvas/80 backdrop-blur-md">
           <div className="flex items-center gap-2 px-4 h-14">
             <button className="btn-ghost !p-2 lg:hidden" onClick={() => setMobileNav(true)} aria-label="Abrir menú">
               <Menu className="h-4 w-4" />
@@ -216,8 +216,8 @@ function ShellInner() {
               key={location.pathname}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18, ease: 'easeOut' }}
+              exit={{ opacity: 0, transition: { duration: 0.12, ease: 'easeIn' } }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
             >
               <Outlet />
             </motion.div>

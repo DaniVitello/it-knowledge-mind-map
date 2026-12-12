@@ -1,0 +1,83 @@
+# Motion GSAP + Lenis — adaptación REA (pagxstudio.com + fibery.com)
+
+> Rama `v2/motion-gsap-lenis`. Sistema de motion por scroll con GSAP 3.15.1 +
+> Lenis 1.3.30, aplicado a la página ejemplo `/motion-example` y a la Landing.
+> El Shell conserva Framer Motion (ver §Adaptaciones): sin Lenis, a propósito.
+
+## Evidencia REA (observaciones)
+
+Capturas nuevas con `capture_browser_scenario` (Chrome 158, 1440×900, settle 6s,
+`detail: summary`), método de la skill `rea-motion-audit`:
+
+- **pagxstudio.com** — evidencia padre `ev_e8299bb2…714f8eacdb2197`. DOM +
+  accesibilidad capturados; sección `events` ausente; cuerpos de red vía API de
+  Playwright (no byte-verificados contra el wire).
+- **fibery.com** — evidencia padre `ev_9b5fc99c…a09f751e`. 21 eventos descartados
+  por presupuesto; cobertura de red incompleta tras el req-190.
+
+Los valores de implementación salen de las skills ya destiladas de las auditorías
+2026-12 (`motion-progressive-enhancement`, `gsap-context-lifecycle`,
+`smooth-scroll-lenis`, `splittext-masked-reveals`, `stagger-entrance-choreography`,
+`scroll-scrub-parallax`, `magnetic-pointer-follow`, `canvas-generative-hero`,
+`css-var-as-component-state`, `view-transitions-routing`, `surface-elevation-glass`,
+`design-token-architecture`), **re-derivados** para ikm — nunca literales de PagX/Fibery.
+
+**Limitaciones:** no se re-paginó cada byte de CSS/JS en esta corrida; no se
+capturaron estados de hover ni scroll profundo en los sitios de referencia.
+
+## Arquitectura
+
+| Archivo | Rol |
+|---|---|
+| `web/src/lib/motion/gates.ts` | Gates puros: `prefersReducedMotion`, `isFinePointer`, `isStaticTier`, `canAnimate`, `canUsePointerMotion` |
+| `web/src/lib/motion/initScrollMotion.ts` | Import dinámico de GSAP/ScrollTrigger/SplitText/Lenis; un `gsap.context` por página; cleanup simétrico |
+| `web/src/lib/motion/canvasEngine.ts` | Red de nodos a la deriva; colores desde tokens `--c-accent/--c-ink`; DPR≤2; pausa fuera de pantalla/pestaña |
+| `web/src/hooks/useScrollMotion.ts` | Monta/desmonta el sistema por ruta; clase `js-motion`; teardown si aparece reduced-motion |
+| `web/src/components/features/GenerativeCanvas.tsx` | Slot lazy (IO + import dinámico); sin gates no monta nada |
+| `web/src/components/features/CompareSlider.tsx` | `--split` como único estado: JS escribe, CSS recorta/mueve, ARIA espeja |
+| `web/src/routes/MotionExample.tsx` | Página ejemplo fuera del Shell, con panel de gates en vivo |
+| `web/index.html` | Script pre-paint: clase `js` + `data-tier=static` (saveData/2G/reduced-motion) |
+
+## Adaptaciones (decisiones y por qué)
+
+- **Lenis solo en Landing y `/motion-example`.** La skill lo excluye de
+  dashboards/contenedores internos: el Shell tiene scroll interno (chat, grafo,
+  sidebar). Un solo driver (ticker de GSAP), `lenis.destroy()` en cleanup.
+- **Sin View Transitions API.** React Router 6 no la trae nativa y el Shell ya
+  anima rutas con Framer `AnimatePresence`. Se ajustó ese par: exit 0.12s
+  `easeIn` (acelera) < enter 0.22s `easeOut` (desacelera), total < 350ms.
+- **SplitText solo en líneas de H2** (atributo `data-split`). El H1 de la Landing
+  lleva un SVG de subrayado anidado: queda intacto. SplitText pone el
+  `aria-label` en el contenedor: verificado en Chromium, los headings se leen enteros.
+- **Knobs re-derivados al tempo ikm:** reveals y≈24px/0.7s `expo.out`, stagger
+  0.08 (cascada total <1s en grupos de ≤4), scrub hero `yPercent:-10` →
+  `autoAlpha:0.3` (fantasma, no desaparición), floats ±10, magnético en CTAs
+  primarias con clamp ±12px y fuerza 0.3.
+- **Tier static sin `no-hover`:** un teléfono táctil sigue recibiendo reveals;
+  lo que se gatea por puntero fino es magnético/Lenis/canvas. SaveData y 2G sí
+  fuerzan static (contenido en estado final, sin importar chunks).
+- **Canvas:** cantidad por área (`clamp(area/22000, 16, 56)`), colores leídos de
+  tokens en runtime; el tema se detecta con `MutationObserver` sobre la clase
+  `dark` de `<html>` (así alterna `useTheme`).
+- **Tokens (Fibery):** un solo `--shadow-m` por tema, teñido desde la tinta,
+  aplicado a `.panel`; `--ease-out: cubic-bezier(.22,1,.36,1)` como token de
+  motion. Glass con fallback opaco bajo `prefers-reduced-transparency`.
+- **`--split` con `@property inherits:true`:** con `false` las capas hijas
+  (clip-path y handle) no verían el valor escrito por JS en el contenedor.
+
+## Verificación
+
+- `npm test`: **105 passed** (97 previos + 5 gates + 2 slider + 1 página ejemplo).
+- `npm run build`: verde. Inicial **136.92 KB gz** (< presupuesto 250 KB);
+  chunks lazy solo-Landing/ejemplo: gsap 28.10 + ScrollTrigger 18.29 +
+  SplitText 3.58 + lenis 6.51 + canvasEngine 1.07 KB gz.
+- Smoke en Chromium real (REA sobre `vite preview`): `/` y `/motion-example`
+  con headings y slider accesibles intactos tras las animaciones. HTTP 200 en ambas.
+- **No ejecutado:** Playwright e2e (requiere aprobación explícita, charter A.3) —
+  pendiente si se quiere verificar navegación A→B→A sin leaks de listeners.
+
+## Pendiente / notas
+
+- Commit local en `v2/motion-gsap-lenis` solo si el usuario lo pide; push nunca automático.
+- El `install-scripts` de esbuild quedó en warn durante `npm install` (allowScripts):
+  el build funcionó porque el binario ya existía en `node_modules`.
