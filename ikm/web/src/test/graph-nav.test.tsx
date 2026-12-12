@@ -54,6 +54,18 @@ describe('GraphNav (§5.2)', () => {
     expect(vi.mocked(controls.pan).mock.calls.length).toBe(during);
   });
 
+  it('con defaultOpen=false arranca cerrada: «Abrir botonera» la despliega y «Cerrar botonera» la vuelve a cerrar', () => {
+    render(<GraphNav controls={makeControls()} defaultOpen={false} />);
+    expect(screen.queryByRole('button', { name: 'Acercar' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir botonera' }));
+    expect(screen.getByRole('button', { name: 'Acercar' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar botonera' }));
+    expect(screen.queryByRole('button', { name: 'Acercar' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Abrir botonera' })).toBeInTheDocument();
+  });
+
   it('sin controles, los botones quedan deshabilitados', () => {
     render(<GraphNav controls={null} />);
     expect(screen.getByRole('button', { name: 'Acercar' })).toBeDisabled();

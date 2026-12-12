@@ -76,6 +76,8 @@ export default function GraphPage() {
   const [fitSignal, setFitSignal] = useState(0);
   const [listFilter, setListFilter] = useState('');
   const [hintOpen, setHintOpen] = useState(true);
+  // La botonera del grafo arranca abierta en desktop y cerrada en mobile.
+  const [navDefaultOpen] = useState(() => typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches);
   const { colors: obsColors, setMono, setRoot, setBoss, setArea, reset: resetColors } = useObsidianColors();
   const [colorEditorOpen, setColorEditorOpen] = useState(false);
   const obsidianGraph = useMemo(() => buildObsidianGraph(graph, areas), [graph, areas]);
@@ -178,6 +180,14 @@ export default function GraphPage() {
     if (contextUid) { setSelected(contextUid); setPanelVisible(true); }
   }, [contextUid]);
 
+  // Vista anclada: el swipe/scroll es del grafo, no del navegador
+  // (sin pull-to-refresh ni rebote de página mientras se explora).
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+
   const panelOpen = panelVisible && Boolean(selected || selectedEdgeRecord || path);
 
   // Quitar el ancla es explícito (chip flotante): no pasa por cerrar el panel.
@@ -195,7 +205,7 @@ export default function GraphPage() {
   const anchorLabel = selectedEntry?.title ?? selectedNode?.title ?? (selectedEdgeRecord ? 'Relación' : path ? 'Camino' : selected ?? '');
 
   return (
-    <div className="h-[calc(100vh-3.5rem)] flex flex-col">
+    <div className="h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-3.5rem)] flex flex-col overflow-hidden overscroll-none">
       {/* Toolbar */}
       <div className="flex items-center gap-2 px-3 min-h-12 py-1.5 border-b border-line/50 bg-surface/60 flex-wrap shrink-0">
         {contextual ? (
@@ -211,7 +221,8 @@ export default function GraphPage() {
           <h1 className="text-sm font-semibold inline-flex items-center gap-1.5">
             <Network className="h-4 w-4 text-accent-ink" aria-hidden />
             {path ? 'Camino más corto' : 'Grafo completo'}
-            <span className="text-faint font-normal hidden sm:inline">· {view.nodes.length} nodos · {view.edges.length} relaciones</span>
+            {/* graph.* = conteo real del release; view suma la jerarquía Obsidian (992 aristas ≠ relaciones) */}
+            <span className="text-faint font-normal hidden sm:inline">· {graph.nodes.length} conceptos · {graph.edges.length} relaciones</span>
           </h1>
         )}
 
@@ -278,7 +289,7 @@ export default function GraphPage() {
         </div>
       )}
 
-      <div className="flex-1 flex min-h-0 relative">
+      <div className="flex-1 flex min-h-0 relative overscroll-none">
         {/* Grafo 3D (default) o 2D (toggle) */}
         {viewMode === '3d' ? (
           <Suspense fallback={
@@ -333,7 +344,7 @@ export default function GraphPage() {
           <ObsidianColorPanel colors={obsColors} setMono={setMono} setRoot={setRoot} setBoss={setBoss} setArea={setArea} reset={resetColors} areas={areas} />
         )}
 
-        <GraphNav controls={navControls} className={panelOpen ? 'lg:right-[21rem] max-lg:bottom-[calc(42dvh+0.75rem)]' : ''} />
+        <GraphNav controls={navControls} defaultOpen={navDefaultOpen} className={panelOpen ? 'lg:right-[21rem] max-lg:bottom-[calc(42dvh+0.75rem)]' : ''} />
 
         {hintOpen && (contextual ? (
           <div className="graph-hint" role="status">

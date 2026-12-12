@@ -6,8 +6,8 @@
  * (igual que arrastrar el fondo), consistente con el teclado de GraphCanvas:
  * "hacia arriba" = pan(0, +paso) — la cámara sube y el contenido baja.
  */
-import { useEffect, useRef } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize, Minus, Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize, Minus, Plus, SlidersHorizontal, X } from 'lucide-react';
 
 export interface GraphNavControls {
   zoomIn: () => void;
@@ -35,7 +35,10 @@ const PAN_BUTTONS: PanButtonDef[] = [
   { key: 'down', label: 'Desplazar vista hacia abajo', icon: ChevronDown, dx: 0, dy: -PAN_STEP },
 ];
 
-export default function GraphNav({ controls, className = '' }: { controls: GraphNavControls | null; className?: string }) {
+export default function GraphNav({ controls, className = '', defaultOpen = true }: { controls: GraphNavControls | null; className?: string; defaultOpen?: boolean }) {
+  // Colapsable: en mobile arranca cerrada (GraphPage pasa defaultOpen=false)
+  // para no tapar el grafo; el botón «Abrir botonera» la despliega.
+  const [open, setOpen] = useState(defaultOpen);
   const holdTimer = useRef<number | null>(null);
   const repeatTimer = useRef<number | null>(null);
 
@@ -58,12 +61,36 @@ export default function GraphNav({ controls, className = '' }: { controls: Graph
   const btnClass =
     'btn-ghost !p-1.5 !bg-surface/90 backdrop-blur disabled:opacity-40 disabled:cursor-not-allowed';
 
+  if (!open) {
+    return (
+      <div className={`absolute right-3 bottom-3 z-20 ${className}`}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={false}
+          className="btn-ghost !rounded-full !px-3 !py-2 !bg-surface/90 backdrop-blur text-xs font-medium inline-flex items-center gap-1.5"
+        >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden /> Abrir botonera
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`absolute right-3 bottom-3 z-20 flex flex-col items-center gap-1 panel !rounded-xl p-1 ${className}`}
       role="group"
       aria-label="Navegación del grafo"
     >
+      <button
+        type="button"
+        onClick={() => { stopHold(); setOpen(false); }}
+        aria-expanded={true}
+        aria-label="Cerrar botonera"
+        className="btn-ghost !px-2 !py-1 !bg-surface/90 backdrop-blur text-[10px] font-medium inline-flex items-center gap-1"
+      >
+        <X className="h-3.5 w-3.5" aria-hidden /> Cerrar
+      </button>
       <button type="button" className={btnClass} disabled={!controls}
         aria-label="Acercar" onClick={() => controls?.zoomIn()}>
         <Plus className="h-4 w-4" aria-hidden />
