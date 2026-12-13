@@ -2,6 +2,8 @@
 """Tests del motor de explicaciones de conexiones (determinista, sin modelo)."""
 from __future__ import annotations
 
+import re
+
 from ikm.content.explain import (
     SECCIONES,
     explicar_relacion,
@@ -17,6 +19,8 @@ from ikm.tools.explain_relations import (
     construir_entradas,
     construir_mensajes,
     contexto_relevante,
+    estimar_tokens,
+    generar_borradores_por_concepto,
     secciones_texto,
 )
 
@@ -320,3 +324,228 @@ def test_esquema_salida_no_cambio():
     }
     # Sin bump de version: el hash solo cambia donde cambia el material.
     assert PROMPT_VERSION == "connection-explain-v2"
+
+
+# --- T-009: modo por concepto (fake adapter, offline) ---
+
+def _rel9(a, b):
+    return {"uid": f"rel-{a['uid']}-{b['uid']}",
+            "source_uid": a["uid"], "target_uid": b["uid"]}
+
+
+def _vecino9(uid, titulo):
+    return _ficha(uid, titulo, "networking", {
+        "objetivo": (f"{titulo} transporta segmentos con handshake y confirma "
+                     "recepcion de peticiones en orden."),
+        "ideas_clave": "Segmentos, orden, handshake y entrega confiable.",
+        "como_funciona": ("El cliente envia una peticion sobre una conexion "
+                          f"{titulo} y el servidor responde con cada segmento "
+                          f"en orden; {titulo} confirma la recepcion."),
+        "conexiones": f"- {titulo} habla con HTTP y transporta peticiones.",
+        "detalles": f"{titulo} transporta segmentos de HTTP con entrega ordenada.",
+    })
+
+
+def _fuente_y_vecinos9():
+    a = _ficha("c_HTTP", "HTTP", "backend", {
+        "objetivo": "HTTP transfiere hipertexto con peticiones y respuestas.",
+        "ideas_clave": "Peticiones, respuestas y cabeceras.",
+        "como_funciona": "El cliente envia una peticion y el servidor responde.",
+        "conexiones": ("- HTTP usa TCP para entregar peticiones en orden.\n"
+                       "- HTTP usa UDP para entregar peticiones.\n"
+                       "- HTTP usa DNS para entregar peticiones."),
+    })
+    vecinos = [_vecino9("c_TCP", "TCP"), _vecino9("c_UDP", "UDP"),
+               _vecino9("c_DNS", "DNS")]
+    return a, vecinos
+
+
+_AREAS9 = {"backend": "Backend", "networking": "Networking"}
+_FRAMING9 = {"backend": "Framing backend.", "networking": "Framing networking."}
+
+
+def _borrador_para9(titulo):
+    base = _borrador_ok()
+    for clave in ("summary", "how", "from_target"):
+        base[clave] = base[clave].replace("TCP", titulo)
+    return base
+
+
+class _AdapterGrupo9:
+    """Fake offline: devuelve el dict por uid que le pasan (o el default)."""
+
+    model = "modelo-x"
+
+    def __init__(self, respuestas=None, error=None):
+        self.respuestas = respuestas
+        self.error = error
+        self.calls = 0
+        self.mensajes = []
+
+    def chat_json(self, mensajes):
+        self.calls += 1
+        self.mensajes.append(mensajes)
+        if self.error is not None:
+            raise self.error
+        uids = re.findall(r"^- uid: (\S+)", mensajes[1]["content"], re.M)
+        if self.respuestas is None:
+            return {u: _borrador_ok() for u in uids}
+        return {u: self.respuestas[u] for u in uids if u in self.respuestas}
+
+
+def _generar9(rels, conceptos, adapter, previo=None, **kw):
+    return generar_borradores_por_concepto(
+        rels, conceptos, _AREAS9, adapter, previo or {},
+        framing=_FRAMING9, dormir=lambda _s: None, **kw)
+
+
+def test_por_concepto_una_llamada_tres_entradas_validadas():
+    a, vecinos = _fuente_y_vecinos9()
+    rels = [_rel9(a, v) for v in vecinos]
+    conceptos = {c["uid"]: c for c in [a] + vecinos}
+    adapter = _AdapterGrupo9(
+        {r["uid"]: _borrador_para9(v["title"]) for r, v in zip(rels, vecinos)})
+    draft, stats = _generar9(rels, conceptos, adapter)
+    assert adapter.calls == 1
+    assert stats["calls"] == 1 and stats["grupos"] == 1 and stats["total"] == 3
+    assert set(draft) == {r["uid"] for r in rels}
+    for r in rels:
+        assert draft[r["uid"]]["estado"] == "validated"
+        assert draft[r["uid"]]["validacion"] == []
+    prompt = adapter.mensajes[0][1]["content"]
+    assert "[CONCEPT]" in prompt and "[CONNECTIONS]" in prompt
+    # La nota fuente va una sola vez en el grupo, no una vez por relacion.
+    assert prompt.count("HTTP transfiere hipertexto") == 1
+    for r in rels:
+        assert f"- uid: {r['uid']}" in prompt
+
+
+def test_por_concepto_no_regenera_validated():
+    a, vecinos = _fuente_y_vecinos9()
+    rels = [_rel9(a, v) for v in vecinos]
+    conceptos = {c["uid"]: c for c in [a] + vecinos}
+    bueno = {"estado": "validated", "summary": "Texto bueno previo.",
+             "input_hash": "hash-viejo"}
+    previo = {rels[0]["uid"]: dict(bueno)}
+    adapter = _AdapterGrupo9(
+        {r["uid"]: _borrador_para9(v["title"]) for r, v in zip(rels, vecinos)})
+    draft, stats = _generar9(rels, conceptos, adapter, previo)
+    assert draft[rels[0]["uid"]] == bueno
+    assert stats["skipped"] == 1
+    prompt = adapter.mensajes[0][1]["content"]
+    assert f"- uid: {rels[0]['uid']}" not in prompt
+    assert draft[rels[1]["uid"]]["estado"] == "validated"
+    assert draft[rels[2]["uid"]]["estado"] == "validated"
+
+
+def test_grupo_fallido_no_pisa_validated_ni_needs_review():
+    a, vecinos = _fuente_y_vecinos9()
+    rels = [_rel9(a, v) for v in vecinos]
+    conceptos = {c["uid"]: c for c in [a] + vecinos}
+    bueno = {"estado": "validated", "summary": "Texto bueno previo.",
+             "input_hash": "hash-viejo"}
+    revisable = {"estado": "needs_review", "summary": "Texto revisable previo.",
+                 "validacion": ["V1 forma"], "input_hash": "hash-viejo-2"}
+    previo = {rels[0]["uid"]: dict(bueno), rels[1]["uid"]: dict(revisable)}
+    adapter = _AdapterGrupo9(error=RuntimeError("boom"))
+    draft, stats = _generar9(rels, conceptos, adapter, previo,
+                             include_review=True)
+    assert stats["calls"] == 0
+    # Validated: ni siquiera entra al grupo y queda intacta.
+    assert draft[rels[0]["uid"]] == bueno
+    # Needs_review con texto: conserva estado/texto, error aparte.
+    conservada = draft[rels[1]["uid"]]
+    assert conservada["estado"] == "needs_review"
+    assert conservada["summary"] == "Texto revisable previo."
+    assert conservada["ultimo_error"].startswith("RuntimeError")
+    # Sin texto previo: failed nuevo.
+    assert draft[rels[2]["uid"]]["estado"] == "failed"
+    assert draft[rels[2]["uid"]]["error"].startswith("RuntimeError")
+    assert stats["preservados_tras_error"] == 1
+    # `failed` cuenta los intentos fallidos (conservados o nuevos).
+    assert stats["failed"] == 2
+
+
+def test_por_concepto_insuficiente_cuenta_pendiente_y_no_pisa():
+    a, vecinos = _fuente_y_vecinos9()
+    rels = [_rel9(a, v) for v in vecinos]
+    conceptos = {c["uid"]: c for c in [a] + vecinos}
+    revisable = {"estado": "needs_review", "summary": "Texto revisable previo.",
+                 "input_hash": "hash-viejo"}
+    previo = {rels[1]["uid"]: dict(revisable)}
+    respuestas = {
+        rels[0]["uid"]: _borrador_para9("TCP"),
+        rels[1]["uid"]: {"insuficiente": True, "summary": ""},
+        # rels[2] ausente de la respuesta: sin_entrada_en_respuesta.
+    }
+    adapter = _AdapterGrupo9(respuestas)
+    draft, stats = _generar9(rels, conceptos, adapter, previo,
+                             include_review=True)
+    assert draft[rels[0]["uid"]]["estado"] == "validated"
+    conservada = draft[rels[1]["uid"]]
+    assert conservada["estado"] == "needs_review"
+    assert conservada["summary"] == "Texto revisable previo."
+    assert conservada["ultimo_error"] == "insuficiente"
+    assert draft[rels[2]["uid"]]["estado"] == "failed"
+    assert draft[rels[2]["uid"]]["error"] == "sin_entrada_en_respuesta"
+    assert stats["insuficientes"] == 1
+
+
+def test_tokens_entrada_por_relacion_baja_al_menos_40_porciento():
+    relleno = "Texto de fondo sin vinculo, solo material extenso. " * 80
+    cita_a = {}
+    a = _ficha("c_HTTP", "HTTP", "backend", {
+        "objetivo": "HTTP transfiere hipertexto con peticiones y respuestas.",
+        "ideas_clave": relleno,
+        "como_funciona": relleno + " MARCADOR_FUENTE_NO_DEBE_IR",
+        "detalles": relleno,
+    })
+    vecinos, rels = [], []
+    for titulo in ("TCP", "UDP", "DNS"):
+        b = _ficha(f"c_{titulo}", titulo, "networking", {
+            "objetivo": relleno + f" {titulo} transporta segmentos.",
+            "ideas_clave": relleno,
+            "como_funciona": relleno,
+            "detalles": (relleno
+                         + f"\n{titulo} transporta segmentos de HTTP en orden."
+                         + "\nSEGUNDA_MENCION_NO_DEBE_IR de HTTP."),
+        })
+        cita_a[b["uid"]] = f"HTTP usa {titulo} para entregar peticiones en orden."
+        a["sections"]["detalles"] += "\n" + cita_a[b["uid"]]
+        vecinos.append(b)
+        rels.append(_rel9(a, b))
+    conceptos = {c["uid"]: c for c in [a] + vecinos}
+
+    # Antes (modo historico): 1 llamada por relacion, ambas notas por llamada.
+    antes = 0
+    for r, v in zip(rels, vecinos):
+        entradas = _entradas_contexto(
+            a, v, [cita_a[v["uid"]]],
+            [f"{v['title']} transporta segmentos de HTTP en orden."])
+        antes += sum(estimar_tokens(m["content"])
+                     for m in construir_mensajes(entradas))
+    antes_por_relacion = antes / len(rels)
+
+    # Despues (T-009): 1 llamada del grupo, dividida por N relaciones.
+    adapter = _AdapterGrupo9({r["uid"]: _borrador_para9(v["title"])
+                              for r, v in zip(rels, vecinos)})
+    _draft, stats = _generar9(rels, conceptos, adapter)
+    assert adapter.calls == 1 and stats["grupos"] == 1
+    mensajes = adapter.mensajes[0]
+    despues_por_relacion = (sum(estimar_tokens(m["content"]) for m in mensajes)
+                            / len(rels))
+    import json as _json
+    completion_por_relacion = estimar_tokens(_json.dumps(
+        {r["uid"]: _borrador_para9(v["title"]) for r, v in zip(rels, vecinos)},
+        ensure_ascii=False)) / len(rels)
+    reduccion = 1.0 - despues_por_relacion / antes_por_relacion
+    print(f"T-009 tokens entrada/relacion antes={antes_por_relacion:.1f} "
+          f"despues={despues_por_relacion:.1f} "
+          f"reduccion={reduccion:.1%} "
+          f"completion/relacion~{completion_por_relacion:.1f}")
+    assert despues_por_relacion <= 0.6 * antes_por_relacion
+    # Nota del autor: el vecino aporta solo lo que justifica la conexion.
+    prompt = mensajes[1]["content"]
+    assert "SEGUNDA_MENCION_NO_DEBE_IR" not in prompt
+    assert "MARCADOR_FUENTE_NO_DEBE_IR" not in prompt
+    assert "TCP transporta segmentos de HTTP en orden." in prompt
