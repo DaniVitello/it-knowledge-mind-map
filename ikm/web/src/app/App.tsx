@@ -10,6 +10,7 @@ import NotFound from '../routes/NotFound';
 
 // Carga diferida: grafo (canvas), ficha (markdown) y chat no pesan en el arranque (§15.5).
 const Concept = lazy(() => import('../routes/Concept'));
+const RelationDetail = lazy(() => import('../routes/RelationDetail'));
 const GraphPage = lazy(() => import('../routes/GraphPage'));
 const Chat = lazy(() => import('../routes/Chat'));
 const Tours = lazy(() => import('../routes/Tours'));
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="kb" element={<Navigate to="/concepts" replace />} />
         <Route path="kb/:area" element={<KbArea />} />
         <Route path="kb/c/:uid/:slug" element={<Suspense fallback={<PageSkeleton />}><Concept /></Suspense>} />
+        <Route path="kb/r/:uid" element={<Suspense fallback={<PageSkeleton />}><RelationDetail /></Suspense>} />
         <Route path="graph" element={<Suspense fallback={<PageSkeleton />}><GraphPage /></Suspense>} />
         <Route path="graph/view/:uid" element={<Suspense fallback={<PageSkeleton />}><GraphPage /></Suspense>} />
         <Route path="tours/:id" element={<Suspense fallback={<PageSkeleton />}><Tours /></Suspense>} />

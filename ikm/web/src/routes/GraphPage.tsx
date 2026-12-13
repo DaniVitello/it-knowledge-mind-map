@@ -427,7 +427,15 @@ export default function GraphPage() {
               </div>
 
               {selectedEdgeRecord && (
-                <RelationCard relation={selectedEdgeRecord} />
+                <>
+                  <RelationCard relation={selectedEdgeRecord} />
+                  <Link
+                    to={`/kb/r/${selectedEdgeRecord.uid}`}
+                    className="btn-ghost !py-1.5 !text-xs w-full justify-center"
+                  >
+                    Abrir conexión
+                  </Link>
+                </>
               )}
 
               {selectedEntry && !selectedEdgeRecord && (

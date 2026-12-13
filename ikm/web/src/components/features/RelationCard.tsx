@@ -5,7 +5,7 @@
  * nunca chips de estado como contenido (§10).
  */
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { RelationRecord } from '../../lib/types';
 import { useRelease } from '../../lib/release';
 import { cleanExplanationText } from '../../lib/wikilinks';
@@ -88,6 +88,13 @@ export default function RelationCard({ relation, perspectiveUid, compact = false
             cross-área
           </span>
         )}
+        <Link
+          to={`/kb/r/${relation.uid}`}
+          className="ml-auto inline-flex items-center gap-0.5 text-[10px] text-faint hover:text-accent-ink shrink-0"
+          aria-label={`Ver la conexión entre ${source.title} y ${target.title}`}
+        >
+          Ver conexión <ArrowUpRight className="h-3 w-3" aria-hidden />
+        </Link>
       </div>
 
       {compact ? (
