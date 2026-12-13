@@ -1,5 +1,28 @@
-# Explicaciones de relaciones revisadas por un humano (Batch 2, §4.3).
-# El release build es determinista: nunca llama al modelo, solo lee este archivo.
-# Gestionado con: py -m ikm.tools.review_relations <list|show|approve|edit|reject>
 version: 1
-explanations: {}
+explanations:
+  r_3090763f2cab8a061cf27f0dcb9617fb48cda6767ed1ff9a13580708e205b707:
+    text: Prioritización en gestión de producto y en gestión de proyectos son la misma
+      práctica vista desde dos áreas distintas.
+    status: reviewed
+    summary: Prioritización en gestión de producto y en gestión de proyectos son la
+      misma práctica vista desde dos áreas distintas.
+    core: Ambas notas describen cómo ordenar tareas según valor, urgencia, capacidad
+      y riesgo, por lo que se conectan al tratar el mismo proceso de priorización
+      aplicado a contextos diferentes.
+    how: Comparten ideas clave, pasos, niveles de detalle y ejemplos de scoring; el
+      lector las encontrará juntas al comparar metodologías de producto y de proyecto.
+    when: Surge cuando alguien necesita alinear la priorización del backlog de producto
+      con la planificación de sprints o cronogramas de proyecto, o al pasar de una
+      disciplina a otra.
+    views:
+      source:
+        text: Desde la perspectiva de Gestión de Producto, la priorización sirve para
+          alinear el backlog con objetivos de negocio y capacidad del equipo, enfocándose
+          en valor estratégico.
+        evidence: []
+      target:
+        text: Desde la perspectiva de Gestión de Proyectos, la priorización se usa
+          para ordenar actividades del proyecto según valor, plazos y riesgos, garantizando
+          entregas eficientes.
+        evidence: []
+    reviewed_at: '2026-12-12'

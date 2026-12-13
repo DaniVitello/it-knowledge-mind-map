@@ -4,6 +4,30 @@
     "Explanation": {
       "additionalProperties": false,
       "properties": {
+        "clarify": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clarify"
+        },
+        "core": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Core"
+        },
         "evidence_chunk_ids": {
           "items": {
             "type": "string"
@@ -11,12 +35,55 @@
           "title": "Evidence Chunk Ids",
           "type": "array"
         },
+        "how": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "How"
+        },
         "status": {
           "$ref": "#/definitions/ExplanationStatus"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary"
         },
         "text": {
           "title": "Text",
           "type": "string"
+        },
+        "views": {
+          "additionalProperties": {
+            "$ref": "#/definitions/ExplanationView"
+          },
+          "title": "Views",
+          "type": "object"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When"
         }
       },
       "required": [
@@ -36,6 +103,28 @@
       ],
       "title": "ExplanationStatus",
       "type": "string"
+    },
+    "ExplanationView": {
+      "additionalProperties": false,
+      "description": "Vista de una conexion desde UN lado: texto propio + evidencia citada.",
+      "properties": {
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "ExplanationView",
+      "type": "object"
     },
     "RelationType": {
       "enum": [

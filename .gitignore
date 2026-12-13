@@ -78,3 +78,8 @@ ikm/journey-crudo.zip
 # OpenCode local config
 .agents/
 .opencode/
+
+# Markdown nuevo: local por defecto, no va al remoto.
+# Los .md ya trackeados siguen versionándose normalmente.
+# Para subir uno nuevo a propósito: git add -f <archivo>
+*.md

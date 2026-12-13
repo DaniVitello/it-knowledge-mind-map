@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "description": "Vista de una conexion desde UN lado: texto propio + evidencia citada.",
+  "properties": {
+    "evidence": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "text"
+  ],
+  "title": "ExplanationView",
+  "type": "object",
+  "x-entity-kind": "release"
+}

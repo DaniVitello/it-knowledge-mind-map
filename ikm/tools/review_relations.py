@@ -24,21 +24,48 @@ from ikm.tools.explain_relations import (
 
 
 def texto_desde_borrador(borrador: Dict[str, Any]) -> str:
+    """Texto canonico del curado: el summary P-E, o why+how (esquema viejo)."""
+    summary = str(borrador.get("summary") or "").strip()
+    if summary:
+        return summary
     why = str(borrador.get("why") or "").strip()
     how = str(borrador.get("how") or "").strip()
     return f"{why} {how}".strip()
 
 
-def cargar_curado(path: Path = CURATED_PATH) -> Dict[str, Any]:
-    path = Path(path)
+def campos_pe_desde_borrador(borrador: Dict[str, Any]) -> Dict[str, Any]:
+    """Campos P-E del borrador listos para el YAML curado (sin type_proposal)."""
+    evidencia = borrador.get("evidence") or {}
+    campos: Dict[str, Any] = {}
+    if borrador.get("summary"):
+        campos["summary"] = str(borrador["summary"]).strip()
+    if borrador.get("why"):
+        campos["core"] = str(borrador["why"]).strip()
+    for campo in ("how", "when"):
+        if borrador.get(campo):
+            campos[campo] = str(borrador[campo]).strip()
+    if borrador.get("clarify"):
+        campos["clarify"] = str(borrador["clarify"]).strip()
+    if borrador.get("from_source") or borrador.get("from_target"):
+        campos["views"] = {
+            "source": {"text": str(borrador.get("from_source") or ""),
+                       "evidence": list(evidencia.get("source") or [])},
+            "target": {"text": str(borrador.get("from_target") or ""),
+                       "evidence": list(evidencia.get("target") or [])},
+        }
+    return campos
+
+
+def cargar_curado(path: Optional[Path] = None) -> Dict[str, Any]:
+    path = Path(path) if path is not None else Path(CURATED_PATH)
     if not path.exists():
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     return dict(data.get("explanations") or {})
 
 
-def guardar_curado(explicaciones: Dict[str, Any], path: Path = CURATED_PATH) -> Path:
-    path = Path(path)
+def guardar_curado(explicaciones: Dict[str, Any], path: Optional[Path] = None) -> Path:
+    path = Path(path) if path is not None else Path(CURATED_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
     ordenadas = {uid: explicaciones[uid] for uid in sorted(explicaciones)}
     crudo = {"version": 1, "explanations": ordenadas}
@@ -51,11 +78,14 @@ def guardar_curado(explicaciones: Dict[str, Any], path: Path = CURATED_PATH) -> 
     return path
 
 
-def entrada_curada(texto: str, tipo: Optional[str] = None) -> Dict[str, Any]:
+def entrada_curada(texto: str, tipo: Optional[str] = None,
+                   borrador: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     entrada: Dict[str, Any] = {
         "text": texto,
         "status": "reviewed",
     }
+    if borrador:
+        entrada.update(campos_pe_desde_borrador(borrador))
     if tipo:
         entrada["type"] = tipo
     entrada["reviewed_at"] = date.today().isoformat()
@@ -104,11 +134,21 @@ def cmd_show(uid_rel: str) -> int:
 
     print(f"relacion: {titulo_a} -> {titulo_b} ({uid_rel})")
     print(f"quoted:   {quoted or '(sin explicacion citada)'}")
+    print(f"estado:   {borrador.get('estado', '(sin estado)')}")
+    print(f"summary:  {borrador.get('summary', '')}")
     print(f"why:      {borrador.get('why', '')}")
     print(f"how:      {borrador.get('how', '')}")
-    print(f"shared:   {', '.join(borrador.get('shared') or [])}")
+    print(f"when:     {borrador.get('when', '')}")
+    if borrador.get("clarify"):
+        print(f"clarify:  {borrador['clarify']}")
+    print(f"desde A:  {borrador.get('from_source', '')}")
+    print(f"desde B:  {borrador.get('from_target', '')}")
+    terminos = borrador.get("terms") or borrador.get("shared") or []
+    print(f"terminos: {', '.join(terminos)}")
     print(f"tipo propuesto: {borrador.get('type_proposal')} (confianza {borrador.get('confidence')})")
     print(f"modelo: {borrador.get('model')} · prompt: {borrador.get('prompt_version')}")
+    if borrador.get("validacion"):
+        print(f"validacion: {'; '.join(borrador['validacion'])}")
     if curada:
         print(f"curada:   [{curada.get('status')}] {curada.get('text', '')}")
     else:
@@ -125,10 +165,10 @@ def cmd_approve(uid_rel: str, tipo: Optional[str]) -> int:
         return 2
     texto = texto_desde_borrador(borrador)
     if not texto:
-        print(f"error: el borrador {uid_rel} no tiene why/how cargados", file=sys.stderr)
+        print(f"error: el borrador {uid_rel} no tiene summary/why/how cargados", file=sys.stderr)
         return 2
     curadas = cargar_curado()
-    curadas[uid_rel] = entrada_curada(texto, tipo)
+    curadas[uid_rel] = entrada_curada(texto, tipo, borrador=borrador)
     guardar_curado(curadas)
     print(f"aprobada {uid_rel} -> {CURATED_PATH}")
     return 0

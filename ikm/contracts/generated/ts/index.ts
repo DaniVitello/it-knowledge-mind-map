@@ -8,6 +8,7 @@ export * from './RelationType';
 export * from './TypeBasis';
 export * from './ExplanationStatus';
 export * from './Explanation';
+export * from './ExplanationView';
 export * from './JourneyRecord';
 export * from './JourneyKind';
 export * from './PeriodBasis';

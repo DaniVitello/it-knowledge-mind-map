@@ -7,6 +7,7 @@
     "VerificationMark.json",
     "Relation.json",
     "Explanation.json",
+    "ExplanationView.json",
     "JourneyRecord.json",
     "Period.json",
     "Evidence.json",
@@ -25,6 +26,6 @@
     "IpWindow.json"
   ],
   "generation_version": 1,
-  "hash": "b331e22c8cf9939cdb9dac36c8c7745d7066156f46fce41c87d529e991d4f315",
+  "hash": "e216fbbd5c2c2ec711feb2cb56f77bdb33a935dfb05e9cb7bf7cdcc030d6ad09",
   "schema_version": "2.0.0"
 }

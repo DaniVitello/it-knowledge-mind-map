@@ -20,7 +20,7 @@ from .utils import escritura_atomica, escribir_json_atomico
 
 _RELEASE = (
     "Area", "Source", "Concept", "ConceptSections", "VerificationMark", "Relation",
-    "RelationType", "TypeBasis", "ExplanationStatus", "Explanation", "JourneyRecord",
+    "RelationType", "TypeBasis", "ExplanationStatus", "Explanation", "ExplanationView", "JourneyRecord",
     "JourneyKind", "PeriodBasis", "Period", "Publication", "Evidence", "EvidenceKind",
     "EvidenceVariant", "EvidenceReview", "Tour", "TourTargetType", "TourStep",
     "ExplorationState", "ViewType", "Origin", "Camera",
@@ -149,6 +149,9 @@ def _ts_type(nodo: Dict[str, Any], mod: Dict[str, Any], modelos: Dict[str, Type[
                 for k, v in props.items()
             )
             return "{ " + campos + " }"
+        extra = nodo.get("additionalProperties")
+        if isinstance(extra, dict):
+            return f"Record<string, {_ts_type(extra, mod, modelos)}>"
         return "Record<string, unknown>"
     if "enum" in nodo:
         return " | ".join(json.dumps(v, ensure_ascii=False) for v in nodo["enum"])

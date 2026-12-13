@@ -4,8 +4,8 @@
 // (api/retrieval/entities.py) + expansion por grafo (api/retrieval/graph_expand.py)
 // + prompt P1 (api/llm/prompts.py) + Groq (api/llm/adapter.py).
 // Devuelve {blocks, degraded, scope}, el mismo contrato que consume el frontend
-// (src/lib/api.ts). La key de Groq vive en la env var GROQ_API_KEYS (secret de
-// Vercel); nunca en el cliente.
+// (src/lib/api.ts). Las keys de Groq viven en GROQ_API_KEY y GROQ_API_KEY_2
+// (secrets de Vercel); nunca en el cliente.
 
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const UA =
@@ -511,7 +511,7 @@ function armarContexto(extra: ContextChunk[], bmHits: Chunk[]): string {
 
 // --- Groq ----------------------------------------------------------------------
 function groqKeys(): string[] {
-  const raw = [process.env.GROQ_API_KEYS, process.env.GROK_KEY_1, process.env.GROK_KEY_2]
+  const raw = [process.env.GROQ_API_KEY, process.env.GROQ_API_KEY_2, process.env.GROK_KEY_1, process.env.GROK_KEY_2]
     .filter(Boolean).join(",");
   return raw.split(",").map((s) => s.trim()).filter(Boolean);
 }

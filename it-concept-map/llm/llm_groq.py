@@ -2,7 +2,7 @@
 
 Soporta rotacion automatica entre multiples API keys. Lee las keys desde
 config.yaml (groq.api_keys o llm_groq.api_keys) primero; fallback a env
-GROQ_API_KEYS (coma-separadas) o GROQ_API_KEY unica.
+GROQ_API_KEY y GROQ_API_KEY_2 (cada una puede traer varias coma-separadas).
 """
 import os
 import json
@@ -33,32 +33,25 @@ def _load_keys() -> list[str]:
                 return [k.strip() for k in node.split(",") if k.strip()]
     except Exception:
         pass
-    # 2. Env var global (fallback)
-    raw = os.environ.get("GROQ_API_KEYS", "").strip()
-    if not raw:
-        try:
-            result = subprocess.run(
-                ["powershell", "-Command",
-                 '[Environment]::GetEnvironmentVariable("GROQ_API_KEYS", "User")'],
-                capture_output=True, text=True, timeout=10,
-            )
-            raw = result.stdout.strip()
-        except Exception:
-            pass
-    if not raw:
-        single = os.environ.get("GROQ_API_KEY", "").strip()
-        if not single:
+    # 2. Env vars globales (fallback): GROQ_API_KEY y GROQ_API_KEY_2.
+    keys: list[str] = []
+    for var in ("GROQ_API_KEY", "GROQ_API_KEY_2"):
+        raw = os.environ.get(var, "").strip()
+        if not raw:
             try:
                 result = subprocess.run(
                     ["powershell", "-Command",
-                     '[Environment]::GetEnvironmentVariable("GROQ_API_KEY", "User")'],
+                     f'[Environment]::GetEnvironmentVariable("{var}", "User")'],
                     capture_output=True, text=True, timeout=10,
                 )
-                single = result.stdout.strip()
+                raw = result.stdout.strip()
             except Exception:
                 pass
-        raw = single
-    return [k.strip() for k in raw.split(",") if k.strip()]
+        for k in raw.split(","):
+            k = k.strip()
+            if k and k not in keys:
+                keys.append(k)
+    return keys
 
 
 GROQ_KEYS = _load_keys()
@@ -87,7 +80,7 @@ def _rotate_key() -> bool:
 
 async def groq_llm(prompt: str) -> str:
     if not GROQ_KEYS:
-        raise RuntimeError("GROQ_API_KEY(S) not set")
+        raise RuntimeError("GROQ_API_KEY(_2) not set")
 
     payload = json.dumps({
         "model": GROQ_MODEL,

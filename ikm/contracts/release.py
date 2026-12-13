@@ -89,10 +89,26 @@ class ExplanationStatus(str, Enum):
     stale = "stale"
 
 
+class ExplanationView(_Base):
+    """Vista de una conexion desde UN lado: texto propio + evidencia citada."""
+
+    text: str
+    evidence: List[str] = Field(default_factory=list)
+
+
 class Explanation(_Base):
     text: str
     status: ExplanationStatus
     evidence_chunk_ids: List[str] = Field(default_factory=list)
+    # Núcleo compartido del par + vistas por perspectiva (claves "source"/"target").
+    # summary/how/when/clarify: prosa fuerte del borrador validado (P-E, C4b);
+    # opcionales para no romper explicaciones quoted/curadas viejas.
+    core: Optional[str] = None
+    views: Dict[str, ExplanationView] = Field(default_factory=dict)
+    summary: Optional[str] = None
+    how: Optional[str] = None
+    when: Optional[str] = None
+    clarify: Optional[str] = None
 
 
 class Relation(_Base):

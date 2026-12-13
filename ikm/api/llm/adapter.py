@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Adaptador Groq para el chat (L8). OpenAI-compatible via urllib (sin SDK).
 
-Reusa las mismas keys de la etapa de sintesis: GROQ_API_KEYS (coma-separadas)
-o GROQ_API_KEY, con rotacion automatica ante 429. Modelo openai/gpt-oss-120b.
+Reusa las mismas keys de la etapa de sintesis: GROQ_API_KEY y
+GROQ_API_KEY_2 (cada una puede traer varias coma-separadas), con rotacion
+automatica ante 401/403/429. Modelo openai/gpt-oss-120b.
 Portable a Hugging Face Spaces (las keys van como secrets del Space).
 """
 from __future__ import annotations
@@ -37,9 +38,9 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
 def _read_env_var(var: str) -> List[str]:
-    """User env fresco (Windows) + env del proceso. El proceso en marcha puede
-    tener valores viejos; el User env es la fuente que actualiza el usuario."""
-    vals: List[str] = []
+    """User env fresco (Windows) si tiene valor; si no, env del proceso.
+    El proceso en marcha puede tener valores viejos; el User env es la
+    fuente que actualiza el usuario y, cuando existe, es la unica fuente."""
     if sys.platform == "win32":
         try:
             res = subprocess.run(
@@ -49,20 +50,20 @@ def _read_env_var(var: str) -> List[str]:
             )
             v = res.stdout.strip()
             if v:
-                vals.append(v)
+                return [v]
         except Exception:
             pass
     v = os.environ.get(var, "").strip()
     if v:
-        vals.append(v)
-    return vals
+        return [v]
+    return []
 
 
 def _load_groq_keys() -> List[str]:
-    """Keys de GROQ_API_KEY, GROQ_API_KEY_2 y GROQ_API_KEYS, deduplicadas.
+    """Keys de GROQ_API_KEY y GROQ_API_KEY_2, deduplicadas.
     Lee el User env fresco para captar las keys nuevas aunque el proceso tenga viejas."""
     keys: List[str] = []
-    for var in ("GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEYS"):
+    for var in ("GROQ_API_KEY", "GROQ_API_KEY_2"):
         for raw in _read_env_var(var):
             for k in raw.split(","):
                 k = k.strip()
@@ -101,7 +102,7 @@ class LLMAdapter:
     def chat(self, messages: List[Dict[str, str]], json_mode: bool = False,
              **kwargs: Any) -> Dict[str, Any]:
         if not self.keys:
-            raise LLMError("no_keys", etapa="llm", detalle={"motivo": "GROQ_API_KEY(S) no configuradas"})
+            raise LLMError("no_keys", etapa="llm", detalle={"motivo": "GROQ_API_KEY(_2) no configuradas"})
 
         # gpt-oss es un modelo de razonamiento: necesita headroom de salida.
         max_tokens = 1500  # gpt-oss: headroom para razonamiento + respuesta
@@ -144,7 +145,9 @@ class LLMAdapter:
                 }
             except urllib.error.HTTPError as exc:
                 last_exc = exc
-                if exc.code == 429:
+                if exc.code in (401, 403, 429):
+                    # 401/403: key invalida o sin permiso — rotar a la siguiente
+                    # (sin esto, una key muerta bloquea todo el lote en cadena).
                     if self._rotate():
                         continue
                     time.sleep(2)

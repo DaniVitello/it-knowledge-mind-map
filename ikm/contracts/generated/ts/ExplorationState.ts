@@ -5,7 +5,7 @@ import type { ViewType } from './ViewType';
 export interface ExplorationState {
   camera?: (Camera) | null;
   created_at?: (string) | null;
-  filters?: Record<string, unknown>;
+  filters?: Record<string, string>;
   focus_uids?: Array<string>;
   label?: (string) | null;
   origin?: Origin;

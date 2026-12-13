@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from ikm.api.llm.prompts import render_p1, render_p2, PROMPT_VERSION
 from ikm.contracts.config import PlanModelo
-from ikm.api.llm.adapter import LLMAdapter
+from ikm.api.llm.adapter import LLMAdapter, _read_env_var
+import ikm.api.llm.adapter as adapter_mod
 
 
 def test_render_p1():
@@ -41,6 +42,33 @@ def test_llm_adapter_init():
     assert adapter.config == cfg
     assert adapter.model == cfg.modelo
     assert isinstance(adapter.keys, list)
+
+
+def _simular_env(monkeypatch, usuario: str, proceso: str):
+    """Simula User env (via subprocess) y process env sin tocar el sistema real."""
+    class _Res:
+        stdout = usuario
+
+    monkeypatch.setattr(adapter_mod.subprocess, "run", lambda *a, **k: _Res())
+    monkeypatch.setattr(adapter_mod.sys, "platform", "win32")
+    monkeypatch.setenv("VAR_PRUEBA_T007", proceso)
+
+
+def test_read_env_var_prefiere_user_env(monkeypatch, capsys):
+    _simular_env(monkeypatch, "valor-usuario", "valor-proceso")
+    assert _read_env_var("VAR_PRUEBA_T007") == ["valor-usuario"]
+    # Nunca imprimir valores.
+    assert capsys.readouterr().out == ""
+
+
+def test_read_env_var_usa_proceso_si_user_vacio(monkeypatch):
+    _simular_env(monkeypatch, "", "valor-proceso")
+    assert _read_env_var("VAR_PRUEBA_T007") == ["valor-proceso"]
+
+
+def test_read_env_var_ambos_vacios(monkeypatch):
+    _simular_env(monkeypatch, "", "")
+    assert _read_env_var("VAR_PRUEBA_T007") == []
 
 
 def test_llm_adapter_chat_sin_keys():

@@ -8,6 +8,7 @@ graph-positions.json y concepts/<uid>.json. Hashes verificados contra disco.
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List
@@ -15,17 +16,21 @@ from typing import Any, Dict, List
 import yaml
 
 from ikm.contracts.config import Config
+from ikm.contracts.errors import AbortStage
 from ikm.contracts.ids import slugify
 from ikm.contracts.utils import escribir_json_atomico, sha256_text, sha256_bytes, hash_arbol_vault
 from ikm.content.inventory import C0_inventario, _iter_archivos
 from ikm.content.parse import C1_parseo
 from ikm.content.identity import asignar_uids
 from ikm.content.graph import resolver_links
-from ikm.content.relations import enriquecer_relaciones, colapsar_reciprocas, aplicar_explicaciones_curadas
+from ikm.content.relations import (
+    enriquecer_relaciones, colapsar_reciprocas,
+    aplicar_borradores_llm, aplicar_explicaciones_curadas,
+)
 from ikm.content.derivados import (
     generar_chunks, generar_indice_bm25, generar_indice_cliente, calcular_posiciones_grafo,
 )
-from ikm.content.areas_catalog import catalogo_areas, area_uid_por_ruta
+from ikm.content.areas_catalog import cargar_framing, catalogo_areas, area_uid_por_ruta
 from ikm.content.release_files import (
     serializar_json, construir_areas_json, construir_ficha, agregar_vecinos,
     construir_graph_json, construir_release_json,
@@ -44,6 +49,10 @@ WORKDIR = Path(__file__).resolve().parent.parent / "workdir"
 # el build determinista nunca llama al modelo; solo lee este archivo curado.
 CURATED_RELATIONS_PATH = Path(__file__).resolve().parent / "curated" / "relation-explanations.yml"
 
+# Borradores LLM ya generados por la herramienta de autoria (C4b, E2):
+# el build solo los lee y revalida; jamas llama al modelo desde aca.
+LLM_DRAFTS_PATH = WORKDIR / "relation-explanations" / "llm.json"
+
 
 def release_build() -> Dict[str, Any]:
     """Ejecuta C0-C9 sobre el vault real y produce un release. Devuelve el manifest."""
@@ -51,6 +60,11 @@ def release_build() -> Dict[str, Any]:
     pc = PublishConfig.cargar()
     runner = ContentRunner(WORKDIR, cfg, pc.vault_root)
     catalogo = catalogo_areas(pc.vault_root)
+
+    # Hash del vault AL INICIO (T-004 minor): es el `hash_antes` de la
+    # compuerta C7 y el `vault_hash` del manifest. Tomarlo recien en C7 lo
+    # hacia vacuo (antes == despues por construccion).
+    hash_antes = hash_arbol_vault(pc.vault_root)
 
     # C0: Inventario
     print("[C0] Inventario...")
@@ -119,6 +133,42 @@ def release_build() -> Dict[str, Any]:
     runner.registrar(etapa_c3)
     print(f"  -> {len(rels)} relaciones, {len(rotos)} links rotos")
 
+    # Vista de release de los conceptos (se arma antes de C4: las
+    # explicaciones de conexiones la necesitan en C4, no recien en C8).
+    conceptos_release = []
+    for ic in conceptos:
+        p_c = ic.parsed
+        fm = p_c.frontmatter if isinstance(p_c.frontmatter, dict) else {}
+        area_uid = area_uid_por_ruta(ic.ruta or p_c.ruta, catalogo)
+        conceptos_release.append({
+            "uid": ic.uid,
+            "title": p_c.titulo,
+            "slug": slugify(p_c.titulo),
+            "area_uid": area_uid,
+            "numero": fm.get("numero"),
+            "sections": p_c.sections.model_dump() if hasattr(p_c.sections, "model_dump") else dict(p_c.sections or {}),
+            "sections_missing": list(p_c.sections_missing or []),
+            "marks_count": len(p_c.marks or []),
+            "content_hash": p_c.content_hash,
+        })
+    conceptos_por_uid = {c["uid"]: c for c in conceptos_release}
+    areas_por_uid = {a["uid"]: a["name"] for a in catalogo}
+
+    # Borradores LLM de autoria (E2): si el archivo no existe, el merge es
+    # solo curado; si existe pero esta roto, se aborta (fail-closed).
+    borradores_llm: Dict[str, Any] = {}
+    if LLM_DRAFTS_PATH.exists():
+        try:
+            borradores_llm = json.loads(LLM_DRAFTS_PATH.read_text(encoding="utf-8")) or {}
+        except (OSError, json.JSONDecodeError) as exc:
+            raise AbortStage("llm_drafts_invalid", etapa="C4",
+                             detalle={"path": str(LLM_DRAFTS_PATH),
+                                      "motivo": type(exc).__name__}) from exc
+        if not isinstance(borradores_llm, dict):
+            raise AbortStage("llm_drafts_invalid", etapa="C4",
+                             detalle={"path": str(LLM_DRAFTS_PATH),
+                                      "motivo": "se esperaba un mapa uid -> borrador"})
+
     # C4: Relaciones tipadas + explicacion quoted
     print("[C4] Relaciones...")
     def _norm_name(s):
@@ -158,11 +208,20 @@ def release_build() -> Dict[str, Any]:
                 })
 
     def ejecutar_c4():
-        # Curado DESPUES del colapso: los uid canonicos recien ahi existen.
-        return aplicar_explicaciones_curadas(
-            colapsar_reciprocas(enriquecer_relaciones(list(rels), wikilinks_info)),
-            CURATED_RELATIONS_PATH,
-        )
+        # Orden (C4b): colapso -> borradores LLM sin bloqueantes (como
+        # derived) -> curado humano SIEMPRE ultimo. Sin borrador valido la
+        # conexion queda sin explicacion publicada: el fallback de reglas
+        # se elimino por decision del autor (empeoraba el producto).
+        colapsadas = colapsar_reciprocas(enriquecer_relaciones(list(rels), wikilinks_info))
+        # Framing de area compartido con la autoria (T-004 major 1): sin el,
+        # el merge marca como inventado (V2) un termino que el prompt P-E
+        # autorizo y descarta borradores ya validados.
+        framing_areas = cargar_framing(
+            Path(__file__).resolve().parent.parent / "areas")
+        con_llm = aplicar_borradores_llm(colapsadas, borradores_llm,
+                                         conceptos_por_uid, areas_por_uid,
+                                         framing=framing_areas)
+        return aplicar_explicaciones_curadas(con_llm, CURATED_RELATIONS_PATH)
     def validar_c4(x):
         return x
     etapa_c4 = ejecutar_etapa("C4", {"notas": len(parsed)}, cfg, WORKDIR, ejecutar_c4, validar_c4, None)
@@ -171,7 +230,12 @@ def release_build() -> Dict[str, Any]:
     runner.registrar(etapa_c4)
     quoted = sum(1 for r in enriched if r.explanation and r.explanation.status.value == "quoted")
     typed = sum(1 for r in enriched if r.type.value != "untyped")
-    print(f"  -> {len(enriched)} conexiones únicas (de {len(rels)} dirigidas) | quoted={quoted} | tipificadas={typed}")
+    con_vistas = sum(1 for r in enriched
+                     if r.explanation and r.explanation.core and len(r.explanation.views) == 2)
+    llm_aplicados = sum(1 for r in enriched
+                        if r.explanation and r.explanation.summary)
+    sin_explicacion = sum(1 for r in enriched if not r.explanation)
+    print(f"  -> {len(enriched)} conexiones únicas (de {len(rels)} dirigidas) | quoted={quoted} | tipificadas={typed} | con_core_y_vistas={con_vistas} | llm_validado={llm_aplicados} | sin_explicacion={sin_explicacion}")
 
     # C5/C6: Journey (sin registros curados por ahora)
     print("[C5] Journey: sin registros curados, skip")
@@ -180,7 +244,8 @@ def release_build() -> Dict[str, Any]:
     # C7: Compuerta
     print("[C7] Compuerta...")
     from ikm.content.gate import ejecutar_compuerta
-    hash_antes = hash_arbol_vault(pc.vault_root)
+    # `hash_antes` viene del inicio del build (antes de C0); aca solo se
+    # toma el de cierre para que la compuerta compare contra el inicio.
     hash_despues = hash_arbol_vault(pc.vault_root)
     reporte = ejecutar_compuerta(
         conceptos=[c for c in conceptos],
@@ -193,24 +258,8 @@ def release_build() -> Dict[str, Any]:
     runner.guardar_salida("gate-report", reporte)
     print("  -> compuerta PASSED")
 
-    # C8: Derivados (con area real por concepto)
+    # C8: Derivados (con area real por concepto; conceptos_release ya armado antes de C4)
     print("[C8] Derivados...")
-    conceptos_release = []
-    for ic in conceptos:
-        p_c = ic.parsed
-        fm = p_c.frontmatter if isinstance(p_c.frontmatter, dict) else {}
-        area_uid = area_uid_por_ruta(ic.ruta or p_c.ruta, catalogo)
-        conceptos_release.append({
-            "uid": ic.uid,
-            "title": p_c.titulo,
-            "slug": slugify(p_c.titulo),
-            "area_uid": area_uid,
-            "numero": fm.get("numero"),
-            "sections": p_c.sections.model_dump() if hasattr(p_c.sections, "model_dump") else dict(p_c.sections or {}),
-            "sections_missing": list(p_c.sections_missing or []),
-            "marks_count": len(p_c.marks or []),
-            "content_hash": p_c.content_hash,
-        })
 
     chunks = generar_chunks(conceptos_release)
     indice_bm25 = generar_indice_bm25(chunks)
