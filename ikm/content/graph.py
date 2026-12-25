@@ -28,28 +28,36 @@ def _normalizar_nombre(s: str) -> str:
     return s.lower().strip()
 
 
-def _resolver_destino(destino_textual: str, conceptos_por_nombre: Dict[str, str],
-                      conceptos_por_ruta: Dict[str, str]) -> Optional[str]:
-    """Resuelve un destino textual de WikiLink a un uid de concepto.
+def _clave_carpeta(nombre: str) -> str:
+    """'05 - Networking & Internet' -> 'networking internet'."""
+    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"^\d+\s*-\s*", "", nombre.strip()).lower()).strip()
 
-    Reglas de Obsidian:
-    - Por nombre de archivo sin numero ni extension, case-insensitive.
-    - Alias con barra y headings apuntan al concepto base.
-    - Links dentro de bloques de codigo se ignoran (ya filtrado en C1).
-    - Link a nota excluida no crea relacion.
-    - Link roto: retorna None (se lista, no se dibuja).
+
+class IndiceDestinos:
+    """Resuelve el destino textual de un WikiLink a un uid.
+
+    Hay titulos repetidos entre areas: manda la carpeta escrita en el link;
+    sin carpeta, la nota de la misma carpeta que el origen.
     """
-    # heading: "Nota#heading" -> concepto base
-    if "#" in destino_textual:
-        destino_textual = destino_textual.split("#", 1)[0]
-    # alias con barra: "carpeta/nota" -> usar el ultimo segmento
-    destino_textual = destino_textual.strip()
-    if "/" in destino_textual or "\\" in destino_textual:
-        partes = re.split(r"[/\\]", destino_textual)
-        destino_textual = partes[-1]
 
-    clave = _normalizar_nombre(destino_textual)
-    return conceptos_por_nombre.get(clave)
+    def __init__(self, conceptos: List[Any]):
+        self._por_nombre: Dict[str, Dict[str, str]] = {}  # nombre -> {carpeta: uid}
+        for ic in sorted(conceptos, key=lambda c: getattr(c.parsed, "ruta", "") or ""):
+            ruta = Path(getattr(ic.parsed, "ruta", "") or "")
+            carpeta = _clave_carpeta(ruta.parent.name)
+            for nombre in (getattr(ic.parsed, "titulo", "") or "", ruta.stem):
+                if nombre:
+                    self._por_nombre.setdefault(_normalizar_nombre(nombre), {}).setdefault(carpeta, ic.uid)
+
+    def resolver(self, destino_textual: str, ruta_origen: str = "") -> Optional[str]:
+        partes = re.split(r"[/\\]", re.split(r"[#|]", destino_textual, maxsplit=1)[0].strip())
+        candidatos = self._por_nombre.get(_normalizar_nombre(partes[-1])) or {}
+        if not candidatos:
+            return None
+        if len(partes) > 1 and _clave_carpeta(partes[-2]) in candidatos:
+            return candidatos[_clave_carpeta(partes[-2])]
+        propia = _clave_carpeta(Path(ruta_origen).parent.name) if ruta_origen else ""
+        return candidatos.get(propia) or next(iter(candidatos.values()))
 
 
 def resolver_links(parsed_list: List[Any], conceptos: List[Any],
@@ -64,27 +72,11 @@ def resolver_links(parsed_list: List[Any], conceptos: List[Any],
     Returns:
         (relaciones, links_rotos): lista de Relation y lista de destinos no resueltos.
     """
-    # Construir indices
-    conceptos_por_nombre: Dict[str, str] = {}  # nombre normalizado -> uid
-    conceptos_por_ruta: Dict[str, str] = {}    # ruta -> uid
+    indice = IndiceDestinos(conceptos)
     uid_to_area: Dict[str, str] = {}
-
     for ic in conceptos:
-        uid = ic.uid
-        pc = ic.parsed
-        titulo = getattr(pc, "titulo", "") or ""
-        ruta = getattr(pc, "ruta", "") or ""
-        frontmatter = getattr(pc, "frontmatter", {}) or {}
-        area = frontmatter.get("area", "") if isinstance(frontmatter, dict) else ""
-        uid_to_area[uid] = area
-
-        # nombre normalizado del titulo
-        conceptos_por_nombre[_normalizar_nombre(titulo)] = uid
-        # nombre del archivo (sin numero/extension)
-        if ruta:
-            nombre_archivo = Path(ruta).stem
-            conceptos_por_nombre.setdefault(_normalizar_nombre(nombre_archivo), uid)
-            conceptos_por_ruta[ruta] = uid
+        fm = getattr(ic.parsed, "frontmatter", {}) or {}
+        uid_to_area[ic.uid] = fm.get("area", "") if isinstance(fm, dict) else ""
 
     relaciones: List[Relation] = []
     pares_vistos: set[Tuple[str, str]] = set()
@@ -96,7 +88,7 @@ def resolver_links(parsed_list: List[Any], conceptos: List[Any],
         wikilinks = getattr(pc, "wikilinks", []) or []
         for wl in wikilinks:
             destino = getattr(wl, "destino_textual", "") if hasattr(wl, "destino_textual") else (wl.get("destino_textual", "") if isinstance(wl, dict) else "")
-            target_uid = _resolver_destino(destino, conceptos_por_nombre, conceptos_por_ruta)
+            target_uid = indice.resolver(destino, getattr(pc, "ruta", "") or "")
             if target_uid is None:
                 links_rotos.append(destino)
                 continue

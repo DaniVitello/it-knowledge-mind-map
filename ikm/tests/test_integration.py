@@ -1,23 +1,21 @@
-﻿# -*- coding: utf-8 -*-
-"""Test de integracion end-to-end del pipeline."""
+# -*- coding: utf-8 -*-
+"""Build sobre el vault real. Solo corre donde el vault existe (es privado);
+el mismo recorrido con notas de prueba esta en test_release_ops.py."""
 from __future__ import annotations
 
-import json
-import sys
-import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+import pytest
 
+from ikm.content.publish_config import PublishConfig
 from ikm.content.release_build import release_build
 
 
-def test_release_build_end_to_end():
-    """Verifica que release_build produce un manifest valido."""
-    # Usar el vault real (ya existe)
-    manifest = release_build()
-    assert manifest is not None
-    assert "release_id" in manifest
+def test_release_build_end_to_end(tmp_path):
+    pc = PublishConfig.cargar()
+    if not Path(pc.vault_root).is_dir():
+        pytest.skip(f"sin vault en {pc.vault_root}")
+    manifest = release_build(pc, tmp_path)
     assert manifest["counts"]["concepts"] > 0
     assert manifest["counts"]["relations"] > 0
     assert manifest["counts"]["chunks"] > 0

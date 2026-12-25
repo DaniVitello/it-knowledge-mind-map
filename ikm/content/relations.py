@@ -6,15 +6,15 @@ El tipo nunca se infiere sin revision.
 """
 from __future__ import annotations
 
-import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import yaml
 
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.release import Explanation, ExplanationStatus, Relation, RelationType, TypeBasis
 from ikm.contracts.ids import uid_relacion
+from ikm.contracts.text import normalizar, posicion_de_frase
 
 # Tipos validos (seccion 6.3 de la spec)
 TIPOS_VALIDOS = {
@@ -35,19 +35,15 @@ MARCAS_TIPO = {
 }
 
 
-def _normalizar(s: str) -> str:
-    return (s or "").lower().strip()
-
-
 def _detectar_tipo_explicito(oracion: str) -> Optional[str]:
     """Detecta tipo de relacion desde marca explicita en la oracion del link.
 
     Nunca infiere sin revision: solo asigna tipo si hay marca explicita.
     """
-    oracion_n = _normalizar(oracion)
+    oracion_n = normalizar(oracion)
     for tipo, marcas in MARCAS_TIPO.items():
         for marca in marcas:
-            if marca in oracion_n:
+            if posicion_de_frase(oracion_n, marca) >= 0:
                 return tipo
     return None
 
@@ -118,8 +114,8 @@ def colapsar_reciprocas(relaciones: List[Relation]) -> List[Relation]:
     """Colapsa pares reciprocos (A->B y B->A) en una conexion unica.
 
     Los links de 'Relacionados' son simetricos: si A lista B y B lista A, es una
-    sola conexion mutua, no dos. Direccion canonica = uid menor -> uid mayor
-    (determinista). Conserva el tipo tipado si existe y la explicacion con texto.
+    sola conexion mutua, no dos. Un tipo tiene direccion ("A usa B"), asi que se
+    conserva la de la relacion tipada; sin tipo, uid menor -> uid mayor.
     Reduce el grafo a conexiones unicas sin perder provenance: la explicacion
     quoted se mantiene.
     """
@@ -144,10 +140,12 @@ def colapsar_reciprocas(relaciones: List[Relation]) -> List[Relation]:
         expl = base.explanation
         if (expl is None or not expl.text) and otro is not None and otro.explanation is not None:
             expl = otro.explanation
+        origen, destino = (a, b) if tipo_rel.type == RelationType.untyped \
+            else (tipo_rel.source_uid, tipo_rel.target_uid)
         out.append(Relation(
-            uid=uid_relacion(a, b),
-            source_uid=a,
-            target_uid=b,
+            uid=uid_relacion(origen, destino),
+            source_uid=origen,
+            target_uid=destino,
             type=tipo_rel.type,
             type_basis=tipo_rel.type_basis,
             explanation=expl,
@@ -174,7 +172,9 @@ def aplicar_explicaciones_curadas(relaciones: List[Relation],
         raise AbortStage("curated_explanations_invalid", etapa="C4",
                          detalle={"motivo": "`explanations` debe ser un mapa uid -> entrada"})
 
-    por_uid = {r.uid: r for r in relaciones}
+    # La direccion puede cambiar al enriquecer; el par es el mismo.
+    por_uid = {uid_relacion(r.target_uid, r.source_uid): r for r in relaciones}
+    por_uid.update({r.uid: r for r in relaciones})
     for uid in sorted(curadas):
         entrada = curadas[uid] or {}
         rel = por_uid.get(uid)

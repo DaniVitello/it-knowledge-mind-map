@@ -2,7 +2,7 @@
  * DEBEN usar la misma función: si no, las palabras con tilde nunca coinciden. */
 
 export function norm(s: string): string {
-  return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return (s || '').replace(/[\u2010-\u2015]/g, '-').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 export function tokenize(text: string): string[] {

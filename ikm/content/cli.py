@@ -2,12 +2,13 @@
 """CLI del plano de contenido: ikm <cmd>.
 
 Comandos: inventory (C0), parse (C1), identity (C2), graph (C3),
-relations (C4), journey (C5+C6), gate (C7), derivados (C8), package (C9),
-release (build|diff|publish|resume).
+package (C9), release (build|enrich|diff|health|publish), links
+(suggest|list|approve|reject).
 """
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -19,11 +20,14 @@ from .identity import asignar_uids
 from .inventory import C0_inventario
 from .parse import C1_parseo
 from .pipeline import ContentRunner, ejecutar_etapa
-from .release_build import release_build
+from .enrich import CURATED_DIR, enriquecer
+from .link_suggestions import cargar, guardar, revisar, sugerir
+from .release_build import WORKDIR, release_build
+from .release_ops import PUBLICADO, diferencias, escribir_release, leer_release, publicar, salud
 from .publish_config import PublishConfig
 from .schemas import IdentifiedConcept, Inventory, ParsedConcept
 
-WORKDIR = Path(r"C:/Users/DGVit/Proyectos/IT Career/ikm/workdir")
+CURATED_LINKS = CURATED_DIR / "links.yml"
 
 
 def _configurar() -> tuple[Config, PublishConfig, ContentRunner]:
@@ -203,7 +207,7 @@ def cmd_package(args: argparse.Namespace) -> int:
     graph_path = WORKDIR / "graph.json"
     graph_data = {}
     if graph_path.exists():
-        graph_data = __import__("json").loads(graph_path.read_text(encoding="utf-8"))
+        graph_data = json.loads(graph_path.read_text(encoding="utf-8"))
 
     rels = graph_data.get("relations", []) if isinstance(graph_data, dict) else []
     archivos = [{"path": "graph.json", "sha256": __import__("hashlib").sha256(graph_path.read_bytes()).hexdigest()}] if graph_path.exists() else []
@@ -227,20 +231,67 @@ def cmd_release(args: argparse.Namespace) -> int:
     sub = args.release_cmd
     if sub == "build":
         return cmd_release_build(args)
+    if sub == "enrich":
+        manifest, payloads = leer_release(Path(args.origen))
+        nuevos, informe = enriquecer(payloads)
+        nuevo = escribir_release(nuevos, WORKDIR, manifest.get("vault_hash", ""))
+        escribir_json_atomico(WORKDIR / "enrich-report.json", informe)
+        _imprimir_salud(informe["antes"], informe["ahora"])
+        print(f"release enriquecido: {nuevo['release_id']} | informe={WORKDIR / 'enrich-report.json'}")
+        return 0
+    if sub == "health":
+        s = salud(leer_release(Path(args.origen))[1])
+        _imprimir_salud(s, s)
+        return 0
     if sub == "diff":
-        print("release diff: comparar contra release anterior (pendiente)")
-        return 0
+        d = diferencias(leer_release(PUBLICADO)[1], leer_release(_dir_release(args.id))[1])
+        _imprimir_salud(d["salud_antes"], d["salud_ahora"])
+        for clave, valor in d.items():
+            if isinstance(valor, list) and valor:
+                muestra = ", ".join(valor[:5]) + (" …" if len(valor) > 5 else "")
+                print(f"  {clave}: {len(valor)} ({muestra})")
+        return 1 if d["regresiones"] else 0
     if sub == "publish":
-        print("release publish: subir sitio estatico + evidencias + mover puntero (pendiente)")
-        return 0
-    if sub == "resume":
-        print("release resume: reanudar desde etapa fallida (pendiente)")
+        manifest = publicar(_dir_release(args.id), permitir_regresion=args.allow_regression)
+        print(f"publicado en {PUBLICADO}: {manifest['release_id']} (falta commit y deploy)")
         return 0
     return 1
 
 
+def _dir_release(release_id) -> Path:
+    if not release_id:
+        latest = WORKDIR / "releases" / "latest.json"
+        if not latest.exists():
+            raise AbortStage("no_release", etapa="release", detalle={"motivo": "correr `release build` o `release enrich`"})
+        release_id = json.loads(latest.read_text(encoding="utf-8"))["release_id"]
+    return WORKDIR / "releases" / release_id
+
+
+def _imprimir_salud(antes: dict, ahora: dict) -> None:
+    for k in ("conceptos", "relaciones", "tipadas", "explicadas", "entre_areas", "aislados", "componentes"):
+        print(f"  {k}: {antes[k]}" + (f" -> {ahora[k]}" if ahora[k] != antes[k] else ""))
+
+
+def cmd_links(args: argparse.Namespace) -> int:
+    enlaces = cargar(CURATED_LINKS)
+    if args.links_cmd == "suggest":
+        nuevas = sugerir(leer_release(PUBLICADO)[1], enlaces, args.limit)
+        guardar(CURATED_LINKS, enlaces + nuevas)
+        print(f"{len(nuevas)} sugerencias nuevas en {CURATED_LINKS}")
+    elif args.links_cmd == "list":
+        for e in enlaces:
+            if e["status"] == args.status:
+                print(f"{e.get('score', '')}\t{e['source']}\t{e['target']}\t{e.get('text', '')}")
+    else:
+        aprobar = args.links_cmd == "approve"
+        e = revisar(CURATED_LINKS, args.source, args.target, "approved" if aprobar else "rejected",
+                    args.type if aprobar else "untyped", args.text if aprobar else "")
+        print(f"{e['status']}: {e['source']} -> {e['target']}")
+    return 0
+
+
 def cmd_release_build(args: argparse.Namespace) -> int:
-    manifest = release_build()
+    manifest = release_build(workdir=WORKDIR)
     print(f"release build completado: {manifest['release_id']}")
     return 0
 
@@ -254,12 +305,30 @@ def main(argv=None) -> int:
     sub.add_parser("graph", help="C3: grafo (resolucion de links)")
     sub.add_parser("package", help="C9: empaquetado (manifest + release_id)")
     # release subcommands
-    rel_parser = sub.add_parser("release", help="Release: build|diff|publish|resume")
+    rel_parser = sub.add_parser("release", help="Release: build|enrich|diff|health|publish")
     rel_sub = rel_parser.add_subparsers(dest="release_cmd", required=True)
-    rel_sub.add_parser("build", help="Build release")
-    rel_sub.add_parser("diff", help="Diff against previous release")
-    rel_sub.add_parser("publish", help="Publish release")
-    rel_sub.add_parser("resume", help="Resume failed release")
+    rel_sub.add_parser("build", help="C0-C9 desde el vault")
+    for nombre, ayuda in (("enrich", "Mejora las conexiones de un release sin el vault"),
+                          ("health", "Metricas del grafo de un release")):
+        p = rel_sub.add_parser(nombre, help=ayuda)
+        p.add_argument("--from", dest="origen", default=str(PUBLICADO), help="carpeta del release (default: el publicado)")
+    p = rel_sub.add_parser("diff", help="Compara contra lo publicado; sale con 1 si hay regresiones")
+    p.add_argument("id", nargs="?", help="release_id (default: el ultimo)")
+    p = rel_sub.add_parser("publish", help="Copia un release al sitio si no empeora el mapa")
+    p.add_argument("id", nargs="?", help="release_id (default: el ultimo)")
+    p.add_argument("--allow-regression", action="store_true", help="publicar aunque la salud del grafo empeore")
+    links = sub.add_parser("links", help="Conexiones sugeridas: suggest|list|approve|reject")
+    links_sub = links.add_subparsers(dest="links_cmd", required=True)
+    links_sub.add_parser("suggest", help="Agrega sugerencias pendientes").add_argument("--limit", type=int, default=30)
+    links_sub.add_parser("list", help="Lista por estado").add_argument(
+        "--status", default="pending", choices=["pending", "approved", "rejected"])
+    for nombre in ("approve", "reject"):
+        p = links_sub.add_parser(nombre, help=f"{nombre} <area/titulo> <area/titulo>")
+        p.add_argument("source")
+        p.add_argument("target")
+        if nombre == "approve":
+            p.add_argument("--type", default="untyped")
+            p.add_argument("--text", required=True, help="por que se conectan")
     args = parser.parse_args(argv)
     try:
         if args.cmd == "inventory":
@@ -272,6 +341,8 @@ def main(argv=None) -> int:
             return cmd_graph(args)
         if args.cmd == "package":
             return cmd_package(args)
+        if args.cmd == "links":
+            return cmd_links(args)
         if args.cmd == "release":
             return cmd_release(args)
     except AbortStage as e:
@@ -281,4 +352,5 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     raise SystemExit(main())

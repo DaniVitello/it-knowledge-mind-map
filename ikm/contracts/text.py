@@ -14,7 +14,9 @@ _TOKEN = re.compile(r"[a-z0-9_]+")
 
 
 def normalizar(s: str) -> str:
-    s = unicodedata.normalize("NFD", s or "")
+    # Los modelos escriben guiones tipograficos ("go‑to‑market").
+    s = re.sub("[\u2010-\u2015]", "-", s or "")
+    s = unicodedata.normalize("NFD", s)
     s = "".join(c for c in s if not unicodedata.combining(c))
     return re.sub(r"\s+", " ", s.lower()).strip()
 

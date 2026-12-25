@@ -8,47 +8,51 @@ graph-positions.json y concepts/<uid>.json. Hashes verificados contra disco.
 """
 from __future__ import annotations
 
-import re
+import os
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, Optional
 
 import yaml
 
 from ikm.contracts.config import Config
+from ikm.contracts.errors import AbortStage
 from ikm.contracts.ids import slugify
-from ikm.contracts.utils import escribir_json_atomico, sha256_text, sha256_bytes, hash_arbol_vault
+from ikm.contracts.utils import escribir_json_atomico, sha256_text, hash_arbol_vault
 from ikm.content.inventory import C0_inventario, _iter_archivos
 from ikm.content.parse import C1_parseo
 from ikm.content.identity import asignar_uids
-from ikm.content.graph import resolver_links
-from ikm.content.relations import enriquecer_relaciones, colapsar_reciprocas, aplicar_explicaciones_curadas
+from ikm.content.enrich import CURATED_DIR, enriquecer
+from ikm.content.graph import IndiceDestinos, resolver_links
+from ikm.content.relations import enriquecer_relaciones, colapsar_reciprocas
 from ikm.content.derivados import (
     generar_chunks, generar_indice_bm25, generar_indice_cliente, calcular_posiciones_grafo,
 )
 from ikm.content.areas_catalog import catalogo_areas, area_uid_por_ruta
 from ikm.content.release_files import (
-    serializar_json, construir_areas_json, construir_ficha, agregar_vecinos,
-    construir_graph_json, construir_release_json,
+    construir_areas_json, construir_ficha, agregar_vecinos, construir_graph_json, construir_release_json,
 )
-from ikm.content.package import (
-    calcular_release_id, escribir_archivos_release, empaquetar, guardar_manifest,
-    HashMismatchError,
-)
+from ikm.content.release_ops import escribir_release
 from ikm.content.pipeline import ContentRunner, ejecutar_etapa
 from ikm.content.publish_config import PublishConfig
 from ikm.content.schemas import IdentifiedConcept, Inventory, ParsedConcept
 
-WORKDIR = Path(__file__).resolve().parent.parent / "workdir"
-
-# Explicaciones de relaciones revisadas por un humano (Batch 2, §4.3-4.4):
-# el build determinista nunca llama al modelo; solo lee este archivo curado.
-CURATED_RELATIONS_PATH = Path(__file__).resolve().parent / "curated" / "relation-explanations.yml"
+WORKDIR = Path(os.environ.get("IKM_WORKDIR", str(Path(__file__).resolve().parent.parent / "workdir")))
 
 
-def release_build() -> Dict[str, Any]:
-    """Ejecuta C0-C9 sobre el vault real y produce un release. Devuelve el manifest."""
+def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = None,
+                  curado_dir: Path = CURATED_DIR) -> Dict[str, Any]:
+    """Ejecuta C0-C9 sobre el vault y produce un release. Devuelve el manifest.
+
+    Determinista: nunca llama al modelo; lo humano entra por `curado_dir`.
+    """
     cfg = Config()
-    pc = PublishConfig.cargar()
+    pc = pc or PublishConfig.cargar()
+    WORKDIR = Path(workdir or globals()["WORKDIR"])
+    if not Path(pc.vault_root).is_dir():
+        raise AbortStage("vault_not_found", etapa="C0", detalle={
+            "vault_root": pc.vault_root, "motivo": "definir IKM_VAULT_ROOT o usar `release enrich` sobre lo publicado"})
+    # Antes de leer nada: la compuerta compara contra el estado final.
+    hash_antes = hash_arbol_vault(pc.vault_root)
     runner = ContentRunner(WORKDIR, cfg, pc.vault_root)
     catalogo = catalogo_areas(pc.vault_root)
 
@@ -121,21 +125,7 @@ def release_build() -> Dict[str, Any]:
 
     # C4: Relaciones tipadas + explicacion quoted
     print("[C4] Relaciones...")
-    def _norm_name(s):
-        s = (s or "").lower().strip()
-        s = re.sub(r"^\d+\s*-\s*", "", s)
-        s = re.sub(r"\.[a-zA-Z0-9]+$", "", s)
-        return s.strip()
-
-    name_to_uid = {}
-    for e in reg_data.get("entries", []):
-        fname = e["ruta"].replace("\\", "/").split("/")[-1]
-        fname_norm = _norm_name(fname)
-        name_to_uid[fname_norm] = e["uid"]
-        titulo_norm = _norm_name(e.get("titulo", ""))
-        if titulo_norm and titulo_norm not in name_to_uid:
-            name_to_uid[titulo_norm] = e["uid"]
-
+    destinos = IndiceDestinos(conceptos)
     wikilinks_info = []
     uid_by_ruta = {e["ruta"]: e["uid"] for e in reg_data.get("entries", [])}
     for p_c in parsed:
@@ -147,10 +137,7 @@ def release_build() -> Dict[str, Any]:
             destino = wl.destino_textual if hasattr(wl, "destino_textual") else wl.get("destino_textual", "")
             oracion = wl.oracion if hasattr(wl, "oracion") else wl.get("oracion", "")
             seccion = wl.seccion if hasattr(wl, "seccion") else wl.get("seccion", "")
-            dest = destino.split("#")[0].split("|")[0].strip()
-            if "/" in dest or "\\" in dest:
-                dest = dest.replace("\\", "/").split("/")[-1]
-            target_uid = name_to_uid.get(_norm_name(dest))
+            target_uid = destinos.resolver(destino, ruta)
             if target_uid and target_uid != source_uid:
                 wikilinks_info.append({
                     "source_uid": source_uid, "target_uid": target_uid,
@@ -158,11 +145,8 @@ def release_build() -> Dict[str, Any]:
                 })
 
     def ejecutar_c4():
-        # Curado DESPUES del colapso: los uid canonicos recien ahi existen.
-        return aplicar_explicaciones_curadas(
-            colapsar_reciprocas(enriquecer_relaciones(list(rels), wikilinks_info)),
-            CURATED_RELATIONS_PATH,
-        )
+        # Lo curado se aplica en C4b, cuando la direccion ya es definitiva.
+        return colapsar_reciprocas(enriquecer_relaciones(list(rels), wikilinks_info))
     def validar_c4(x):
         return x
     etapa_c4 = ejecutar_etapa("C4", {"notas": len(parsed)}, cfg, WORKDIR, ejecutar_c4, validar_c4, None)
@@ -180,7 +164,6 @@ def release_build() -> Dict[str, Any]:
     # C7: Compuerta
     print("[C7] Compuerta...")
     from ikm.content.gate import ejecutar_compuerta
-    hash_antes = hash_arbol_vault(pc.vault_root)
     hash_despues = hash_arbol_vault(pc.vault_root)
     reporte = ejecutar_compuerta(
         conceptos=[c for c in conceptos],
@@ -206,6 +189,7 @@ def release_build() -> Dict[str, Any]:
             "slug": slugify(p_c.titulo),
             "area_uid": area_uid,
             "numero": fm.get("numero"),
+            "aliases": fm.get("aliases") or [],
             "sections": p_c.sections.model_dump() if hasattr(p_c.sections, "model_dump") else dict(p_c.sections or {}),
             "sections_missing": list(p_c.sections_missing or []),
             "marks_count": len(p_c.marks or []),
@@ -243,7 +227,7 @@ def release_build() -> Dict[str, Any]:
         "release.json": construir_release_json(conceptos_release, areas_json, conteos),
         "areas.json": areas_json,
         "graph.json": graph_json,
-        "relations.json": [r.model_dump() if hasattr(r, "model_dump") else r for r in enriched],
+        "relations.json": [r.model_dump(mode="json") for r in enriched],
         "client-index.json": indice_cliente,
         "chunks.json": chunks,
         "graph-positions.json": posiciones,
@@ -251,27 +235,13 @@ def release_build() -> Dict[str, Any]:
     for uid, ficha in fichas.items():
         payloads[f"concepts/{uid}.json"] = ficha
 
-    # Hash predicho sobre la serializacion canonica -> release_id
-    archivos_predichos = [
-        {"path": p, "sha256": sha256_bytes(serializar_json(o))}
-        for p, o in sorted(payloads.items())
-    ]
-    release_id = calcular_release_id(archivos_predichos)
-    release_dir = WORKDIR / "releases" / release_id
+    # C4b: necesita los chunks para citar evidencia, por eso corre sobre los archivos.
+    print("[C4b] Conexiones...")
+    payloads, informe = enriquecer(payloads, curado_dir)
+    runner.guardar_salida("enrich-report", informe)
+    print(f"  -> {informe['ahora']['relaciones']} relaciones | explicadas={informe['ahora']['explicadas']}"
+          f" | tipificadas={informe['ahora']['tipadas']} | aislados={informe['ahora']['aislados']}")
 
-    # Escritura atomica + verificacion contra disco (fail-closed)
-    archivos_reales = escribir_archivos_release(release_dir, payloads)
-    manifest = empaquetar(
-        workdir=WORKDIR,
-        conceptos=conteos["concepts"], areas=conteos["areas"],
-        relaciones=conteos["relations"], journey_records=0, evidencias=0,
-        chunks=conteos["chunks"], archivos=archivos_reales, release_dir=release_dir,
-    )
-    if manifest["release_id"] != release_id:
-        raise HashMismatchError("release_id_mismatch", etapa="C9",
-                                detalle={"predicho": release_id, "real": manifest["release_id"]})
-    manifest["vault_hash"] = hash_antes
-    dest = guardar_manifest(WORKDIR, manifest)
-    print(f"  -> release_id={manifest['release_id']}")
-    print(f"  -> {len(archivos_reales)} archivos verificados | manifest={dest}")
+    manifest = escribir_release(payloads, WORKDIR, hash_antes)
+    print(f"  -> release_id={manifest['release_id']} | {len(manifest['files'])} archivos verificados")
     return manifest
