@@ -7,13 +7,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from ikm.api.verify.verifier import ResponseVerifier, verificar
+from ikm.api.verify.verifier import ResponseVerifier, verify
 
 
 def test_verifier_v2_fuentes_invalidas():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [{"text": "test", "basis": "documented", "sources": ["chunk_invalido"]}], "ui_actions": [], "suggestions": []}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     # La fuente invalida se elimina
     assert result["blocks"][0]["sources"] == []
 
@@ -21,7 +21,7 @@ def test_verifier_v2_fuentes_invalidas():
 def test_verifier_v3_documented_sin_fuentes():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [{"text": "sin entidades", "basis": "documented", "sources": []}], "ui_actions": [], "suggestions": []}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     # Pasa a general
     assert result["blocks"][0]["basis"] == "general"
 
@@ -29,7 +29,7 @@ def test_verifier_v3_documented_sin_fuentes():
 def test_verifier_v8_elimina_urls():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [{"text": "ver https://example.com mas", "basis": "general", "sources": []}], "ui_actions": [], "suggestions": []}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     assert "https://example.com" not in result["blocks"][0]["text"]
 
 
@@ -37,14 +37,14 @@ def test_verifier_v9_recorta():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     long_text = "a" * 3000
     resp = {"blocks": [{"text": long_text, "basis": "general", "sources": []}], "ui_actions": [], "suggestions": []}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     assert len(result["blocks"][0]["text"]) <= 2000
 
 
 def test_verifier_v7_acciones_invalidas():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [], "ui_actions": [{"type": "invalid_action", "payload": {"uids": []}}], "suggestions": []}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     assert len(result["ui_actions"]) == 0
 
 
@@ -82,7 +82,7 @@ def test_verifier_v4_relacion_documentada_con_uid_real_se_mantiene():
         {"relation_uid": UID_REL_REAL, "basis": "documented"},
         {"relation_uid": "r_" + "z" * 64, "basis": "documented"},
     ]}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     assert result["relation_claims"][0]["basis"] == "documented"
     assert result["relation_claims"][1]["basis"] == "inferred"
 
@@ -94,7 +94,7 @@ def test_verifier_v6_journey_con_uid_real_se_conserva():
         {"record_uid": "j_UNKNOWN001"},
         {"record_uid": "j_UNKNOWN002"},
     ]}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     # Solo sobrevive el registro real; los dos desconocidos consecutivos
     # tambien deben salir (sin saltos por mutar la lista al iterarla).
     assert [c["record_uid"] for c in result["journey_claims"]] == [UID_REC_REAL]
@@ -107,7 +107,7 @@ def test_verifier_v3_bloques_documented_sin_fuente_se_eliminan_todos():
         {"text": "ver c_DEF456 aca", "basis": "documented", "sources": []},
         {"text": "texto general", "basis": "general", "sources": []},
     ]}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     assert [b["text"] for b in result["blocks"]] == ["texto general"]
 
 
@@ -119,10 +119,10 @@ def test_verifier_sin_journey_en_release_no_falla():
     rv = ResponseVerifier(release=rel, retrieved_chunks=[])
     assert rv.valid_record_uids == set()
     resp = {"blocks": [], "journey_claims": [{"record_uid": "j_UNKNOWN001"}]}
-    result = rv.verificar(resp)
+    result = rv.verify(resp)
     assert result["journey_claims"] == []
 
 
 def test_verificar_funcion():
-    result = verificar({"blocks": [], "ui_actions": [], "suggestions": []}, [], None)
+    result = verify({"blocks": [], "ui_actions": [], "suggestions": []}, [], None)
     assert isinstance(result, dict)

@@ -18,38 +18,38 @@ class LinksError(AbortStage):
     pass
 
 
-def generar_links(registros: List[Any], conceptos_uids: set) -> Dict[str, List[str]]:
+def generate_links(records: List[Any], concept_uids: set) -> Dict[str, List[str]]:
     """Mapea concept_uid -> list[record_uid]. Valida que cada uid exista.
 
     Aborta si: vinculo a un uid inexistente.
     """
     links: Dict[str, List[str]] = {}
-    for reg in registros:
-        uid = getattr(reg, "uid", None) or (reg.get("uid") if isinstance(reg, dict) else None)
-        concepts = getattr(reg, "concept_uids", None) or (reg.get("concept_uids", []) if isinstance(reg, dict) else [])
+    for record in records:
+        uid = getattr(record, "uid", None) or (record.get("uid") if isinstance(record, dict) else None)
+        concepts = getattr(record, "concept_uids", None) or (record.get("concept_uids", []) if isinstance(record, dict) else [])
         if not uid:
             continue
         for cuid in concepts:
-            if cuid not in conceptos_uids:
-                raise LinksError("invalid_concept_uid", etapa="C6",
-                                 detalle={"record": uid, "uid_inexistente": cuid})
+            if cuid not in concept_uids:
+                raise LinksError("invalid_concept_uid", stage="C6",
+                                 detail={"record": uid, "uid_inexistente": cuid})
             links.setdefault(cuid, [])
             if uid not in links[cuid]:
                 links[cuid].append(uid)
     return links
 
 
-def guardar_links(links: Dict[str, List[str]], workdir: Path) -> Path:
+def save_links(links: Dict[str, List[str]], workdir: Path) -> Path:
     """Guarda journey/links.json de forma atomica."""
     journey_dir = workdir / "journey"
     journey_dir.mkdir(parents=True, exist_ok=True)
     dest = journey_dir / "links.json"
     import os, tempfile
-    texto = json.dumps(links, ensure_ascii=False, sort_keys=True, indent=2)
+    text = json.dumps(links, ensure_ascii=False, sort_keys=True, indent=2)
     fd, tmp = tempfile.mkstemp(dir=str(journey_dir), prefix="links.", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(texto)
+            f.write(text)
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, dest)

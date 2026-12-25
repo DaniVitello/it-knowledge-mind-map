@@ -84,7 +84,7 @@ class LLMAdapter:
             self.base_url = GROQ_URL
 
     @property
-    def disponible(self) -> bool:
+    def is_available(self) -> bool:
         return bool(self.keys)
 
     def _key(self) -> str:
@@ -101,7 +101,7 @@ class LLMAdapter:
     def chat(self, messages: List[Dict[str, str]], json_mode: bool = False,
              **kwargs: Any) -> Dict[str, Any]:
         if not self.keys:
-            raise LLMError("no_keys", etapa="llm", detalle={"motivo": "GROQ_API_KEY(S) no configuradas"})
+            raise LLMError("no_keys", stage="llm", detail={"motivo": "GROQ_API_KEY(S) no configuradas"})
 
         # gpt-oss es un modelo de razonamiento: necesita headroom de salida.
         max_tokens = 1500  # gpt-oss: headroom para razonamiento + respuesta
@@ -149,18 +149,18 @@ class LLMAdapter:
                         continue
                     time.sleep(2)
                     continue
-                detalle = exc.read().decode("utf-8", "replace")[:300] if hasattr(exc, "read") else str(exc)
-                raise LLMError("provider_error", etapa="llm", detalle={"status": exc.code, "motivo": detalle}) from exc
+                detail = exc.read().decode("utf-8", "replace")[:300] if hasattr(exc, "read") else str(exc)
+                raise LLMError("provider_error", stage="llm", detail={"status": exc.code, "motivo": detail}) from exc
             except urllib.error.URLError as exc:
                 last_exc = exc
                 if "timeout" in str(exc).lower():
-                    raise LLMTimeoutError("timeout", etapa="llm", detalle={"motivo": str(exc)}) from exc
-                raise LLMError("network_error", etapa="llm", detalle={"motivo": str(exc)}) from exc
+                    raise LLMTimeoutError("timeout", stage="llm", detail={"motivo": str(exc)}) from exc
+                raise LLMError("network_error", stage="llm", detail={"motivo": str(exc)}) from exc
             except Exception as exc:
                 last_exc = exc
-                raise LLMError("provider_error", etapa="llm", detalle={"motivo": str(exc)}) from exc
+                raise LLMError("provider_error", stage="llm", detail={"motivo": str(exc)}) from exc
 
-        raise LLMRateLimitError("rate_limit", etapa="llm", detalle={"motivo": str(last_exc)})
+        raise LLMRateLimitError("rate_limit", stage="llm", detail={"motivo": str(last_exc)})
 
     def chat_json(self, messages: List[Dict[str, str]], **kwargs: Any) -> Dict[str, Any]:
         result = self.chat(messages, json_mode=True, **kwargs)
@@ -173,9 +173,9 @@ class LLMAdapter:
                 try:
                     parsed = json.loads(match.group(0))
                 except json.JSONDecodeError:
-                    raise LLMError("invalid_json", etapa="llm", detalle={"content": content[:200]})
+                    raise LLMError("invalid_json", stage="llm", detail={"content": content[:200]})
             else:
-                raise LLMError("invalid_json", etapa="llm", detalle={"content": content[:200]})
+                raise LLMError("invalid_json", stage="llm", detail={"content": content[:200]})
         if isinstance(parsed, dict):
             parsed.setdefault("usage", result.get("usage", {}))
         return parsed

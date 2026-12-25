@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .ids import uid_relacion
+from .ids import relation_uid
 
 
 class _Base(BaseModel):
@@ -106,8 +106,8 @@ class Relation(_Base):
     explanation: Optional[Explanation] = None
     cross_area: bool = False
 
-    def determinar_uid(self) -> str:
-        return uid_relacion(self.source_uid, self.target_uid)
+    def resolve_uid(self) -> str:
+        return relation_uid(self.source_uid, self.target_uid)
 
 
 class JourneyKind(str, Enum):

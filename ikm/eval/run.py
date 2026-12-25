@@ -6,27 +6,27 @@ import json
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-from ikm.eval.retrieval import medir_recall_at_8, evaluar_reglas_duras
+from ikm.eval.retrieval import measure_recall_at_8, evaluate_hard_rules
 
 
 class EvalError(Exception):
     pass
 
 
-def cargar_casos(ruta: str) -> List[Dict[str, Any]]:
+def load_cases(path: str) -> List[Dict[str, Any]]:
     """Carga casos de evaluacion desde un archivo YAML o JSON."""
-    p = Path(ruta)
+    p = Path(path)
     if not p.exists():
-        raise EvalError(f"archivo de casos no encontrado: {ruta}")
-    texto = p.read_text(encoding="utf-8")
+        raise EvalError(f"archivo de casos no encontrado: {path}")
+    text = p.read_text(encoding="utf-8")
     if p.suffix in (".yml", ".yaml"):
         try:
             import yaml
-            data = yaml.safe_load(texto)
+            data = yaml.safe_load(text)
         except Exception as exc:
             raise EvalError(f"error parseando YAML: {exc}") from exc
     else:
-        data = json.loads(texto)
+        data = json.loads(text)
     if isinstance(data, dict):
         return data.get("casos", data.get("cases", []))
     if isinstance(data, list):
@@ -34,9 +34,9 @@ def cargar_casos(ruta: str) -> List[Dict[str, Any]]:
     return []
 
 
-def ejecutar_evaluacion(casos_path: str, evaluar_fn: Optional[Callable] = None,
-                        recuperacion_fn: Optional[Callable] = None,
-                        modelo_real: bool = False) -> Dict[str, Any]:
+def run_evaluation(cases_path: str, evaluate_fn: Optional[Callable] = None,
+                        retrieval_fn: Optional[Callable] = None,
+                        real_model: bool = False) -> Dict[str, Any]:
     """Ejecuta los casos de eval/chat.yml; reglas duras al 100%.
 
     Args:
@@ -48,57 +48,57 @@ def ejecutar_evaluacion(casos_path: str, evaluar_fn: Optional[Callable] = None,
     Returns:
         Dict con resultados de reglas duras y recall@8.
     """
-    casos = cargar_casos(casos_path)
-    if not casos:
+    cases = load_cases(cases_path)
+    if not cases:
         raise EvalError("sin casos de evaluacion")
 
-    resultado: Dict[str, Any] = {
-        "total_casos": len(casos),
-        "modelo_real": modelo_real,
+    result: Dict[str, Any] = {
+        "total_casos": len(cases),
+        "modelo_real": real_model,
     }
 
     # Reglas duras
-    if evaluar_fn:
-        rd = evaluar_reglas_duras(casos, evaluar_fn)
-        resultado["reglas_duras"] = rd
+    if evaluate_fn:
+        rd = evaluate_hard_rules(cases, evaluate_fn)
+        result["reglas_duras"] = rd
     else:
-        resultado["reglas_duras"] = {"total": len(casos), "passed": 0, "failed": 0,
+        result["reglas_duras"] = {"total": len(cases), "passed": 0, "failed": 0,
                                      "cumple_100": False, "nota": "evaluar_fn no proporcionado"}
 
     # Recall@8
-    if recuperacion_fn:
+    if retrieval_fn:
         # Filtrar casos que tengan chunks_esperados
-        casos_con_esperados = [c for c in casos if c.get("chunks_esperados")]
-        if casos_con_esperados:
-            recall = medir_recall_at_8(casos_con_esperados, recuperacion_fn)
-            resultado["recall"] = recall
+        cases_with_expected = [c for c in cases if c.get("chunks_esperados")]
+        if cases_with_expected:
+            recall = measure_recall_at_8(cases_with_expected, retrieval_fn)
+            result["recall"] = recall
         else:
-            resultado["recall"] = {"nota": "sin casos con chunks_esperados"}
+            result["recall"] = {"nota": "sin casos con chunks_esperados"}
     else:
-        resultado["recall"] = {"nota": "recuperacion_fn no proporcionado"}
+        result["recall"] = {"nota": "recuperacion_fn no proporcionado"}
 
     # Resumen
-    resultado["resumen"] = {
-        "reglas_duras_100": resultado.get("reglas_duras", {}).get("cumple_100", False),
-        "recall_at_8": resultado.get("recall", {}).get("recall_at_8", "N/A"),
+    result["resumen"] = {
+        "reglas_duras_100": result.get("reglas_duras", {}).get("cumple_100", False),
+        "recall_at_8": result.get("recall", {}).get("recall_at_8", "N/A"),
     }
 
-    return resultado
+    return result
 
 
-def generar_reporte_markdown(resultado: Dict[str, Any]) -> str:
+def generate_markdown_report(result: Dict[str, Any]) -> str:
     """Genera un reporte en Markdown de los resultados."""
     lines = ["# Reporte de Evaluacion\n"]
-    lines.append(f"- Total de casos: {resultado.get('total_casos', 0)}")
-    lines.append(f"- Modelo real: {resultado.get('modelo_real', False)}")
-    rd = resultado.get("reglas_duras", {})
+    lines.append(f"- Total de casos: {result.get('total_casos', 0)}")
+    lines.append(f"- Modelo real: {result.get('modelo_real', False)}")
+    rd = result.get("reglas_duras", {})
     lines.append(f"- Reglas duras: {rd.get('passed', 0)}/{rd.get('total', 0)} (cumple 100%: {rd.get('cumple_100', False)})")
-    recall = resultado.get("recall", {})
+    recall = result.get("recall", {})
     lines.append(f"- Recall@8: {recall.get('recall_at_8', 'N/A')}")
     if recall.get("por_tipo"):
         lines.append("\n## Recall por tipo\n")
-        for tipo, val in recall["por_tipo"].items():
-            lines.append(f"- {tipo}: {val:.3f}")
+        for relation_type, val in recall["por_tipo"].items():
+            lines.append(f"- {relation_type}: {val:.3f}")
     if rd.get("detalles"):
         lines.append("\n## Fallos en reglas duras\n")
         for d in rd["detalles"]:

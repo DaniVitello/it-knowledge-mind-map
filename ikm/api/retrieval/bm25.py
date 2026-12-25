@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List
 
-from ikm.contracts.text import tokenizar as _tokenizar
+from ikm.contracts.text import tokenize as _tokenizar
 
 
 class BM25Index:
@@ -35,28 +35,28 @@ class BM25Index:
             postings = data["postings"]
             if len(chunk_ids) != len(self.chunks):
                 return False
-            por_id: Dict[str, Any] = {}
+            by_id: Dict[str, Any] = {}
             for ch in self.chunks:
                 cid = getattr(ch, "chunk_id", None) or (ch.get("chunk_id") if isinstance(ch, dict) else None)
                 if cid:
-                    por_id[cid] = ch
-            ordenados = []
+                    by_id[cid] = ch
+            ranked = []
             for cid in chunk_ids:
-                if cid not in por_id:
+                if cid not in by_id:
                     return False
-                ordenados.append(por_id[cid])
-            self.chunks = ordenados
+                ranked.append(by_id[cid])
+            self.chunks = ranked
             self.avg_dl = float(data.get("avg_dl") or 0.0)
             self._postings_map = {}
-            self.doc_lengths = [0] * len(ordenados)
+            self.doc_lengths = [0] * len(ranked)
             for term, entries in postings.items():
                 # Releases viejos indexaron con tildes: se pliegan al cargar.
                 for t in _tokenizar(str(term)):
-                    mapa = self._postings_map.setdefault(t, {})
+                    mapping = self._postings_map.setdefault(t, {})
                     for doc_i, tf in entries:
-                        mapa[int(doc_i)] = mapa.get(int(doc_i), 0) + int(tf)
+                        mapping[int(doc_i)] = mapping.get(int(doc_i), 0) + int(tf)
                         self.doc_lengths[int(doc_i)] += int(tf)
-            self._calcular_idf({t: len(m) for t, m in self._postings_map.items()})
+            self._compute_idf({t: len(m) for t, m in self._postings_map.items()})
             return True
         except Exception:
             self._postings_map = None
@@ -64,8 +64,8 @@ class BM25Index:
 
     def _build(self) -> None:
         for ch in self.chunks:
-            texto = getattr(ch, "text", None) or (ch.get("text") if isinstance(ch, dict) else "") or ""
-            toks = _tokenizar(texto)
+            text = getattr(ch, "text", None) or (ch.get("text") if isinstance(ch, dict) else "") or ""
+            toks = _tokenizar(text)
             self.doc_tokens.append(toks)
             self.doc_lengths.append(len(toks))
 
@@ -80,9 +80,9 @@ class BM25Index:
             for t in set(toks):
                 df[t] = df.get(t, 0) + 1
 
-        self._calcular_idf(df)
+        self._compute_idf(df)
 
-    def _calcular_idf(self, df: Dict[str, int]) -> None:
+    def _compute_idf(self, df: Dict[str, int]) -> None:
         n = len(self.chunks)
         for t, d in df.items():
             self.idf[t] = math.log((n - d + 0.5) / (d + 0.5) + 1)
@@ -114,16 +114,16 @@ class BM25Index:
             score += idf * (numerator / denominator)
         return score
 
-    def buscar(self, query: str, top_k: int = 20) -> List[Dict[str, Any]]:
+    def search(self, query: str, top_k: int = 20) -> List[Dict[str, Any]]:
         """Devuelve los top_k chunks por BM25."""
         scores = []
         if self._postings_map is not None:
             # Solo candidatos con algun termino de la query (orden por
             # indice de documento, igual que el recorrido completo).
-            candidatos = set()
+            candidates = set()
             for qt in set(_tokenizar(query)):
-                candidatos.update(self._postings_map.get(qt, {}).keys())
-            for i in sorted(candidatos):
+                candidates.update(self._postings_map.get(qt, {}).keys())
+            for i in sorted(candidates):
                 s = self.score(query, i)
                 if s > 0:
                     scores.append((s, i))
@@ -144,9 +144,9 @@ class BM25Index:
         return result
 
 
-def buscar_bm25(pregunta: str, chunks: List[Any], top_k: int = 20) -> List[Any]:
+def search_bm25(question: str, chunks: List[Any], top_k: int = 20) -> List[Any]:
     """Funcion de conveniencia: busca en chunks por BM25."""
     index = BM25Index(chunks)
-    return index.buscar(pregunta, top_k)
+    return index.search(question, top_k)
 
 

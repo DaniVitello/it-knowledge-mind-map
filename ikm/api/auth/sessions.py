@@ -42,7 +42,7 @@ class SessionManager:
             (session_id + self.secret_key).encode("utf-8")
         ).hexdigest()
 
-    def crear_sesion(self, user_id: str, ip_hash: Optional[str] = None,
+    def create_session(self, user_id: str, ip_hash: Optional[str] = None,
                      ua_hash: Optional[str] = None) -> Dict[str, Any]:
         """Crea una sesion con vencimiento deslizante."""
         session_id = secrets.token_urlsafe(32)
@@ -62,36 +62,36 @@ class SessionManager:
         self._sessions[session_hash] = session
         return {"session_id": session_id, "session_hash": session_hash, "expires_at": session["expires_at"]}
 
-    def validar_sesion(self, session_id: str) -> Dict[str, Any]:
+    def validate_session(self, session_id: str) -> Dict[str, Any]:
         """Valida una sesion. Lanza excepcion si expiro o fue revocada."""
         session_hash = self._hash_session_id(session_id)
         session = self._sessions.get(session_hash)
         if not session:
-            raise SessionError("session_not_found", etapa="auth")
+            raise SessionError("session_not_found", stage="auth")
         if session.get("revoked_at"):
-            raise SessionRevokedError("session_revoked", etapa="auth")
+            raise SessionRevokedError("session_revoked", stage="auth")
         now = datetime.now(timezone.utc)
         expires = datetime.fromisoformat(session["expires_at"])
         max_expires = datetime.fromisoformat(session["max_expires_at"])
         if now > max_expires:
-            raise SessionExpiredError("session_expired", etapa="auth",
-                                     detalle={"motivo": "max lifetime exceeded"})
+            raise SessionExpiredError("session_expired", stage="auth",
+                                     detail={"motivo": "max lifetime exceeded"})
         if now > expires:
-            raise SessionExpiredError("session_expired", etapa="auth",
-                                     detalle={"motivo": "sliding expiry"})
+            raise SessionExpiredError("session_expired", stage="auth",
+                                     detail={"motivo": "sliding expiry"})
         # Renovar vencimiento deslizante
         session["expires_at"] = (now + timedelta(days=self.sliding_days)).isoformat()
         session["last_seen_at"] = now.isoformat()
         return session
 
-    def revocar_sesion(self, session_id: str) -> None:
+    def revoke_session(self, session_id: str) -> None:
         """Revoca la sesion."""
         session_hash = self._hash_session_id(session_id)
         session = self._sessions.get(session_hash)
         if session:
             session["revoked_at"] = datetime.now(timezone.utc).isoformat()
 
-    def revocar_todas(self, user_id: str) -> int:
+    def revoke_all_sessions(self, user_id: str) -> int:
         """Revoca todas las sesiones de un usuario. Devuelve cantidad revocada."""
         count = 0
         for session in self._sessions.values():
@@ -100,10 +100,10 @@ class SessionManager:
                 count += 1
         return count
 
-    def obtener_usuario(self, session_id: str) -> Optional[str]:
+    def get_user(self, session_id: str) -> Optional[str]:
         """Devuelve el user_id de la sesion o None si invalida."""
         try:
-            session = self.validar_sesion(session_id)
+            session = self.validate_session(session_id)
             return session["user_id"]
         except (SessionError, SessionExpiredError, SessionRevokedError):
             return None

@@ -14,7 +14,7 @@ from typing import Any, Dict, List, Type
 from pydantic import BaseModel
 
 from . import SCHEMA_GENERATION_VERSION, SCHEMA_VERSION
-from .utils import escritura_atomica, escribir_json_atomico
+from .utils import atomic_write, write_json_atomic
 
 # --- registro de modelos ------------------------------------------------------
 
@@ -31,7 +31,7 @@ _SERVICE = (
 )
 
 
-def _importar() -> Dict[str, Any]:
+def _import_module() -> Dict[str, Any]:
     from . import release as rel
     from . import service as svc
 
@@ -43,67 +43,67 @@ def _importar() -> Dict[str, Any]:
     return mod
 
 
-def _es_enum(nombre: str, mod: Dict[str, Any]) -> bool:
+def _is_enum(name: str, mod: Dict[str, Any]) -> bool:
     import enum
 
-    obj = mod.get(nombre)
+    obj = mod.get(name)
     return isinstance(obj, type) and issubclass(obj, enum.Enum)
 
 
-def _es_modelo(nombre: str, mod: Dict[str, Any]) -> bool:
-    obj = mod.get(nombre)
+def _is_model(name: str, mod: Dict[str, Any]) -> bool:
+    obj = mod.get(name)
     return isinstance(obj, type) and issubclass(obj, BaseModel)
 
 
-def _modelos_por_nombre() -> Dict[str, Type[BaseModel]]:
-    mod = _importar()
-    return {n: mod[n] for n in _RELEASE + _SERVICE if _es_modelo(n, mod)}
+def _models_by_name() -> Dict[str, Type[BaseModel]]:
+    mod = _import_module()
+    return {n: mod[n] for n in _RELEASE + _SERVICE if _is_model(n, mod)}
 
 
-def _schema_con_nombre(modelo: Type[BaseModel], modelos: Dict[str, Type[BaseModel]]) -> Dict[str, Any]:
+def _named_schema(model: Type[BaseModel], models: Dict[str, Type[BaseModel]]) -> Dict[str, Any]:
     """JSON Schema con definitions locales y $ref por nombre."""
-    bruto = modelo.model_json_schema(ref_template="#/$defs/{model}")
-    defs = bruto.pop("$defs", {})
-    texto = json.dumps(bruto, ensure_ascii=False).replace("#/$defs/", "#/definitions/")
-    bruto = json.loads(texto)
-    for nombre in sorted(defs):
-        defs[nombre] = json.loads(
-            json.dumps(defs[nombre], ensure_ascii=False).replace("#/$defs/", "#/definitions/")
+    raw = model.model_json_schema(ref_template="#/$defs/{model}")
+    defs = raw.pop("$defs", {})
+    text = json.dumps(raw, ensure_ascii=False).replace("#/$defs/", "#/definitions/")
+    raw = json.loads(text)
+    for name in sorted(defs):
+        defs[name] = json.loads(
+            json.dumps(defs[name], ensure_ascii=False).replace("#/$defs/", "#/definitions/")
         )
     if defs:
-        bruto["definitions"] = defs
-    return bruto
+        raw["definitions"] = defs
+    return raw
 
 
-def generar_json_schemas(dest_dir: str) -> List[str]:
+def generate_json_schemas(dest_dir: str) -> List[str]:
     """Escribe schemas/<modelo>.json para cada modelo. Devuelve rutas."""
     from .utils import sha256_text
 
-    modelos = _modelos_por_nombre()
+    models = _models_by_name()
     dest = Path(dest_dir)
     dest.mkdir(parents=True, exist_ok=True)
-    escritos: List[str] = []
-    for kind, nombres in (("release", _RELEASE), ("service", _SERVICE)):
-        por_nombre = {n: modelos[n] for n in nombres if n in modelos}
-        for n in nombres:
-            if n not in modelos:
+    written: List[str] = []
+    for kind, names in (("release", _RELEASE), ("service", _SERVICE)):
+        por_nombre = {n: models[n] for n in names if n in models}
+        for n in names:
+            if n not in models:
                 continue
-            schema = _schema_con_nombre(modelos[n], por_nombre)
+            schema = _named_schema(models[n], por_nombre)
             schema["title"] = n
             schema["x-entity-kind"] = kind
-            ruta = dest / f"{n}.json"
-            escribir_json_atomico(ruta, schema)
-            escritos.append(str(ruta))
-    manifiesto = {
+            path = dest / f"{n}.json"
+            write_json_atomic(path, schema)
+            written.append(str(path))
+    manifest_data = {
         "schema_version": SCHEMA_VERSION,
         "generation_version": SCHEMA_GENERATION_VERSION,
         "hash": sha256_text(
-            "\n".join(sha256_text(Path(p).read_text(encoding="utf-8")) for p in escritos)
+            "\n".join(sha256_text(Path(p).read_text(encoding="utf-8")) for p in written)
         ),
-        "archivos": [Path(p).name for p in escritos],
+        "archivos": [Path(p).name for p in written],
     }
-    escribir_json_atomico(dest / "_manifest.json", manifiesto)
-    return escritos
+    write_json_atomic(dest / "_manifest.json", manifest_data)
+    return written
 
 
 # --- TypeScript ---------------------------------------------------------------
@@ -119,116 +119,116 @@ _TS_SCALARS = {
 }
 
 
-def _ident(nombre: str) -> str:
-    return re.sub(r"[^A-Za-z0-9]", "", nombre) or "Anonymous"
+def _ident(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]", "", name) or "Anonymous"
 
 
-def _ts_type(nodo: Dict[str, Any], mod: Dict[str, Any], modelos: Dict[str, Type[BaseModel]]) -> str:
-    if "$ref" in nodo:
-        nombre = nodo["$ref"].rsplit("/", 1)[-1]
-        if _es_enum(nombre, mod):
-            return _ident(nombre)
-        if _es_modelo(nombre, mod):
-            return _ident(nombre)
+def _ts_type(node: Dict[str, Any], mod: Dict[str, Any], models: Dict[str, Type[BaseModel]]) -> str:
+    if "$ref" in node:
+        name = node["$ref"].rsplit("/", 1)[-1]
+        if _is_enum(name, mod):
+            return _ident(name)
+        if _is_model(name, mod):
+            return _ident(name)
         return "unknown"
-    if "anyOf" in nodo:
-        ramas = [_ts_type(p, mod, modelos) for p in nodo["anyOf"]]
-        no_nulas = [t for t in ramas if t != "null"]
-        base = " | ".join(dict.fromkeys(no_nulas)) or "unknown"
-        if "null" in ramas:
+    if "anyOf" in node:
+        branches = [_ts_type(p, mod, models) for p in node["anyOf"]]
+        non_null = [t for t in branches if t != "null"]
+        base = " | ".join(dict.fromkeys(non_null)) or "unknown"
+        if "null" in branches:
             return f"({base}) | null"
         return base
-    if nodo.get("type") == "array":
-        return f"Array<{_ts_type(nodo.get('items', {}), mod, modelos)}>"
-    if nodo.get("type") == "object":
-        props = nodo.get("properties")
+    if node.get("type") == "array":
+        return f"Array<{_ts_type(node.get('items', {}), mod, models)}>"
+    if node.get("type") == "object":
+        props = node.get("properties")
         if props:
-            requeridos = set(nodo.get("required", []))
-            campos = ", ".join(
-                f"{k}{'?' if k not in requeridos else ''}: {_ts_type(v, mod, modelos)}"
+            required = set(node.get("required", []))
+            fields = ", ".join(
+                f"{k}{'?' if k not in required else ''}: {_ts_type(v, mod, models)}"
                 for k, v in props.items()
             )
-            return "{ " + campos + " }"
+            return "{ " + fields + " }"
         return "Record<string, unknown>"
-    if "enum" in nodo:
-        return " | ".join(json.dumps(v, ensure_ascii=False) for v in nodo["enum"])
-    return _TS_SCALARS.get(nodo.get("type"), "unknown")
+    if "enum" in node:
+        return " | ".join(json.dumps(v, ensure_ascii=False) for v in node["enum"])
+    return _TS_SCALARS.get(node.get("type"), "unknown")
 
 
-def _ts_enum(nombre: str, mod: Dict[str, Any]) -> str:
+def _ts_enum(name: str, mod: Dict[str, Any]) -> str:
 
-    obj = mod[nombre]
-    valores = [json.dumps(e.value, ensure_ascii=False) for e in obj]
-    return f"export type {nombre} = " + " | ".join(valores) + ";"
+    obj = mod[name]
+    values = [json.dumps(e.value, ensure_ascii=False) for e in obj]
+    return f"export type {name} = " + " | ".join(values) + ";"
 
 
-def _ts_interface(nombre: str, schema: Dict[str, Any], mod: Dict[str, Any],
-                  modelos: Dict[str, Type[BaseModel]]) -> str:
+def _ts_interface(name: str, schema: Dict[str, Any], mod: Dict[str, Any],
+                  models: Dict[str, Type[BaseModel]]) -> str:
     props = schema.get("properties", {})
-    requeridos = set(schema.get("required", []))
-    lineas = [f"export interface {nombre} {{"]
-    for campo, spec in props.items():
-        opcional = "" if campo in requeridos else "?"
-        lineas.append(f"  {campo}{opcional}: {_ts_type(spec, mod, modelos)};")
-    lineas.append("}")
-    cuerpo = "\n".join(lineas)
+    required = set(schema.get("required", []))
+    lines = [f"export interface {name} {{"]
+    for field, spec in props.items():
+        optional = "" if field in required else "?"
+        lines.append(f"  {field}{optional}: {_ts_type(spec, mod, models)};")
+    lines.append("}")
+    body = "\n".join(lines)
     # Cada archivo es un modulo: importar los tipos referenciados (DR-L10-04).
-    conocidos = [
+    known = [
         n for n in _RELEASE + _SERVICE
-        if n != nombre and (_es_enum(n, mod) or _es_modelo(n, mod))
+        if n != name and (_is_enum(n, mod) or _is_model(n, mod))
     ]
-    refs = sorted({n for n in conocidos if re.search(r"\b" + re.escape(n) + r"\b", cuerpo)})
+    refs = sorted({n for n in known if re.search(r"\b" + re.escape(n) + r"\b", body)})
     imports = "".join(f"import type {{ {n} }} from './{n}';\n" for n in refs)
-    return imports + cuerpo
+    return imports + body
 
 
-def _escribir_ts(dest_dir: str, schema_dir: str, mod: Dict[str, Any],
-                 modelos: Dict[str, Type[BaseModel]]) -> List[str]:
+def _write_ts(dest_dir: str, schema_dir: str, mod: Dict[str, Any],
+                 models: Dict[str, Type[BaseModel]]) -> List[str]:
     dest = Path(dest_dir)
     (dest / "ts").mkdir(parents=True, exist_ok=True)
     esc: List[str] = []
-    cabecera = "// Generado desde contracts. No editar a mano.\n"
-    for nombre in _RELEASE + _SERVICE:
-        if not _es_enum(nombre, mod):
+    header = "// Generado desde contracts. No editar a mano.\n"
+    for name in _RELEASE + _SERVICE:
+        if not _is_enum(name, mod):
             continue
-        ruta = dest / "ts" / f"{nombre}.ts"
-        escritura_atomica(ruta, (cabecera + _ts_enum(nombre, mod) + "\n").encode("utf-8"))
-        esc.append(str(ruta))
-    for nombre in _RELEASE + _SERVICE:
-        if not _es_modelo(nombre, mod):
+        path = dest / "ts" / f"{name}.ts"
+        atomic_write(path, (header + _ts_enum(name, mod) + "\n").encode("utf-8"))
+        esc.append(str(path))
+    for name in _RELEASE + _SERVICE:
+        if not _is_model(name, mod):
             continue
-        schema = json.loads((Path(schema_dir) / f"{nombre}.json").read_text(encoding="utf-8"))
-        ruta = dest / "ts" / f"{nombre}.ts"
-        escritura_atomica(ruta, (cabecera + _ts_interface(nombre, schema, mod, modelos) + "\n").encode("utf-8"))
-        esc.append(str(ruta))
-    indice = "\n".join(
+        schema = json.loads((Path(schema_dir) / f"{name}.json").read_text(encoding="utf-8"))
+        path = dest / "ts" / f"{name}.ts"
+        atomic_write(path, (header + _ts_interface(name, schema, mod, models) + "\n").encode("utf-8"))
+        esc.append(str(path))
+    index = "\n".join(
         f"export * from './{n}';"
         for n in _RELEASE + _SERVICE
-        if _es_enum(n, mod) or _es_modelo(n, mod)
+        if _is_enum(n, mod) or _is_model(n, mod)
     )
-    escritura_atomica(dest / "ts" / "index.ts", (indice + "\n").encode("utf-8"))
+    atomic_write(dest / "ts" / "index.ts", (index + "\n").encode("utf-8"))
     return esc
 
 
-def generar_tipos_ts(dest_dir: str) -> List[str]:
+def generate_ts_types(dest_dir: str) -> List[str]:
     """Regenera schemas/ y los tipos TS. Idempotente: mismo input -> mismo output."""
     dest = Path(dest_dir)
     dest.mkdir(parents=True, exist_ok=True)
-    mod = _importar()
-    modelos = _modelos_por_nombre()
-    generar_json_schemas(str(dest / "schemas"))
-    return _escribir_ts(dest_dir, str(dest / "schemas"), mod, modelos)
+    mod = _import_module()
+    models = _models_by_name()
+    generate_json_schemas(str(dest / "schemas"))
+    return _write_ts(dest_dir, str(dest / "schemas"), mod, models)
 
 
-def regenerar(dest_dir: str) -> Dict[str, Any]:
+def regenerate(dest_dir: str) -> Dict[str, Any]:
     from .utils import sha256_text
 
     dest = Path(dest_dir)
     dest.mkdir(parents=True, exist_ok=True)
-    mod = _importar()
-    modelos = _modelos_por_nombre()
-    schemas = generar_json_schemas(str(dest / "schemas"))
-    ts = _escribir_ts(dest_dir, str(dest / "schemas"), mod, modelos)
+    mod = _import_module()
+    models = _models_by_name()
+    schemas = generate_json_schemas(str(dest / "schemas"))
+    ts = _write_ts(dest_dir, str(dest / "schemas"), mod, models)
     return {
         "schemas": len(schemas),
         "ts": len(ts),

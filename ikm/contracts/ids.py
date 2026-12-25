@@ -20,33 +20,33 @@ _UID_RE = re.compile(
 _REL_RE = re.compile(r"^r_[0-9a-f]{64}$")
 
 
-def nuevo_uid(tipo: str) -> str:
+def new_uid(relation_type: str) -> str:
     """Prefijo por tipo + 10 chars base32 (RFC4648, sin relleno)."""
-    prefijo = ENTITY_PREFIXES.get(tipo)
-    if prefijo is None:
-        raise ValueError(f"tipo de entidad desconocido: {tipo!r}")
+    prefix = ENTITY_PREFIXES.get(relation_type)
+    if prefix is None:
+        raise ValueError(f"tipo de entidad desconocido: {relation_type!r}")
     raw = secrets.token_bytes(8)
-    cuerpo = base64.b32encode(raw).decode("ascii").rstrip("=")[:10]
-    return prefijo + cuerpo
+    body = base64.b32encode(raw).decode("ascii").rstrip("=")[:10]
+    return prefix + body
 
 
-def es_uid_valido(uid: str) -> bool:
+def is_valid_uid(uid: str) -> bool:
     return bool(_UID_RE.match(uid or ""))
 
 
-def uid_relacion(source_uid: str, target_uid: str) -> str:
+def relation_uid(source_uid: str, target_uid: str) -> str:
     """uid de relacion = hash(source|target). Dirigida: (A,B) != (B,A)."""
-    clave = f"{source_uid}|{target_uid}".encode("utf-8")
-    return "r_" + hashlib.sha256(clave).hexdigest()
+    key = f"{source_uid}|{target_uid}".encode("utf-8")
+    return "r_" + hashlib.sha256(key).hexdigest()
 
 
-def es_uid_relacion_valido(uid: str) -> bool:
+def is_valid_relation_uid(uid: str) -> bool:
     return bool(_REL_RE.match(uid or ""))
 
 
-def slugify(titulo: str) -> str:
+def slugify(title: str) -> str:
     """Slug cosmetico para URLs (no identidad)."""
-    t = unicodedata.normalize("NFKD", titulo or "")
+    t = unicodedata.normalize("NFKD", title or "")
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = t.lower()
     t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")

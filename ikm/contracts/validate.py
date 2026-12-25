@@ -9,19 +9,19 @@ from pydantic import BaseModel, ValidationError
 from .errors import AbortStage
 
 
-def validar_contra_esquema(obj: Any, esquema: Type[BaseModel], etapa: str = "") -> BaseModel:
+def validate_against_schema(obj: Any, schema: Type[BaseModel], stage: str = "") -> BaseModel:
     """Valida y devuelve el modelo tipado. Si no valida, ABORTA (schema_invalid)."""
     try:
-        if isinstance(obj, esquema):
+        if isinstance(obj, schema):
             return obj
-        return esquema.model_validate(obj)
+        return schema.model_validate(obj)
     except ValidationError as exc:
-        errores = [
+        errors = [
             {"loc": ".".join(str(x) for x in e.get("loc", ())), "msg": e.get("msg", "")}
             for e in exc.errors()
         ]
-        raise AbortStage("schema_invalid", etapa=etapa, detalle={"errores": errores}) from exc
+        raise AbortStage("schema_invalid", stage=stage, detail={"errores": errors}) from exc
 
 
-def validar_o_none(obj: Any, esquema: Type[BaseModel], etapa: str = "") -> BaseModel:
-    return validar_contra_esquema(obj, esquema, etapa=etapa)
+def validate_or_none(obj: Any, schema: Type[BaseModel], stage: str = "") -> BaseModel:
+    return validate_against_schema(obj, schema, stage=stage)

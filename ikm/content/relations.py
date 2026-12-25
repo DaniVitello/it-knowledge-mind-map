@@ -13,17 +13,17 @@ import yaml
 
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.release import Explanation, ExplanationStatus, Relation, RelationType, TypeBasis
-from ikm.contracts.ids import uid_relacion
-from ikm.contracts.text import normalizar, posicion_de_frase
+from ikm.contracts.ids import relation_uid
+from ikm.contracts.text import normalize, phrase_position
 
 # Tipos validos (seccion 6.3 de la spec)
-TIPOS_VALIDOS = {
+VALID_TYPES = {
     "depends_on", "uses", "implements", "communicates_with",
     "complements", "prerequisite", "specializes", "applied_in", "untyped",
 }
 
 # Marcas explicitas en el vault que indican tipo de relacion
-MARCAS_TIPO = {
+TYPE_MARKERS = {
     "depends_on": ["depende de", "depends on", "depende"],
     "uses": ["usa", "uses", "utiliza"],
     "implements": ["implementa", "implements"],
@@ -35,32 +35,32 @@ MARCAS_TIPO = {
 }
 
 
-def _detectar_tipo_explicito(oracion: str) -> Optional[str]:
+def _detect_explicit_type(sentence: str) -> Optional[str]:
     """Detecta tipo de relacion desde marca explicita en la oracion del link.
 
     Nunca infiere sin revision: solo asigna tipo si hay marca explicita.
     """
-    oracion_n = normalizar(oracion)
-    for tipo, marcas in MARCAS_TIPO.items():
-        for marca in marcas:
-            if posicion_de_frase(oracion_n, marca) >= 0:
-                return tipo
+    normalized_sentence = normalize(sentence)
+    for relation_type, markers in TYPE_MARKERS.items():
+        for marker in markers:
+            if phrase_position(normalized_sentence, marker) >= 0:
+                return relation_type
     return None
 
 
-def _extraer_quoted(oracion: str, seccion: str) -> str:
+def _extract_quoted_sentences(sentence: str, section: str) -> str:
     """Captura la oracion y seccion donde aparece el link como explicacion quoted."""
-    texto = (oracion or "").strip()
-    if seccion:
-        return f"[{seccion}] {texto}"
-    return texto
+    text = (sentence or "").strip()
+    if section:
+        return f"[{section}] {text}"
+    return text
 
 
-def asignar_tipo(rel: Relation, oracion: str) -> Relation:
+def assign_type(rel: Relation, sentence: str) -> Relation:
     """Asigna tipo desde marca explicita o 'untyped'. Nunca infiere sin revision."""
-    tipo = _detectar_tipo_explicito(oracion)
-    if tipo:
-        rel.type = RelationType(tipo)
+    relation_type = _detect_explicit_type(sentence)
+    if relation_type:
+        rel.type = RelationType(relation_type)
         rel.type_basis = TypeBasis.explicit
     else:
         rel.type = RelationType.untyped
@@ -68,25 +68,25 @@ def asignar_tipo(rel: Relation, oracion: str) -> Relation:
     return rel
 
 
-def extraer_quoted(rel: Relation, oracion: str, seccion: str) -> Relation:
+def extract_quoted(rel: Relation, sentence: str, section: str) -> Relation:
     """Asigna explicacion quoted desde la oracion del link."""
-    texto = _extraer_quoted(oracion, seccion)
-    if texto:
+    text = _extract_quoted_sentences(sentence, section)
+    if text:
         rel.explanation = Explanation(
-            text=texto,
+            text=text,
             status=ExplanationStatus.quoted,
             evidence_chunk_ids=[],
         )
     return rel
 
 
-def generar_borrador(rel: Relation, conceptos: dict) -> Relation:
+def generate_draft(rel: Relation, concepts: dict) -> Relation:
     """Diferido/priorizado: borrador con modelo (P2). Stub por ahora."""
     # Se implementara cuando haya presupuesto de revision humana.
     return rel
 
 
-def enriquecer_relaciones(relaciones: List[Relation],
+def enrich_relations(relations: List[Relation],
                           wikilinks_info: List[dict]) -> List[Relation]:
     """Enriquece cada relacion con tipo y explicacion quoted.
 
@@ -95,22 +95,22 @@ def enriquecer_relaciones(relaciones: List[Relation],
     # Indexar info de wikilinks por par (source, target)
     info_index: Dict[Tuple[str, str], dict] = {}
     for info in wikilinks_info:
-        clave = (info.get("source_uid", ""), info.get("target_uid", ""))
-        if clave not in info_index:
-            info_index[clave] = info
+        key = (info.get("source_uid", ""), info.get("target_uid", ""))
+        if key not in info_index:
+            info_index[key] = info
 
-    for rel in relaciones:
-        clave = (rel.source_uid, rel.target_uid)
-        info = info_index.get(clave, {})
-        oracion = info.get("oracion", "")
-        seccion = info.get("seccion", "")
-        asignar_tipo(rel, oracion)
-        extraer_quoted(rel, oracion, seccion)
+    for rel in relations:
+        key = (rel.source_uid, rel.target_uid)
+        info = info_index.get(key, {})
+        sentence = info.get("oracion", "")
+        section = info.get("seccion", "")
+        assign_type(rel, sentence)
+        extract_quoted(rel, sentence, section)
 
-    return relaciones
+    return relations
 
 
-def colapsar_reciprocas(relaciones: List[Relation]) -> List[Relation]:
+def collapse_reciprocal(relations: List[Relation]) -> List[Relation]:
     """Colapsa pares reciprocos (A->B y B->A) en una conexion unica.
 
     Los links de 'Relacionados' son simetricos: si A lista B y B lista A, es una
@@ -119,42 +119,42 @@ def colapsar_reciprocas(relaciones: List[Relation]) -> List[Relation]:
     Reduce el grafo a conexiones unicas sin perder provenance: la explicacion
     quoted se mantiene.
     """
-    por_par: Dict[Tuple[str, str], List[Relation]] = {}
-    for r in relaciones:
+    by_pair: Dict[Tuple[str, str], List[Relation]] = {}
+    for r in relations:
         if r.source_uid == r.target_uid:
             continue  # self-loop defensivo
-        clave = tuple(sorted((r.source_uid, r.target_uid)))
-        por_par.setdefault(clave, []).append(r)
+        key = tuple(sorted((r.source_uid, r.target_uid)))
+        by_pair.setdefault(key, []).append(r)
 
     out: List[Relation] = []
-    for clave in sorted(por_par):
-        grupo = por_par[clave]
-        a, b = clave
-        base = next((r for r in grupo if r.source_uid == a), grupo[0])
-        otro = next((r for r in grupo if r is not base), None)
+    for key in sorted(by_pair):
+        group = by_pair[key]
+        a, b = key
+        base = next((r for r in group if r.source_uid == a), group[0])
+        other = next((r for r in group if r is not base), None)
         # tipo: preferir tipado sobre untyped
-        tipo_rel = base
-        if base.type == RelationType.untyped and otro is not None and otro.type != RelationType.untyped:
-            tipo_rel = otro
+        relation_type = base
+        if base.type == RelationType.untyped and other is not None and other.type != RelationType.untyped:
+            relation_type = other
         # explicacion: preferir la que tiene texto (base primero)
-        expl = base.explanation
-        if (expl is None or not expl.text) and otro is not None and otro.explanation is not None:
-            expl = otro.explanation
-        origen, destino = (a, b) if tipo_rel.type == RelationType.untyped \
-            else (tipo_rel.source_uid, tipo_rel.target_uid)
+        explanation = base.explanation
+        if (explanation is None or not explanation.text) and other is not None and other.explanation is not None:
+            explanation = other.explanation
+        source, target = (a, b) if relation_type.type == RelationType.untyped \
+            else (relation_type.source_uid, relation_type.target_uid)
         out.append(Relation(
-            uid=uid_relacion(origen, destino),
-            source_uid=origen,
-            target_uid=destino,
-            type=tipo_rel.type,
-            type_basis=tipo_rel.type_basis,
-            explanation=expl,
+            uid=relation_uid(source, target),
+            source_uid=source,
+            target_uid=target,
+            type=relation_type.type,
+            type_basis=relation_type.type_basis,
+            explanation=explanation,
             cross_area=base.cross_area,
         ))
     return out
 
 
-def aplicar_explicaciones_curadas(relaciones: List[Relation],
+def apply_curated_explanations(relations: List[Relation],
                                   curated_path) -> List[Relation]:
     """Aplica el archivo curado de explicaciones revisadas por humanos.
 
@@ -165,47 +165,47 @@ def aplicar_explicaciones_curadas(relaciones: List[Relation],
     """
     path = Path(curated_path)
     if not path.exists():
-        return relaciones
+        return relations
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    curadas = data.get("explanations") or {}
-    if not isinstance(curadas, dict):
-        raise AbortStage("curated_explanations_invalid", etapa="C4",
-                         detalle={"motivo": "`explanations` debe ser un mapa uid -> entrada"})
+    curated = data.get("explanations") or {}
+    if not isinstance(curated, dict):
+        raise AbortStage("curated_explanations_invalid", stage="C4",
+                         detail={"motivo": "`explanations` debe ser un mapa uid -> entrada"})
 
     # La direccion puede cambiar al enriquecer; el par es el mismo.
-    por_uid = {uid_relacion(r.target_uid, r.source_uid): r for r in relaciones}
-    por_uid.update({r.uid: r for r in relaciones})
-    for uid in sorted(curadas):
-        entrada = curadas[uid] or {}
-        rel = por_uid.get(uid)
+    by_uid = {relation_uid(r.target_uid, r.source_uid): r for r in relations}
+    by_uid.update({r.uid: r for r in relations})
+    for uid in sorted(curated):
+        entry = curated[uid] or {}
+        rel = by_uid.get(uid)
         if rel is None:
-            raise AbortStage("curated_relation_missing", etapa="C4",
-                             detalle={"uid": uid,
+            raise AbortStage("curated_relation_missing", stage="C4",
+                             detail={"uid": uid,
                                       "motivo": "explicacion curada para una relacion inexistente"})
-        texto = (entrada.get("text") or "").strip()
-        if not texto:
-            raise AbortStage("curated_explanation_invalid", etapa="C4",
-                             detalle={"uid": uid, "motivo": "falta `text`"})
-        estado_raw = str(entrada.get("status") or "reviewed")
+        text = (entry.get("text") or "").strip()
+        if not text:
+            raise AbortStage("curated_explanation_invalid", stage="C4",
+                             detail={"uid": uid, "motivo": "falta `text`"})
+        raw_state = str(entry.get("status") or "reviewed")
         try:
-            estado = ExplanationStatus(estado_raw)
+            state = ExplanationStatus(raw_state)
         except ValueError:
-            raise AbortStage("curated_explanation_invalid", etapa="C4",
-                             detalle={"uid": uid, "motivo": f"status invalido: {estado_raw}"}) from None
-        evidencia_previa = list(rel.explanation.evidence_chunk_ids) if rel.explanation else []
+            raise AbortStage("curated_explanation_invalid", stage="C4",
+                             detail={"uid": uid, "motivo": f"status invalido: {raw_state}"}) from None
+        previous_evidence = list(rel.explanation.evidence_chunk_ids) if rel.explanation else []
         rel.explanation = Explanation(
-            text=texto,
-            status=estado,
-            evidence_chunk_ids=evidencia_previa,
+            text=text,
+            status=state,
+            evidence_chunk_ids=previous_evidence,
         )
-        tipo = entrada.get("type")
-        if tipo:
-            if tipo not in TIPOS_VALIDOS:
-                raise AbortStage("curated_explanation_invalid", etapa="C4",
-                                 detalle={"uid": uid, "motivo": f"tipo invalido: {tipo}"})
-            rel.type = RelationType(tipo)
+        relation_type = entry.get("type")
+        if relation_type:
+            if relation_type not in VALID_TYPES:
+                raise AbortStage("curated_explanation_invalid", stage="C4",
+                                 detail={"uid": uid, "motivo": f"tipo invalido: {relation_type}"})
+            rel.type = RelationType(relation_type)
             rel.type_basis = TypeBasis.reviewed
-    return relaciones
+    return relations
 
 
 # Excepciones

@@ -14,14 +14,14 @@ class _Base(BaseModel):
 
 class ZoneKind(str, Enum):
     frontmatter = "frontmatter"
-    titulo = "titulo"
-    navegacion = "navegacion"
-    que_abarca = "que_abarca"
-    mis_notas = "mis_notas"
-    bloque_ai = "bloque_ai"
-    relacionados = "relacionados"
-    pie = "pie"
-    otro = "otro"
+    note_title = "titulo"
+    navigation = "navegacion"
+    scope = "que_abarca"
+    my_notes = "mis_notas"
+    ai_block = "bloque_ai"
+    related = "relacionados"
+    footer = "pie"
+    other = "otro"
 
 
 class Zone(_Base):

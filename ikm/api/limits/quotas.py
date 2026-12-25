@@ -34,8 +34,8 @@ class QuotaManager:
     def check_length(self, message: str) -> None:
         if len(message) > self.config.max_message_chars:
             raise LimitExceededError(
-                "message_too_long", etapa="limits",
-                detalle={"max": self.config.max_message_chars, "actual": len(message)},
+                "message_too_long", stage="limits",
+                detail={"max": self.config.max_message_chars, "actual": len(message)},
             )
 
     def check_interval(self, user_id: str) -> None:
@@ -43,16 +43,16 @@ class QuotaManager:
         last = self._user_last_request.get(user_id)
         if last is not None and (now - last) < self.config.min_interval_seconds:
             raise RateLimitError(
-                "min_interval", etapa="limits",
-                detalle={"retry_after": self.config.min_interval_seconds - (now - last)},
+                "min_interval", stage="limits",
+                detail={"retry_after": self.config.min_interval_seconds - (now - last)},
             )
         self._user_last_request[user_id] = now
 
     def check_concurrency(self, user_id: str) -> None:
         current = self._user_concurrency.get(user_id, 0)
         if current >= self.config.user_concurrency:
-            raise ConcurrencyError("user_concurrency", etapa="limits",
-                                   detalle={"current": current, "max": self.config.user_concurrency})
+            raise ConcurrencyError("user_concurrency", stage="limits",
+                                   detail={"current": current, "max": self.config.user_concurrency})
         self._user_concurrency[user_id] = current + 1
 
     def release_concurrency(self, user_id: str) -> None:
@@ -67,8 +67,8 @@ class QuotaManager:
         cutoff = now - 3600
         window[:] = [t for t in window if t > cutoff]
         if len(window) >= self.config.user_requests_per_hour:
-            raise RateLimitError("user_requests_per_hour", etapa="limits",
-                                 detalle={"retry_after": 3600 - (now - window[0])})
+            raise RateLimitError("user_requests_per_hour", stage="limits",
+                                 detail={"retry_after": 3600 - (now - window[0])})
         window.append(now)
 
     def check_ip(self, ip: str) -> None:
@@ -77,11 +77,11 @@ class QuotaManager:
         cutoff = now - 3600
         window[:] = [t for t in window if t > cutoff]
         if len(window) >= self.config.ip_requests_per_hour:
-            raise RateLimitError("ip_requests_per_hour", etapa="limits",
-                                 detalle={"retry_after": 3600 - (now - window[0])})
+            raise RateLimitError("ip_requests_per_hour", stage="limits",
+                                 detail={"retry_after": 3600 - (now - window[0])})
         window.append(now)
 
-    def verificar_limites_baratos(self, user_id: str, ip: str, message: str) -> None:
+    def check_cheap_limits(self, user_id: str, ip: str, message: str) -> None:
         """Verifica todos los limites baratos. Lanza excepcion si alguno se excede."""
         self.check_length(message)
         self.check_interval(user_id)

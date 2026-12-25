@@ -12,7 +12,7 @@ from typing import Any, Dict, List
 import yaml
 
 from ikm.contracts.errors import AbortStage
-from ikm.contracts.ids import nuevo_uid
+from ikm.contracts.ids import new_uid
 
 from .schemas import IdentifiedConcept, ParsedConcept
 
@@ -25,151 +25,151 @@ class IdentityConflictError(AbortStage):
     pass
 
 
-def _cargar_registry(ruta: Path) -> Dict[str, Any]:
-    if not ruta.exists():
+def _load_registry(path: Path) -> Dict[str, Any]:
+    if not path.exists():
         return {"version": REGISTRY_VERSION, "entries": []}
     try:
-        datos = yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     except yaml.YAMLError as exc:
-        raise AbortStage("invalid_registry", etapa="C2",
-                         detalle={"motivo": str(exc)}) from exc
-    if not isinstance(datos, dict):
-        raise AbortStage("invalid_registry", etapa="C2",
-                         detalle={"motivo": "registry no es un mapa"})
-    datos.setdefault("version", REGISTRY_VERSION)
-    datos.setdefault("entries", [])
-    return datos
+        raise AbortStage("invalid_registry", stage="C2",
+                         detail={"motivo": str(exc)}) from exc
+    if not isinstance(data, dict):
+        raise AbortStage("invalid_registry", stage="C2",
+                         detail={"motivo": "registry no es un mapa"})
+    data.setdefault("version", REGISTRY_VERSION)
+    data.setdefault("entries", [])
+    return data
 
 
-def _guardar_registry(ruta: Path, datos: Dict[str, Any]) -> None:
-    ruta.parent.mkdir(parents=True, exist_ok=True)
+def _save_registry(path: Path, data: Dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     import os as _os
-    tmp = ruta.with_suffix(".tmp")
-    tmp.write_text(yaml.safe_dump(datos, allow_unicode=True, sort_keys=True),
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=True),
                    encoding="utf-8")
-    _os.replace(tmp, ruta)
+    _os.replace(tmp, path)
 
 
-def detectar_renombre(old: Dict[str, Any], new: ParsedConcept) -> bool:
+def detect_rename(old: Dict[str, Any], new: ParsedConcept) -> bool:
     """Misma ruta con igual hash o titulo -> mismo concepto (rename detectado)."""
     if old.get("ruta") and new.ruta and old["ruta"] == new.ruta:
         return True
-    mismo_hash = old.get("content_hash") and old["content_hash"] == new.content_hash
-    mismo_titulo = old.get("titulo") and old["titulo"] == new.titulo
-    return bool(mismo_hash or mismo_titulo)
+    same_hash = old.get("content_hash") and old["content_hash"] == new.content_hash
+    same_title = old.get("titulo") and old["titulo"] == new.titulo
+    return bool(same_hash or same_title)
 
 
-def asignar_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[IdentifiedConcept]:
+def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[IdentifiedConcept]:
     """Lee identity-registry; asigna uid a cada concepto; detecta renombres.
 
     Aborta si: conflicto de renombre sin resolver; uid duplicado.
     """
-    registry = _cargar_registry(registry_path)
-    entries_originales = list(registry.get("entries", []))
+    registry = _load_registry(registry_path)
+    original_entries = list(registry.get("entries", []))
 
-    by_ruta: Dict[str, Dict[str, Any]] = {}
-    for e in entries_originales:
+    by_path: Dict[str, Dict[str, Any]] = {}
+    for e in original_entries:
         if e.get("ruta"):
-            by_ruta[e["ruta"]] = e
+            by_path[e["ruta"]] = e
 
-    uids_usados: set[str] = {e.get("uid") for e in entries_originales if e.get("uid")}
+    used_uids: set[str] = {e.get("uid") for e in original_entries if e.get("uid")}
 
-    resultado: List[IdentifiedConcept] = []
-    entries = list(entries_originales)
+    result: List[IdentifiedConcept] = []
+    entries = list(original_entries)
     # Una entrada cuya nota sigue en su lugar no es candidata a renombre: la
     # nota nueva es otra con el mismo titulo, no la misma movida.
-    rutas_actuales = {getattr(pc, "ruta", None) for pc in parsed}
-    consumidos: set[str] = {e["uid"] for e in entries_originales if e.get("ruta") in rutas_actuales}
-    nuevos_entries: List[Dict[str, Any]] = []
+    current_paths = {getattr(pc, "ruta", None) for pc in parsed}
+    consumed: set[str] = {e["uid"] for e in original_entries if e.get("ruta") in current_paths}
+    new_entries: List[Dict[str, Any]] = []
 
     for pc in parsed:
-        ruta = getattr(pc, "ruta", None) or ""
-        titulo = getattr(pc, "titulo", "") or ""
+        path = getattr(pc, "ruta", None) or ""
+        title = getattr(pc, "titulo", "") or ""
         content_hash = getattr(pc, "content_hash", "") or ""
 
         # 1. Misma ruta -> reusar uid
-        if ruta and ruta in by_ruta:
-            entry = by_ruta[ruta]
+        if path and path in by_path:
+            entry = by_path[path]
             uid = entry["uid"]
             # actualizar hash/titulo si cambiaron
             entry["content_hash"] = content_hash
-            entry["titulo"] = titulo
-            identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=ruta)
-            resultado.append(identified)
+            entry["titulo"] = title
+            identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=path)
+            result.append(identified)
             continue
 
         # 2. Ruta nueva: buscar en entradas ORIGINALES por hash o titulo
-        candidatos = []
+        candidates = []
         seen_uids = set()
-        for e in entries_originales:
-            if e.get("uid") in consumidos:
+        for e in original_entries:
+            if e.get("uid") in consumed:
                 continue
             match_hash = bool(content_hash and e.get("content_hash") == content_hash)
-            match_titulo = bool(titulo and e.get("titulo") == titulo)
-            if match_hash or match_titulo:
+            match_title = bool(title and e.get("titulo") == title)
+            if match_hash or match_title:
                 if e["uid"] not in seen_uids:
-                    candidatos.append(e)
+                    candidates.append(e)
                     seen_uids.add(e["uid"])
 
-        if len(candidatos) == 1:
-            entry = candidatos[0]
+        if len(candidates) == 1:
+            entry = candidates[0]
             uid = entry["uid"]
             # rename: actualizar ruta
-            entry["ruta"] = ruta
+            entry["ruta"] = path
             entry["content_hash"] = content_hash
-            entry["titulo"] = titulo
-            consumidos.add(uid)
-            by_ruta[ruta] = entry
-            identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=ruta)
-            resultado.append(identified)
+            entry["titulo"] = title
+            consumed.add(uid)
+            by_path[path] = entry
+            identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=path)
+            result.append(identified)
             continue
-        elif len(candidatos) > 1:
+        elif len(candidates) > 1:
             raise IdentityConflictError(
-                "rename_ambiguous", etapa="C2",
-                detalle={
-                    "ruta": ruta,
-                    "titulo": titulo,
-                    "candidatos": [c.get("uid") for c in candidatos],
+                "rename_ambiguous", stage="C2",
+                detail={
+                    "ruta": path,
+                    "titulo": title,
+                    "candidatos": [c.get("uid") for c in candidates],
                 },
             )
 
         # 3. Sin match -> nuevo uid
-        uid = nuevo_uid("concept")
-        if uid in uids_usados:
+        uid = new_uid("concept")
+        if uid in used_uids:
             raise IdentityConflictError(
-                "uid_duplicado", etapa="C2",
-                detalle={"uid": uid, "ruta": ruta},
+                "uid_duplicado", stage="C2",
+                detail={"uid": uid, "ruta": path},
             )
-        uids_usados.add(uid)
+        used_uids.add(uid)
         new_entry = {
             "uid": uid,
-            "ruta": ruta,
+            "ruta": path,
             "content_hash": content_hash,
-            "titulo": titulo,
+            "titulo": title,
         }
         entries.append(new_entry)
-        by_ruta[ruta] = new_entry
+        by_path[path] = new_entry
         # by_hash removed (no longer used)
-        nuevos_entries.append(new_entry)
-        identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=ruta)
-        resultado.append(identified)
+        new_entries.append(new_entry)
+        identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=path)
+        result.append(identified)
 
     # Verificar uids duplicados en el resultado
-    uids_resultado = [ic.uid for ic in resultado]
-    if len(uids_resultado) != len(set(uids_resultado)):
+    result_uids = [ic.uid for ic in result]
+    if len(result_uids) != len(set(result_uids)):
         raise IdentityConflictError(
-            "uid_duplicado", etapa="C2",
-            detalle={"uids": [u for u in uids_resultado if uids_resultado.count(u) > 1]},
+            "uid_duplicado", stage="C2",
+            detail={"uids": [u for u in result_uids if result_uids.count(u) > 1]},
         )
 
     # Guardar registry actualizado
     registry["entries"] = entries
-    _guardar_registry(registry_path, registry)
+    _save_registry(registry_path, registry)
 
-    return resultado
+    return result
 
 
-def asignar_uids_simple(parsed: List[ParsedConcept], registry_path: Path) -> List[IdentifiedConcept]:
+def assign_uids_simple(parsed: List[ParsedConcept], registry_path: Path) -> List[IdentifiedConcept]:
     """Alias para compatibilidad con el stub original."""
-    return asignar_uids(parsed, registry_path)
+    return assign_uids(parsed, registry_path)
 

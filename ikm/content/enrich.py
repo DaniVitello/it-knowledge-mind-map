@@ -16,25 +16,25 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
-from ikm.content.derivados import calcular_posiciones_grafo
-from ikm.content.gaps import cargar_faltantes, construir_knowledge
-from ikm.content.graph_health import medir, tiene_explicacion
-from ikm.content.relations import TIPOS_VALIDOS, aplicar_explicaciones_curadas
-from ikm.content.release_files import agregar_vecinos, construir_graph_json
-from ikm.content.sources import es_real, fuentes_de
-from ikm.content.vocabulary import Vocabulario, clave_nombre, leer_yaml
+from ikm.content.derived_data import compute_graph_positions
+from ikm.content.gaps import load_missing, build_knowledge
+from ikm.content.graph_health import measure, has_explanation
+from ikm.content.relations import VALID_TYPES, apply_curated_explanations
+from ikm.content.release_files import add_neighbors, build_graph_json
+from ikm.content.sources import is_real_url, extract_sources
+from ikm.content.vocabulary import Vocabulary, name_key, read_yaml
 from ikm.contracts.errors import AbortStage
-from ikm.contracts.ids import uid_relacion
+from ikm.contracts.ids import relation_uid
 from ikm.contracts.release import Relation
-from ikm.contracts.text import normalizar
+from ikm.contracts.text import normalize
 
 CURATED_DIR = Path(__file__).resolve().parent / "curated"
 
-_CONEXION = re.compile(r"^\s*[-*]\s+\*\*(.+?)\*\*\s*(.*)$")
-_PREREQUISITO = re.compile(r"pre-?r+equisitos?\W*(.+)$", re.IGNORECASE)
-_ENLACE = re.compile(r"\[\[([^\]|#]+)")
+_CONNECTION = re.compile(r"^\s*[-*]\s+\*\*(.+?)\*\*\s*(.*)$")
+_PREREQUISITE = re.compile(r"pre-?r+equisitos?\W*(.+)$", re.IGNORECASE)
+_LINK = re.compile(r"\[\[([^\]|#]+)")
 
-VERBOS = {
+VERBS = {
     "depends_on": r"dependen? de|se apoyan? en|se basan? en|se construyen? sobre|requieren?|necesitan?",
     "uses": r"usan?|utilizan?|emplean?",
     "implements": r"implementan?",
@@ -44,230 +44,230 @@ VERBOS = {
     "applied_in": r"se aplican? (?:en|a)|se (?:usan?|utilizan?) en",
 }
 
-_VERBOS_RE = {t: re.compile(rf"(?<![a-z0-9])(?:{v})(?= )") for t, v in VERBOS.items()}
+_VERBS_RE = {t: re.compile(rf"(?<![a-z0-9])(?:{v})(?= )") for t, v in VERBS.items()}
 
 
-class Evidencia(NamedTuple):
-    origen: str
-    destino: str
-    tipo: str
-    texto: str
+class RelationEvidence(NamedTuple):
+    source: str
+    target: str
+    relation_type: str
+    text: str
     chunk: Optional[str]
 
 
-def _empieza_con(texto: str, nombres: List[str], saltos: int) -> bool:
+def _starts_with(text: str, names: List[str], hops: int) -> bool:
     """`texto` nombra a uno de `nombres` tras `saltos` palabras como mucho."""
-    for _ in range(saltos + 1):
-        texto = texto.lstrip(" ,:`*\"(")
-        for n in nombres:
-            if texto.startswith(n) and not re.match(r"[a-z0-9]", texto[len(n):len(n) + 1]):
+    for _ in range(hops + 1):
+        text = text.lstrip(" ,:`*\"(")
+        for n in names:
+            if text.startswith(n) and not re.match(r"[a-z0-9]", text[len(n):len(n) + 1]):
                 return True
-        m = re.match(r"[a-z0-9]+ ", texto)
+        m = re.match(r"[a-z0-9]+ ", text)
         if not m:
             return False
-        texto = texto[m.end():]
+        text = text[m.end():]
     return False
 
 
-def _termina_con(texto: str, nombres: List[str], saltos: int) -> bool:
-    for _ in range(saltos + 1):
-        texto = texto.rstrip(" ,:`*\")")
-        for n in nombres:
-            if texto.endswith(n) and not re.search(r"[a-z0-9]$", texto[:-len(n)]):
+def _ends_with(text: str, names: List[str], hops: int) -> bool:
+    for _ in range(hops + 1):
+        text = text.rstrip(" ,:`*\")")
+        for n in names:
+            if text.endswith(n) and not re.search(r"[a-z0-9]$", text[:-len(n)]):
                 return True
-        m = re.search(r" [a-z0-9]+$", texto)
-        if not m or re.search(r" (?:no|nunca|sin|ni|se)$", texto):
+        m = re.search(r" [a-z0-9]+$", text)
+        if not m or re.search(r" (?:no|nunca|sin|ni|se)$", text):
             return False
-        texto = texto[:m.start()]
+        text = text[:m.start()]
     return False
 
 
-def _tipo_explicito(frase: str, a: List[str], b: List[str], a_es_sujeto: bool) -> Optional[str]:
+def _explicit_type(phrase: str, a: List[str], b: List[str], a_is_subject: bool) -> Optional[str]:
     """Tipo de `a -> b` si la frase dice "A <verbo> B"; nunca por aproximacion.
 
     `a_es_sujeto`: la frase habla de A, asi que puede empezar por el verbo.
     El impersonal ("se implementa como") invierte el sentido: no cuenta.
     """
-    for tipo, verbos in _VERBOS_RE.items():
-        for m in verbos.finditer(frase):
-            antes = frase[:m.start()]
-            if re.search(r"\b(?:no|nunca|sin|ni|se)\s*$", antes):
+    for relation_type, verbs in _VERBS_RE.items():
+        for m in verbs.finditer(phrase):
+            before = phrase[:m.start()]
+            if re.search(r"\b(?:no|nunca|sin|ni|se)\s*$", before):
                 continue
-            sujeto = (a_es_sujeto and not antes.strip()) or _termina_con(antes, a, 1)
-            if sujeto and _empieza_con(frase[m.end():], b, 3):
-                return tipo
+            subject = (a_is_subject and not before.strip()) or _ends_with(before, a, 1)
+            if subject and _starts_with(phrase[m.end():], b, 3):
+                return relation_type
     return None
 
 
-def _chunk_de(chunks: Dict[Tuple[str, str], List[Dict[str, Any]]], uid: str, seccion: str, linea: str) -> Optional[str]:
-    lista = chunks.get((uid, seccion)) or []
-    return next((c["chunk_id"] for c in lista if linea in c["text"]), lista[0]["chunk_id"] if lista else None)
+def _chunk_for(chunks: Dict[Tuple[str, str], List[Dict[str, Any]]], uid: str, section: str, line: str) -> Optional[str]:
+    items = chunks.get((uid, section)) or []
+    return next((c["chunk_id"] for c in items if line in c["text"]), items[0]["chunk_id"] if items else None)
 
 
-def _minar(fichas: Dict[str, Dict[str, Any]], voc: Vocabulario, chunks: Any, informe: Dict[str, Any]) -> List[Evidencia]:
-    evidencias: List[Evidencia] = []
-    faltantes, ambiguos = defaultdict(set), defaultdict(set)
-    for uid in sorted(fichas):
-        secciones = fichas[uid].get("sections") or {}
-        for linea in (secciones.get("conexiones") or "").splitlines():
-            m = _CONEXION.match(linea)
+def _mine_evidence(concept_pages: Dict[str, Dict[str, Any]], voc: Vocabulary, chunks: Any, report: Dict[str, Any]) -> List[RelationEvidence]:
+    evidence_items: List[RelationEvidence] = []
+    missing, ambiguous_items = defaultdict(set), defaultdict(set)
+    for uid in sorted(concept_pages):
+        sections = concept_pages[uid].get("sections") or {}
+        for line in (sections.get("conexiones") or "").splitlines():
+            m = _CONNECTION.match(line)
             if not m:
                 continue
-            nombre = m.group(1).strip(" :")
-            otro, ambiguo = voc.buscar(nombre, uid)
-            if otro is None:
-                (ambiguos if ambiguo else faltantes)[nombre].add(uid)
+            name = m.group(1).strip(" :")
+            other, ambiguous = voc.search(name, uid)
+            if other is None:
+                (ambiguous_items if ambiguous else missing)[name].add(uid)
                 continue
-            if otro == uid:
+            if other == uid:
                 continue
-            resto = re.sub(r"^[\s:–—-]+", "", m.group(2)).replace("**", "")
-            sigue = bool(m.group(2)) and not re.match(r"[:–—-]", m.group(2)) and not m.group(1).rstrip().endswith(":")
-            texto = (f"{nombre} {resto}" if sigue else f"{nombre}: {resto}").strip()
-            frase = re.sub(r"\s*/\s*", "/", normalizar(resto))
-            propios, ajenos = voc.nombres(uid), sorted({clave_nombre(nombre), *voc.nombres(otro)}, key=lambda n: (-len(n), n))
-            chunk = _chunk_de(chunks, uid, "conexiones", linea.strip())
-            tipo = _tipo_explicito(frase, propios, ajenos, False)
-            if tipo:
-                evidencias.append(Evidencia(uid, otro, tipo, texto, chunk))
+            rest = re.sub(r"^[\s:–—-]+", "", m.group(2)).replace("**", "")
+            following = bool(m.group(2)) and not re.match(r"[:–—-]", m.group(2)) and not m.group(1).rstrip().endswith(":")
+            text = (f"{name} {rest}" if following else f"{name}: {rest}").strip()
+            phrase = re.sub(r"\s*/\s*", "/", normalize(rest))
+            own, foreign = voc.names(uid), sorted({name_key(name), *voc.names(other)}, key=lambda n: (-len(n), n))
+            chunk = _chunk_for(chunks, uid, "conexiones", line.strip())
+            relation_type = _explicit_type(phrase, own, foreign, False)
+            if relation_type:
+                evidence_items.append(RelationEvidence(uid, other, relation_type, text, chunk))
                 continue
-            tipo = _tipo_explicito(frase, ajenos, propios, True)
-            evidencias.append(Evidencia(otro, uid, tipo, texto, chunk) if tipo
-                              else Evidencia(uid, otro, "untyped", texto, chunk))
-        for linea in (secciones.get("ruta_estudio") or "").splitlines():
-            m = _PREREQUISITO.search(linea.replace("**", ""))
+            relation_type = _explicit_type(phrase, foreign, own, True)
+            evidence_items.append(RelationEvidence(other, uid, relation_type, text, chunk) if relation_type
+                              else RelationEvidence(uid, other, "untyped", text, chunk))
+        for line in (sections.get("ruta_estudio") or "").splitlines():
+            m = _PREREQUISITE.search(line.replace("**", ""))
             if not m:
                 continue
-            chunk = _chunk_de(chunks, uid, "ruta_estudio", linea.strip())
-            for previo in voc.menciones(m.group(1), uid):
-                evidencias.append(Evidencia(previo, uid, "prerequisite",
-                                            f"Prerequisitos de {voc.titulo(uid)}: {m.group(1).strip()}", chunk))
+            chunk = _chunk_for(chunks, uid, "ruta_estudio", line.strip())
+            for previous in voc.mentions(m.group(1), uid):
+                evidence_items.append(RelationEvidence(previous, uid, "prerequisite",
+                                            f"Prerequisitos de {voc.title(uid)}: {m.group(1).strip()}", chunk))
             break
-    informe["conceptos_faltantes"] = {k: sorted(v) for k, v in sorted(faltantes.items())}
-    informe["ambiguos"] = {k: sorted(map(voc.titulo, v)) for k, v in sorted(ambiguos.items())}
-    return evidencias
+    report["conceptos_faltantes"] = {k: sorted(v) for k, v in sorted(missing.items())}
+    report["ambiguos"] = {k: sorted(map(voc.title, v)) for k, v in sorted(ambiguous_items.items())}
+    return evidence_items
 
 
-def _limpiar_fuentes(ficha: Dict[str, Any]) -> None:
+def _clean_sources(concept_page: Dict[str, Any]) -> None:
     """Saca lo que un release viejo tomo por fuente y era un ejemplo de codigo."""
-    citadas = {f.url for f in fuentes_de("\n".join(t for t in (ficha.get("sections") or {}).values() if t))}
-    detalle = [f for f in ficha.get("sources_detail") or []
-               if es_real(f["url"]) and (f.get("title") or f["url"] in citadas)]
-    ficha["sources_detail"], ficha["sources"] = detalle, [f["url"] for f in detalle]
+    cited = {f.url for f in extract_sources("\n".join(t for t in (concept_page.get("sections") or {}).values() if t))}
+    detail = [f for f in concept_page.get("sources_detail") or []
+               if is_real_url(f["url"]) and (f.get("title") or f["url"] in cited)]
+    concept_page["sources_detail"], concept_page["sources"] = detail, [f["url"] for f in detail]
 
 
-def _reparar(rel: Dict[str, Any], voc: Vocabulario, por_carpeta: Dict[Tuple[str, str], str]) -> Tuple[str, str]:
+def _repair_links(rel: Dict[str, Any], voc: Vocabulary, by_folder: Dict[Tuple[str, str], str]) -> Tuple[str, str]:
     """Extremos correctos de un enlace: la carpeta citada dice de que area es."""
     su, tu = rel["source_uid"], rel["target_uid"]
-    m = _ENLACE.search((rel.get("explanation") or {}).get("text") or "")
+    m = _LINK.search((rel.get("explanation") or {}).get("text") or "")
     if not m or "/" not in m.group(1):
         return su, tu
-    carpeta, nombre = m.group(1).split("/", 1)
-    sin_numero = lambda s: re.sub(r"^\d+\s*-\s*", "", s.strip())  # noqa: E731
-    clave = re.sub(r"[^a-z0-9]+", " ", normalizar(sin_numero(nombre))).strip()
-    area = re.sub(r"[^a-z0-9]+", " ", normalizar(sin_numero(carpeta))).strip()
-    correcto = por_carpeta.get((area, clave))
-    if correcto is None or correcto in (su, tu):
+    folder, name = m.group(1).split("/", 1)
+    without_number = lambda s: re.sub(r"^\d+\s*-\s*", "", s.strip())  # noqa: E731
+    key = re.sub(r"[^a-z0-9]+", " ", normalize(without_number(name))).strip()
+    area = re.sub(r"[^a-z0-9]+", " ", normalize(without_number(folder))).strip()
+    correct = by_folder.get((area, key))
+    if correct is None or correct in (su, tu):
         return su, tu
-    mismo = lambda u: re.sub(r"[^a-z0-9]+", " ", normalizar(voc.titulo(u))).strip() == clave  # noqa: E731
-    if mismo(tu):
-        return su, correcto
-    return (correcto, tu) if mismo(su) else (su, tu)
+    same = lambda u: re.sub(r"[^a-z0-9]+", " ", normalize(voc.title(u))).strip() == key  # noqa: E731
+    if same(tu):
+        return su, correct
+    return (correct, tu) if same(su) else (su, tu)
 
 
-def _curadas(datos: Dict[str, Any], voc: Vocabulario) -> Dict[frozenset, Dict[str, Any]]:
+def _load_curated_links(data: Dict[str, Any], voc: Vocabulary) -> Dict[frozenset, Dict[str, Any]]:
     out: Dict[frozenset, Dict[str, Any]] = {}
-    for e in datos.get("links") or []:
+    for e in data.get("links") or []:
         if e.get("status") != "approved":
             continue
-        a, b = (voc.uid_de_clave(e.get(k), "links.yml") for k in ("source", "target"))
-        tipo = e.get("type") or "untyped"
-        if tipo not in TIPOS_VALIDOS or not (e.get("text") or "").strip():
-            raise AbortStage("curated_link_invalid", etapa="C4b", detalle={
+        a, b = (voc.uid_for_key(e.get(k), "links.yml") for k in ("source", "target"))
+        relation_type = e.get("type") or "untyped"
+        if relation_type not in VALID_TYPES or not (e.get("text") or "").strip():
+            raise AbortStage("curated_link_invalid", stage="C4b", detail={
                 "enlace": f"{e.get('source')} -> {e.get('target')}", "motivo": "hace falta `text` y un `type` valido"})
-        out[frozenset((a, b))] = {"source_uid": a, "target_uid": b, "type": tipo, "type_basis": "reviewed",
+        out[frozenset((a, b))] = {"source_uid": a, "target_uid": b, "type": relation_type, "type_basis": "reviewed",
                                   "explanation": {"text": e["text"].strip(), "status": "authored", "evidence_chunk_ids": []}}
     return out
 
 
-def _elegir(previa: Optional[Dict[str, Any]], evs: List[Evidencia], par: Tuple[str, str]) -> Dict[str, Any]:
+def _pick_best(previous: Optional[Dict[str, Any]], evs: List[RelationEvidence], pair: Tuple[str, str]) -> Dict[str, Any]:
     """Una relacion a partir de todo lo que se sabe del par."""
-    if previa and (previa.get("type_basis") == "reviewed"
-                   or (previa.get("explanation") or {}).get("status") in ("reviewed", "authored")):
-        return previa
-    pre = [e for e in evs if e.tipo == "prerequisite"]
-    if len({e.origen for e in pre}) > 1:
-        evs = [e for e in evs if e.tipo != "prerequisite"] or [pre[0]._replace(tipo="untyped")]
+    if previous and (previous.get("type_basis") == "reviewed"
+                   or (previous.get("explanation") or {}).get("status") in ("reviewed", "authored")):
+        return previous
+    pre = [e for e in evs if e.relation_type == "prerequisite"]
+    if len({e.source for e in pre}) > 1:
+        evs = [e for e in evs if e.relation_type != "prerequisite"] or [pre[0]._replace(relation_type="untyped")]
         pre = []
-    tipadas = [e for e in evs if e.tipo not in ("prerequisite", "untyped")]
-    principal = (pre or tipadas or evs or [None])[0]
-    if principal is None:
+    typed_relations = [e for e in evs if e.relation_type not in ("prerequisite", "untyped")]
+    main_evidence = (pre or typed_relations or evs or [None])[0]
+    if main_evidence is None:
         # Solo figura en 'Relacionados': el enlace existe, la explicacion no.
-        exp = previa.get("explanation") if tiene_explicacion(previa) else None
-        return {"source_uid": par[0], "target_uid": par[1], "type": "untyped", "type_basis": "none", "explanation": exp}
-    chunks = [e.chunk for e in [principal, *evs] if e.chunk]
+        exp = previous.get("explanation") if has_explanation(previous) else None
+        return {"source_uid": pair[0], "target_uid": pair[1], "type": "untyped", "type_basis": "none", "explanation": exp}
+    chunks = [e.chunk for e in [main_evidence, *evs] if e.chunk]
     return {
-        "source_uid": principal.origen, "target_uid": principal.destino, "type": principal.tipo,
-        "type_basis": "none" if principal.tipo == "untyped" else "explicit",
-        "explanation": {"text": principal.texto, "status": "quoted", "evidence_chunk_ids": list(dict.fromkeys(chunks))},
+        "source_uid": main_evidence.source, "target_uid": main_evidence.target, "type": main_evidence.relation_type,
+        "type_basis": "none" if main_evidence.relation_type == "untyped" else "explicit",
+        "explanation": {"text": main_evidence.text, "status": "quoted", "evidence_chunk_ids": list(dict.fromkeys(chunks))},
     }
 
 
-def enriquecer(payloads: Dict[str, Any], curado_dir: Path = CURATED_DIR) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def enrich(payloads: Dict[str, Any], curated_dir: Path = CURATED_DIR) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """(archivos nuevos del release, informe). No modifica la entrada."""
     out = copy.deepcopy(payloads)
-    curado_dir = Path(curado_dir)
-    indice = out["release.json"]["concepts"]
-    fichas = {p[len("concepts/"):-len(".json")]: f for p, f in out.items() if p.startswith("concepts/")}
-    voc = Vocabulario(indice, leer_yaml(curado_dir / "aliases.yml"))
-    areas = {a["uid"]: re.sub(r"[^a-z0-9]+", " ", normalizar(a["name"])).strip() for a in out["areas.json"]}
-    por_carpeta = {(areas.get(c["area_uid"], ""), re.sub(r"[^a-z0-9]+", " ", normalizar(c["title"])).strip()): c["uid"]
-                   for c in indice}
+    curated_dir = Path(curated_dir)
+    index = out["release.json"]["concepts"]
+    concept_pages = {p[len("concepts/"):-len(".json")]: f for p, f in out.items() if p.startswith("concepts/")}
+    voc = Vocabulary(index, read_yaml(curated_dir / "aliases.yml"))
+    areas = {a["uid"]: re.sub(r"[^a-z0-9]+", " ", normalize(a["name"])).strip() for a in out["areas.json"]}
+    by_folder = {(areas.get(c["area_uid"], ""), re.sub(r"[^a-z0-9]+", " ", normalize(c["title"])).strip()): c["uid"]
+                   for c in index}
     chunks: Dict[Tuple[str, str], List[Dict[str, Any]]] = defaultdict(list)
     for ch in out["chunks.json"]:
         chunks[(ch["entity_uid"], ch["section"])].append(ch)
 
-    informe: Dict[str, Any] = {"antes": medir([c["uid"] for c in indice], out["relations.json"])}
-    por_par: Dict[Tuple[str, str], List[Evidencia]] = defaultdict(list)
-    previas: Dict[Tuple[str, str], Dict[str, Any]] = {}
-    reparados = 0
+    report: Dict[str, Any] = {"antes": measure([c["uid"] for c in index], out["relations.json"])}
+    by_pair: Dict[Tuple[str, str], List[RelationEvidence]] = defaultdict(list)
+    previous_items: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    repaired = 0
     for rel in out["relations.json"]:
-        su, tu = _reparar(rel, voc, por_carpeta)
-        reparados += (su, tu) != (rel["source_uid"], rel["target_uid"])
+        su, tu = _repair_links(rel, voc, by_folder)
+        repaired += (su, tu) != (rel["source_uid"], rel["target_uid"])
         if su != tu:
-            previas.setdefault(tuple(sorted((su, tu))), {**rel, "source_uid": su, "target_uid": tu})
-    for ev in _minar(fichas, voc, chunks, informe):
-        por_par[tuple(sorted((ev.origen, ev.destino)))].append(ev)
-    aprobados = _curadas(leer_yaml(curado_dir / "links.yml"), voc)
+            previous_items.setdefault(tuple(sorted((su, tu))), {**rel, "source_uid": su, "target_uid": tu})
+    for ev in _mine_evidence(concept_pages, voc, chunks, report):
+        by_pair[tuple(sorted((ev.source, ev.target)))].append(ev)
+    approved = _load_curated_links(read_yaml(curated_dir / "links.yml"), voc)
 
-    relaciones: List[Relation] = []
-    area_de = {c["uid"]: c.get("area_uid") for c in indice}
-    for par in sorted({*previas, *por_par, *(tuple(sorted(p)) for p in aprobados)}):
-        d = aprobados.get(frozenset(par)) or _elegir(previas.get(par), por_par.get(par, []), par)
+    relations: List[Relation] = []
+    area_of = {c["uid"]: c.get("area_uid") for c in index}
+    for pair in sorted({*previous_items, *by_pair, *(tuple(sorted(p)) for p in approved)}):
+        d = approved.get(frozenset(pair)) or _pick_best(previous_items.get(pair), by_pair.get(pair, []), pair)
         su, tu = d["source_uid"], d["target_uid"]
-        relaciones.append(Relation(
-            uid=uid_relacion(su, tu), source_uid=su, target_uid=tu, type=d["type"], type_basis=d["type_basis"],
-            explanation=d.get("explanation"), cross_area=area_de.get(su) != area_de.get(tu)))
-    aplicar_explicaciones_curadas(relaciones, curado_dir / "relation-explanations.yml")
-    relaciones.sort(key=lambda r: r.uid)
+        relations.append(Relation(
+            uid=relation_uid(su, tu), source_uid=su, target_uid=tu, type=d["type"], type_basis=d["type_basis"],
+            explanation=d.get("explanation"), cross_area=area_of.get(su) != area_of.get(tu)))
+    apply_curated_explanations(relations, curated_dir / "relation-explanations.yml")
+    relations.sort(key=lambda r: r.uid)
 
-    for c in indice:
+    for c in index:
         c["aliases"] = voc.alias[c["uid"]]
-        if c["uid"] in fichas:
-            fichas[c["uid"]]["aliases"] = c["aliases"]
-            _limpiar_fuentes(fichas[c["uid"]])
-    agregar_vecinos(fichas, relaciones)
-    posiciones = calcular_posiciones_grafo(relaciones, indice)
-    out["relations.json"] = [r.model_dump(mode="json") for r in relaciones]
-    out["graph-positions.json"] = posiciones
-    out["graph.json"] = construir_graph_json(posiciones, relaciones)
-    out["release.json"]["counts"]["relations"] = len(relaciones)
+        if c["uid"] in concept_pages:
+            concept_pages[c["uid"]]["aliases"] = c["aliases"]
+            _clean_sources(concept_pages[c["uid"]])
+    add_neighbors(concept_pages, relations)
+    positions = compute_graph_positions(relations, index)
+    out["relations.json"] = [r.model_dump(mode="json") for r in relations]
+    out["graph-positions.json"] = positions
+    out["graph.json"] = build_graph_json(positions, relations)
+    out["release.json"]["counts"]["relations"] = len(relations)
 
-    out["knowledge.json"] = construir_knowledge(out, voc, informe["conceptos_faltantes"], cargar_faltantes(curado_dir))
-    informe["conceptos_faltantes"] = {k: sorted(map(voc.titulo, v)) for k, v in informe["conceptos_faltantes"].items()}
+    out["knowledge.json"] = build_knowledge(out, voc, report["conceptos_faltantes"], load_missing(curated_dir))
+    report["conceptos_faltantes"] = {k: sorted(map(voc.title, v)) for k, v in report["conceptos_faltantes"].items()}
 
-    informe["enlaces_reparados"] = reparados
-    informe["prerequisitos_contradictorios"] = sorted(
-        sorted(map(voc.titulo, par)) for par, evs in por_par.items()
-        if len({e.origen for e in evs if e.tipo == "prerequisite"}) > 1)
-    informe["ahora"] = medir([c["uid"] for c in indice], out["relations.json"])
-    return out, informe
+    report["enlaces_reparados"] = repaired
+    report["prerequisitos_contradictorios"] = sorted(
+        sorted(map(voc.title, pair)) for pair, evs in by_pair.items()
+        if len({e.source for e in evs if e.relation_type == "prerequisite"}) > 1)
+    report["ahora"] = measure([c["uid"] for c in index], out["relations.json"])
+    return out, report

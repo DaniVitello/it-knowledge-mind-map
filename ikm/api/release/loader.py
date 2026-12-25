@@ -53,7 +53,7 @@ class Release:
         self._cache.clear()
 
 
-def cargar_release(release_id: str, release_path: Path) -> Release:
+def load_release(release_id: str, release_path: Path) -> Release:
     """Carga manifest.json, valida hashes, verifica schema_version soportado.
 
     Aborta si: manifest no existe, hash no coincide, schema_version no soportado.
@@ -108,7 +108,7 @@ def cargar_release(release_id: str, release_path: Path) -> Release:
     return release
 
 
-def validar_compatibilidad(frontend_release_id: str, backend_release_id: str) -> bool:
+def validate_compatibility(frontend_release_id: str, backend_release_id: str) -> bool:
     """El backend soporta la actual y la anterior (schema_version)."""
     # Simplificado: si ambos tienen el mismo release_id, son compatibles
     if frontend_release_id == backend_release_id:
@@ -117,7 +117,7 @@ def validar_compatibilidad(frontend_release_id: str, backend_release_id: str) ->
     return False
 
 
-def listar_releases(releases_dir: Path) -> List[str]:
+def list_releases(releases_dir: Path) -> List[str]:
     """Lista los release_id disponibles en el directorio de releases."""
     releases_dir = Path(releases_dir)
     if not releases_dir.exists():

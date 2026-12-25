@@ -40,24 +40,24 @@ SMALLTALK_TERMS = {
 }
 
 
-def _contiene_termino(texto_n: str, termino: str) -> bool:
+def _contains_term(normalized_text: str, term_text: str) -> bool:
     """True si `termino` aparece como palabra/frase completa en el texto.
 
     Boundaries de palabra: "go" no matchea dentro de "gano". Los terminos
     de varias palabras aceptan cualquier whitespace entre palabras.
     """
-    patron = r"\b" + r"\s+".join(re.escape(p) for p in termino.split()) + r"\b"
-    return re.search(patron, texto_n) is not None
+    pattern = r"\b" + r"\s+".join(re.escape(p) for p in term_text.split()) + r"\b"
+    return re.search(pattern, normalized_text) is not None
 
 
-def _normalizar(s: str) -> str:
+def _normalize(s: str) -> str:
     import unicodedata
     s = unicodedata.normalize("NFKD", s or "")
     s = "".join(c for c in s if not unicodedata.combining(c))
     return s.lower().strip()
 
 
-def clasificar_alcance(pregunta: str, recuperacion: Any) -> Literal[
+def classify_scope(question: str, retrieval: Any) -> Literal[
         "in_project", "in_general_se", "meta", "smalltalk", "out"]:
     """Primero determinista; en zona ambigua el modelo declara scope_verdict.
 
@@ -68,37 +68,37 @@ def clasificar_alcance(pregunta: str, recuperacion: Any) -> Literal[
     - in_general_se: ingenieria de software sin nota especifica.
     - meta: sobre la plataforma o los recorridos.
     """
-    pregunta_n = _normalizar(pregunta)
+    normalized_question = _normalize(question)
 
     # Smalltalk
     for term in SMALLTALK_TERMS:
-        if _contiene_termino(pregunta_n, term):
+        if _contains_term(normalized_question, term):
             # Solo si la pregunta es corta (saludo)
-            if len(pregunta_n.split()) <= 4:
+            if len(normalized_question.split()) <= 4:
                 return "smalltalk"
 
     # Meta
     meta_terms = {"plataforma", "recorrido", "tour", "como funciona el sitio", "que es it knowledge map"}
     for term in meta_terms:
-        if _contiene_termino(pregunta_n, term):
+        if _contains_term(normalized_question, term):
             return "meta"
 
     # Buscar terminos SE
-    tiene_se = False
+    has_se_term = False
     for term in SE_TERMS:
-        if _contiene_termino(pregunta_n, term):
-            tiene_se = True
+        if _contains_term(normalized_question, term):
+            has_se_term = True
             break
 
     # Entidades del proyecto enlazadas (lista de uids) -> in_project
-    if isinstance(recuperacion, (list, tuple)) and len(recuperacion) > 0:
+    if isinstance(retrieval, (list, tuple)) and len(retrieval) > 0:
         return "in_project"
-    if recuperacion is not None:
-        entidades = getattr(recuperacion, "entidades", None) or []
-        if entidades:
+    if retrieval is not None:
+        entities = getattr(retrieval, "entities", None) or []
+        if entities:
             return "in_project"
 
-    if tiene_se:
+    if has_se_term:
         # Si la pregunta menciona un concepto especifico del proyecto
         # (se detectaria por enlace de entidades), es in_project
         return "in_general_se"

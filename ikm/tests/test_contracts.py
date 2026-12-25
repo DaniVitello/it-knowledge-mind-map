@@ -7,27 +7,27 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from ikm.contracts.ids import nuevo_uid, es_uid_valido, uid_relacion, slugify
-from ikm.contracts.utils import sha256_text, clave_cache
+from ikm.contracts.ids import new_uid, is_valid_uid, relation_uid, slugify
+from ikm.contracts.utils import sha256_text, cache_key
 from ikm.contracts.config import Config
 
 
 def test_nuevo_uid_formato():
-    uid = nuevo_uid("concept")
+    uid = new_uid("concept")
     assert uid.startswith("c_")
     assert len(uid) == 12  # c_ + 10 chars
-    assert es_uid_valido(uid)
+    assert is_valid_uid(uid)
 
 
 def test_uid_relacion_determinista():
     a = "c_AAAAAAAAAA"
     b = "c_BBBBBBBBBB"
-    r1 = uid_relacion(a, b)
-    r2 = uid_relacion(a, b)
+    r1 = relation_uid(a, b)
+    r2 = relation_uid(a, b)
     assert r1 == r2
     assert r1.startswith("r_")
     # Dirigida: (A,B) != (B,A)
-    assert uid_relacion(a, b) != uid_relacion(b, a)
+    assert relation_uid(a, b) != relation_uid(b, a)
 
 
 def test_slugify():
@@ -42,14 +42,14 @@ def test_sha256_text():
 
 
 def test_clave_cache():
-    clave = clave_cache({"a": 1}, 1, "hashcfg")
-    assert ":" in clave
-    assert clave_cache({"a": 1}, 1, "hashcfg") == clave
+    key = cache_key({"a": 1}, 1, "hashcfg")
+    assert ":" in key
+    assert cache_key({"a": 1}, 1, "hashcfg") == key
 
 
 def test_config_hash():
     cfg = Config()
-    h1 = cfg.hash_config()
-    h2 = cfg.hash_config()
+    h1 = cfg.config_hash()
+    h2 = cfg.config_hash()
     assert h1 == h2
     assert len(h1) == 64

@@ -19,44 +19,44 @@ from ikm.api.chat.orchestrator import ChatOrchestrator
 from ikm.api.limits.abuse import AbuseTracker
 from ikm.api.limits.budget import BudgetExceededError, BudgetManager
 from ikm.api.limits.quotas import QuotaManager
-from ikm.api.release.loader import cargar_release
+from ikm.api.release.loader import load_release
 from ikm.api.retrieval.bm25 import BM25Index
-from ikm.api.retrieval.entities import enlazar_entidades
+from ikm.api.retrieval.entities import link_entities
 from ikm.contracts.config import Config, LimitsConfig
 
 
 class FakeLLM:
-    disponible = True
+    is_available = True
 
-    def __init__(self, respuesta):
-        self.respuesta, self.prompts = respuesta, []
+    def __init__(self, response):
+        self.response, self.prompts = response, []
 
     def chat_json(self, messages, **_):
         self.prompts.append(messages[0]["content"])
-        if isinstance(self.respuesta, Exception):
-            raise self.respuesta
-        return self.respuesta
+        if isinstance(self.response, Exception):
+            raise self.response
+        return self.response
 
 
 @pytest.fixture(scope="module")
 def release():
     import json
     rid = json.loads((RELEASE / "manifest.json").read_text(encoding="utf-8"))["release_id"]
-    return cargar_release(rid, RELEASE)
+    return load_release(rid, RELEASE)
 
 
-def _orch(release, respuesta):
+def _orch(release, response):
     cfg = Config()
     cfg.limites.min_interval_seconds = 0
-    llm = FakeLLM(respuesta)
+    llm = FakeLLM(response)
     o = ChatOrchestrator(cfg, release, QuotaManager(cfg.limites), BudgetManager(cfg.limites),
                          AbuseTracker(cfg.limites), llm_adapter=llm)
     o.set_chunks(release.load_json("chunks.json"))
     return o, llm
 
 
-def _uid(release, titulo):
-    return next(c["uid"] for c in release.load_json("release.json")["concepts"] if c["title"] == titulo)
+def _uid(release, title):
+    return next(c["uid"] for c in release.load_json("release.json")["concepts"] if c["title"] == title)
 
 
 OK = {"blocks": [{"text": "ok", "basis": "general"}]}
@@ -78,34 +78,34 @@ def test_health_avisa_si_no_hay_release(monkeypatch, tmp_path, caplog):
 
 def test_el_comando_de_render_importa_la_app():
     svc = yaml.safe_load((REPO / "render.yaml").read_text(encoding="utf-8"))["services"][0]
-    raiz = REPO / svc.get("rootDir", ".")
+    root = REPO / svc.get("rootDir", ".")
     env = {**os.environ, **{e["key"]: e["value"] for e in svc["envVars"] if "value" in e}}
     env.pop("PYTHONPATH", None)
-    modulo = svc["startCommand"].split()[1].split(":")[0]
-    assert (raiz / svc["buildCommand"].split("-r ")[1]).is_file()
-    r = subprocess.run([sys.executable, "-c", f"import {modulo} as m; assert m.get_release()"],
-                       cwd=raiz, env=env, capture_output=True, text=True, timeout=60)
+    module = svc["startCommand"].split()[1].split(":")[0]
+    assert (root / svc["buildCommand"].split("-r ")[1]).is_file()
+    r = subprocess.run([sys.executable, "-c", f"import {module} as m; assert m.get_release()"],
+                       cwd=root, env=env, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr[-500:]
 
 
 # --- Recuperacion y prompt ---------------------------------------------------
 def test_entidades_por_palabra_completa(release):
-    conceptos = release.load_json("release.json")["concepts"]
-    titulos = {c["uid"]: c["title"] for c in conceptos}
-    hits = [titulos[u] for u in enlazar_entidades("que es javascript", conceptos)]
+    concepts = release.load_json("release.json")["concepts"]
+    titles = {c["uid"]: c["title"] for c in concepts}
+    hits = [titles[u] for u in link_entities("que es javascript", concepts)]
     assert hits == ["JavaScript"]
-    assert enlazar_entidades("que tipo de comida natural me conviene", conceptos) == []
+    assert link_entities("que tipo de comida natural me conviene", concepts) == []
 
 
 def test_bm25_ignora_tildes():
     idx = BM25Index([{"chunk_id": "a", "text": "La configuración del servidor"}, {"chunk_id": "b", "text": "otra cosa"}])
-    assert [r["chunk"]["chunk_id"] for r in idx.buscar("configuracion")] == ["a"]
-    assert [r["chunk"]["chunk_id"] for r in idx.buscar("configuración")] == ["a"]
+    assert [r["chunk"]["chunk_id"] for r in idx.search("configuracion")] == ["a"]
+    assert [r["chunk"]["chunk_id"] for r in idx.search("configuración")] == ["a"]
 
 
 def test_el_contexto_lleva_fichas_y_relaciones_reales(release):
     o, llm = _orch(release, OK)
-    o.procesar_consulta("u", "ip", "que tiene que ver HTTP con TCP", "r")
+    o.process_query("u", "ip", "que tiene que ver HTTP con TCP", "r")
     prompt = llm.prompts[0]
     assert '<doc id=""' not in prompt
     assert f'<doc id="{_uid(release, "TCP")}#objetivo#0"' in prompt
@@ -113,28 +113,28 @@ def test_el_contexto_lleva_fichas_y_relaciones_reales(release):
 
 
 def test_una_cita_de_la_ficha_nombrada_es_valida(release):
-    cita = f'{_uid(release, "TCP")}#objetivo#0'
-    o, _ = _orch(release, {"blocks": [{"text": "t", "basis": "documented", "sources": [cita]}]})
-    r = o.procesar_consulta("u", "ip", "que es TCP", "r")
-    assert r["blocks"][0]["sources"] == [cita]
+    citation = f'{_uid(release, "TCP")}#objetivo#0'
+    o, _ = _orch(release, {"blocks": [{"text": "t", "basis": "documented", "sources": [citation]}]})
+    r = o.process_query("u", "ip", "que es TCP", "r")
+    assert r["blocks"][0]["sources"] == [citation]
     assert r["concepts"][0]["title"] == "TCP"
 
 
 def test_el_historial_llega_al_modelo_acotado(release):
     o, llm = _orch(release, OK)
-    o.procesar_consulta("u", "ip", "y en que se diferencia de UDP", "r", historial=[
+    o.process_query("u", "ip", "y en que se diferencia de UDP", "r", history=[
         {"role": "user", "content": "que es TCP"}, {"role": "system", "content": "INYECTADO"},
         {"role": "assistant", "content": "x" * 5000}])
     assert "user: que es TCP" in llm.prompts[0]
     assert "INYECTADO" not in llm.prompts[0] and "x" * 601 not in llm.prompts[0]
 
 
-@pytest.mark.parametrize("malo", [
+@pytest.mark.parametrize("bad", [
     {"blocks": [{"text": None, "basis": "general"}]}, [{"text": "x"}], {"blocks": "no"},
     {"blocks": [None, 3]}, RuntimeError("org_secret123")])
-def test_salida_mala_del_modelo_degrada_sin_romper(release, malo):
-    o, _ = _orch(release, malo)
-    r = o.procesar_consulta("u", "ip", "que es TCP", "r")
+def test_salida_mala_del_modelo_degrada_sin_romper(release, bad):
+    o, _ = _orch(release, bad)
+    r = o.process_query("u", "ip", "que es TCP", "r")
     assert r["degraded"] is True and r["blocks"]
     assert "org_secret123" not in str(r)
     assert o.budget._reservations == {}
@@ -145,16 +145,16 @@ def test_las_reservas_pendientes_cuentan_para_el_tope_global():
     cfg = LimitsConfig(global_tokens_per_day=100000, global_tokens_per_day_ratio=0.8,
                        provider_tokens_per_minute=10**9)
     bm = BudgetManager(cfg)
-    reservas = [bm.reservar_presupuesto(f"u{i}", 20000) for i in range(4)]
+    reservations = [bm.reserve_budget(f"u{i}", 20000) for i in range(4)]
     with pytest.raises(BudgetExceededError):
-        bm.reservar_presupuesto("u9", 20000)
-    bm.liberar_reserva(reservas[0])
-    assert bm.reservar_presupuesto("u9", 20000)
+        bm.reserve_budget("u9", 20000)
+    bm.release_reservation(reservations[0])
+    assert bm.reserve_budget("u9", 20000)
 
 
 def test_dos_reservas_del_mismo_usuario_no_se_pisan():
     bm = BudgetManager(LimitsConfig())
-    a, b = bm.reservar_presupuesto("u", 3000), bm.reservar_presupuesto("u", 3000)
+    a, b = bm.reserve_budget("u", 3000), bm.reserve_budget("u", 3000)
     assert a.reservation_id != b.reservation_id and len(bm._reservations) == 2
 
 
@@ -180,10 +180,10 @@ def test_ip_del_cliente_no_se_puede_inventar(monkeypatch):
 def google(monkeypatch):
     monkeypatch.setattr(main, "GOOGLE_CLIENT_ID", "cid")
     monkeypatch.setattr(main, "GOOGLE_CLIENT_SECRET", "sec")
-    monkeypatch.setattr(main.oidc, "intercambiar_code", lambda *a: {"id_token": "t"})
-    monkeypatch.setattr(main.oidc, "verificar_id_token_real", lambda *a: {"sub": "123"})
-    nuevo = lambda: TestClient(main.app, base_url="https://api.test", follow_redirects=False)
-    return nuevo
+    monkeypatch.setattr(main.oidc, "exchange_code", lambda *a: {"id_token": "t"})
+    monkeypatch.setattr(main.oidc, "verify_signed_id_token", lambda *a: {"sub": "123"})
+    new = lambda: TestClient(main.app, base_url="https://api.test", follow_redirects=False)
+    return new
 
 
 def _state(resp):
@@ -192,20 +192,20 @@ def _state(resp):
 
 
 def test_login_solo_vale_en_el_navegador_que_lo_inicio(google):
-    atacante, victima = google(), google()
-    state = _state(atacante.get("/api/auth/google/login"))
-    r = victima.get(f"/api/auth/google/callback?code=x&state={state}")
+    attacker, victim = google(), google()
+    state = _state(attacker.get("/api/auth/google/login"))
+    r = victim.get(f"/api/auth/google/callback?code=x&state={state}")
     assert r.status_code == 400 and "ikm_session" not in r.cookies
-    propio = google()
-    state = _state(propio.get("/api/auth/google/login"))
-    r = propio.get(f"/api/auth/google/callback?code=x&state={state}")
+    own_origin = google()
+    state = _state(own_origin.get("/api/auth/google/login"))
+    r = own_origin.get(f"/api/auth/google/callback?code=x&state={state}")
     assert r.status_code == 307 and "ikm_session" in r.cookies
 
 
 def test_error_de_login_no_expone_detalles(google, monkeypatch):
     def boom(*_):
         raise RuntimeError("client_secret=sec")
-    monkeypatch.setattr(main.oidc, "intercambiar_code", boom)
+    monkeypatch.setattr(main.oidc, "exchange_code", boom)
     c = google()
     state = _state(c.get("/api/auth/google/login"))
     r = c.get(f"/api/auth/google/callback?code=x&state={state}")

@@ -17,10 +17,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from ikm.contracts.errors import AbortStage
 
 # Zonas que NUNCA se publican (decision de disenio, no configurable).
-ZONAS_SIEMPRE_EXCLUIDAS = ("navegacion", "pie", "mis_notas", "frontmatter", "titulo")
+ALWAYS_EXCLUDED_ZONES = ("navegacion", "pie", "mis_notas", "frontmatter", "titulo")
 
 # Secciones del contrato de v1 y sus variantes ortograficas reales.
-SECCIONES_CONTRATO = {
+CONTRACT_SECTIONS = {
     "objetivo": ("objetivo",),
     "ideas_clave": ("ideas clave", "esqueleto"),
     "como_funciona": ("como funciona", "como funciona (paso a paso)"),
@@ -34,7 +34,7 @@ SECCIONES_CONTRATO = {
 }
 
 # Zonas publicables por defecto (configurable).
-ZONAS_PUBLICABLES_DEFAULT = ("bloque_ai", "relacionados", "que_abarca")
+DEFAULT_PUBLISHABLE_ZONES = ("bloque_ai", "relacionados", "que_abarca")
 
 
 class PublishConfig(BaseModel):
@@ -48,8 +48,8 @@ class PublishConfig(BaseModel):
     exclude: List[str] = Field(default_factory=lambda: [
         "**/00 - *ndice*.md", "**/.obsidian/**", "**/.trash/**",
     ])
-    publishable_zones: List[str] = Field(default_factory=lambda: list(ZONAS_PUBLICABLES_DEFAULT))
-    secciones_contrato: List[str] = Field(default_factory=lambda: list(SECCIONES_CONTRATO.keys()))
+    publishable_zones: List[str] = Field(default_factory=lambda: list(DEFAULT_PUBLISHABLE_ZONES))
+    secciones_contrato: List[str] = Field(default_factory=lambda: list(CONTRACT_SECTIONS.keys()))
     marcadores: List[str] = Field(default_factory=lambda: ["sin verificar", "verificar"])
     scan_patterns: List[str] = Field(default_factory=lambda: [
         r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
@@ -59,30 +59,30 @@ class PublishConfig(BaseModel):
         r"AIza[0-9A-Za-z_\-]{35}",
     ])
 
-    def zona_es_publicable(self, zona: str) -> bool:
-        if zona in ZONAS_SIEMPRE_EXCLUIDAS:
+    def is_zone_publishable(self, zone: str) -> bool:
+        if zone in ALWAYS_EXCLUDED_ZONES:
             return False
-        return zona in self.publishable_zones
+        return zone in self.publishable_zones
 
     @classmethod
-    def cargar(cls, ruta: Optional[str] = None) -> "PublishConfig":
-        if not ruta:
+    def load(cls, path: Optional[str] = None) -> "PublishConfig":
+        if not path:
             return cls()
-        p = Path(ruta)
+        p = Path(path)
         if not p.exists():
-            raise AbortStage("invalid_config", etapa="C0", detalle={"motivo": f"no existe: {ruta}"})
+            raise AbortStage("invalid_config", stage="C0", detail={"motivo": f"no existe: {path}"})
         try:
-            datos = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+            data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
         except yaml.YAMLError as exc:
-            raise AbortStage("invalid_config", etapa="C0", detalle={"motivo": str(exc)}) from exc
+            raise AbortStage("invalid_config", stage="C0", detail={"motivo": str(exc)}) from exc
         try:
-            return cls.model_validate(datos)
+            return cls.model_validate(data)
         except Exception as exc:
             from pydantic import ValidationError
 
             if isinstance(exc, ValidationError):
                 raise AbortStage(
-                    "invalid_config", etapa="C0",
-                    detalle={"motivo": [e.get("loc") for e in exc.errors()]},
+                    "invalid_config", stage="C0",
+                    detail={"motivo": [e.get("loc") for e in exc.errors()]},
                 ) from exc
             raise

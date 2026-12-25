@@ -14,22 +14,22 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from ikm.contracts.ids import slugify, uid_relacion
-from ikm.content.areas_catalog import area_uid_por_ruta
+from ikm.contracts.ids import slugify, relation_uid
+from ikm.content.areas_catalog import area_uid_from_path
 
-SECCIONES_CONTRATO = [
+CONTRACT_SECTIONS = [
     "objetivo", "ideas_clave", "como_funciona", "detalles",
     "ejemplo_minimo", "errores_comunes", "estado_actual",
     "conexiones", "ruta_estudio", "preguntas_repaso",
 ]
 
 
-def serializar_json(obj: Any) -> bytes:
+def serialize_json(obj: Any) -> bytes:
     """Serializacion canonica del release (misma forma que escribir_json_atomico)."""
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
 
 
-def _areas_yaml(areas_dir: Path) -> Dict[str, Dict[str, Any]]:
+def _read_area_yaml(areas_dir: Path) -> Dict[str, Dict[str, Any]]:
     """Lee el framing de cada area desde ikm/areas/<slug>.yaml (best-effort)."""
     out: Dict[str, Dict[str, Any]] = {}
     if not areas_dir.exists():
@@ -43,32 +43,32 @@ def _areas_yaml(areas_dir: Path) -> Dict[str, Dict[str, Any]]:
     return out
 
 
-def construir_areas_json(catalogo: List[Dict[str, Any]],
-                         conceptos_release: List[Dict[str, Any]],
+def build_areas_json(catalog: List[Dict[str, Any]],
+                         release_concepts: List[Dict[str, Any]],
                          areas_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
     """areas.json: contrato Area + conteo + framing profesional."""
-    conteo: Dict[str, int] = {}
-    for c in conceptos_release:
+    count: Dict[str, int] = {}
+    for c in release_concepts:
         a = c.get("area_uid")
         if a:
-            conteo[a] = conteo.get(a, 0) + 1
-    framing = _areas_yaml(areas_dir) if areas_dir is not None else {}
+            count[a] = count.get(a, 0) + 1
+    framing = _read_area_yaml(areas_dir) if areas_dir is not None else {}
     out = []
-    for a in catalogo:
-        yaml_area = framing.get(a["uid"], {})
+    for a in catalog:
+        area_yaml = framing.get(a["uid"], {})
         out.append({
             "uid": a["uid"],
             "name": a["name"],
             "order": a["order"],
             "color_token": a["color_token"],
-            "count": conteo.get(a["uid"], 0),
-            "context_framing": yaml_area.get("context_framing"),
-            "professional_roles": yaml_area.get("professional_roles") or [],
+            "count": count.get(a["uid"], 0),
+            "context_framing": area_yaml.get("context_framing"),
+            "professional_roles": area_yaml.get("professional_roles") or [],
         })
     return out
 
 
-def construir_ficha(ic: Any, catalogo: List[Dict[str, Any]]) -> Dict[str, Any]:
+def build_concept_page(ic: Any, catalog: List[Dict[str, Any]]) -> Dict[str, Any]:
     """Ficha publicable de un concepto (concepts/<uid>.json).
 
     Campos del contrato Concept + meta de navegacion (numero, tags,
@@ -77,13 +77,13 @@ def construir_ficha(ic: Any, catalogo: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
     parsed = ic.parsed
     fm = parsed.frontmatter if isinstance(parsed.frontmatter, dict) else {}
-    area_uid = area_uid_por_ruta(ic.ruta or parsed.ruta, catalogo)
-    secciones = parsed.sections.model_dump() if hasattr(parsed.sections, "model_dump") else dict(parsed.sections or {})
-    marcas = [
+    area_uid = area_uid_from_path(ic.ruta or parsed.ruta, catalog)
+    sections = parsed.sections.model_dump() if hasattr(parsed.sections, "model_dump") else dict(parsed.sections or {})
+    markers = [
         {"section": m.section, "kind": m.kind}
         for m in (parsed.marks or [])
     ]
-    fuentes = parsed.sources or []
+    sources = parsed.sources or []
     return {
         "uid": ic.uid,
         "title": parsed.titulo,
@@ -92,77 +92,77 @@ def construir_ficha(ic: Any, catalogo: List[Dict[str, Any]]) -> Dict[str, Any]:
         "aliases": fm.get("aliases") or [],
         "tags": fm.get("tags") or [],
         "numero": fm.get("numero"),
-        "sections": {s: secciones.get(s) for s in SECCIONES_CONTRATO},
+        "sections": {s: sections.get(s) for s in CONTRACT_SECTIONS},
         "sections_missing": list(parsed.sections_missing or []),
-        "verification_marks": marcas,
-        "sources": [f.url if hasattr(f, "url") else str(f) for f in fuentes],
+        "verification_marks": markers,
+        "sources": [f.url if hasattr(f, "url") else str(f) for f in sources],
         "sources_detail": [
             {"url": f.url, "title": getattr(f, "title", None)}
-            for f in fuentes if hasattr(f, "url")
+            for f in sources if hasattr(f, "url")
         ],
         "content_hash": parsed.content_hash,
     }
 
 
-def agregar_vecinos(fichas: Dict[str, Dict[str, Any]],
-                    relaciones: List[Any]) -> None:
+def add_neighbors(concept_pages: Dict[str, Dict[str, Any]],
+                    relations: List[Any]) -> None:
     """Agrega related_uids a cada ficha (ambas direcciones, orden estable)."""
-    vecinos: Dict[str, set] = {uid: set() for uid in fichas}
-    for r in relaciones:
+    neighbors: Dict[str, set] = {uid: set() for uid in concept_pages}
+    for r in relations:
         su = r.source_uid if hasattr(r, "source_uid") else r.get("source_uid")
         tu = r.target_uid if hasattr(r, "target_uid") else r.get("target_uid")
-        if su in vecinos and tu in vecinos and su != tu:
-            vecinos[su].add(tu)
-            vecinos[tu].add(su)
-    for uid, ficha in fichas.items():
-        ficha["related_uids"] = sorted(vecinos.get(uid, set()))
+        if su in neighbors and tu in neighbors and su != tu:
+            neighbors[su].add(tu)
+            neighbors[tu].add(su)
+    for uid, concept_page in concept_pages.items():
+        concept_page["related_uids"] = sorted(neighbors.get(uid, set()))
 
 
-def construir_graph_json(posiciones: Dict[str, Any],
-                         relaciones: List[Any]) -> Dict[str, Any]:
+def build_graph_json(positions: Dict[str, Any],
+                         relations: List[Any]) -> Dict[str, Any]:
     """graph.json: nodos con posicion + aristas con uid de relacion.
 
     Las aristas carry el uid para abrir la explicacion quoted en <300 ms
     sin recomputar identidad (criterio 15.3).
     """
-    por_par: Dict[tuple, Any] = {}
-    for r in relaciones:
+    by_pair: Dict[tuple, Any] = {}
+    for r in relations:
         su = r.source_uid if hasattr(r, "source_uid") else r.get("source_uid")
         tu = r.target_uid if hasattr(r, "target_uid") else r.get("target_uid")
-        por_par[(su, tu)] = r
-    aristas = []
-    for e in posiciones.get("edges", []):
+        by_pair[(su, tu)] = r
+    edges = []
+    for e in positions.get("edges", []):
         su, tu = e["source"], e["target"]
-        r = por_par.get((su, tu))
+        r = by_pair.get((su, tu))
         if r is not None:
             uid = r.uid if hasattr(r, "uid") else r.get("uid")
-            tipo = r.type.value if hasattr(r.type, "value") else (r.get("type") or "untyped")
+            relation_type = r.type.value if hasattr(r.type, "value") else (r.get("type") or "untyped")
             cross = bool(r.cross_area if hasattr(r, "cross_area") else r.get("cross_area"))
-            expl = r.explanation if hasattr(r, "explanation") else r.get("explanation")
-            tiene = bool(expl and (expl.text if hasattr(expl, "text") else expl.get("text")))
+            explanation = r.explanation if hasattr(r, "explanation") else r.get("explanation")
+            has = bool(explanation and (explanation.text if hasattr(explanation, "text") else explanation.get("text")))
         else:
-            uid = uid_relacion(su, tu)
-            tipo, cross, tiene = "untyped", False, False
-        aristas.append({
+            uid = relation_uid(su, tu)
+            relation_type, cross, has = "untyped", False, False
+        edges.append({
             "uid": uid, "source": su, "target": tu,
-            "type": tipo, "cross_area": cross, "has_explanation": tiene,
+            "type": relation_type, "cross_area": cross, "has_explanation": has,
         })
-    aristas.sort(key=lambda a: a["uid"])
-    nodos = sorted(posiciones.get("nodes", []), key=lambda n: n["uid"])
-    return {"nodes": nodos, "edges": aristas}
+    edges.sort(key=lambda a: a["uid"])
+    nodes = sorted(positions.get("nodes", []), key=lambda n: n["uid"])
+    return {"nodes": nodes, "edges": edges}
 
 
-def construir_release_json(conceptos_release: List[Dict[str, Any]],
+def build_release_json(release_concepts: List[Dict[str, Any]],
                            areas_json: List[Dict[str, Any]],
-                           conteos: Dict[str, int]) -> Dict[str, Any]:
+                           counts: Dict[str, int]) -> Dict[str, Any]:
     """release.json: bootstrap del frontend (indice liviano de conceptos).
 
     No incluye release_id: vive en manifest.json y en el nombre del
     directorio (evita referencia circular con el hash de contenido).
     """
-    indice = []
-    for c in sorted(conceptos_release, key=lambda x: (x.get("area_uid") or "", x.get("numero") or 0, x["uid"])):
-        indice.append({
+    index = []
+    for c in sorted(release_concepts, key=lambda x: (x.get("area_uid") or "", x.get("numero") or 0, x["uid"])):
+        index.append({
             "uid": c["uid"],
             "title": c["title"],
             "slug": c["slug"],
@@ -174,10 +174,10 @@ def construir_release_json(conceptos_release: List[Dict[str, Any]],
         })
     return {
         "schema_version": 1,
-        "counts": conteos,
+        "counts": counts,
         "areas": [
             {"uid": a["uid"], "name": a["name"], "order": a["order"], "count": a["count"]}
             for a in areas_json
         ],
-        "concepts": indice,
+        "concepts": index,
     }

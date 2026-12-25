@@ -21,8 +21,8 @@ def sha256_text(text: Union[str, bytes]) -> str:
 def sha256_file(path: PathLike) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
-        for bloque in iter(lambda: f.read(65536), b""):
-            h.update(bloque)
+        for block in iter(lambda: f.read(65536), b""):
+            h.update(block)
     return h.hexdigest()
 
 
@@ -30,17 +30,17 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def escritura_atomica(path: PathLike, data: bytes) -> None:
+def atomic_write(path: PathLike, data: bytes) -> None:
     """Escribe a un temporal y renombra: nunca queda un archivo a medias."""
-    destino = Path(path)
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=str(destino.parent), prefix=destino.name + ".", suffix=".tmp")
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(target.parent), prefix=target.name + ".", suffix=".tmp")
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, destino)
+        os.replace(tmp, target)
     except Exception:
         try:
             os.remove(tmp)
@@ -49,33 +49,33 @@ def escritura_atomica(path: PathLike, data: bytes) -> None:
         raise
 
 
-def escribir_json_atomico(path: PathLike, obj: Any) -> None:
+def write_json_atomic(path: PathLike, obj: Any) -> None:
     """JSON determinista: claves ordenadas, sin marcas de tiempo."""
-    texto = json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2)
-    escritura_atomica(path, texto.encode("utf-8"))
+    text = json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2)
+    atomic_write(path, text.encode("utf-8"))
 
 
-def clave_cache(entrada: Any, version_etapa: Union[int, str], hash_config: str) -> str:
+def cache_key(entry: Any, stage_version: Union[int, str], config_hash: str) -> str:
     """clave = hash(entrada) + version_etapa + hash_config.
 
     Si la clave no cambio, la etapa se omite (idempotencia, 6.1).
     """
-    if isinstance(entrada, (dict, list)):
-        crudo = json.dumps(entrada, ensure_ascii=False, sort_keys=True)
+    if isinstance(entry, (dict, list)):
+        raw = json.dumps(entry, ensure_ascii=False, sort_keys=True)
     else:
-        crudo = entrada if isinstance(entrada, str) else str(entrada)
-    return f"{sha256_text(crudo)}:{version_etapa}:{hash_config}"
+        raw = entry if isinstance(entry, str) else str(entry)
+    return f"{sha256_text(raw)}:{stage_version}:{config_hash}"
 
 
-def hash_arbol_vault(root: PathLike) -> str:
+def vault_tree_hash(root: PathLike) -> str:
     """Hash estable de un arbol (ruta relativa + sha256 de cada archivo)."""
     root = Path(root)
     h = hashlib.sha256()
     if not root.exists():
         return sha256_text("")
-    for ruta in sorted(p for p in root.rglob("*") if p.is_file()):
-        rel = ruta.relative_to(root).as_posix()
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        rel = path.relative_to(root).as_posix()
         h.update(rel.encode("utf-8"))
         h.update(b"\0")
-        h.update(sha256_file(ruta).encode("ascii"))
+        h.update(sha256_file(path).encode("ascii"))
     return h.hexdigest()

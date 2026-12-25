@@ -15,21 +15,21 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
-from ikm.content.relations import TIPOS_VALIDOS
+from ikm.content.relations import VALID_TYPES
 from ikm.tools.explain_relations import (
     CURATED_PATH,
-    cargar_borrador,
-    cargar_release,
+    load_draft,
+    load_release,
 )
 
 
-def texto_desde_borrador(borrador: Dict[str, Any]) -> str:
-    why = str(borrador.get("why") or "").strip()
-    how = str(borrador.get("how") or "").strip()
+def text_from_draft(drafts: Dict[str, Any]) -> str:
+    why = str(drafts.get("why") or "").strip()
+    how = str(drafts.get("how") or "").strip()
     return f"{why} {how}".strip()
 
 
-def cargar_curado(path: Path = CURATED_PATH) -> Dict[str, Any]:
+def load_curated(path: Path = CURATED_PATH) -> Dict[str, Any]:
     path = Path(path)
     if not path.exists():
         return {}
@@ -37,126 +37,126 @@ def cargar_curado(path: Path = CURATED_PATH) -> Dict[str, Any]:
     return dict(data.get("explanations") or {})
 
 
-def guardar_curado(explicaciones: Dict[str, Any], path: Path = CURATED_PATH) -> Path:
+def save_curated(explanations: Dict[str, Any], path: Path = CURATED_PATH) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    ordenadas = {uid: explicaciones[uid] for uid in sorted(explicaciones)}
-    crudo = {"version": 1, "explanations": ordenadas}
+    ordered = {uid: explanations[uid] for uid in sorted(explanations)}
+    raw = {"version": 1, "explanations": ordered}
     tmp = path.with_suffix(".tmp.yml")
     tmp.write_text(
-        yaml.safe_dump(crudo, allow_unicode=True, sort_keys=False),
+        yaml.safe_dump(raw, allow_unicode=True, sort_keys=False),
         encoding="utf-8",
     )
     tmp.replace(path)
     return path
 
 
-def entrada_curada(texto: str, tipo: Optional[str] = None) -> Dict[str, Any]:
-    entrada: Dict[str, Any] = {
-        "text": texto,
+def curated_entry(text: str, relation_type: Optional[str] = None) -> Dict[str, Any]:
+    entry: Dict[str, Any] = {
+        "text": text,
         "status": "reviewed",
     }
-    if tipo:
-        entrada["type"] = tipo
-    entrada["reviewed_at"] = date.today().isoformat()
-    return entrada
+    if relation_type:
+        entry["type"] = relation_type
+    entry["reviewed_at"] = date.today().isoformat()
+    return entry
 
 
-def _validar_tipo(tipo: Optional[str]) -> Optional[str]:
-    if tipo and tipo not in TIPOS_VALIDOS:
-        raise ValueError(f"tipo invalido: {tipo} (validos: {', '.join(sorted(TIPOS_VALIDOS))})")
-    return tipo
+def _validate_type(relation_type: Optional[str]) -> Optional[str]:
+    if relation_type and relation_type not in VALID_TYPES:
+        raise ValueError(f"tipo invalido: {relation_type} (validos: {', '.join(sorted(VALID_TYPES))})")
+    return relation_type
 
 
 def cmd_list() -> int:
-    draft = cargar_borrador()
-    curadas = cargar_curado()
-    pendientes = [uid for uid in draft if uid not in curadas]
-    print(f"borradores={len(draft)} pendientes={len(pendientes)} revisadas={len(curadas)}")
-    for uid in sorted(pendientes):
+    draft = load_draft()
+    curated = load_curated()
+    pending = [uid for uid in draft if uid not in curated]
+    print(f"borradores={len(draft)} pendientes={len(pending)} revisadas={len(curated)}")
+    for uid in sorted(pending):
         print(f"  pendiente  {uid}")
-    for uid in sorted(curadas):
+    for uid in sorted(curated):
         print(f"  revisada   {uid}")
     return 0
 
 
-def cmd_show(uid_rel: str) -> int:
-    draft = cargar_borrador()
-    borrador = draft.get(uid_rel)
-    if borrador is None:
-        print(f"error: sin borrador para {uid_rel}; corré explain_relations primero",
+def cmd_show(relation_uid: str) -> int:
+    draft = load_draft()
+    drafts = draft.get(relation_uid)
+    if drafts is None:
+        print(f"error: sin borrador para {relation_uid}; corré explain_relations primero",
               file=sys.stderr)
         return 2
-    curada = cargar_curado().get(uid_rel)
+    curated_item = load_curated().get(relation_uid)
 
     quoted = ""
-    titulo_a = titulo_b = ""
+    title_a = title_b = ""
     try:
-        relaciones, conceptos, _areas = cargar_release()
-        for rel in relaciones:
-            if rel["uid"] == uid_rel:
+        relations, concepts, _areas = load_release()
+        for rel in relations:
+            if rel["uid"] == relation_uid:
                 quoted = str((rel.get("explanation") or {}).get("text") or "")
-                titulo_a = (conceptos.get(rel["source_uid"]) or {}).get("title", rel["source_uid"])
-                titulo_b = (conceptos.get(rel["target_uid"]) or {}).get("title", rel["target_uid"])
+                title_a = (concepts.get(rel["source_uid"]) or {}).get("title", rel["source_uid"])
+                title_b = (concepts.get(rel["target_uid"]) or {}).get("title", rel["target_uid"])
                 break
     except FileNotFoundError:
         pass
 
-    print(f"relacion: {titulo_a} -> {titulo_b} ({uid_rel})")
+    print(f"relacion: {title_a} -> {title_b} ({relation_uid})")
     print(f"quoted:   {quoted or '(sin explicacion citada)'}")
-    print(f"why:      {borrador.get('why', '')}")
-    print(f"how:      {borrador.get('how', '')}")
-    print(f"shared:   {', '.join(borrador.get('shared') or [])}")
-    print(f"tipo propuesto: {borrador.get('type_proposal')} (confianza {borrador.get('confidence')})")
-    print(f"modelo: {borrador.get('model')} · prompt: {borrador.get('prompt_version')}")
-    if curada:
-        print(f"curada:   [{curada.get('status')}] {curada.get('text', '')}")
+    print(f"why:      {drafts.get('why', '')}")
+    print(f"how:      {drafts.get('how', '')}")
+    print(f"shared:   {', '.join(drafts.get('shared') or [])}")
+    print(f"tipo propuesto: {drafts.get('type_proposal')} (confianza {drafts.get('confidence')})")
+    print(f"modelo: {drafts.get('model')} · prompt: {drafts.get('prompt_version')}")
+    if curated_item:
+        print(f"curada:   [{curated_item.get('status')}] {curated_item.get('text', '')}")
     else:
         print("curada:   (pendiente de revision)")
     return 0
 
 
-def cmd_approve(uid_rel: str, tipo: Optional[str]) -> int:
-    draft = cargar_borrador()
-    borrador = draft.get(uid_rel)
-    if borrador is None:
-        print(f"error: sin borrador para {uid_rel}; corré explain_relations primero",
+def cmd_approve(relation_uid: str, relation_type: Optional[str]) -> int:
+    draft = load_draft()
+    drafts = draft.get(relation_uid)
+    if drafts is None:
+        print(f"error: sin borrador para {relation_uid}; corré explain_relations primero",
               file=sys.stderr)
         return 2
-    texto = texto_desde_borrador(borrador)
-    if not texto:
-        print(f"error: el borrador {uid_rel} no tiene why/how cargados", file=sys.stderr)
+    text = text_from_draft(drafts)
+    if not text:
+        print(f"error: el borrador {relation_uid} no tiene why/how cargados", file=sys.stderr)
         return 2
-    curadas = cargar_curado()
-    curadas[uid_rel] = entrada_curada(texto, tipo)
-    guardar_curado(curadas)
-    print(f"aprobada {uid_rel} -> {CURATED_PATH}")
+    curated = load_curated()
+    curated[relation_uid] = curated_entry(text, relation_type)
+    save_curated(curated)
+    print(f"aprobada {relation_uid} -> {CURATED_PATH}")
     return 0
 
 
-def cmd_edit(uid_rel: str, texto: str, tipo: Optional[str]) -> int:
-    curadas = cargar_curado()
-    curadas[uid_rel] = entrada_curada(texto, tipo)
-    guardar_curado(curadas)
-    print(f"editada {uid_rel} -> {CURATED_PATH}")
+def cmd_edit(relation_uid: str, text: str, relation_type: Optional[str]) -> int:
+    curated = load_curated()
+    curated[relation_uid] = curated_entry(text, relation_type)
+    save_curated(curated)
+    print(f"editada {relation_uid} -> {CURATED_PATH}")
     return 0
 
 
-def cmd_reject(uid_rel: str) -> int:
-    curadas = cargar_curado()
-    if uid_rel in curadas:
-        del curadas[uid_rel]
-        guardar_curado(curadas)
-        print(f"rechazada {uid_rel} (quitada del archivo curado)")
+def cmd_reject(relation_uid: str) -> int:
+    curated = load_curated()
+    if relation_uid in curated:
+        del curated[relation_uid]
+        save_curated(curated)
+        print(f"rechazada {relation_uid} (quitada del archivo curado)")
     else:
-        print(f"sin cambios: {uid_rel} no estaba en el archivo curado")
+        print(f"sin cambios: {relation_uid} no estaba en el archivo curado")
     return 0
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         description="Revision humana de explicaciones de relaciones (§4.3)")
-    sub = parser.add_subparsers(dest="comando", required=True)
+    sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("list", help="conteo de pendientes / revisadas")
 
@@ -165,28 +165,28 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     p_approve = sub.add_parser("approve", help="promueve el borrador a reviewed")
     p_approve.add_argument("uid")
-    p_approve.add_argument("--type", dest="tipo", default=None,
+    p_approve.add_argument("--type", dest="relation_type", default=None,
                            help="tipo solo si se aprueba explicitamente")
 
     p_edit = sub.add_parser("edit", help="guarda texto curado propio")
     p_edit.add_argument("uid")
     p_edit.add_argument("--text", required=True, help="texto curado de la explicacion")
-    p_edit.add_argument("--type", dest="tipo", default=None)
+    p_edit.add_argument("--type", dest="relation_type", default=None)
 
     p_reject = sub.add_parser("reject", help="quita la entrada del archivo curado")
     p_reject.add_argument("uid")
 
     args = parser.parse_args(argv)
     try:
-        if args.comando == "list":
+        if args.command == "list":
             return cmd_list()
-        if args.comando == "show":
+        if args.command == "show":
             return cmd_show(args.uid)
-        if args.comando == "approve":
-            return cmd_approve(args.uid, _validar_tipo(args.tipo))
-        if args.comando == "edit":
-            return cmd_edit(args.uid, args.text, _validar_tipo(args.tipo))
-        if args.comando == "reject":
+        if args.command == "approve":
+            return cmd_approve(args.uid, _validate_type(args.relation_type))
+        if args.command == "edit":
+            return cmd_edit(args.uid, args.text, _validate_type(args.relation_type))
+        if args.command == "reject":
             return cmd_reject(args.uid)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)

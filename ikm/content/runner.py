@@ -11,9 +11,9 @@ from typing import Any, Callable, Dict, List, Optional
 
 from ikm.contracts.config import Config
 from ikm.contracts.errors import AbortStage
-from ikm.content.pipeline import ContentRunner, ejecutar_etapa
+from ikm.content.pipeline import ContentRunner, run_stage
 
-MAX_REINTENTOS = 3
+MAX_RETRIES = 3
 BACKOFF_SECONDS = [2, 4, 8]
 
 
@@ -30,32 +30,32 @@ class ConceptRunner:
         self.vault_root = vault_root
         self.runner = ContentRunner(workdir, config, vault_root)
 
-    def ejecutar_etapa_con_reintento(self, nombre: str, entrada: Any,
-                                     ejecutar: Callable, validador: Callable,
+    def run_stage_with_retry(self, name: str, entry: Any,
+                                     run: Callable, validator: Callable,
                                      cache: Optional[dict] = None) -> Any:
         """Ejecuta una etapa con reintentos y backoff."""
         last_error = None
-        for intento in range(1, MAX_REINTENTOS + 1):
+        for attempt in range(1, MAX_RETRIES + 1):
             try:
-                return ejecutar_etapa(nombre, entrada, self.config, self.workdir,
-                                      ejecutar, validador, cache or self.runner.cache)
+                return run_stage(name, entry, self.config, self.workdir,
+                                      run, validator, cache or self.runner.cache)
             except AbortStage as e:
                 last_error = e
-                if intento < MAX_REINTENTOS:
-                    time.sleep(BACKOFF_SECONDS[intento - 1])
+                if attempt < MAX_RETRIES:
+                    time.sleep(BACKOFF_SECONDS[attempt - 1])
                 else:
                     raise
         raise last_error
 
-    def estado(self) -> Dict[str, Any]:
+    def state(self) -> Dict[str, Any]:
         """Devuelve el estado actual del runner (etapas completadas)."""
         return {
-            "etapas_completadas": self.runner.etapas_completadas(),
+            "etapas_completadas": self.runner.completed_stages(),
             "workdir": str(self.workdir),
         }
 
-    def reanudar(self) -> List[str]:
+    def resume(self) -> List[str]:
         """Devuelve las etapas que faltan por ejecutar."""
-        completadas = set(self.runner.etapas_completadas())
+        completed = set(self.runner.completed_stages())
         todas = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"]
-        return [e for e in todas if e not in completadas]
+        return [e for e in todas if e not in completed]

@@ -4,34 +4,34 @@ from __future__ import annotations
 
 from typing import Any, List, Tuple
 
-from ikm.contracts.text import normalizar, posicion_de_frase
+from ikm.contracts.text import normalize, phrase_position
 
 
-def _campo(obj: Any, nombre: str, default: Any = None) -> Any:
-    return obj.get(nombre, default) if isinstance(obj, dict) else getattr(obj, nombre, default)
+def _get_field(obj: Any, name: str, default: Any = None) -> Any:
+    return obj.get(name, default) if isinstance(obj, dict) else getattr(obj, name, default)
 
 
-def enlazar_entidades(pregunta: str, conceptos: List[Any]) -> List[str]:
+def link_entities(question: str, concepts: List[Any]) -> List[str]:
     """uids de los conceptos nombrados por titulo o alias, como palabra completa.
 
     El nombre mas especifico va primero ("Testing Backend" antes que "Testing");
     a igual largo, el orden en que aparecen en la pregunta.
     """
-    pregunta_n = normalizar(pregunta)
+    normalized_question = normalize(question)
     hits: List[Tuple[int, int, str]] = []
-    vistos: set[str] = set()
-    for c in conceptos:
-        uid = _campo(c, "uid")
-        if not uid or uid in vistos:
+    seen: set[str] = set()
+    for c in concepts:
+        uid = _get_field(c, "uid")
+        if not uid or uid in seen:
             continue
-        mejor = None
-        for nombre in [_campo(c, "title") or "", *(_campo(c, "aliases") or [])]:
-            pos = posicion_de_frase(pregunta_n, nombre)
+        best = None
+        for name in [_get_field(c, "title") or "", *(_get_field(c, "aliases") or [])]:
+            pos = phrase_position(normalized_question, name)
             if pos >= 0:
-                clave = (-len(normalizar(nombre)), pos)
-                mejor = min(mejor, clave) if mejor else clave
-        if mejor:
-            vistos.add(uid)
-            hits.append((*mejor, uid))
+                key = (-len(normalize(name)), pos)
+                best = min(best, key) if best else key
+        if best:
+            seen.add(uid)
+            hits.append((*best, uid))
     hits.sort(key=lambda h: h[:2])
     return [uid for _l, _p, uid in hits]

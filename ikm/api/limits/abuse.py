@@ -26,7 +26,7 @@ class AbuseTracker:
         self._new_account_cutoff: Dict[str, datetime] = {}  # user_id -> created_at
         self._global_switch: bool = True  # interruptor global
 
-    def registrar_evento(self, user_id: Optional[str], ip_hash: str, kind: str) -> None:
+    def record_event(self, user_id: Optional[str], ip_hash: str, kind: str) -> None:
         """Registra un evento de abuso."""
         self._events.append({
             "user_id": user_id,
@@ -35,52 +35,52 @@ class AbuseTracker:
             "created_at": datetime.now(timezone.utc).isoformat(),
         })
 
-    def registrar_cuenta_nueva(self, user_id: str) -> None:
+    def record_new_account(self, user_id: str) -> None:
         """Registra que una cuenta es nueva (primeras 24h con cupo reducido)."""
         self._new_account_cutoff[user_id] = datetime.now(timezone.utc)
 
-    def es_cuenta_nueva(self, user_id: str) -> bool:
+    def is_new_account(self, user_id: str) -> bool:
         """Verifica si la cuenta tiene menos de 24h."""
         created = self._new_account_cutoff.get(user_id)
         if not created:
             return False
         return datetime.now(timezone.utc) - created < timedelta(hours=24)
 
-    def factor_cuenta_nueva(self, user_id: str) -> float:
+    def new_account_quota_factor(self, user_id: str) -> float:
         """Devuelve el factor de reduccion para cuentas nuevas (0.5)."""
-        if self.es_cuenta_nueva(user_id):
+        if self.is_new_account(user_id):
             return self.config.new_account_factor
         return 1.0
 
-    def registrar_offtopic(self, user_id: str) -> int:
+    def record_offtopic(self, user_id: str) -> int:
         """Registra una consulta fuera de tema. Devuelve el conteo actual."""
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         key = f"{user_id}:{day}"
         self._offtopic_counts[key] = self._offtopic_counts.get(key, 0) + 1
         return self._offtopic_counts[key]
 
-    def offtopic_excedido(self, user_id: str) -> bool:
+    def offtopic_exceeded(self, user_id: str) -> bool:
         """Verifica si el usuario excedio el cupo de offtopic (2 por dia)."""
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         key = f"{user_id}:{day}"
         return self._offtopic_counts.get(key, 0) >= self.config.offtopic_per_day
 
-    def interruptor_global_activo(self) -> bool:
+    def is_global_switch_on(self) -> bool:
         """Verifica si el interruptor global esta activo."""
         return self._global_switch
 
-    def desactivar_interruptor(self) -> None:
+    def turn_global_switch_off(self) -> None:
         """Desactiva el interruptor global (chatbot desactivado)."""
         self._global_switch = False
 
-    def activar_interruptor(self) -> None:
+    def turn_global_switch_on(self) -> None:
         """Activa el interruptor global."""
         self._global_switch = True
 
-    def eventos_por_usuario(self, user_id: str) -> List[Dict[str, Any]]:
+    def events_by_user(self, user_id: str) -> List[Dict[str, Any]]:
         """Devuelve los eventos de abuso de un usuario."""
         return [e for e in self._events if e["user_id"] == user_id]
 
-    def eventos_por_ip(self, ip_hash: str) -> List[Dict[str, Any]]:
+    def events_by_ip(self, ip_hash: str) -> List[Dict[str, Any]]:
         """Devuelve los eventos de abuso de una IP."""
         return [e for e in self._events if e["ip_hash"] == ip_hash]

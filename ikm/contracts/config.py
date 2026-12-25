@@ -67,14 +67,14 @@ class Config(_Base):
     plan_modelo: PlanModelo = Field(default_factory=PlanModelo)
     schema_version: str = "2.0.0"
 
-    def hash_config(self) -> str:
+    def config_hash(self) -> str:
         """Hash canonico de la configuracion (para la clave de cache)."""
         from .utils import sha256_text
 
         import json
 
-        crudo = json.dumps(
+        raw = json.dumps(
             json.loads(self.model_dump_json(exclude_none=True)),
             ensure_ascii=False, sort_keys=True,
         )
-        return sha256_text(crudo)
+        return sha256_text(raw)

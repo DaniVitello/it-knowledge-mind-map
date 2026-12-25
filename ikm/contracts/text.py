@@ -13,7 +13,7 @@ from typing import List
 _TOKEN = re.compile(r"[a-z0-9_]+")
 
 
-def normalizar(s: str) -> str:
+def normalize(s: str) -> str:
     # Los modelos escriben guiones tipograficos ("go‑to‑market").
     s = re.sub("[\u2010-\u2015]", "-", s or "")
     s = unicodedata.normalize("NFD", s)
@@ -21,15 +21,15 @@ def normalizar(s: str) -> str:
     return re.sub(r"\s+", " ", s.lower()).strip()
 
 
-def tokenizar(texto: str) -> List[str]:
-    return _TOKEN.findall(normalizar(texto))
+def tokenize(text: str) -> List[str]:
+    return _TOKEN.findall(normalize(text))
 
 
-def posicion_de_frase(texto_n: str, frase: str) -> int:
+def phrase_position(normalized_text: str, phrase: str) -> int:
     """Posicion de `frase` como palabra o frase completa en un texto ya
     normalizado; -1 si no esta ("ip" no aparece dentro de "javascript")."""
-    p = normalizar(frase)
+    p = normalize(phrase)
     if len(p) < 2:
         return -1
-    m = re.search(rf"(?<![a-z0-9]){re.escape(p)}(?![a-z0-9])", texto_n)
+    m = re.search(rf"(?<![a-z0-9]){re.escape(p)}(?![a-z0-9])", normalized_text)
     return m.start() if m else -1

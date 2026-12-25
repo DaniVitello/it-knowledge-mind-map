@@ -49,34 +49,34 @@ class BudgetManager:
     def _global_tokens_today(self) -> int:
         return self._global_tokens.get(self._today(), 0)
 
-    def estimar_tokens(self, message: str, contexto_tokens: int = 2200) -> int:
+    def estimate_tokens(self, message: str, context_tokens: int = 2200) -> int:
         """Estima tokens para una consulta (entrada + salida estimada)."""
         # ~4 chars por token
-        input_tokens = len(message) // 4 + contexto_tokens
+        input_tokens = len(message) // 4 + context_tokens
         output_tokens = self.config.max_output_tokens
         return input_tokens + output_tokens
 
-    def reservar_presupuesto(self, user_id: str, estimacion_tokens: int) -> BudgetReservation:
+    def reserve_budget(self, user_id: str, token_estimate: int) -> BudgetReservation:
         """Reserva tokens. Lanza BudgetExceededError si no alcanza.
 
         Lo reservado y todavia no contabilizado cuenta como gastado: si no,
         varias consultas simultaneas pasan todas por el mismo hueco.
         """
         with self._lock:
-            return self._reservar(user_id, estimacion_tokens)
+            return self._reserve(user_id, token_estimate)
 
-    def _reservar(self, user_id: str, estimacion_tokens: int) -> BudgetReservation:
-        pendientes = list(self._reservations.values())
-        pendiente_total = sum(r.estimated_tokens for r in pendientes)
+    def _reserve(self, user_id: str, token_estimate: int) -> BudgetReservation:
+        pending = list(self._reservations.values())
+        pending_total = sum(r.estimated_tokens for r in pending)
         # Verificar presupuesto por usuario
         user_used = self._user_tokens_today(user_id) + sum(
-            r.estimated_tokens for r in pendientes if r.user_id == user_id)
-        if user_used + estimacion_tokens > self.config.user_tokens_per_day:
+            r.estimated_tokens for r in pending if r.user_id == user_id)
+        if user_used + token_estimate > self.config.user_tokens_per_day:
             raise BudgetExceededError(
-                "user_budget_exceeded", etapa="limits",
-                detalle={
+                "user_budget_exceeded", stage="limits",
+                detail={
                     "used": user_used,
-                    "requested": estimacion_tokens,
+                    "requested": token_estimate,
                     "limit": self.config.user_tokens_per_day,
                     "retry_after": "tomorrow",
                 },
@@ -84,13 +84,13 @@ class BudgetManager:
 
         # Verificar presupuesto global: ratio sobre la base explicita de
         # config (global_tokens_per_day), no un numero magico local.
-        global_used = self._global_tokens_today() + pendiente_total
+        global_used = self._global_tokens_today() + pending_total
         global_limit = int(self.config.global_tokens_per_day_ratio
                            * self.config.global_tokens_per_day)
-        if global_used + estimacion_tokens > global_limit:
+        if global_used + token_estimate > global_limit:
             raise BudgetExceededError(
-                "global_budget_exceeded", etapa="limits",
-                detalle={"retry_after": "tomorrow"},
+                "global_budget_exceeded", stage="limits",
+                detail={"retry_after": "tomorrow"},
             )
 
         # Verificar TPM del proveedor: suma de tokens REALES contabilizados
@@ -100,44 +100,44 @@ class BudgetManager:
         self._provider_tpm = window
         tpm_limit = int(self.config.provider_tokens_per_minute
                         * (1 - self.config.provider_tpm_margin))
-        if sum(tok for _t, tok in window) + pendiente_total + estimacion_tokens > tpm_limit:
+        if sum(tok for _t, tok in window) + pending_total + token_estimate > tpm_limit:
             raise BudgetExceededError(
-                "provider_tpm_exceeded", etapa="limits",
-                detalle={"retry_after": 60},
+                "provider_tpm_exceeded", stage="limits",
+                detail={"retry_after": 60},
             )
 
         reservation_id = f"res_{uuid.uuid4().hex}"
-        reservation = BudgetReservation(user_id, estimacion_tokens, reservation_id)
+        reservation = BudgetReservation(user_id, token_estimate, reservation_id)
         self._reservations[reservation_id] = reservation
         return reservation
 
-    def contabilizar_uso_real(self, reservation: BudgetReservation, tokens_reales: int) -> None:
+    def record_actual_usage(self, reservation: BudgetReservation, tokens_used: int) -> None:
         """Reemplaza la reserva por el uso real."""
         with self._lock:
-            self._contabilizar(reservation, tokens_reales)
+            self._record_usage(reservation, tokens_used)
 
-    def _contabilizar(self, reservation: BudgetReservation, tokens_reales: int) -> None:
+    def _record_usage(self, reservation: BudgetReservation, tokens_used: int) -> None:
         if reservation.released:
             return
         day = self._today()
         # Actualizar contador por usuario
         user_data = self._user_tokens.setdefault(reservation.user_id, {})
-        user_data[day] = user_data.get(day, 0) + tokens_reales
+        user_data[day] = user_data.get(day, 0) + tokens_used
         # Actualizar contador global
-        self._global_tokens[day] = self._global_tokens.get(day, 0) + tokens_reales
+        self._global_tokens[day] = self._global_tokens.get(day, 0) + tokens_used
         # Registrar TPM del proveedor (tokens reales, no requests)
-        self._provider_tpm.append((time.monotonic(), tokens_reales))
-        reservation.actual_tokens = tokens_reales
+        self._provider_tpm.append((time.monotonic(), tokens_used))
+        reservation.actual_tokens = tokens_used
         reservation.released = True
         self._reservations.pop(reservation.reservation_id, None)
 
-    def liberar_reserva(self, reservation: BudgetReservation) -> None:
+    def release_reservation(self, reservation: BudgetReservation) -> None:
         """Libera una reserva sin contabilizar (en caso de error)."""
         if not reservation.released:
             reservation.released = True
             self._reservations.pop(reservation.reservation_id, None)
 
-    def obtener_presupuesto_restante(self, user_id: str) -> Dict[str, int]:
+    def get_remaining_budget(self, user_id: str) -> Dict[str, int]:
         """Devuelve el presupuesto restante del usuario."""
         used = self._user_tokens_today(user_id)
         return {

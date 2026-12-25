@@ -13,74 +13,74 @@ from typing import Any, Dict, List
 
 import yaml
 
-from ikm.content.relations import TIPOS_VALIDOS
-from ikm.content.vocabulary import leer_yaml
+from ikm.content.relations import VALID_TYPES
+from ikm.content.vocabulary import read_yaml
 from ikm.contracts.errors import AbortStage
-from ikm.contracts.text import tokenizar
-from ikm.contracts.utils import escritura_atomica
+from ikm.contracts.text import tokenize
+from ikm.contracts.utils import atomic_write
 
 SECCIONES = ("objetivo", "ideas_clave", "como_funciona", "detalles")
-ENCABEZADO = ("# Conexiones sugeridas y su revision. status: pending | approved | rejected.\n"
+HEADER = ("# Conexiones sugeridas y su revision. status: pending | approved | rejected.\n"
               "# Solo `approved` llega al mapa, y exige `text` (por que se conectan).\n"
               "# Gestionado con: py -m ikm.content.cli links <suggest|list|approve|reject>\n")
 
 
-def _vectores(payloads: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
+def _build_vectors(payloads: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
     tfs: Dict[str, Counter] = {}
     for c in payloads["release.json"]["concepts"]:
         s = payloads[f"concepts/{c['uid']}.json"].get("sections") or {}
-        tfs[c["uid"]] = Counter(t for t in tokenizar(" ".join(s.get(k) or "" for k in SECCIONES)) if len(t) > 2)
+        tfs[c["uid"]] = Counter(t for t in tokenize(" ".join(s.get(k) or "" for k in SECCIONES)) if len(t) > 2)
     df = Counter(t for tf in tfs.values() for t in tf)
     n = len(tfs)
     out = {}
     for uid, tf in tfs.items():
         v = {t: (1 + math.log(k)) * math.log(n / df[t]) for t, k in tf.items() if df[t] > 1}
-        norma = math.sqrt(sum(x * x for x in v.values())) or 1.0
-        out[uid] = {t: x / norma for t, x in v.items()}
+        norm = math.sqrt(sum(x * x for x in v.values())) or 1.0
+        out[uid] = {t: x / norm for t, x in v.items()}
     return out
 
 
-def sugerir(payloads: Dict[str, Any], ya_vistos: List[Dict[str, Any]], limite: int = 30,
-            minimo: float = 0.2) -> List[Dict[str, Any]]:
-    clave = {c["uid"]: f"{c['area_uid']}/{c['title']}" for c in payloads["release.json"]["concepts"]}
-    enlazados = {frozenset((clave[r["source_uid"]], clave[r["target_uid"]])) for r in payloads["relations.json"]}
-    enlazados |= {frozenset((e["source"], e["target"])) for e in ya_vistos}
+def suggest(payloads: Dict[str, Any], already_seen: List[Dict[str, Any]], limit: int = 30,
+            minimum: float = 0.2) -> List[Dict[str, Any]]:
+    key = {c["uid"]: f"{c['area_uid']}/{c['title']}" for c in payloads["release.json"]["concepts"]}
+    linked = {frozenset((key[r["source_uid"]], key[r["target_uid"]])) for r in payloads["relations.json"]}
+    linked |= {frozenset((e["source"], e["target"])) for e in already_seen}
     postings: Dict[str, List[tuple]] = defaultdict(list)
-    for uid, v in sorted(_vectores(payloads).items()):
+    for uid, v in sorted(_build_vectors(payloads).items()):
         for t, x in v.items():
             postings[t].append((uid, x))
-    puntaje: Dict[tuple, float] = defaultdict(float)
-    for lista in postings.values():
-        for i, (a, xa) in enumerate(lista):
-            for b, xb in lista[i + 1:]:
-                puntaje[(a, b)] += xa * xb
-    orden = sorted(((round(p, 3), clave[a], clave[b]) for (a, b), p in puntaje.items() if p >= minimo),
+    score: Dict[tuple, float] = defaultdict(float)
+    for items in postings.values():
+        for i, (a, xa) in enumerate(items):
+            for b, xb in items[i + 1:]:
+                score[(a, b)] += xa * xb
+    order = sorted(((round(p, 3), key[a], key[b]) for (a, b), p in score.items() if p >= minimum),
                    key=lambda x: (-x[0], x[1:]))
     return [{"source": a, "target": b, "status": "pending", "score": p}
-            for p, a, b in orden if frozenset((a, b)) not in enlazados][:limite]
+            for p, a, b in order if frozenset((a, b)) not in linked][:limit]
 
 
-def cargar(ruta: Path) -> List[Dict[str, Any]]:
-    return list(leer_yaml(Path(ruta)).get("links") or [])
+def load(path: Path) -> List[Dict[str, Any]]:
+    return list(read_yaml(Path(path)).get("links") or [])
 
 
-def guardar(ruta: Path, enlaces: List[Dict[str, Any]]) -> None:
-    cuerpo = yaml.safe_dump({"version": 1, "links": enlaces}, allow_unicode=True, sort_keys=False)
-    escritura_atomica(Path(ruta), (ENCABEZADO + cuerpo).encode("utf-8"))
+def save(path: Path, links: List[Dict[str, Any]]) -> None:
+    body = yaml.safe_dump({"version": 1, "links": links}, allow_unicode=True, sort_keys=False)
+    atomic_write(Path(path), (HEADER + body).encode("utf-8"))
 
 
-def revisar(ruta: Path, source: str, target: str, status: str, tipo: str = "untyped", texto: str = "") -> Dict[str, Any]:
+def review(path: Path, source: str, target: str, status: str, relation_type: str = "untyped", text: str = "") -> Dict[str, Any]:
     """Aprueba o rechaza una sugerencia. Aprobar un par nuevo lo agrega."""
-    if status == "approved" and (tipo not in TIPOS_VALIDOS or not texto.strip()):
-        raise AbortStage("curated_link_invalid", etapa="links",
-                         detalle={"motivo": "aprobar exige --text y un --type valido", "tipos": sorted(TIPOS_VALIDOS)})
-    enlaces = cargar(ruta)
-    entrada = next((e for e in enlaces if {e["source"], e["target"]} == {source, target}), None)
-    if entrada is None:
-        entrada = {}
-        enlaces.append(entrada)
-    entrada.update({"source": source, "target": target, "status": status})
+    if status == "approved" and (relation_type not in VALID_TYPES or not text.strip()):
+        raise AbortStage("curated_link_invalid", stage="links",
+                         detail={"motivo": "aprobar exige --text y un --type valido", "tipos": sorted(VALID_TYPES)})
+    links = load(path)
+    entry = next((e for e in links if {e["source"], e["target"]} == {source, target}), None)
+    if entry is None:
+        entry = {}
+        links.append(entry)
+    entry.update({"source": source, "target": target, "status": status})
     if status == "approved":
-        entrada.update({"type": tipo, "text": texto.strip()})
-    guardar(ruta, enlaces)
-    return entrada
+        entry.update({"type": relation_type, "text": text.strip()})
+    save(path, links)
+    return entry

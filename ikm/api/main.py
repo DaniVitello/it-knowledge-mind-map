@@ -27,7 +27,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from ikm.contracts.config import Config
-from ikm.api.release.loader import cargar_release, listar_releases
+from ikm.api.release.loader import load_release, list_releases
 from ikm.api.chat.orchestrator import ChatOrchestrator
 from ikm.api.limits.quotas import QuotaManager
 from ikm.api.limits.budget import BudgetManager
@@ -77,13 +77,13 @@ _pending_oidc: Dict[str, Dict[str, Any]] = {}
 
 def _pending_oidc_prune(now: Optional[float] = None) -> None:
     """Descarta intentos OIDC pendientes vencidos (mas de TTL)."""
-    ahora = time.monotonic() if now is None else now
-    vencidos = [
+    current_time = time.monotonic() if now is None else now
+    expired = [
         state for state, entry in _pending_oidc.items()
         if not isinstance(entry.get("created_at"), (int, float))
-        or ahora - entry["created_at"] > PENDING_OIDC_TTL_SECONDS
+        or current_time - entry["created_at"] > PENDING_OIDC_TTL_SECONDS
     ]
-    for state in vencidos:
+    for state in expired:
         _pending_oidc.pop(state, None)
 
 
@@ -117,11 +117,11 @@ def get_release() -> Any:
             mp = RELEASES_DIR / "manifest.json"
             if mp.exists():
                 rid = json.loads(mp.read_text(encoding="utf-8")).get("release_id")
-                _release = cargar_release(rid, RELEASES_DIR)
+                _release = load_release(rid, RELEASES_DIR)
             else:
-                releases = listar_releases(RELEASES_DIR)
+                releases = list_releases(RELEASES_DIR)
                 if releases:
-                    _release = cargar_release(releases[-1], RELEASES_DIR / releases[-1])
+                    _release = load_release(releases[-1], RELEASES_DIR / releases[-1])
                 else:
                     log.error("no hay ningun release en %s", RELEASES_DIR)
         except Exception as exc:
@@ -142,7 +142,7 @@ def get_orchestrator() -> ChatOrchestrator:
             QuotaManager(cfg.limites),
             BudgetManager(cfg.limites),
             AbuseTracker(cfg.limites),
-            llm_adapter=adapter if adapter.disponible else None,
+            llm_adapter=adapter if adapter.is_available else None,
         )
         if release is not None:
             try:
@@ -158,21 +158,21 @@ def get_orchestrator() -> ChatOrchestrator:
     return _orchestrator
 
 
-_REDES_INTERNAS = [ipaddress.ip_network(r) for r in (
+_INTERNAL_NETWORKS = [ipaddress.ip_network(r) for r in (
     "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8",
     "100.64.0.0/10", "::1/128", "fc00::/7")]
 
 
-def _ip_valida(valor: str) -> Optional[str]:
+def _is_valid_ip(value: str) -> Optional[str]:
     try:
-        return str(ipaddress.ip_address(valor.strip()))
+        return str(ipaddress.ip_address(value.strip()))
     except ValueError:
         return None
 
 
-def _es_interna(ip: str) -> bool:
+def _is_internal_ip(ip: str) -> bool:
     addr = ipaddress.ip_address(ip)
-    return any(addr in red for red in _REDES_INTERNAS if red.version == addr.version)
+    return any(addr in network for network in _INTERNAL_NETWORKS if network.version == addr.version)
 
 
 def client_ip(request: Request) -> str:
@@ -186,16 +186,16 @@ def client_ip(request: Request) -> str:
     """
     if os.environ.get("IKM_TRUST_PROXY", "0") == "1":
         header = os.environ.get("IKM_CLIENT_IP_HEADER", "")
-        directa = _ip_valida(request.headers.get(header.lower(), "")) if header else None
-        if directa:
-            return directa
-        lineas = request.headers.getlist("x-forwarded-for") if hasattr(request.headers, "getlist") \
+        direct_ip = _is_valid_ip(request.headers.get(header.lower(), "")) if header else None
+        if direct_ip:
+            return direct_ip
+        lines = request.headers.getlist("x-forwarded-for") if hasattr(request.headers, "getlist") \
             else [request.headers.get("x-forwarded-for") or ""]
-        for parte in reversed(",".join(lineas).split(",")):
-            ip = _ip_valida(re.sub(r"^\[(.+)\](:\d+)?$|^([\d.]+):\d+$", r"\1\3", parte.strip()))
+        for part in reversed(",".join(lines).split(",")):
+            ip = _is_valid_ip(re.sub(r"^\[(.+)\](:\d+)?$|^([\d.]+):\d+$", r"\1\3", part.strip()))
             if not ip:
                 break  # un salto que no se entiende corta la cadena: antes solo hay datos del cliente
-            if not _es_interna(ip):
+            if not _is_internal_ip(ip):
                 return ip
     return request.client.host if request.client else "unknown"
 
@@ -204,7 +204,7 @@ def session_user(request: Request) -> Optional[str]:
     sid = request.cookies.get("ikm_session")
     if not sid:
         return None
-    return _sessions.obtener_usuario(sid)
+    return _sessions.get_user(sid)
 
 
 # --- Health / release -------------------------------------------------------
@@ -219,7 +219,7 @@ def health(response: Response) -> Dict[str, Any]:
         "status": "ok" if rel else "degraded",
         "version": "2.0.0",
         "release_id": rel.release_id if rel else None,
-        "llm_disponible": bool(orch.llm and orch.llm.disponible),
+        "llm_disponible": bool(orch.llm and orch.llm.is_available),
         "auth_configured": bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET),
         "require_auth": REQUIRE_AUTH,
     }
@@ -274,8 +274,8 @@ def chat_endpoint(payload: Dict[str, Any], request: Request) -> Any:
     orch = get_orchestrator()
     release = get_release()
     release_id = release.release_id if release else "unknown"
-    result = orch.procesar_consulta(user_id, ip, message, release_id,
-                                    historial=payload.get("history"))
+    result = orch.process_query(user_id, ip, message, release_id,
+                                    history=payload.get("history"))
 
     if isinstance(result, dict) and result.get("error"):
         status = result.get("status", 429)
@@ -298,12 +298,12 @@ def _redirect_uri(request: Request) -> str:
 def google_login(request: Request) -> Any:
     if not (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET):
         raise HTTPException(status_code=503, detail="google_auth_not_configured")
-    state = oidc.generar_state()
-    nonce = oidc.generar_nonce()
-    verifier = oidc.generar_pkce_verifier()
-    challenge = oidc.generar_pkce_challenge(verifier)
+    state = oidc.generate_state()
+    nonce = oidc.generate_nonce()
+    verifier = oidc.generate_pkce_verifier()
+    challenge = oidc.generate_pkce_challenge(verifier)
     _pending_oidc_put(state, nonce, verifier)
-    url = oidc.construir_url_autorizacion(
+    url = oidc.build_authorization_url(
         GOOGLE_CLIENT_ID, _redirect_uri(request), state, nonce, challenge
     )
     resp = RedirectResponse(url)
@@ -318,18 +318,18 @@ def google_login(request: Request) -> Any:
 
 @app.get("/api/auth/google/callback")
 def google_callback(request: Request, code: str = "", state: str = "") -> Any:
-    propio = request.cookies.get(OIDC_COOKIE, "")
-    if not state or not secrets.compare_digest(propio.encode(), state.encode()):
+    own_origin = request.cookies.get(OIDC_COOKIE, "")
+    if not state or not secrets.compare_digest(own_origin.encode(), state.encode()):
         raise HTTPException(status_code=400, detail="invalid_state")
     pending = _pending_oidc_pop(state)
     if not pending:
         raise HTTPException(status_code=400, detail="invalid_state")
     try:
-        tokens = oidc.intercambiar_code(
+        tokens = oidc.exchange_code(
             code, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
             _redirect_uri(request), pending["verifier"],
         )
-        claims = oidc.verificar_id_token_real(tokens["id_token"], GOOGLE_CLIENT_ID, pending["nonce"])
+        claims = oidc.verify_signed_id_token(tokens["id_token"], GOOGLE_CLIENT_ID, pending["nonce"])
     except Exception as exc:
         # Solo el tipo: el mensaje puede traer datos del intercambio.
         log.warning("fallo el login con Google: %s", type(exc).__name__)
@@ -337,7 +337,7 @@ def google_callback(request: Request, code: str = "", state: str = "") -> Any:
     user_id = claims.get("sub")
     if not user_id:
         raise HTTPException(status_code=401, detail="auth_failed")
-    sess = _sessions.crear_sesion(user_id, ip_hash=client_ip(request))
+    sess = _sessions.create_session(user_id, ip_hash=client_ip(request))
     resp = RedirectResponse(FRONTEND_URL + "/chat")
     resp.set_cookie(
         "ikm_session", sess["session_id"],
@@ -357,7 +357,7 @@ def auth_me(request: Request) -> Dict[str, Any]:
 def auth_logout(request: Request, response: Response) -> Dict[str, Any]:
     sid = request.cookies.get("ikm_session")
     if sid:
-        _sessions.revocar_sesion(sid)
+        _sessions.revoke_session(sid)
     response.delete_cookie("ikm_session", secure=True, httponly=True, samesite="none")
     return {"ok": True}
 

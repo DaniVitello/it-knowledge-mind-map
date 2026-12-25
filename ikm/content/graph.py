@@ -11,14 +11,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from ikm.contracts.errors import AbortStage
-from ikm.contracts.ids import uid_relacion
+from ikm.contracts.ids import relation_uid
 from ikm.contracts.release import Relation
 
 # Mapeo de area (nombre de carpeta) a uid de area. Se asigna en tiempo de build.
 AREA_NAME_TO_UID: Dict[str, str] = {}
 
 
-def _normalizar_nombre(s: str) -> str:
+def _normalize_name(s: str) -> str:
     """Normaliza para matching case-insensitive, sin numero ni extension."""
     s = s.strip()
     # quitar numero inicial "01 - "
@@ -28,39 +28,39 @@ def _normalizar_nombre(s: str) -> str:
     return s.lower().strip()
 
 
-def _clave_carpeta(nombre: str) -> str:
+def _folder_key(name: str) -> str:
     """'05 - Networking & Internet' -> 'networking internet'."""
-    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"^\d+\s*-\s*", "", nombre.strip()).lower()).strip()
+    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"^\d+\s*-\s*", "", name.strip()).lower()).strip()
 
 
-class IndiceDestinos:
+class TargetIndex:
     """Resuelve el destino textual de un WikiLink a un uid.
 
     Hay titulos repetidos entre areas: manda la carpeta escrita en el link;
     sin carpeta, la nota de la misma carpeta que el origen.
     """
 
-    def __init__(self, conceptos: List[Any]):
-        self._por_nombre: Dict[str, Dict[str, str]] = {}  # nombre -> {carpeta: uid}
-        for ic in sorted(conceptos, key=lambda c: getattr(c.parsed, "ruta", "") or ""):
-            ruta = Path(getattr(ic.parsed, "ruta", "") or "")
-            carpeta = _clave_carpeta(ruta.parent.name)
-            for nombre in (getattr(ic.parsed, "titulo", "") or "", ruta.stem):
-                if nombre:
-                    self._por_nombre.setdefault(_normalizar_nombre(nombre), {}).setdefault(carpeta, ic.uid)
+    def __init__(self, concepts: List[Any]):
+        self._by_name: Dict[str, Dict[str, str]] = {}  # nombre -> {carpeta: uid}
+        for ic in sorted(concepts, key=lambda c: getattr(c.parsed, "ruta", "") or ""):
+            path = Path(getattr(ic.parsed, "ruta", "") or "")
+            folder = _folder_key(path.parent.name)
+            for name in (getattr(ic.parsed, "titulo", "") or "", path.stem):
+                if name:
+                    self._by_name.setdefault(_normalize_name(name), {}).setdefault(folder, ic.uid)
 
-    def resolver(self, destino_textual: str, ruta_origen: str = "") -> Optional[str]:
-        partes = re.split(r"[/\\]", re.split(r"[#|]", destino_textual, maxsplit=1)[0].strip())
-        candidatos = self._por_nombre.get(_normalizar_nombre(partes[-1])) or {}
-        if not candidatos:
+    def resolve(self, target_text: str, source_path: str = "") -> Optional[str]:
+        parts = re.split(r"[/\\]", re.split(r"[#|]", target_text, maxsplit=1)[0].strip())
+        candidates = self._by_name.get(_normalize_name(parts[-1])) or {}
+        if not candidates:
             return None
-        if len(partes) > 1 and _clave_carpeta(partes[-2]) in candidatos:
-            return candidatos[_clave_carpeta(partes[-2])]
-        propia = _clave_carpeta(Path(ruta_origen).parent.name) if ruta_origen else ""
-        return candidatos.get(propia) or next(iter(candidatos.values()))
+        if len(parts) > 1 and _folder_key(parts[-2]) in candidates:
+            return candidates[_folder_key(parts[-2])]
+        own = _folder_key(Path(source_path).parent.name) if source_path else ""
+        return candidates.get(own) or next(iter(candidates.values()))
 
 
-def resolver_links(parsed_list: List[Any], conceptos: List[Any],
+def resolve_links(parsed_list: List[Any], concepts: List[Any],
                    registry: Dict[str, str]) -> Tuple[List[Relation], List[str]]:
     """Resuelve WikiLinks -> relaciones dirigidas.
 
@@ -72,47 +72,47 @@ def resolver_links(parsed_list: List[Any], conceptos: List[Any],
     Returns:
         (relaciones, links_rotos): lista de Relation y lista de destinos no resueltos.
     """
-    indice = IndiceDestinos(conceptos)
+    index = TargetIndex(concepts)
     uid_to_area: Dict[str, str] = {}
-    for ic in conceptos:
+    for ic in concepts:
         fm = getattr(ic.parsed, "frontmatter", {}) or {}
         uid_to_area[ic.uid] = fm.get("area", "") if isinstance(fm, dict) else ""
 
-    relaciones: List[Relation] = []
-    pares_vistos: set[Tuple[str, str]] = set()
-    links_rotos: List[str] = []
+    relations: List[Relation] = []
+    seen_pairs: set[Tuple[str, str]] = set()
+    broken_links: List[str] = []
 
-    for ic in conceptos:
+    for ic in concepts:
         source_uid = ic.uid
         pc = ic.parsed
         wikilinks = getattr(pc, "wikilinks", []) or []
         for wl in wikilinks:
-            destino = getattr(wl, "destino_textual", "") if hasattr(wl, "destino_textual") else (wl.get("destino_textual", "") if isinstance(wl, dict) else "")
-            target_uid = indice.resolver(destino, getattr(pc, "ruta", "") or "")
+            target = getattr(wl, "destino_textual", "") if hasattr(wl, "destino_textual") else (wl.get("destino_textual", "") if isinstance(wl, dict) else "")
+            target_uid = index.resolve(target, getattr(pc, "ruta", "") or "")
             if target_uid is None:
-                links_rotos.append(destino)
+                broken_links.append(target)
                 continue
             if target_uid == source_uid:
                 continue  # self-link, ignorar
-            par = (source_uid, target_uid)
-            if par in pares_vistos:
+            pair = (source_uid, target_uid)
+            if pair in seen_pairs:
                 continue
-            pares_vistos.add(par)
+            seen_pairs.add(pair)
             cross = uid_to_area.get(source_uid, "") != uid_to_area.get(target_uid, "")
             rel = Relation(
-                uid=uid_relacion(source_uid, target_uid),
+                uid=relation_uid(source_uid, target_uid),
                 source_uid=source_uid,
                 target_uid=target_uid,
                 type="untyped",
                 type_basis="none",
                 cross_area=cross,
             )
-            relaciones.append(rel)
+            relations.append(rel)
 
-    return relaciones, links_rotos
+    return relations, broken_links
 
 
-def calcular_cross_area(rel: Relation, uid_to_area: Dict[str, str]) -> bool:
+def compute_cross_area(rel: Relation, uid_to_area: Dict[str, str]) -> bool:
     """True si source y target pertenecen a areas distintas."""
     return uid_to_area.get(rel.source_uid, "") != uid_to_area.get(rel.target_uid, "")
 

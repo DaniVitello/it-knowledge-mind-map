@@ -32,10 +32,10 @@ class IkmError(Exception):
 
     taxon = "IkmError"
 
-    def __init__(self, message: str, detalle: Optional[dict] = None) -> None:
+    def __init__(self, message: str, detail: Optional[dict] = None) -> None:
         super().__init__(message)
         self.message = message
-        self.detalle = detalle or {}
+        self.detail = detail or {}
 
 
 class AbortStage(IkmError):
@@ -43,10 +43,10 @@ class AbortStage(IkmError):
 
     taxon = "AbortStage"
 
-    def __init__(self, causa: str, etapa: str = "", detalle: Optional[dict] = None) -> None:
-        super().__init__(f"abort[{causa}] en etapa {etapa}", detalle)
-        self.causa = causa
-        self.etapa = etapa
+    def __init__(self, cause: str, stage: str = "", detail: Optional[dict] = None) -> None:
+        super().__init__(f"abort[{cause}] en etapa {stage}", detail)
+        self.cause = cause
+        self.etapa = stage
 
 
 class Warning(IkmError):
@@ -54,9 +54,9 @@ class Warning(IkmError):
 
     taxon = "Warning"
 
-    def __init__(self, senal: str, detalle: Optional[dict] = None) -> None:
-        super().__init__(f"warn[{senal}]", detalle)
-        self.senal = senal
+    def __init__(self, signal: str, detail: Optional[dict] = None) -> None:
+        super().__init__(f"warn[{signal}]", detail)
+        self.signal = signal
 
 
 class RateLimited(IkmError):
@@ -65,8 +65,8 @@ class RateLimited(IkmError):
     taxon = "RateLimited"
 
     def __init__(self, reason: RateLimitReason, retry_after: Optional[float] = None,
-                 detalle: Optional[dict] = None) -> None:
-        super().__init__(f"rate_limited[{reason.value}]", detalle)
+                 detail: Optional[dict] = None) -> None:
+        super().__init__(f"rate_limited[{reason.value}]", detail)
         self.reason = reason
         self.retry_after = retry_after
 
@@ -76,9 +76,9 @@ class DegradeResponse(IkmError):
 
     taxon = "DegradeResponse"
 
-    def __init__(self, motivo: str, detalle: Optional[dict] = None) -> None:
-        super().__init__(f"degrade[{motivo}]", detalle)
-        self.motivo = motivo
+    def __init__(self, reason: str, detail: Optional[dict] = None) -> None:
+        super().__init__(f"degrade[{reason}]", detail)
+        self.reason = reason
 
 
 class FailClosed(IkmError):
@@ -86,6 +86,6 @@ class FailClosed(IkmError):
 
     taxon = "FailClosed"
 
-    def __init__(self, servicio: str, detalle: Optional[dict] = None) -> None:
-        super().__init__(f"fail_closed[{servicio}]", detalle)
-        self.servicio = servicio
+    def __init__(self, service: str, detail: Optional[dict] = None) -> None:
+        super().__init__(f"fail_closed[{service}]", detail)
+        self.service = service

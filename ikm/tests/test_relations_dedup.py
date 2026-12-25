@@ -8,58 +8,58 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from ikm.contracts.release import Explanation, ExplanationStatus, Relation, RelationType, TypeBasis
-from ikm.contracts.ids import uid_relacion
-from ikm.content.relations import colapsar_reciprocas
+from ikm.contracts.ids import relation_uid
+from ikm.content.relations import collapse_reciprocal
 
 A = "c_AAAAAAAAAA"
 B = "c_BBBBBBBBBB"
 C = "c_CCCCCCCCCC"
 
 
-def _rel(s, t, tipo=RelationType.untyped, texto=None):
+def _rel(s, t, relation_type=RelationType.untyped, text=None):
     return Relation(
-        uid=uid_relacion(s, t), source_uid=s, target_uid=t, type=tipo,
-        type_basis=TypeBasis.none if tipo == RelationType.untyped else TypeBasis.explicit,
-        explanation=Explanation(text=texto, status=ExplanationStatus.quoted) if texto else None,
+        uid=relation_uid(s, t), source_uid=s, target_uid=t, type=relation_type,
+        type_basis=TypeBasis.none if relation_type == RelationType.untyped else TypeBasis.explicit,
+        explanation=Explanation(text=text, status=ExplanationStatus.quoted) if text else None,
         cross_area=False,
     )
 
 
 def test_par_reciproco_colapsa_a_uno():
-    out = colapsar_reciprocas([_rel(A, B, texto="A lista B"), _rel(B, A, texto="B lista A")])
+    out = collapse_reciprocal([_rel(A, B, text="A lista B"), _rel(B, A, text="B lista A")])
     assert len(out) == 1
 
 
 def test_direccion_canonica_min_a_max():
-    out = colapsar_reciprocas([_rel(B, A), _rel(A, B)])
+    out = collapse_reciprocal([_rel(B, A), _rel(A, B)])
     assert out[0].source_uid == A and out[0].target_uid == B
-    assert out[0].uid == uid_relacion(A, B)
+    assert out[0].uid == relation_uid(A, B)
 
 
 def test_no_reciproca_se_conserva():
-    out = colapsar_reciprocas([_rel(A, B), _rel(A, C)])
+    out = collapse_reciprocal([_rel(A, B), _rel(A, C)])
     assert len(out) == 2
 
 
 def test_tipo_tipado_prefiere_sobre_untyped():
-    out = colapsar_reciprocas([_rel(A, B, RelationType.untyped), _rel(B, A, RelationType.uses)])
+    out = collapse_reciprocal([_rel(A, B, RelationType.untyped), _rel(B, A, RelationType.uses)])
     assert out[0].type == RelationType.uses
 
 
 def test_explicacion_con_texto_se_conserva():
-    out = colapsar_reciprocas([_rel(A, B, texto=None), _rel(B, A, texto="explicacion")])
+    out = collapse_reciprocal([_rel(A, B, text=None), _rel(B, A, text="explicacion")])
     assert out[0].explanation is not None
     assert out[0].explanation.text == "explicacion"
 
 
 def test_determinismo():
     rels = [_rel(B, A), _rel(A, B), _rel(A, C), _rel(C, A)]
-    r1 = colapsar_reciprocas(list(rels))
-    r2 = colapsar_reciprocas(list(reversed(rels)))
+    r1 = collapse_reciprocal(list(rels))
+    r2 = collapse_reciprocal(list(reversed(rels)))
     assert [(r.source_uid, r.target_uid, r.uid) for r in r1] == [(r.source_uid, r.target_uid, r.uid) for r in r2]
 
 
 def test_self_loop_se_descarta():
-    out = colapsar_reciprocas([_rel(A, A), _rel(A, B)])
+    out = collapse_reciprocal([_rel(A, A), _rel(A, B)])
     assert len(out) == 1
     assert out[0].target_uid == B

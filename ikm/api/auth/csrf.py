@@ -19,26 +19,26 @@ class CSRFValidator:
         self.token_length = token_length
         self._tokens: dict[str, str] = {}  # session_hash -> csrf_token
 
-    def generar_token(self, session_hash: str) -> str:
+    def generate_token(self, session_hash: str) -> str:
         """Genera un token CSRF para la sesion."""
         import secrets
         token = secrets.token_urlsafe(self.token_length)
         self._tokens[session_hash] = token
         return token
 
-    def obtener_token(self, session_hash: str) -> str:
+    def get_token(self, session_hash: str) -> str:
         """Obtiene el token CSRF de la sesion o genera uno nuevo."""
         if session_hash not in self._tokens:
-            return self.generar_token(session_hash)
+            return self.generate_token(session_hash)
         return self._tokens[session_hash]
 
-    def validar_origin(self, origin: str) -> bool:
+    def validate_origin(self, origin: str) -> bool:
         """Valida que el Origin este en la lista permitida."""
         if not origin:
             return False
         return origin in self.allowed_origins
 
-    def validar_token(self, session_hash: str, token: str) -> bool:
+    def validate_token(self, session_hash: str, token: str) -> bool:
         """Valida el token CSRF contra el de la sesion."""
         expected = self._tokens.get(session_hash)
         if not expected:
@@ -47,15 +47,15 @@ class CSRFValidator:
         import hmac
         return hmac.compare_digest(expected, token)
 
-    def validar(self, origin: str, session_hash: str, token: str) -> bool:
+    def validate(self, origin: str, session_hash: str, token: str) -> bool:
         """Validacion completa: origin + token."""
-        if not self.validar_origin(origin):
-            raise CSRFDeniedError("origin_denied", etapa="auth",
-                                  detalle={"origin": origin})
-        if not self.validar_token(session_hash, token):
-            raise CSRFDeniedError("token_invalid", etapa="auth")
+        if not self.validate_origin(origin):
+            raise CSRFDeniedError("origin_denied", stage="auth",
+                                  detail={"origin": origin})
+        if not self.validate_token(session_hash, token):
+            raise CSRFDeniedError("token_invalid", stage="auth")
         return True
 
-    def invalidar(self, session_hash: str) -> None:
+    def invalidate(self, session_hash: str) -> None:
         """Invalida el token CSRF de la sesion."""
         self._tokens.pop(session_hash, None)

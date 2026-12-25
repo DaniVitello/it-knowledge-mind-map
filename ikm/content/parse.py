@@ -21,9 +21,9 @@ import yaml
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.utils import sha256_text
 
-from .publish_config import SECCIONES_CONTRATO, PublishConfig
+from .publish_config import CONTRACT_SECTIONS, PublishConfig
 from .schemas import ConceptSections, ParsedConcept, VerificationMark, WikiLink, Zone, ZoneKind
-from .sources import fuentes_de
+from .sources import extract_sources
 
 AI_START = re.compile(r"<!--\s*ai:start\s*-->", re.I)
 AI_END = re.compile(r"<!--\s*ai:end\s*-->", re.I)
@@ -31,26 +31,26 @@ HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.M)
 H2 = re.compile(r"^##\s+(.+?)\s*$", re.M)
 WIKILINK = re.compile(r"\[\[([^\]]+)\]\]")
 CODE_BLOCK = re.compile(r"```.*?```", re.S | re.I)
-SIN_VERIFICAR = re.compile(r"\(?\s*s[íi]n\s+verificar\s*\)?", re.I)
-VERIFICAR = re.compile(r"⚠️?\s*\(?\s*verificar\s*\)?", re.I)
+UNVERIFIED = re.compile(r"\(?\s*s[íi]n\s+verificar\s*\)?", re.I)
+TO_VERIFY = re.compile(r"⚠️?\s*\(?\s*verificar\s*\)?", re.I)
 
 HEADING_TO_ZONE = {
-    "qué abarca": ZoneKind.que_abarca,
-    "que abarca": ZoneKind.que_abarca,
-    "mis notas": ZoneKind.mis_notas,
-    "relacionados": ZoneKind.relacionados,
+    "qué abarca": ZoneKind.scope,
+    "que abarca": ZoneKind.scope,
+    "mis notas": ZoneKind.my_notes,
+    "relacionados": ZoneKind.related,
 }
 
 # Prioridad al decidir a que zona pertenece un offset (la mas especifica gana).
-PRIORIDAD = {
-    ZoneKind.relacionados: 0,
-    ZoneKind.que_abarca: 1,
-    ZoneKind.bloque_ai: 2,
-    ZoneKind.mis_notas: 3,
-    ZoneKind.otro: 4,
-    ZoneKind.navegacion: 5,
-    ZoneKind.pie: 6,
-    ZoneKind.titulo: 7,
+PRIORITY = {
+    ZoneKind.related: 0,
+    ZoneKind.scope: 1,
+    ZoneKind.ai_block: 2,
+    ZoneKind.my_notes: 3,
+    ZoneKind.other: 4,
+    ZoneKind.navigation: 5,
+    ZoneKind.footer: 6,
+    ZoneKind.note_title: 7,
 }
 
 
@@ -60,240 +60,240 @@ def _norm(s: str) -> str:
     return s.lower().strip()
 
 
-def _canon_seccion(titulo: str) -> Optional[str]:
+def _canonical_section(title: str) -> Optional[str]:
     """Mapea variantes reales ('Esqueleto (el 20% esencial)') a la seccion canonica."""
-    n = _norm(re.sub(r"\s*\(.*?\)\s*", "", titulo))
-    for canon, variantes in SECCIONES_CONTRATO.items():
-        for v in variantes:
+    n = _norm(re.sub(r"\s*\(.*?\)\s*", "", title))
+    for canonical, variants in CONTRACT_SECTIONS.items():
+        for v in variants:
             if n == _norm(v) or n.startswith(_norm(v)):
-                return canon
+                return canonical
     return None
 
 
-def _extraer_frontmatter(texto: str) -> Tuple[Dict, str, int]:
+def _extract_frontmatter(text: str) -> Tuple[Dict, str, int]:
     """Devuelve (frontmatter, cuerpo, offset del cuerpo)."""
-    if not texto.startswith("---"):
-        return {}, texto, 0
-    fin = texto.find("\n---", 3)
-    if fin == -1:
-        return {}, texto, 0
-    bloque = texto[3:fin].strip("\n")
+    if not text.startswith("---"):
+        return {}, text, 0
+    end = text.find("\n---", 3)
+    if end == -1:
+        return {}, text, 0
+    block = text[3:end].strip("\n")
     try:
-        datos = yaml.safe_load(bloque) or {}
+        data = yaml.safe_load(block) or {}
     except yaml.YAMLError as exc:
-        raise AbortStage("invalid_frontmatter", etapa="C1",
-                         detalle={"motivo": str(exc)}) from exc
-    if not isinstance(datos, dict):
-        raise AbortStage("invalid_frontmatter", etapa="C1",
-                         detalle={"motivo": "frontmatter no es un mapa"})
-    cuerpo = texto[fin + 4:]
-    return datos, cuerpo, fin + 4
+        raise AbortStage("invalid_frontmatter", stage="C1",
+                         detail={"motivo": str(exc)}) from exc
+    if not isinstance(data, dict):
+        raise AbortStage("invalid_frontmatter", stage="C1",
+                         detail={"motivo": "frontmatter no es un mapa"})
+    body = text[end + 4:]
+    return data, body, end + 4
 
 
-def _titulo(frontmatter: Dict, cuerpo: str) -> str:
+def _extract_title(frontmatter: Dict, body: str) -> str:
     t = str(frontmatter.get("title") or "").strip()
     if t:
         return t
-    m = re.search(r"^#\s+(.+?)\s*$", cuerpo, re.M)
+    m = re.search(r"^#\s+(.+?)\s*$", body, re.M)
     if m:
         return m.group(1).strip()
     return ""
 
 
-def _zonas_de(cuerpo: str, config: PublishConfig) -> List[Zone]:
+def _find_zones(body: str, config: PublishConfig) -> List[Zone]:
     """Clasifica la nota en zonas. Fuente de verdad para C3 (que links cuentan).
 
     El bloque AI es una zona unica y publicable; los encabezados `##` que caen
     dentro de el NO generan zonas propias (se resuelven por seccion en el link).
     """
-    zonas: List[Zone] = []
+    zones: List[Zone] = []
 
-    bloque_start = bloque_end = None
-    m_start = AI_START.search(cuerpo)
+    block_start = block_end = None
+    m_start = AI_START.search(body)
     if m_start:
-        m_end = AI_END.search(cuerpo, m_start.end())
-        bloque_end = m_end.start() if m_end else len(cuerpo)
-        bloque_start = m_start.start()
-        zonas.append(Zone(kind=ZoneKind.bloque_ai, name="ai", start=bloque_start, end=bloque_end,
-                          publicable=config.zona_es_publicable("bloque_ai"),
-                          text=cuerpo[m_start.end():bloque_end]))
+        m_end = AI_END.search(body, m_start.end())
+        block_end = m_end.start() if m_end else len(body)
+        block_start = m_start.start()
+        zones.append(Zone(kind=ZoneKind.ai_block, name="ai", start=block_start, end=block_end,
+                          publicable=config.is_zone_publishable("bloque_ai"),
+                          text=body[m_start.end():block_end]))
 
-    h1 = re.search(r"^#\s+(.+?)\s*$", cuerpo, re.M)
+    h1 = re.search(r"^#\s+(.+?)\s*$", body, re.M)
     if h1:
-        zonas.append(Zone(kind=ZoneKind.titulo, name=h1.group(1), start=h1.start(), end=h1.end(),
+        zones.append(Zone(kind=ZoneKind.note_title, name=h1.group(1), start=h1.start(), end=h1.end(),
                           publicable=False, text=h1.group(1)))
 
-    bq = re.search(r"^>\s*\*\*[ÁA]rea:\*\*.*$", cuerpo, re.M)
+    bq = re.search(r"^>\s*\*\*[ÁA]rea:\*\*.*$", body, re.M)
     if bq:
-        zonas.append(Zone(kind=ZoneKind.navegacion, name="area", start=bq.start(), end=bq.end(),
-                          publicable=config.zona_es_publicable("navegacion"), text=bq.group(0)))
+        zones.append(Zone(kind=ZoneKind.navigation, name="area", start=bq.start(), end=bq.end(),
+                          publicable=config.is_zone_publishable("navegacion"), text=bq.group(0)))
 
-    heads = list(H2.finditer(cuerpo))
+    heads = list(H2.finditer(body))
     for i, m in enumerate(heads):
         start = m.start()
-        if bloque_start is not None and bloque_start <= start < bloque_end:
+        if block_start is not None and block_start <= start < block_end:
             continue
-        fin = len(cuerpo)
+        end = len(body)
         for j in range(i + 1, len(heads)):
             hs = heads[j].start()
-            if bloque_start is not None and bloque_start <= hs < bloque_end:
+            if block_start is not None and block_start <= hs < block_end:
                 continue
-            fin = hs
+            end = hs
             break
-        if bloque_start is not None and start < bloque_start < fin:
-            fin = bloque_start
+        if block_start is not None and start < block_start < end:
+            end = block_start
         if _norm(m.group(1)) == "relacionados":
-            pie = re.search(r"^---\s*$", cuerpo[start:fin], re.M)
-            if pie:
-                fin = start + pie.start()
-        kind = HEADING_TO_ZONE.get(_norm(m.group(1)), ZoneKind.otro)
-        publicable = config.zona_es_publicable(kind.value) if kind != ZoneKind.otro else False
-        zonas.append(Zone(kind=kind, name=m.group(1), start=start, end=fin,
-                          publicable=publicable, text=cuerpo[start:fin]))
+            footer = re.search(r"^---\s*$", body[start:end], re.M)
+            if footer:
+                end = start + footer.start()
+        kind = HEADING_TO_ZONE.get(_norm(m.group(1)), ZoneKind.other)
+        publishable = config.is_zone_publishable(kind.value) if kind != ZoneKind.other else False
+        zones.append(Zone(kind=kind, name=m.group(1), start=start, end=end,
+                          publicable=publishable, text=body[start:end]))
 
-    pie = re.search(r"^(?:←\s*)?\[\[.*→\s*$", cuerpo, re.M)
-    if pie:
-        zonas.append(Zone(kind=ZoneKind.pie, name="prevnext", start=pie.start(), end=pie.end(),
-                          publicable=False, text=pie.group(0)))
+    footer = re.search(r"^(?:←\s*)?\[\[.*→\s*$", body, re.M)
+    if footer:
+        zones.append(Zone(kind=ZoneKind.footer, name="prevnext", start=footer.start(), end=footer.end(),
+                          publicable=False, text=footer.group(0)))
 
-    return zonas
+    return zones
 
 
-def _zona_de_offset(zonas: List[Zone], offset: int) -> Optional[Zone]:
-    candidatas = [z for z in zonas if z.start <= offset < z.end]
-    if not candidatas:
+def _zone_at_offset(zones: List[Zone], offset: int) -> Optional[Zone]:
+    candidates = [z for z in zones if z.start <= offset < z.end]
+    if not candidates:
         return None
-    return min(candidatas, key=lambda z: PRIORIDAD.get(z.kind, 99))
+    return min(candidates, key=lambda z: PRIORITY.get(z.kind, 99))
 
 
-def _seccion_de(cuerpo: str, offset: int) -> str:
+def _section_at_offset(body: str, offset: int) -> str:
     """Nombre del `##` que contiene el offset (seccion semantica del link/marca)."""
-    mejor = ""
-    for m in H2.finditer(cuerpo):
+    best = ""
+    for m in H2.finditer(body):
         if m.end() <= offset:
-            mejor = m.group(1)
+            best = m.group(1)
         else:
             break
-    return mejor
+    return best
 
 
-def _oracion_de(texto: str, offset: int) -> str:
+def _sentence_at_offset(text: str, offset: int) -> str:
     """La oracion (o linea) que contiene el offset."""
-    linea_ini = texto.rfind("\n", 0, offset) + 1
-    linea_fin = texto.find("\n", offset)
-    if linea_fin == -1:
-        linea_fin = len(texto)
-    linea = texto[linea_ini:linea_fin].strip()
-    if len(linea) <= 200:
-        return linea
-    pos = offset - linea_ini
-    inicios = [x for x in (linea.rfind(". ", 0, pos), linea.rfind("! ", 0, pos),
-                           linea.rfind("? ", 0, pos)) if x != -1]
-    ini = (max(inicios) + 1) if inicios else 0
-    fines = [x for x in (linea.find(". ", pos), linea.find("! ", pos), linea.find("? ", pos)) if x != -1]
-    fin = (min(fines) + 1) if fines else len(linea)
-    return linea[ini:fin].strip()[:400]
+    line_start = text.rfind("\n", 0, offset) + 1
+    line_end = text.find("\n", offset)
+    if line_end == -1:
+        line_end = len(text)
+    line = text[line_start:line_end].strip()
+    if len(line) <= 200:
+        return line
+    pos = offset - line_start
+    starts = [x for x in (line.rfind(". ", 0, pos), line.rfind("! ", 0, pos),
+                           line.rfind("? ", 0, pos)) if x != -1]
+    start = (max(starts) + 1) if starts else 0
+    ends = [x for x in (line.find(". ", pos), line.find("! ", pos), line.find("? ", pos)) if x != -1]
+    end = (min(ends) + 1) if ends else len(line)
+    return line[start:end].strip()[:400]
 
 
-def _wikilinks_de(texto: str, zonas: List[Zone], config: PublishConfig) -> List[WikiLink]:
+def _find_wikilinks(text: str, zones: List[Zone], config: PublishConfig) -> List[WikiLink]:
     """Solo zonas publicables; ignora bloques de codigo."""
     out: List[WikiLink] = []
-    codigo = [(m.start(), m.end()) for m in CODE_BLOCK.finditer(texto)]
-    for m in WIKILINK.finditer(texto):
-        if any(a <= m.start() < b for a, b in codigo):
+    exit_code = [(m.start(), m.end()) for m in CODE_BLOCK.finditer(text)]
+    for m in WIKILINK.finditer(text):
+        if any(a <= m.start() < b for a, b in exit_code):
             continue
-        zona = _zona_de_offset(zonas, m.start())
-        if zona is None or not zona.publicable:
+        zone = _zone_at_offset(zones, m.start())
+        if zone is None or not zone.publicable:
             continue
-        interno = m.group(1)
-        destino, alias = interno, None
-        if "|" in interno:
-            destino, alias = interno.split("|", 1)
+        inner = m.group(1)
+        target, alias = inner, None
+        if "|" in inner:
+            target, alias = inner.split("|", 1)
         heading = None
-        if "#" in destino:
-            destino, heading = destino.split("#", 1)
+        if "#" in target:
+            target, heading = target.split("#", 1)
         out.append(WikiLink(
-            destino_textual=destino.strip(),
+            destino_textual=target.strip(),
             alias=alias.strip() if alias else None,
             heading=heading.strip() if heading else None,
-            seccion=_seccion_de(texto, m.start()) or zona.name or zona.kind.value,
-            oracion=_oracion_de(texto, m.start()),
+            seccion=_section_at_offset(text, m.start()) or zone.name or zone.kind.value,
+            oracion=_sentence_at_offset(text, m.start()),
             offset=m.start(),
-            zona=zona.kind.value,
+            zona=zone.kind.value,
         ))
     return out
 
 
-def _marcas_de(cuerpo: str, zonas: List[Zone], config: PublishConfig) -> List[VerificationMark]:
+def _find_marks(body: str, zones: List[Zone], config: PublishConfig) -> List[VerificationMark]:
     """Registra 'sin verificar' y '⚠️ verificar' por seccion. Nunca los stripea."""
     out: List[VerificationMark] = []
-    for m in SIN_VERIFICAR.finditer(cuerpo):
-        zona = _zona_de_offset(zonas, m.start())
-        seccion = _seccion_de(cuerpo, m.start()) or (zona.name if zona else "") or "desconocida"
-        out.append(VerificationMark(section=seccion, kind="sin_verificar"))
-    for m in VERIFICAR.finditer(cuerpo):
-        zona = _zona_de_offset(zonas, m.start())
-        seccion = _seccion_de(cuerpo, m.start()) or (zona.name if zona else "") or "desconocida"
-        out.append(VerificationMark(section=seccion, kind="verificar"))
+    for m in UNVERIFIED.finditer(body):
+        zone = _zone_at_offset(zones, m.start())
+        section = _section_at_offset(body, m.start()) or (zone.name if zone else "") or "desconocida"
+        out.append(VerificationMark(section=section, kind="sin_verificar"))
+    for m in TO_VERIFY.finditer(body):
+        zone = _zone_at_offset(zones, m.start())
+        section = _section_at_offset(body, m.start()) or (zone.name if zone else "") or "desconocida"
+        out.append(VerificationMark(section=section, kind="verificar"))
     return out
 
 
-def _secciones_de(bloque_ai: str) -> Tuple[ConceptSections, List[str]]:
+def _extract_sections(ai_block: str) -> Tuple[ConceptSections, List[str]]:
     """Extrae las 10 secciones del contrato del bloque AI. Reporta ausentes.
 
     Solo los encabezados que mapean a una seccion canonica ABREN una seccion.
     Los subtitulos `##` internos (ej. "Uso", "Metricas", ejemplos de codigo)
     quedan dentro del texto de la seccion vigente: no la truncan.
     """
-    heads = [(m.start(), m.end(), _canon_seccion(m.group(1))) for m in H2.finditer(bloque_ai)]
-    fuentes = [m.start() for m in H2.finditer(bloque_ai) if _norm(m.group(1)) == "fuentes"]
-    if fuentes:  # va al final y no es una seccion del contrato: no debe sumarse a la ultima
-        bloque_ai = bloque_ai[:fuentes[0]]
-    canonicos = [(s, e, c) for s, e, c in heads if c and s < len(bloque_ai)]
-    por_canon: Dict[str, str] = {}
-    for i, (s, e, c) in enumerate(canonicos):
-        fin = canonicos[i + 1][0] if i + 1 < len(canonicos) else len(bloque_ai)
-        if c not in por_canon:
-            por_canon[c] = bloque_ai[e:fin].strip()
-    data = {k: v for k, v in por_canon.items() if v}
-    ausentes = [c for c in SECCIONES_CONTRATO if c not in por_canon or not por_canon[c]]
-    return ConceptSections(**data), ausentes
+    heads = [(m.start(), m.end(), _canonical_section(m.group(1))) for m in H2.finditer(ai_block)]
+    sources = [m.start() for m in H2.finditer(ai_block) if _norm(m.group(1)) == "fuentes"]
+    if sources:  # va al final y no es una seccion del contrato: no debe sumarse a la ultima
+        ai_block = ai_block[:sources[0]]
+    canonical = [(s, e, c) for s, e, c in heads if c and s < len(ai_block)]
+    by_canonical: Dict[str, str] = {}
+    for i, (s, e, c) in enumerate(canonical):
+        end = canonical[i + 1][0] if i + 1 < len(canonical) else len(ai_block)
+        if c not in by_canonical:
+            by_canonical[c] = ai_block[e:end].strip()
+    data = {k: v for k, v in by_canonical.items() if v}
+    missing = [c for c in CONTRACT_SECTIONS if c not in by_canonical or not by_canonical[c]]
+    return ConceptSections(**data), missing
 
 
-def C1_parseo_nota(ruta: Path, config: PublishConfig, id_temporal: str) -> ParsedConcept:
+def parse_note(path: Path, config: PublishConfig, temporary_id: str) -> ParsedConcept:
     try:
-        crudo = ruta.read_bytes()
+        raw = path.read_bytes()
     except OSError as exc:
-        raise AbortStage("unreadable_file", etapa="C1",
-                         detalle={"archivo": str(ruta), "motivo": str(exc)}) from exc
-    texto = crudo.decode("utf-8", errors="replace")
+        raise AbortStage("unreadable_file", stage="C1",
+                         detail={"archivo": str(path), "motivo": str(exc)}) from exc
+    text = raw.decode("utf-8", errors="replace")
 
-    if not texto.startswith("---"):
-        raise AbortStage("invalid_frontmatter", etapa="C1", detalle={"archivo": str(ruta)})
-    frontmatter, cuerpo, _ = _extraer_frontmatter(texto)
-    titulo = _titulo(frontmatter, cuerpo)
-    if not titulo:
-        raise AbortStage("unresolvable_title", etapa="C1", detalle={"archivo": str(ruta)})
+    if not text.startswith("---"):
+        raise AbortStage("invalid_frontmatter", stage="C1", detail={"archivo": str(path)})
+    frontmatter, body, _ = _extract_frontmatter(text)
+    title = _extract_title(frontmatter, body)
+    if not title:
+        raise AbortStage("unresolvable_title", stage="C1", detail={"archivo": str(path)})
 
-    zonas = _zonas_de(cuerpo, config)
-    bloque = next((z for z in zonas if z.kind == ZoneKind.bloque_ai), None)
-    sections, ausentes = _secciones_de(bloque.text) if bloque else (ConceptSections(), list(SECCIONES_CONTRATO))
+    zones = _find_zones(body, config)
+    block = next((z for z in zones if z.kind == ZoneKind.ai_block), None)
+    sections, missing = _extract_sections(block.text) if block else (ConceptSections(), list(CONTRACT_SECTIONS))
 
     return ParsedConcept(
-        note_id=id_temporal,
-        ruta=str(ruta),
-        titulo=titulo,
+        note_id=temporary_id,
+        ruta=str(path),
+        titulo=title,
         frontmatter=frontmatter,
-        zones=zonas,
+        zones=zones,
         sections=sections,
-        sections_missing=ausentes,
-        wikilinks=_wikilinks_de(cuerpo, zonas, config),
-        marks=_marcas_de(cuerpo, zonas, config),
-        sources=fuentes_de(cuerpo),
-        content_hash=sha256_text(texto),
+        sections_missing=missing,
+        wikilinks=_find_wikilinks(body, zones, config),
+        marks=_find_marks(body, zones, config),
+        sources=extract_sources(body),
+        content_hash=sha256_text(text),
     )
 
 
-def C1_parseo(notas: List[Tuple[Path, str]], config: PublishConfig) -> List[ParsedConcept]:
+def parse_vault(notes: List[Tuple[Path, str]], config: PublishConfig) -> List[ParsedConcept]:
     """Parsea cada nota de la lista de inclusion. No resuelve links ni asigna uids."""
-    return [C1_parseo_nota(ruta, config, id_temporal) for ruta, id_temporal in notas]
+    return [parse_note(path, config, temporary_id) for path, temporary_id in notes]

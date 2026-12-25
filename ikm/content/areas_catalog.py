@@ -25,34 +25,34 @@ _AREAS: List[tuple] = [
 ]
 
 
-def _normalizar_directorio(nombre: str) -> str:
+def _normalize_directory(name: str) -> str:
     """Quit el prefijo numerico ('05 - ') y normaliza a minusculas."""
-    return re.sub(r"^\d+\s*-\s*", "", nombre or "").strip().lower()
+    return re.sub(r"^\d+\s*-\s*", "", name or "").strip().lower()
 
 
-def catalogo_areas(vault_root: Any = None) -> List[Dict[str, Any]]:
+def area_catalog(vault_root: Any = None) -> List[Dict[str, Any]]:
     """Catalogo determinista de las 10 areas, en orden del vault.
 
     `vault_root` se acepta por compatibilidad de firma; el catalogo es
     fijo porque el vault tiene un directorio por area (relevamiento L1).
     """
-    catalogo: List[Dict[str, Any]] = []
-    for orden, (directorio, slug, nombre) in enumerate(_AREAS, start=1):
-        catalogo.append({
+    catalog: List[Dict[str, Any]] = []
+    for order, (directory, slug, name) in enumerate(_AREAS, start=1):
+        catalog.append({
             "uid": slug,
-            "name": nombre,
-            "order": orden,
+            "name": name,
+            "order": order,
             "color_token": slug,
-            "directorio": directorio,
+            "directorio": directory,
         })
-    return catalogo
+    return catalog
 
 
-def area_uid_por_ruta(ruta: str, catalogo: List[Dict[str, Any]]) -> Optional[str]:
+def area_uid_from_path(path: str, catalog: List[Dict[str, Any]]) -> Optional[str]:
     """Devuelve el uid de area de una nota segun su directorio en el vault."""
-    for parte in (ruta or "").replace("\\", "/").split("/"):
-        normal = _normalizar_directorio(parte)
-        for area in catalogo:
-            if normal == area["directorio"]:
+    for part in (path or "").replace("\\", "/").split("/"):
+        normalized = _normalize_directory(part)
+        for area in catalog:
+            if normalized == area["directorio"]:
                 return area["uid"]
     return None

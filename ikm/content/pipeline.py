@@ -17,33 +17,33 @@ from typing import Any, Callable, Dict, List, Optional
 
 from ikm.contracts.config import Config
 from ikm.contracts.errors import AbortStage
-from ikm.contracts.utils import clave_cache, escribir_json_atomico, hash_arbol_vault, sha256_text
+from ikm.contracts.utils import cache_key, write_json_atomic, vault_tree_hash, sha256_text
 
 from .schemas import RunLog, RunRecord
 
-ETAPA_VERSION = {"C0": 1, "C1": 1, "C2": 1, "C3": 1, "C4": 1, "C5": 1, "C9": 1}
+STAGE_VERSION = {"C0": 1, "C1": 1, "C2": 1, "C3": 1, "C4": 1, "C5": 1, "C9": 1}
 
 
-class Etapa:
+class Stage:
     """Resultado de una etapa de contenido: salida validada + registro."""
 
-    def __init__(self, nombre: str, salida: Any, hash_entrada: str, duracion_s: float,
+    def __init__(self, name: str, output: Any, input_hash: str, duration_s: float,
                  cache_hit: bool = False, warnings: Optional[List[str]] = None,
-                 errores: Optional[List[str]] = None) -> None:
-        self.nombre = nombre
-        self.salida = salida
-        self.hash_entrada = hash_entrada
-        self.duracion_s = duracion_s
+                 errors: Optional[List[str]] = None) -> None:
+        self.name = name
+        self.output = output
+        self.hash_entrada = input_hash
+        self.duracion_s = duration_s
         self.cache_hit = cache_hit
         self.warnings = warnings or []
-        self.errores = errores or []
+        self.errores = errors or []
 
-    def a_registro(self) -> RunRecord:
+    def to_record(self) -> RunRecord:
         return RunRecord(
-            etapa=self.nombre,
-            version=ETAPA_VERSION.get(self.nombre, 1),
+            etapa=self.name,
+            version=STAGE_VERSION.get(self.name, 1),
             hash_entrada=self.hash_entrada,
-            hash_salida=sha256_text(str(self.salida)),
+            hash_salida=sha256_text(str(self.output)),
             duracion_s=round(self.duracion_s, 3),
             cache_hit=self.cache_hit,
             warnings=self.warnings,
@@ -51,31 +51,31 @@ class Etapa:
         )
 
 
-def ejecutar_etapa(nombre: str, entrada: Any, config: Config, workdir: Path,
-                   ejecutar: Callable[[], Any], validador: Callable[[Any], Any],
-                   cache: Optional[Dict[str, Any]] = None) -> Etapa:
+def run_stage(name: str, entry: Any, config: Config, workdir: Path,
+                   run: Callable[[], Any], validator: Callable[[Any], Any],
+                   cache: Optional[Dict[str, Any]] = None) -> Stage:
     """Ejecuta una etapa con las reglas comunes. Conserva salidas previas si falla."""
     vault_root = getattr(config, "_vault_root", None)
-    hash_vault_antes = hash_arbol_vault(vault_root) if vault_root else None
+    vault_hash_before = vault_tree_hash(vault_root) if vault_root else None
 
-    cfg_hash = config.hash_config()
-    clave = clave_cache(entrada, ETAPA_VERSION.get(nombre, 1), cfg_hash)
-    if cache is not None and clave in cache:
-        return Etapa(nombre, cache[clave], clave, 0.0, cache_hit=True)
+    cfg_hash = config.config_hash()
+    key = cache_key(entry, STAGE_VERSION.get(name, 1), cfg_hash)
+    if cache is not None and key in cache:
+        return Stage(name, cache[key], key, 0.0, cache_hit=True)
 
     t0 = time.perf_counter()
-    salida = ejecutar()
-    salida = validador(salida)
-    duracion = time.perf_counter() - t0
+    output = run()
+    output = validator(output)
+    duration = time.perf_counter() - t0
 
     if vault_root is not None:
-        if hash_arbol_vault(vault_root) != hash_vault_antes:
-            raise AbortStage("vault_modified", etapa=nombre,
-                             detalle={"hash_antes": hash_vault_antes})
+        if vault_tree_hash(vault_root) != vault_hash_before:
+            raise AbortStage("vault_modified", stage=name,
+                             detail={"hash_antes": vault_hash_before})
 
     if cache is not None:
-        cache[clave] = salida
-    return Etapa(nombre, salida, clave, duracion)
+        cache[key] = output
+    return Stage(name, output, key, duration)
 
 
 class ContentRunner:
@@ -88,12 +88,12 @@ class ContentRunner:
         self.config._vault_root = vault_root
         self.cache: Dict[str, Any] = {}
         self.runlog = RunLog()
-        self._cargar_runlog()
+        self._load_runlog()
 
     def _runlog_path(self) -> Path:
         return self.workdir / "run.json"
 
-    def _cargar_runlog(self) -> None:
+    def _load_runlog(self) -> None:
         p = self._runlog_path()
         if p.exists():
             try:
@@ -101,26 +101,26 @@ class ContentRunner:
             except Exception:
                 self.runlog = RunLog()
 
-    def guardar_runlog(self) -> None:
-        escribir_json_atomico(self._runlog_path(), self.runlog.model_dump())
+    def save_runlog(self) -> None:
+        write_json_atomic(self._runlog_path(), self.runlog.model_dump())
 
-    def guardar_salida(self, nombre: str, salida: Any) -> Path:
+    def save_output(self, name: str, output: Any) -> Path:
         """Guarda la salida de una etapa de forma atomica (determinista)."""
-        if hasattr(salida, "model_dump"):
-            datos = salida.model_dump()
-        elif isinstance(salida, list):
-            datos = [x.model_dump() if hasattr(x, "model_dump") else x for x in salida]
+        if hasattr(output, "model_dump"):
+            data = output.model_dump()
+        elif isinstance(output, list):
+            data = [x.model_dump() if hasattr(x, "model_dump") else x for x in output]
         else:
-            datos = salida
-        ruta = self.workdir / f"{nombre}.json"
-        escribir_json_atomico(ruta, datos)
-        return ruta
+            data = output
+        path = self.workdir / f"{name}.json"
+        write_json_atomic(path, data)
+        return path
 
-    def registrar(self, etapa: Etapa) -> None:
-        self.runlog.etapas.append(etapa.a_registro())
-        self.guardar_runlog()
+    def record(self, stage: Stage) -> None:
+        self.runlog.etapas.append(stage.to_record())
+        self.save_runlog()
 
-    def etapas_completadas(self) -> List[str]:
+    def completed_stages(self) -> List[str]:
         return [e.etapa for e in self.runlog.etapas if not e.errores]
 
 

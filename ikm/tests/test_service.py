@@ -14,7 +14,7 @@ from ikm.api.limits.budget import BudgetManager
 from ikm.api.limits.abuse import AbuseTracker
 from ikm.api.auth.sessions import SessionManager
 from ikm.api.auth.csrf import CSRFValidator
-from ikm.api.retrieval.bm25 import BM25Index, buscar_bm25
+from ikm.api.retrieval.bm25 import BM25Index, search_bm25
 
 
 class _FakeClient:
@@ -41,50 +41,50 @@ def test_client_ip_con_trust_proxy_usa_primer_forwarded(monkeypatch):
 
 def test_pending_oidc_expirado_se_poda_en_el_proximo_acceso():
     from ikm.api.main import _pending_oidc, _pending_oidc_put, _pending_oidc_pop
-    estado_viejo = "estado_expirado_test"
-    _pending_oidc[estado_viejo] = {
+    old_state = "estado_expirado_test"
+    _pending_oidc[old_state] = {
         "nonce": "n", "verifier": "v",
         "created_at": time.monotonic() - 601,
     }
     try:
         _pending_oidc_put("estado_nuevo_test", "n2", "v2")
-        assert estado_viejo not in _pending_oidc
+        assert old_state not in _pending_oidc
         # El entry recien creado sobrevive a la poda y se consume al usarlo.
         pending = _pending_oidc_pop("estado_nuevo_test")
         assert pending is not None and pending["nonce"] == "n2"
         assert "estado_nuevo_test" not in _pending_oidc
     finally:
-        _pending_oidc.pop(estado_viejo, None)
+        _pending_oidc.pop(old_state, None)
         _pending_oidc.pop("estado_nuevo_test", None)
 
 
 def test_pending_oidc_pop_expirado_devuelve_none():
     from ikm.api.main import _pending_oidc, _pending_oidc_pop
-    estado_viejo = "estado_expirado_pop_test"
-    _pending_oidc[estado_viejo] = {
+    old_state = "estado_expirado_pop_test"
+    _pending_oidc[old_state] = {
         "nonce": "n", "verifier": "v",
         "created_at": time.monotonic() - 601,
     }
     try:
-        assert _pending_oidc_pop(estado_viejo) is None
-        assert estado_viejo not in _pending_oidc
+        assert _pending_oidc_pop(old_state) is None
+        assert old_state not in _pending_oidc
     finally:
-        _pending_oidc.pop(estado_viejo, None)
+        _pending_oidc.pop(old_state, None)
 
 
 def test_oidc_sin_verificador_inseguro_expuesto():
     from ikm.api.auth import oidc
     # El stub sin firma ya no se expone con el nombre de produccion.
-    assert not hasattr(oidc, "verificar_id_token")
-    assert hasattr(oidc, "verificar_id_token_SOLO_TESTS")
-    assert hasattr(oidc, "verificar_id_token_real")
+    assert not hasattr(oidc, "verify_id_token")
+    assert hasattr(oidc, "verify_id_token_TESTS_ONLY")
+    assert hasattr(oidc, "verify_signed_id_token")
 
 
 def test_oidc_stub_solo_tests_parsea_jwt_de_prueba():
     import base64
     import json as _json
 
-    from ikm.api.auth.oidc import verificar_id_token_SOLO_TESTS
+    from ikm.api.auth.oidc import verify_id_token_TESTS_ONLY
 
     def _b64(obj):
         return base64.urlsafe_b64encode(
@@ -96,7 +96,7 @@ def test_oidc_stub_solo_tests_parsea_jwt_de_prueba():
               "iss": "https://accounts.google.com"}),
         "firma",
     ])
-    data = verificar_id_token_SOLO_TESTS(token, "cid", "n1")
+    data = verify_id_token_TESTS_ONLY(token, "cid", "n1")
     assert data["aud"] == "cid"
 
 
@@ -115,7 +115,7 @@ def test_quota_check_length():
 def test_budget_estimar_tokens():
     cfg = LimitsConfig()
     bm = BudgetManager(cfg)
-    est = bm.estimar_tokens("hello world", contexto_tokens=100)
+    est = bm.estimate_tokens("hello world", context_tokens=100)
     assert est > 0
     assert est > 100
 
@@ -123,27 +123,27 @@ def test_budget_estimar_tokens():
 def test_budget_reservar_y_contabilizar():
     cfg = LimitsConfig(user_tokens_per_day=1000)
     bm = BudgetManager(cfg)
-    res = bm.reservar_presupuesto("u1", 100)
+    res = bm.reserve_budget("u1", 100)
     assert res is not None
-    bm.contabilizar_uso_real(res, 50)
-    restante = bm.obtener_presupuesto_restante("u1")
-    assert restante["used_tokens"] == 50
+    bm.record_actual_usage(res, 50)
+    remaining = bm.get_remaining_budget("u1")
+    assert remaining["used_tokens"] == 50
 
 
 def test_budget_provider_tpm_cuenta_tokens_reales():
     cfg = LimitsConfig(provider_tokens_per_minute=1000, provider_tpm_margin=0.0)
     bm = BudgetManager(cfg)
-    res = bm.reservar_presupuesto("u1", 600)
-    bm.contabilizar_uso_real(res, 600)
+    res = bm.reserve_budget("u1", 600)
+    bm.record_actual_usage(res, 600)
     # 600 usados + 500 pedidos > 1000/minuto: debe rechazar.
-    rechazado = False
+    rejected = False
     try:
-        bm.reservar_presupuesto("u1", 500)
+        bm.reserve_budget("u1", 500)
     except Exception:
-        rechazado = True
-    assert rechazado
+        rejected = True
+    assert rejected
     # 600 + 400 = 1000 no supera el tope.
-    res2 = bm.reservar_presupuesto("u1", 400)
+    res2 = bm.reserve_budget("u1", 400)
     assert res2 is not None
 
 
@@ -151,58 +151,58 @@ def test_budget_global_cap_desde_config_explicita():
     cfg = LimitsConfig(global_tokens_per_day=1000, global_tokens_per_day_ratio=0.5,
                        user_tokens_per_day=100000)
     bm = BudgetManager(cfg)
-    res = bm.reservar_presupuesto("u1", 400)
-    bm.contabilizar_uso_real(res, 400)
+    res = bm.reserve_budget("u1", 400)
+    bm.record_actual_usage(res, 400)
     # Tope global = 0.5 * 1000 = 500; 400 + 200 > 500: debe rechazar.
-    rechazado = False
+    rejected = False
     try:
-        bm.reservar_presupuesto("u1", 200)
+        bm.reserve_budget("u1", 200)
     except Exception:
-        rechazado = True
-    assert rechazado
+        rejected = True
+    assert rejected
 
 
 def test_abuse_offtopic():
     cfg = LimitsConfig(offtopic_per_day=2)
     at = AbuseTracker(cfg)
-    at.registrar_cuenta_nueva("u1")
-    assert at.es_cuenta_nueva("u1") is True
-    assert at.factor_cuenta_nueva("u1") == 0.5
-    c1 = at.registrar_offtopic("u1")
-    c2 = at.registrar_offtopic("u1")
+    at.record_new_account("u1")
+    assert at.is_new_account("u1") is True
+    assert at.new_account_quota_factor("u1") == 0.5
+    c1 = at.record_offtopic("u1")
+    c2 = at.record_offtopic("u1")
     assert c1 == 1
     assert c2 == 2
-    assert at.offtopic_excedido("u1") is True
+    assert at.offtopic_exceeded("u1") is True
 
 
 def test_session_crear_validar():
     sm = SessionManager(secret_key="test-secret")
-    result = sm.crear_sesion("u1")
+    result = sm.create_session("u1")
     assert "session_id" in result
     sid = result["session_id"]
-    session = sm.validar_sesion(sid)
+    session = sm.validate_session(sid)
     assert session["user_id"] == "u1"
 
 
 def test_session_revocar():
     sm = SessionManager(secret_key="test-secret")
-    result = sm.crear_sesion("u1")
+    result = sm.create_session("u1")
     sid = result["session_id"]
-    sm.revocar_sesion(sid)
-    assert sm.obtener_usuario(sid) is None
+    sm.revoke_session(sid)
+    assert sm.get_user(sid) is None
 
 
 def test_csrf_validar():
     csrf = CSRFValidator(allowed_origins={"http://localhost:3000"})
-    token = csrf.generar_token("session_hash_1")
-    assert csrf.validar_token("session_hash_1", token) is True
-    assert csrf.validar_token("session_hash_1", "wrong") is False
+    token = csrf.generate_token("session_hash_1")
+    assert csrf.validate_token("session_hash_1", token) is True
+    assert csrf.validate_token("session_hash_1", "wrong") is False
 
 
 def test_csrf_origin():
     csrf = CSRFValidator(allowed_origins={"http://localhost:3000"})
-    assert csrf.validar_origin("http://localhost:3000") is True
-    assert csrf.validar_origin("http://evil.com") is False
+    assert csrf.validate_origin("http://localhost:3000") is True
+    assert csrf.validate_origin("http://evil.com") is False
 
 
 def test_bm25_buscar():
@@ -211,7 +211,7 @@ def test_bm25_buscar():
         {"chunk_id": "c2#obj#0", "text": "TCP es un protocolo de transporte confiable", "entity_uid": "c2"},
         {"chunk_id": "c3#obj#0", "text": "DNS resuelve nombres de dominio a direcciones IP", "entity_uid": "c3"},
     ]
-    results = buscar_bm25("protocolo HTTP", chunks, top_k=2)
+    results = search_bm25("protocolo HTTP", chunks, top_k=2)
     assert len(results) >= 1
     assert results[0]["chunk"]["chunk_id"] == "c1#obj#0"
 
@@ -234,13 +234,13 @@ def _chunks_bm25():
 
 
 def test_bm25_precomputado_mismo_ranking_que_en_memoria():
-    from ikm.content.derivados import generar_indice_bm25
+    from ikm.content.derived_data import generate_bm25_index
     chunks = _chunks_bm25()
-    precomputado = generar_indice_bm25(chunks)
+    precomputed = generate_bm25_index(chunks)
     idx_mem = BM25Index(chunks)
-    idx_pre = BM25Index(chunks, precomputed=precomputado)
-    r_mem = idx_mem.buscar("protocolo HTTP", top_k=10)
-    r_pre = idx_pre.buscar("protocolo HTTP", top_k=10)
+    idx_pre = BM25Index(chunks, precomputed=precomputed)
+    r_mem = idx_mem.search("protocolo HTTP", top_k=10)
+    r_pre = idx_pre.search("protocolo HTTP", top_k=10)
     assert [r["chunk"]["chunk_id"] for r in r_pre] == [r["chunk"]["chunk_id"] for r in r_mem]
     assert len(r_pre) == len(r_mem)
     for a, b in zip(r_pre, r_mem):
@@ -250,7 +250,7 @@ def test_bm25_precomputado_mismo_ranking_que_en_memoria():
 def test_bm25_precomputado_incompatible_cae_a_memoria():
     chunks = _chunks_bm25()
     idx_pre = BM25Index(chunks, precomputed={"chunk_ids": ["no-existe"]})
-    r_pre = idx_pre.buscar("protocolo HTTP", top_k=10)
-    r_mem = BM25Index(chunks).buscar("protocolo HTTP", top_k=10)
+    r_pre = idx_pre.search("protocolo HTTP", top_k=10)
+    r_mem = BM25Index(chunks).search("protocolo HTTP", top_k=10)
     assert [r["chunk"]["chunk_id"] for r in r_pre] == [r["chunk"]["chunk_id"] for r in r_mem]
 

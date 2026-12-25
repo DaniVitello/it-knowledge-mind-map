@@ -5,33 +5,33 @@ from __future__ import annotations
 from collections import deque
 from typing import Any, Dict, List
 
-MAX_SALTOS = 3
-MAX_RELACIONES = 12
-SECCIONES_CLAVE = ("objetivo", "ideas_clave", "como_funciona", "estado_actual")
+MAX_HOPS = 3
+MAX_RELATIONS = 12
+KEY_SECTIONS = ("objetivo", "ideas_clave", "como_funciona", "estado_actual")
 
 
-def _campo(obj: Any, nombre: str, default: Any = None) -> Any:
-    return obj.get(nombre, default) if isinstance(obj, dict) else getattr(obj, nombre, default)
+def _get_field(obj: Any, name: str, default: Any = None) -> Any:
+    return obj.get(name, default) if isinstance(obj, dict) else getattr(obj, name, default)
 
 
-def _camino(adjacency: Dict[str, List[str]], origen: str, destino: str) -> List[str]:
+def _shortest_path(adjacency: Dict[str, List[str]], source: str, target: str) -> List[str]:
     """Camino mas corto de hasta MAX_SALTOS; [] si no hay."""
-    cola = deque([[origen]])
-    vistos = {origen}
-    while cola:
-        camino = cola.popleft()
-        if camino[-1] == destino:
-            return camino
-        if len(camino) > MAX_SALTOS:
+    queue = deque([[source]])
+    seen = {source}
+    while queue:
+        path_uids = queue.popleft()
+        if path_uids[-1] == target:
+            return path_uids
+        if len(path_uids) > MAX_HOPS:
             continue
-        for vecino in adjacency.get(camino[-1], []):
-            if vecino not in vistos:
-                vistos.add(vecino)
-                cola.append(camino + [vecino])
+        for neighbor in adjacency.get(path_uids[-1], []):
+            if neighbor not in seen:
+                seen.add(neighbor)
+                queue.append(path_uids + [neighbor])
     return []
 
 
-def expandir_por_grafo(entidades: List[str], relaciones: List[Any],
+def expand_by_graph(entities: List[str], relations: List[Any],
                        chunks: List[Any]) -> List[Dict[str, Any]]:
     """Contexto que aporta el grafo a los conceptos nombrados.
 
@@ -40,42 +40,42 @@ def expandir_por_grafo(entidades: List[str], relaciones: List[Any],
     `{"type": "relation", source_uid, target_uid, explanation}`: las del camino
     entre los dos primeros conceptos y luego las propias de cada uno.
     """
-    if not entidades:
+    if not entities:
         return []
     adjacency: Dict[str, List[str]] = {}
-    for r in relaciones:
-        su, tu = _campo(r, "source_uid"), _campo(r, "target_uid")
+    for r in relations:
+        su, tu = _get_field(r, "source_uid"), _get_field(r, "target_uid")
         if su and tu:
             adjacency.setdefault(su, []).append(tu)
             adjacency.setdefault(tu, []).append(su)
 
-    camino = _camino(adjacency, entidades[0], entidades[1]) if len(entidades) >= 2 else []
-    pares_camino = {frozenset(par) for par in zip(camino, camino[1:])}
-    nombradas = set(entidades)
+    path_uids = _shortest_path(adjacency, entities[0], entities[1]) if len(entities) >= 2 else []
+    path_pairs = {frozenset(pair) for pair in zip(path_uids, path_uids[1:])}
+    named = set(entities)
 
-    resultado: List[Dict[str, Any]] = []
-    por_uid: Dict[str, List[Any]] = {}
+    result: List[Dict[str, Any]] = []
+    by_uid: Dict[str, List[Any]] = {}
     for ch in chunks:
-        por_uid.setdefault(_campo(ch, "entity_uid"), []).append(ch)
-    secciones = SECCIONES_CLAVE if len(entidades) == 1 else SECCIONES_CLAVE[:2]
-    pedidos = [(uid, s) for uid in entidades for s in secciones]
-    pedidos += [(uid, "objetivo") for uid in camino[1:-1] if uid not in nombradas]
-    for uid, seccion in pedidos:
-        ch = next((c for c in por_uid.get(uid, []) if _campo(c, "section") == seccion), None)
+        by_uid.setdefault(_get_field(ch, "entity_uid"), []).append(ch)
+    sections = KEY_SECTIONS if len(entities) == 1 else KEY_SECTIONS[:2]
+    requested = [(uid, s) for uid in entities for s in sections]
+    requested += [(uid, "objetivo") for uid in path_uids[1:-1] if uid not in named]
+    for uid, section in requested:
+        ch = next((c for c in by_uid.get(uid, []) if _get_field(c, "section") == section), None)
         if ch is not None:
-            resultado.append({"type": "chunk", "chunk": ch})
+            result.append({"type": "chunk", "chunk": ch})
 
-    propias = []
-    for r in relaciones:
-        su, tu = _campo(r, "source_uid"), _campo(r, "target_uid")
-        en_camino = frozenset((su, tu)) in pares_camino
-        if not (en_camino or su in nombradas or tu in nombradas):
+    own_relations = []
+    for r in relations:
+        su, tu = _get_field(r, "source_uid"), _get_field(r, "target_uid")
+        on_path = frozenset((su, tu)) in path_pairs
+        if not (on_path or su in named or tu in named):
             continue
-        texto = _campo(_campo(r, "explanation"), "text", "") or ""
-        propias.append((not en_camino, not texto, {
+        text = _get_field(_get_field(r, "explanation"), "text", "") or ""
+        own_relations.append((not on_path, not text, {
             "type": "relation", "source_uid": su, "target_uid": tu,
-            "relation_type": str(getattr(_campo(r, "type"), "value", _campo(r, "type")) or "untyped"),
-            "explanation": texto,
+            "relation_type": str(getattr(_get_field(r, "type"), "value", _get_field(r, "type")) or "untyped"),
+            "explanation": text,
         }))
-    propias.sort(key=lambda x: x[:2])
-    return resultado + [r for _c, _t, r in propias[:MAX_RELACIONES]]
+    own_relations.sort(key=lambda x: x[:2])
+    return result + [r for _c, _t, r in own_relations[:MAX_RELATIONS]]

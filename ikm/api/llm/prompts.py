@@ -7,7 +7,7 @@ from typing import List
 PROMPT_VERSION = "1.0.0"
 
 
-def render_p1(contexto: str, allowed_uids: List[str], historial: str, pregunta: str) -> str:
+def render_p1(context: str, allowed_uids: List[str], history: str, question: str) -> str:
     """Renderiza el esqueleto de P1 (seccion 7.6 del diseÃ±o).
 
     ROL: Asistente de IT Knowledge Map (ingenieria de software).
@@ -36,23 +36,23 @@ FORMATO: responde UNICAMENTE un objeto JSON con esta forma, sin texto fuera del 
 Reglas de formato: basis "documented" exige sources con chunk_id reales del CONTEXTO;
 "general" no lleva sources; "inferred" es asociacion propia. Maximo 4 blocks, texto claro y breve.
 CONTEXTO:
-{contexto}
+{context}
 ALLOWED_UIDS: [{uids_str}]
-HISTORIAL: {historial}
-PREGUNTA: {pregunta}
+HISTORIAL: {history}
+PREGUNTA: {question}
 """
 
 
-def render_p2(nota_a: str, nota_b: str, fragmentos_citados: str,
+def render_p2(note_a: str, note_b: str, cited_fragments: str,
               chunk_ids: List[str]) -> str:
     """Renderiza P2: borrador de explicacion de relacion (diferido)."""
     chunks_str = ", ".join(chunk_ids) if chunk_ids else "(ninguno)"
     return f"""ROL: Generador de explicaciones de relaciones para IT Knowledge Map.
 
 ENTRADA:
-- Nota A: {nota_a[:500]}
-- Nota B: {nota_b[:500]}
-- Fragmentos citados: {fragmentos_citados[:500]}
+- Nota A: {note_a[:500]}
+- Nota B: {note_b[:500]}
+- Fragmentos citados: {cited_fragments[:500]}
 - chunk_id disponibles: {chunks_str}
 
 SALIDA: JSON con type_proposal, explanation (max 80 palabras), evidence_chunks.

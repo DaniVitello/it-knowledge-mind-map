@@ -12,7 +12,7 @@ from ikm.content.release_build import release_build
 
 
 def test_release_build_end_to_end(tmp_path):
-    pc = PublishConfig.cargar()
+    pc = PublishConfig.load()
     if not Path(pc.vault_root).is_dir():
         pytest.skip(f"sin vault en {pc.vault_root}")
     manifest = release_build(pc, tmp_path)
