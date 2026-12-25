@@ -23,7 +23,7 @@ El vault de Obsidian guarda cada relación en las dos fichas involucradas. Si HT
 
 En el grafo eso se traducía en aristas superpuestas y en paneles de relaciones inflados. HTTP llegaba a mostrar veinte entradas cuando sus vínculos reales eran seis.
 
-El arreglo es canonicalizar por par no ordenado. En `content/relations.py`, `colapsar_reciprocas` agrupa las relaciones por el par `{uid menor, uid mayor}` y emite una sola conexión por par (descarta self-loops). De las dos direcciones conserva el tipo tipado si existe y la explicación `quoted` que tiene texto, así que la provenance del autor no se pierde. El uid de la relación sale de `uid_relacion(a, b)`, estable entre rebuilds.
+El arreglo es canonicalizar por par no ordenado. En `content/relations.py`, `collapse_reciprocal` agrupa las relaciones por el par `{uid menor, uid mayor}` y emite una sola conexión por par (descarta self-loops). De las dos direcciones conserva el tipo tipado si existe y la explicación `quoted` que tiene texto, así que la provenance del autor no se pierde. El uid de la relación sale de `relation_uid(a, b)`, estable entre rebuilds.
 
 El release pasó de 913 aristas dirigidas a 472 relaciones únicas. El release resultante es `2026-11-19-95e94e92`, con la compuerta C7 en PASSED y siete tests nuevos que cubren el dedup (par recíproco, conservación de la explicación, estabilidad del uid). El vault no se tocó: el dedup vive en el derivado, no en la fuente.
 

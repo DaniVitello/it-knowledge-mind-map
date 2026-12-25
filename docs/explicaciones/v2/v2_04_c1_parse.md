@@ -50,7 +50,7 @@ C3 graph (resolves the wikilinks C1 recorded)
 ### 3.1 Frontmatter and title
 
 ```python
-def _extraer_frontmatter(texto):
+def _extract_frontmatter(texto):
     if not texto.startswith("---"):
         return {}, texto, 0
     fin = texto.find("\n---", 3)
@@ -91,7 +91,7 @@ PRIORIDAD = {
     ZoneKind.titulo: 7,
 }
 
-def _zona_de_offset(zonas, offset):
+def _zone_at_offset(zonas, offset):
     candidatas = [z for z in zonas if z.start <= offset < z.end]
     if not candidatas:
         return None
@@ -115,12 +115,12 @@ if _norm(m.group(1)) == "relacionados":
 ### 3.3 Wikilinks: only from publishable zones, never from code
 
 ```python
-def _wikilinks_de(texto, zonas, config):
+def _find_wikilinks(texto, zonas, config):
     codigo = [(m.start(), m.end()) for m in CODE_BLOCK.finditer(texto)]
     for m in WIKILINK.finditer(texto):
         if any(a <= m.start() < b for a, b in codigo):
             continue
-        zona = _zona_de_offset(zonas, m.start())
+        zona = _zone_at_offset(zonas, m.start())
         if zona is None or not zona.publicable:
             continue
         interno = m.group(1)
@@ -134,8 +134,8 @@ def _wikilinks_de(texto, zonas, config):
             destino_textual=destino.strip(),
             alias=alias.strip() if alias else None,
             heading=heading.strip() if heading else None,
-            seccion=_seccion_de(texto, m.start()) or zona.name,
-            oracion=_oracion_de(texto, m.start()),
+            seccion=_section_at_offset(texto, m.start()) or zona.name,
+            oracion=_sentence_at_offset(texto, m.start()),
             offset=m.start(),
             zona=zona.kind.value,
         ))
@@ -149,15 +149,15 @@ def _wikilinks_de(texto, zonas, config):
 - The sentence is captured now, while the offset is known: it becomes the
   `quoted` explanation later.
 
-`_oracion_de` has a practical detail: for lines up to 200 characters it returns
+`_sentence_at_offset` has a practical detail: for lines up to 200 characters it returns
 the whole line; for longer lines it looks for the nearest `.`, `!` or `?`
 boundaries around the offset and caps the result at 400 characters.
 
 ### 3.4 Sections: a report, never an abort
 
 ```python
-def _secciones_de(bloque_ai):
-    heads = [(m.start(), m.end(), _canon_seccion(m.group(1))) for m in H2.finditer(bloque_ai)]
+def _extract_sections(bloque_ai):
+    heads = [(m.start(), m.end(), _canonical_section(m.group(1))) for m in H2.finditer(bloque_ai)]
     canonicos = [(s, e, c) for s, e, c in heads if c]
     ...
     ausentes = [c for c in SECCIONES_CONTRATO if c not in por_canon or not por_canon[c]]
@@ -198,8 +198,8 @@ return ParsedConcept(
     zones=zonas,
     sections=sections,
     sections_missing=ausentes,
-    wikilinks=_wikilinks_de(cuerpo, zonas, config),
-    marks=_marcas_de(cuerpo, zonas, config),
+    wikilinks=_find_wikilinks(cuerpo, zonas, config),
+    marks=_find_marks(cuerpo, zonas, config),
     sources=_fuentes_de(cuerpo),
     content_hash=sha256_text(texto),
 )
@@ -303,7 +303,7 @@ for m in WIKILINK.finditer(texto):
 The section-opening rule:
 
 ```python
-heads = [(m.start(), m.end(), _canon_seccion(m.group(1))) for m in H2.finditer(bloque_ai)]
+heads = [(m.start(), m.end(), _canonical_section(m.group(1))) for m in H2.finditer(bloque_ai)]
 canonicos = [(s, e, c) for s, e, c in heads if c]
 ```
 

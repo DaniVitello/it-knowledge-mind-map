@@ -41,7 +41,7 @@ def _normalizar(s):
     s = "".join(c for c in s if not unicodedata.combining(c))
     return s.lower().strip()
 
-def enlazar_entidades(pregunta, conceptos):
+def link_entities(pregunta, conceptos):
     pregunta_n = _normalizar(pregunta)
     for c in conceptos:
         title_n = _normalizar(c.title)
@@ -68,7 +68,7 @@ k1 = 1.5, b = 0.75
 
 - The index is built in memory from the chunks (`_build`): document frequencies, idf, lengths.
 - `buscar(query, top_k=20)` returns only chunks with a positive score, sorted descending.
-- It rebuilds the index for every `buscar_bm25` call. The release already contains a precomputed lexical index (C8), but this module does not use it: it recomputes from the chunk texts. Correct, but redundant work per request.
+- It rebuilds the index for every `search_bm25` call. The release already contains a precomputed lexical index (C8), but this module does not use it: it recomputes from the chunk texts. Correct, but redundant work per request.
 
 ### 3.3 Graph expansion (`graph_expand.py`)
 

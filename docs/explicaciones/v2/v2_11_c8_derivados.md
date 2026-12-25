@@ -1,6 +1,6 @@
 # v2_11 — C8 Derivados: everything the consumers need, precomputed
 
-> `ikm/content/derivados.py`.
+> `ikm/content/derived_data.py`.
 
 ---
 
@@ -15,10 +15,10 @@ Four artifacts:
 
 | Function | Artifact | Consumer |
 |---|---|---|
-| `generar_chunks` | `chunks.json` | API retrieval, LLM context |
-| `generar_indice_bm25` | BM25 index | API retrieval |
-| `generar_indice_cliente` | `client-index.json` | frontend search |
-| `calcular_posiciones_grafo` | `graph-positions.json` | frontend graph layout |
+| `generate_chunks` | `chunks.json` | API retrieval, LLM context |
+| `generate_bm25_index` | BM25 index | API retrieval |
+| `generate_client_index` | `client-index.json` | frontend search |
+| `compute_graph_positions` | `graph-positions.json` | frontend graph layout |
 
 No model is called. Everything is deterministic: stable order, no dates, no
 random seeds.
@@ -191,7 +191,7 @@ graph_positions(relations, concepts):
 The chunk header, which makes a fragment self-describing:
 
 ```python
-# ikm/content/derivados.py
+# ikm/content/derived_data.py
 "text": f"Concepto: {titulo} | Area: {area_uid or ''} | Seccion: {seccion}\n{sub}",
 ```
 
@@ -225,7 +225,7 @@ theta = i * ANGULO_AUREO
   `if not isinstance(sections, dict): sections = {}`, so a `Concept` object
   passed directly produces **zero chunks silently**. Callers must pass
   `model_dump()`ed concepts (the release build does). This is a sharp edge.
-- **Tokenization loses punctuation and formatting**: `_dividir_en_chunks`
+- **Tokenization loses punctuation and formatting**: `_split_into_chunks`
   tokenizes with `\w+` and rejoins with spaces. BM25 does not care, but the
   LLM-facing chunk text is less readable than the original prose.
 - **Section shorter than the window**: one chunk with the whole text.

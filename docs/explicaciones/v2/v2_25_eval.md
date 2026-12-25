@@ -33,7 +33,7 @@ py -m pytest ikm/tests -q     # the suites
 ### 3.1 Loading cases (`run.py`)
 
 ```python
-def cargar_casos(ruta):
+def load_cases(ruta):
     p = Path(ruta)
     if not p.exists(): raise EvalError(...)
     texto = p.read_text(encoding="utf-8")
@@ -46,14 +46,14 @@ def cargar_casos(ruta):
 
 Format-agnostic (YAML or JSON), tolerant of the two common container shapes.
 
-### 3.2 Running (`ejecutar_evaluacion`)
+### 3.2 Running (`run_evaluation`)
 
 ```python
 resultado = {
     "total_casos": len(casos),
     "modelo_real": modelo_real,
-    "reglas_duras": evaluar_reglas_duras(casos, evaluar_fn) if evaluar_fn else {...nota...},
-    "recall": medir_recall_at_8(casos_con_esperados, recuperacion_fn) if recuperacion_fn else {...nota...},
+    "reglas_duras": evaluate_hard_rules(casos, evaluar_fn) if evaluar_fn else {...nota...},
+    "recall": measure_recall_at_8(casos_con_esperados, recuperacion_fn) if recuperacion_fn else {...nota...},
 }
 resultado["resumen"] = {
     "reglas_duras_100": ...,
@@ -63,7 +63,7 @@ resultado["resumen"] = {
 
 Both metrics are optional callables. The harness does not import the orchestrator: you pass a function that evaluates one case and one that retrieves for a question. That keeps evaluation independent from the runtime and lets you evaluate with a stub, a real model, or a future implementation.
 
-`generar_reporte_markdown` renders a report with the per-type recall and the hard-rule failures.
+`generate_markdown_report` renders a report with the per-type recall and the hard-rule failures.
 
 ### 3.3 Recall@8 (`retrieval.py`)
 
@@ -179,7 +179,7 @@ resultado["reglas_duras"] = {"total": len(casos), "passed": 0, "failed": 0,
 py -m pytest ikm/tests -q
 
 # A tiny evaluation with a stub, to see the harness work:
-py -c "from ikm.eval.run import ejecutar_evaluacion; import json, tempfile, pathlib; p=pathlib.Path(tempfile.mkdtemp())/'cases.json'; p.write_text(json.dumps([{'id':'c1','pregunta':'que es HTTP','chunks_esperados':['x'],'tipo':'concepto'}])); print(ejecutar_evaluacion(str(p), lambda c:{'passed':True}, lambda q:['x','y'], False))"
+py -c "from ikm.eval.run import run_evaluation; import json, tempfile, pathlib; p=pathlib.Path(tempfile.mkdtemp())/'cases.json'; p.write_text(json.dumps([{'id':'c1','pregunta':'que es HTTP','chunks_esperados':['x'],'tipo':'concepto'}])); print(run_evaluation(str(p), lambda c:{'passed':True}, lambda q:['x','y'], False))"
 ```
 
 Expected: `reglas_duras.cumple_100 = True` and `recall.recall_at_8 = 1.0`.

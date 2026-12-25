@@ -39,7 +39,7 @@ C6 links ──► journey/links.json ──► C7 gate ──► release
 ## 3. How it is resolved
 
 ```python
-def generar_links(registros, conceptos_uids):
+def generate_links(registros, conceptos_uids):
     links = {}
     for reg in registros:
         uid = getattr(reg, "uid", None) or (reg.get("uid") if isinstance(reg, dict) else None)
@@ -71,7 +71,7 @@ Properties:
 ### Saving
 
 ```python
-def guardar_links(links, workdir):
+def save_links(links, workdir):
     journey_dir = workdir / "journey"
     journey_dir.mkdir(parents=True, exist_ok=True)
     dest = journey_dir / "links.json"

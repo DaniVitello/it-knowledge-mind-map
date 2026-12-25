@@ -1,3 +1,3 @@
-# El manifest del release lleva el sha256 de cada archivo: git no debe tocar
-# los fines de linea o ningun hash coincide en Windows.
+# The release manifest carries the sha256 of each file: git must not touch
+# line endings, or no hash matches on Windows.
 ikm/web/public/release/** -text

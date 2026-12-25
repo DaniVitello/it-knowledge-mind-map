@@ -166,7 +166,7 @@ def test_validate_against_schema_aborts():
     with pytest.raises(errors.AbortStage) as ei:
         validate.validate_against_schema({"uid": "malo"}, release.Area, stage="L0.test")
     assert ei.value.cause == "schema_invalid"
-    assert ei.value.etapa == "L0.test"
+    assert ei.value.stage == "L0.test"
 
 
 def test_extra_forbid():

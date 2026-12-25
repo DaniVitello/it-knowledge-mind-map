@@ -31,10 +31,10 @@ Antes del frontend, el release estaba **incompleto**: C9 escribía solo `manifes
 
 | Archivo | Cambio | Por qué es reusable |
 |---|---|---|
-| `content/package.py` | C9 ahora escribe cada payload de forma atómica y verifica el hash **contra los bytes reales en disco** (fail-closed). `escribir_archivos_release`, `empaquetar(release_dir=...)`, `calcular_release_id`. | El backend (`api/release/loader`) y cualquier publicación consumen un release con hashes verificables. |
+| `content/package.py` | C9 ahora escribe cada payload de forma atómica y verifica el hash **contra los bytes reales en disco** (fail-closed). `write_release_files`, `empaquetar(release_dir=...)`, `compute_release_id`. | El backend (`api/release/loader`) y cualquier publicación consumen un release con hashes verificables. |
 | `content/release_files.py` | Armado puro de `release.json` (bootstrap), `areas.json`, `graph.json` (nodos+aristas con uid de relación), y la ficha `concepts/<uid>.json`. Serialización canónica. | Una sola definición de la forma del release para todos los consumidores. |
-| `content/areas_catalog.py` | Mapeo directorio del vault → área (uid = slug, orden, color_token). `area_uid_por_ruta`. | Áreas reales para grafo, badges, filtros y conteos. |
-| `content/derivados.py` | Layout del grafo **phyllotaxis por área** (ángulo áureo, radio ~√i), determinista. Antes: círculo apretado. | Posiciones legibles precalculadas que el frontend dibuja sin coste de layout. |
+| `content/areas_catalog.py` | Mapeo directorio del vault → área (uid = slug, orden, color_token). `area_uid_from_path`. | Áreas reales para grafo, badges, filtros y conteos. |
+| `content/derived_data.py` | Layout del grafo **phyllotaxis por área** (ángulo áureo, radio ~√i), determinista. Antes: círculo apretado. | Posiciones legibles precalculadas que el frontend dibuja sin coste de layout. |
 | `content/release_build.py` | Encadena C0–C9 asignando área real, slug con `slugify`, y empaqueta los 262 archivos verificados. | El comando `release build` produce el release completo que el frontend sincroniza. |
 | `contracts/generate.py` | Los tipos TS generados ahora **importan** los tipos que referencian (cada archivo es un módulo). Antes: nombres desnudos que no compilaban. | Cualquier consumidor TS (frontend, futuro SDK) puede importar los contratos. |
 

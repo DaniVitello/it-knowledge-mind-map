@@ -35,7 +35,7 @@ Google redirects to /api/auth/google/callback?code=...&state=...
     └─ create session, set cookie
 
 POST /api/chat with cookie
-    └─ sessions.obtener_usuario(cookie) ──► user_id or None
+    └─ sessions.get_user(cookie) ──► user_id or None
 ```
 
 ---
@@ -47,10 +47,10 @@ POST /api/chat with cookie
 **PKCE** (Proof Key for Code Exchange) protects the authorization code when the client is not a confidential client:
 
 ```python
-def generar_pkce_verifier() -> str:
+def generate_pkce_verifier() -> str:
     return secrets.token_urlsafe(64)
 
-def generar_pkce_challenge(verifier: str) -> str:
+def generate_pkce_challenge(verifier: str) -> str:
     digest = hashlib.sha256(verifier.encode("ascii")).digest()
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
 ```
@@ -67,13 +67,13 @@ The authorization URL includes `scope=openid email profile`, `access_type=offlin
 ### 3.2 Two token verifiers (know which is real)
 
 ```python
-def verificar_id_token_SOLO_TESTS(id_token, client_id, nonce):
+def verify_id_token_TESTS_ONLY(id_token, client_id, nonce):
     """SOLO TESTS — NUNCA usar en produccion. Valida solo la estructura."""
     # parses the JWT payload WITHOUT verifying the signature
 ```
 
 ```python
-def verificar_id_token_real(id_token, client_id, nonce):
+def verify_signed_id_token(id_token, client_id, nonce):
     """Verifica firma/aud/exp con google-auth (JWKS); fallback al tokeninfo de Google."""
     try:
         from google.oauth2 import id_token as gid
@@ -90,8 +90,8 @@ def verificar_id_token_real(id_token, client_id, nonce):
     return claims
 ```
 
-`main.py` uses `verificar_id_token_real`. The stub — renamed
-`verificar_id_token_SOLO_TESTS` in the hardening pass so its name cannot be
+`main.py` uses `verify_signed_id_token`. The stub — renamed
+`verify_id_token_TESTS_ONLY` in the hardening pass so its name cannot be
 mistaken for a production verifier — exists for tests and must never be used
 to authenticate a real request: it decodes the payload without checking the
 signature, so anyone could forge a token.
@@ -109,9 +109,9 @@ class SessionManager:
 
 - The cookie value is a random `token_urlsafe(32)`.
 - The server stores the session under `sha256(session_id + secret)`, never the raw id. A memory/DB leak does not yield usable cookies.
-- `validar_sesion`: rejects revoked, expired by sliding window, or expired by absolute max (30 days); otherwise renews the sliding expiry.
-- `revocar_sesion` / `revocar_todas` mark sessions revoked.
-- `obtener_usuario` returns `None` on any invalid state, which is what the endpoints use.
+- `validate_session`: rejects revoked, expired by sliding window, or expired by absolute max (30 days); otherwise renews the sliding expiry.
+- `revoke_session` / `revoke_all_sessions` mark sessions revoked.
+- `get_user` returns `None` on any invalid state, which is what the endpoints use.
 
 The two-level expiry is deliberate: sliding keeps active users logged in; the max lifetime bounds the damage of a stolen cookie.
 
@@ -119,12 +119,12 @@ The two-level expiry is deliberate: sliding keeps active users logged in; the ma
 
 ```python
 class CSRFValidator:
-    def validar_origin(self, origin): return origin in self.allowed_origins
-    def validar_token(self, session_hash, token):
+    def validate_origin(self, origin): return origin in self.allowed_origins
+    def validate_token(self, session_hash, token):
         return hmac.compare_digest(self._tokens.get(session_hash), token)
     def validar(self, origin, session_hash, token):
-        if not self.validar_origin(origin): raise CSRFDeniedError
-        if not self.validar_token(session_hash, token): raise CSRFDeniedError
+        if not self.validate_origin(origin): raise CSRFDeniedError
+        if not self.validate_token(session_hash, token): raise CSRFDeniedError
 ```
 
 Constant-time comparison avoids timing leaks. **However**: `CSRFValidator` is defined but not currently wired into the FastAPI endpoints. The `POST /api/auth/logout` and `POST /api/chat` do not check an Origin or a CSRF token. For the chat (open, no cookie auth) this is not exploitable today; it becomes important the moment the session cookie is trusted for state changes.
@@ -163,7 +163,7 @@ callback(code, state):
     pending_entry = pending.pop(state)
     if not pending_entry: reject
     tokens = POST google/token {code, client_id, secret, redirect_uri, verifier}
-    claims = verificar_id_token_real(tokens.id_token, client_id, pending_entry.nonce)
+    claims = verify_signed_id_token(tokens.id_token, client_id, pending_entry.nonce)
         # signature via google-auth JWKS, aud, exp, nonce, email_verified
     user_id = look_up_or_create(claims.sub)   # by sub, never email
     session = sessions.create(user_id, ip_hash)
@@ -208,9 +208,9 @@ The honest stub warning:
 
 ```python
 # ikm/api/auth/oidc.py
-def verificar_id_token_SOLO_TESTS(...):
+def verify_id_token_TESTS_ONLY(...):
     """SOLO TESTS — NUNCA usar en produccion. ... El unico camino de
-    produccion es verificar_id_token_real (google-auth/JWKS o tokeninfo)."""
+    produccion es verify_signed_id_token (google-auth/JWKS o tokeninfo)."""
 ```
 
 ---
@@ -220,11 +220,11 @@ def verificar_id_token_SOLO_TESTS(...):
 - **In-memory sessions**: restart logs everyone out; multiple API instances do not share sessions. Postgres is the designed fix.
 - **`_pending_oidc` entries expire after 600s** and are pruned on every
   put/pop access (they used to accumulate forever).
-- **`buscar_o_crear_usuario` is a stub**: a deterministic `u_<hash(sub)>`, no database.
+- **`find_or_create_user` is a stub**: a deterministic `u_<hash(sub)>`, no database.
 - **`csrf.py` not wired**: no Origin/token check on state-changing endpoints yet.
 - **`SameSite=None` + `Secure`**: the browser drops the cookie over plain HTTP; production needs HTTPS.
 - **`google-auth` not installed**: falls back to Google's tokeninfo endpoint (a network call per login).
-- **`verificar_id_token_SOLO_TESTS` (stub) used by mistake**: would accept forged tokens. Only `..._real` is safe; the stub's name now says so.
+- **`verify_id_token_TESTS_ONLY` (stub) used by mistake**: would accept forged tokens. Only `..._real` is safe; the stub's name now says so.
 - **`SESSION_SECRET` random per process**: cookies from a previous process are invalid after restart.
 - **X-Forwarded-For**: only trusted when `IKM_TRUST_PROXY=1` (set on the
   deployed edge, which sanitizes it); otherwise the socket peer is used, so a

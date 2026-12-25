@@ -43,7 +43,7 @@ Por qué noveno: genera `journey/links.json` desde el campo `concepts` de cada r
 Por qué décimo: ejecuta los controles bloqueantes (aprobación, escaneo, canario, referencias, esquemas, conteos, integridad del vault, diff, links rotos). Requiere C0–C3 y C4 (`quoted`); **C5/C6 (Journey) son opcionales en la Entrega 1** — los checks de Journey aplican solo si hay registros. Pendiente (`ikm/content/gate.py`).
 
 ### Capa 10 — C8 Derivados (L1)
-Por qué undécimo: chunks, índice BM25, índice de búsqueda del cliente, posiciones del grafo, cuerpos con links por `uid`. Requiere C7 (release candidato). Pendiente (`ikm/content/derivados.py`).
+Por qué undécimo: chunks, índice BM25, índice de búsqueda del cliente, posiciones del grafo, cuerpos con links por `uid`. Requiere C7 (release candidato). Pendiente (`ikm/content/derived_data.py`).
 
 ### Capa 11 — C9 Empaquetado (L1)
 Por qué duodécimo: `manifest.json`, hashes, `release_id`. Requiere C8. Pendiente (`ikm/content/package.py`).
@@ -99,7 +99,7 @@ Capa 6:  C4 Relaciones              (ikm/content/relations.py)      [pendiente]
 Capa 7:  C5 Journey                 (ikm/content/journey.py)        [pendiente]
 Capa 8:  C6 Vinculos                (ikm/content/links.py)          [pendiente]
 Capa 9:  C7 Compuerta               (ikm/content/gate.py)           [pendiente]
-Capa 10: C8 Derivados               (ikm/content/derivados.py)      [pendiente]
+Capa 10: C8 Derivados               (ikm/content/derived_data.py)      [pendiente]
 Capa 11: C9 Empaquetado             (ikm/content/package.py)        [pendiente]
 Capa 12: CLI contenido              (ikm/content/cli.py)            [parcial]
 Capa 13: API release loader         (ikm/api/release/)              [pendiente]
@@ -163,7 +163,7 @@ Mapea al spike S1 / Apéndice A Entrega 0. **Bloquea C1 y C3**: la configuració
 - `ikm/contracts/__init__.py` — `SCHEMA_VERSION`, `ENTITY_PREFIXES`, `SCHEMA_GENERATION_VERSION`.
 - `ikm/contracts/config.py` — `FeatureFlags`, `LimitsConfig`, `PlanModelo`, `Config`.
 - `ikm/contracts/errors.py` — `AbortStage`, etc.
-- `ikm/contracts/utils.py` — `clave_cache`, `escribir_json_atomico`, `hash_arbol_vault`, `sha256_text`.
+- `ikm/contracts/utils.py` — `cache_key`, `write_json_atomic`, `vault_tree_hash`, `sha256_text`.
 - `ikm/contracts/ids.py` — generación de `uid` por prefijo.
 - `ikm/contracts/generate.py` — generación de JSON Schema / TS.
 - `ikm/contracts/validate.py` — validación contra esquema.
@@ -238,10 +238,10 @@ Mapea al spike S1 / Apéndice A Entrega 0. **Bloquea C1 y C3**: la configuració
 
 **Interfaces clave:**
 ```python
-def asignar_uids(parsed: list[ParsedConcept], registry_path: Path) -> list[Concept]:
+def assign_uids(parsed: list[ParsedConcept], registry_path: Path) -> list[Concept]:
     """Lee identity-registry.yml; asigna uid a cada concepto; detecta renombres."""
 
-def detectar_renombre(old: Concept, new: ParsedConcept) -> bool:
+def detect_rename(old: Concept, new: ParsedConcept) -> bool:
     """Misma ruta con igual hash o título → mismo uid."""
 ```
 
@@ -272,10 +272,10 @@ def detectar_renombre(old: Concept, new: ParsedConcept) -> bool:
 
 **Interfaces clave:**
 ```python
-def resolver_links(parsed: list[ParsedConcept], conceptos: list[Concept]) -> list[Relation]:
+def resolve_links(parsed: list[ParsedConcept], conceptos: list[Concept]) -> list[Relation]:
     """Resuelve WikiLinks → relaciones dirigidas (source_uid, target_uid)."""
 
-def calcular_cross_area(rel: Relation, conceptos: dict) -> bool:
+def compute_cross_area(rel: Relation, conceptos: dict) -> bool:
     """True si source y target pertenecen a áreas distintas."""
 ```
 
@@ -299,13 +299,13 @@ def calcular_cross_area(rel: Relation, conceptos: dict) -> bool:
 
 **Interfaces clave:**
 ```python
-def asignar_tipo(rel: Relation, parsed: ParsedConcept) -> Relation:
+def assign_type(rel: Relation, parsed: ParsedConcept) -> Relation:
     """Tipo desde marca explícita o 'untyped'. Nunca se infiere sin revisión."""
 
-def extraer_quoted(rel: Relation, parsed: ParsedConcept) -> str:
+def extract_quoted(rel: Relation, parsed: ParsedConcept) -> str:
     """Captura la oración y la sección donde aparece el link."""
 
-def generar_borrador(rel: Relation, conceptos: dict) -> Relation:
+def generate_draft(rel: Relation, conceptos: dict) -> Relation:
     """Diferido/priorizado: borrador con modelo (P2). Solo si borradores_relaciones=True."""
 ```
 
@@ -333,10 +333,10 @@ def generar_borrador(rel: Relation, conceptos: dict) -> Relation:
 
 **Interfaces clave:**
 ```python
-def validar_registro(reg: JourneyRecord, conceptos: dict) -> JourneyRecord:
+def validate_record(reg: JourneyRecord, conceptos: dict) -> JourneyRecord:
     """Valida campos, hash, vínculos a uid existentes."""
 
-def procesar_evidencia(ev: Evidence) -> Evidence:
+def process_evidence(ev: Evidence) -> Evidence:
     """Trata la evidencia según su tipo; genera storage_key (hash)."""
 ```
 
@@ -356,7 +356,7 @@ def procesar_evidencia(ev: Evidence) -> Evidence:
 
 **Interfaces clave:**
 ```python
-def generar_links(registros: list[JourneyRecord]) -> dict:
+def generate_links(registros: list[JourneyRecord]) -> dict:
     """Mapea concept_uid → list[record_uid]. Valida que cada uid exista."""
 ```
 
@@ -390,7 +390,7 @@ def generar_links(registros: list[JourneyRecord]) -> dict:
 
 **Interfaces clave:**
 ```python
-def ejecutar_compuerta(release_candidato: ReleaseCandidate, vault_hash_antes: str, vault_hash_despues: str) -> GateReport:
+def run_gate(release_candidato: ReleaseCandidate, vault_hash_antes: str, vault_hash_despues: str) -> GateReport:
     """Ejecuta todos los checks; lanza AbortStage si alguno bloqueante falla."""
 ```
 
@@ -402,16 +402,16 @@ def ejecutar_compuerta(release_candidato: ReleaseCandidate, vault_hash_antes: st
 
 **Objetivo:** generar chunks, índice BM25, índice de búsqueda del cliente, posiciones del grafo, cuerpos con links por `uid`.
 
-**Archivo a crear:** `ikm/content/derivados.py`.
+**Archivo a crear:** `ikm/content/derived_data.py`.
 
 **Chunking (7.2):** un chunk por sección del contrato v1; secciones largas se dividen en bloques de 350–450 tokens con solapamiento de 50, cortando por párrafos. Encabezado: `Concepto: X | Área: Y | Sección: Z`.
 
 **Interfaces clave:**
 ```python
-def generar_chunks(conceptos: list[Concept]) -> list[Chunk]: ...
-def generar_indice_bm25(chunks: list[Chunk]) -> LexicalIndex: ...
-def generar_indice_cliente(chunks: list[Chunk]) -> ClientSearchIndex: ...
-def calcular_posiciones_grafo(relaciones: list[Relation], conceptos: list[Concept]) -> GraphLayout: ...
+def generate_chunks(conceptos: list[Concept]) -> list[Chunk]: ...
+def generate_bm25_index(chunks: list[Chunk]) -> LexicalIndex: ...
+def generate_client_index(chunks: list[Chunk]) -> ClientSearchIndex: ...
+def compute_graph_positions(relaciones: list[Relation], conceptos: list[Concept]) -> GraphLayout: ...
 ```
 
 **Aborta si:** artefacto que no valida.
@@ -466,10 +466,10 @@ def empaquetar(workdir: Path, release_id: str) -> ReleaseManifest:
 
 **Interfaces clave:**
 ```python
-def cargar_release(release_id: str, release_path: Path) -> Release:
+def load_release(release_id: str, release_path: Path) -> Release:
     """Carga manifest.json, valida hashes, verifica schema_version soportado."""
 
-def validar_compatibilidad(frontend_release_id: str, backend_release_id: str) -> bool:
+def validate_compatibility(frontend_release_id: str, backend_release_id: str) -> bool:
     """El backend soporta la actual y la anterior (schema_version)."""
 ```
 
@@ -676,7 +676,7 @@ ikm/
 │   ├── journey.py      [C5] pendiente
 │   ├── links.py        [C6] pendiente
 │   ├── gate.py         [C7] pendiente
-│   ├── derivados.py    [C8] pendiente
+│   ├── derived_data.py    [C8] pendiente
 │   └── package.py      [C9] pendiente
 ├── api/                [L2-L3] (pendiente)
 │   ├── release/

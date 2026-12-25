@@ -33,7 +33,7 @@ C4 relations ──► typed/explanied Relation[]
 C7 gate (checks refs) ──► C8 derivados ──► C9 package
 ```
 
-The dedup step (`colapsar_reciprocas`) runs before the release is assembled, so
+The dedup step (`collapse_reciprocal`) runs before the release is assembled, so
 the published graph has one connection per pair.
 
 ---
@@ -54,7 +54,7 @@ MARCAS_TIPO = {
     "applied_in": ["se aplica en", "applied in", "aplicado en"],
 }
 
-def _detectar_tipo_explicito(oracion: str) -> Optional[str]:
+def _detect_explicit_type(oracion: str) -> Optional[str]:
     oracion_n = _normalizar(oracion)
     for tipo, marcas in MARCAS_TIPO.items():
         for marca in marcas:
@@ -78,8 +78,8 @@ because the UI would present a guess as knowledge.
 ### 3.2 Explanation: quoted from the source sentence
 
 ```python
-def extraer_quoted(rel, oracion, seccion):
-    texto = _extraer_quoted(oracion, seccion)   # "[Section] sentence"
+def extract_quoted(rel, oracion, seccion):
+    texto = _extract_quoted_sentences(oracion, seccion)   # "[Section] sentence"
     if texto:
         rel.explanation = Explanation(
             text=texto,
@@ -98,14 +98,14 @@ The other statuses exist in the contract for later:
 |---|---|---|
 | `quoted` | literal fragment from the vault | yes |
 | `authored` | explicit structured explanation in the vault | contract only |
-| `derived` | model draft, not reviewed | stub (`generar_borrador`) |
+| `derived` | model draft, not reviewed | stub (`generate_draft`) |
 | `reviewed` | human approved | contract only |
 | `stale` | one of the notes changed after review | contract only |
 
 ### 3.3 Enriching relations
 
 ```python
-def enriquecer_relaciones(relaciones, wikilinks_info):
+def enrich_relations(relaciones, wikilinks_info):
     info_index = {}
     for info in wikilinks_info:
         clave = (info["source_uid"], info["target_uid"])
@@ -113,8 +113,8 @@ def enriquecer_relaciones(relaciones, wikilinks_info):
             info_index[clave] = info
     for rel in relaciones:
         info = info_index.get((rel.source_uid, rel.target_uid), {})
-        asignar_tipo(rel, info.get("oracion", ""))
-        extraer_quoted(rel, info.get("oracion", ""), info.get("seccion", ""))
+        assign_type(rel, info.get("oracion", ""))
+        extract_quoted(rel, info.get("oracion", ""), info.get("seccion", ""))
     return relaciones
 ```
 
@@ -128,7 +128,7 @@ page usually links back to HTTP. In the graph that is two directed edges, which
 would render as a double line and double counts.
 
 ```python
-def colapsar_reciprocas(relaciones):
+def collapse_reciprocal(relaciones):
     por_par = {}
     for r in relaciones:
         if r.source_uid == r.target_uid:
@@ -143,7 +143,7 @@ def colapsar_reciprocas(relaciones):
         base = next((r for r in grupo if r.source_uid == a), grupo[0])
         otro = next((r for r in grupo if r is not base), None)
         ...
-        out.append(Relation(uid=uid_relacion(a, b), source_uid=a, target_uid=b, ...))
+        out.append(Relation(uid=relation_uid(a, b), source_uid=a, target_uid=b, ...))
     return out
 ```
 
@@ -235,7 +235,7 @@ rel.type_basis = TypeBasis.none
 The pre-existing stub, documented as deferred:
 
 ```python
-def generar_borrador(rel: Relation, conceptos: dict) -> Relation:
+def generate_draft(rel: Relation, conceptos: dict) -> Relation:
     """Diferido/priorizado: borrador con modelo (P2). Stub por ahora."""
     # Se implementara cuando haya presupuesto de revision humana.
     return rel

@@ -19,9 +19,9 @@ from ikm.contracts.utils import atomic_write
 # From most to least serious. `conexiones` is solved by a person (`links`), not by research.
 WEIGHT = {"secciones": 4, "sin_verificar": 2, "fuentes": 1}
 MIN_NEIGHBORS = 2
-HEADER = ("# Conceptos que faltan en el mapa. status: approved | rejected.\n"
-              "# Solo `approved` se investiga y se crea.\n"
-              "# Gestionado con: py -m ikm.content.cli knowledge <status|add|reject>\n")
+HEADER = ("# Concepts missing from the map. status: approved | rejected.\n"
+              "# Only `approved` is researched and created.\n"
+              "# Managed with: py -m ikm.content.cli knowledge <status|add|reject>\n")
 
 
 def load_missing(curated_dir: Path) -> List[Dict[str, Any]]:

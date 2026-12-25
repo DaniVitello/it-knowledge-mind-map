@@ -47,7 +47,7 @@ Only `approved` passes:
 for reg in registros:
     if reg.publication not in ("approved",):
         continue
-    validar_registro(reg, conceptos_uids)
+    validate_record(reg, conceptos_uids)
     validados.append(reg)
 ```
 
@@ -58,7 +58,7 @@ record changes, its hash no longer matches and it must go back to `candidate`.
 ### 3.2 Validation
 
 ```python
-def validar_registro(reg, conceptos_uids, hash_original=None):
+def validate_record(reg, conceptos_uids, hash_original=None):
     if reg.publication == "approved" and hash_original and reg.content_hash != hash_original:
         raise ApprovedRecordChangedError(...)
     for cuid in reg.concept_uids:
@@ -81,10 +81,10 @@ The design describes four evidence kinds:
 
 | Kind | Intended treatment | Current state |
 |---|---|---|
-| image | strip EXIF, resize, WebP, OCR | `_procesar_imagen` does EXIF-free WebP + resize; "OCR" only scans the file name |
+| image | strip EXIF, resize, WebP, OCR | `_process_image` does EXIF-free WebP + resize; "OCR" only scans the file name |
 | video | mandatory manual review | checked: `review` must be `manually_reviewed` |
-| document / code | secret and PII scan | `_procesar_documento` scans text; called from the curation flow |
-| link | verify it responds | `_verificar_enlace` does a HEAD request; called from the curation flow |
+| document / code | secret and PII scan | `_process_document` scans text; called from the curation flow |
+| link | verify it responds | `_check_link` does a HEAD request; called from the curation flow |
 
 The image path:
 
@@ -110,8 +110,8 @@ Honesty matters here:
 - Real: WebP conversion, resize, EXIF removal, secret/PII regex scanning,
   approved-only filtering, concept-uid validation, hash check.
 - Weak: OCR is not implemented (the comment says it scans the file name);
-  `_verificar_enlace` and `_procesar_documento` exist but are not called from
-  `C5_journey`; the evidence check verifies non-empty strings, not that the
+  `_check_link` and `_process_document` exist but are not called from
+  `build_journey`; the evidence check verifies non-empty strings, not that the
   evidence actually exists in the release.
 
 ---
@@ -139,7 +139,7 @@ image cannot exist twice with different names.
 ## 5. Pseudocode
 
 ```text
-C5_journey(records, concept_uids, evidences, storage_dir):
+build_journey(records, concept_uids, evidences, storage_dir):
     validated = []
     for reg in records:
         if reg.publication != "approved": continue
@@ -218,7 +218,7 @@ The honest comment about OCR:
 - **Evidence uid typo**: only checked for non-empty, not existence. A typo can
   pass validation; the gate/links step may catch it later.
 - **Hash check is only active when the caller passes `hash_original`**;
-  `C5_journey` currently does not, so the check is dormant in the batch path.
+  `build_journey` currently does not, so the check is dormant in the batch path.
 - **Non-UTF-8 documents**: read with `errors="replace"`, so scanning is
   approximate but never crashes.
 - **Mojibake in the module docstring** (`â€”`): cosmetic encoding artifact, no

@@ -32,7 +32,7 @@ release is cached in a global.
 ```
 IKM_RELEASE_DIR/
    manifest.json
-   concepts/...      ──► cargar_release ──► Release (cached)
+   concepts/...      ──► load_release ──► Release (cached)
    chunks.json ...
 ```
 
@@ -67,10 +67,10 @@ class Release:
 - `load_json` is the only read path: a missing file is a typed error, and repeated reads (chunks are read once per process anyway) hit the cache.
 - `invalidate_cache` exists for the case where a new release is deployed under the same process; the API does not call it automatically.
 
-### 3.2 `cargar_release`: the verification chain
+### 3.2 `load_release`: the verification chain
 
 ```python
-def cargar_release(release_id, release_path):
+def load_release(release_id, release_path):
     if not release_path.exists(): raise ReleaseNotFoundError
     manifest_path = release_path / "manifest.json"
     if not manifest_path.exists(): raise ReleaseNotFoundError
@@ -107,7 +107,7 @@ Decisions:
 ### 3.3 Compatibility and discovery
 
 ```python
-def validar_compatibilidad(frontend_release_id, backend_release_id):
+def validate_compatibility(frontend_release_id, backend_release_id):
     if frontend_release_id == backend_release_id:
         return True
     return False
@@ -118,7 +118,7 @@ and previous schema", but the implementation compares exact ids. The comment
 states the intended behavior: when they differ, the backend reports its id and
 the frontend offers a reload.
 
-`listar_releases` lists subdirectories that contain a `manifest.json`, sorted.
+`list_releases` lists subdirectories that contain a `manifest.json`, sorted.
 The API uses the last one as "latest" (release ids start with a date, so
 sorting by name approximates sorting by date).
 
@@ -198,9 +198,9 @@ if actual_hash != expected_hash:
 - **Manifest with no `files`**: passes (nothing to verify) even if the directory has extra files. Unlisted files are not checked.
 - **Extra files on disk**: ignored.
 - **File replaced after load**: the in-memory cache keeps serving the old content; only a restart or `invalidate_cache()` reloads.
-- **Manifest id differs from the directory name**: accepted if the caller passed an empty id; `listar_releases` uses directory names.
+- **Manifest id differs from the directory name**: accepted if the caller passed an empty id; `list_releases` uses directory names.
 - **`schema_version` future value**: rejected, even if the files would be readable. The handshake is conservative.
-- **`validar_compatibilidad`**: exact-match only; it will report incompatible after any release change, which is safe but blunt.
+- **`validate_compatibility`**: exact-match only; it will report incompatible after any release change, which is safe but blunt.
 
 ---
 
@@ -210,7 +210,7 @@ if actual_hash != expected_hash:
 py -m pytest ikm/tests/test_release.py -q
 
 # Load a real release and inspect it
-py -c "from pathlib import Path; from ikm.api.release.loader import cargar_release, listar_releases; d=Path('ikm/workdir/releases'); rid=listar_releases(d)[-1]; r=cargar_release(rid, d/rid); print(rid, r.manifest['counts'])"
+py -c "from pathlib import Path; from ikm.api.release.loader import load_release, list_releases; d=Path('ikm/workdir/releases'); rid=list_releases(d)[-1]; r=load_release(rid, d/rid); print(rid, r.manifest['counts'])"
 
 # Corrupt a copy and confirm it refuses to load
 ```

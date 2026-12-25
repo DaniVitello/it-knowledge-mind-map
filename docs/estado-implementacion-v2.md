@@ -22,7 +22,7 @@
 | C5 Journey | `ikm/content/journey.py` | ✅ Stub | Valida registros, procesa evidencias (imagen/video/doc/enlace) |
 | C6 Vínculos | `ikm/content/links.py` | ✅ Stub | Genera journey/links.json |
 | C7 Compuerta | `ikm/content/gate.py` | ✅ Funcional | Checks bloqueantes (canario, referencias, esquemas, conteos, integridad vault) |
-| C8 Derivados | `ikm/content/derivados.py` | ✅ Funcional | Chunks, BM25, índice cliente, posiciones grafo |
+| C8 Derivados | `ikm/content/derived_data.py` | ✅ Funcional | Chunks, BM25, índice cliente, posiciones grafo |
 | C9 Empaquetado | `ikm/content/package.py` | ✅ Funcional | manifest.json, hashes, release_id |
 | Runner | `ikm/content/runner.py` | ✅ Stub | Orquestador con reintentos |
 | CLI | `ikm/content/cli.py` | ✅ Funcional | inventory, parse, identity, graph, package, release build/diff/publish/resume |
@@ -47,7 +47,7 @@ Produce: `ikm/workdir/releases/<release_id>/manifest.json` con 255 conceptos, 47
 | Limits quotas | `ikm/api/limits/quotas.py` | ✅ Stub | QuotaManager con todos los checks baratos |
 | Limits budget | `ikm/api/limits/budget.py` | ✅ Stub | BudgetManager con reserva/contabilidad |
 | Limits abuse | `ikm/api/limits/abuse.py` | ✅ Stub | AbuseTracker con offtopic/cuentas nuevas |
-| Retrieval entities | `ikm/api/retrieval/entities.py` | ✅ Stub | enlazar_entidades (exacto + substring) |
+| Retrieval entities | `ikm/api/retrieval/entities.py` | ✅ Stub | link_entities (exacto + substring) |
 | Retrieval BM25 | `ikm/api/retrieval/bm25.py` | ✅ Funcional | BM25Index con score y buscar |
 | Retrieval graph_expand | `ikm/api/retrieval/graph_expand.py` | ✅ Stub | Expansión por grafo (caminos + vecinos) |
 | Retrieval journey_expand | `ikm/api/retrieval/journey_expand.py` | ✅ Stub | Expansión al Journey (2 chunks) |
@@ -55,7 +55,7 @@ Produce: `ikm/workdir/releases/<release_id>/manifest.json` con 255 conceptos, 47
 | LLM adapter | `ikm/api/llm/adapter.py` | ✅ Stub | LLMAdapter (OpenAI-compatible) |
 | LLM prompts | `ikm/api/llm/prompts.py` | ✅ Stub | render_p1, render_p2 |
 | Chat orchestrator | `ikm/api/chat/orchestrator.py` | ✅ Stub | ChatOrchestrator L0-L11 |
-| Chat scope | `ikm/api/chat/scope.py` | ✅ Stub | clasificar_alcance |
+| Chat scope | `ikm/api/chat/scope.py` | ✅ Stub | classify_scope |
 | FastAPI app | `ikm/api/main.py` | ✅ Stub | Endpoints /health, /api/release, /api/graph, /api/concepts/{uid}, /api/chat |
 
 **Levantar backend:**
@@ -69,7 +69,7 @@ py -m uvicorn ikm.api.main:app --reload --port 8000
 
 | Archivo | Estado |
 |---------|--------|
-| `ikm/contracts/ids.py` | ✅ Funcional (nuevo_uid, uid_relacion, slugify) |
+| `ikm/contracts/ids.py` | ✅ Funcional (new_uid, relation_uid, slugify) |
 | `ikm/contracts/utils.py` | ✅ Funcional (hashes, escritura atomica, cache) |
 | `ikm/contracts/config.py` | ✅ Funcional (FeatureFlags, LimitsConfig, PlanModelo, Config) |
 | `ikm/contracts/errors.py` | ✅ Funcional (AbortStage, etc.) |
@@ -82,8 +82,8 @@ py -m uvicorn ikm.api.main:app --reload --port 8000
 
 | Archivo | Estado |
 |---------|--------|
-| `ikm/eval/retrieval.py` | ✅ Funcional (medir_recall_at_8, evaluar_reglas_duras) |
-| `ikm/eval/run.py` | ✅ Funcional (ejecutar_evaluacion, generar_reporte_markdown) |
+| `ikm/eval/retrieval.py` | ✅ Funcional (measure_recall_at_8, evaluate_hard_rules) |
+| `ikm/eval/run.py` | ✅ Funcional (run_evaluation, generate_markdown_report) |
 
 ### Frontend (L4) — `ikm/web/`
 
@@ -191,7 +191,7 @@ py -m ikm.content.cli package      # C9
 ikm/
 ├── contracts/          # L0: contratos Pydantic, config, errors, utils, ids
 ├── content/            # L1: pipeline C0-C9, runner, CLI, release_build
-│   ├── pipeline.py     # Reglas comunes (ContentRunner, ejecutar_etapa)
+│   ├── pipeline.py     # Reglas comunes (ContentRunner, run_stage)
 │   ├── inventory.py    # C0
 │   ├── parse.py        # C1
 │   ├── identity.py     # C2
@@ -200,7 +200,7 @@ ikm/
 │   ├── journey.py      # C5
 │   ├── links.py        # C6
 │   ├── gate.py         # C7
-│   ├── derivados.py    # C8
+│   ├── derived_data.py    # C8
 │   ├── package.py      # C9
 │   ├── runner.py       # Orquestador
 │   ├── cli.py          # CLI

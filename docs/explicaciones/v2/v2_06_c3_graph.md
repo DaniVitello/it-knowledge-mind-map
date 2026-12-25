@@ -52,11 +52,11 @@ def _resolver_destino(destino_textual, conceptos_por_nombre, conceptos_por_ruta)
     if "/" in destino_textual or "\\" in destino_textual:   # alias path -> last segment
         partes = re.split(r"[/\\]", destino_textual)
         destino_textual = partes[-1]
-    clave = _normalizar_nombre(destino_textual)
+    clave = _normalize_name(destino_textual)
     return conceptos_por_nombre.get(clave)
 ```
 
-`_normalizar_nombre` removes an initial number (`01 - HTTP`), removes the
+`_normalize_name` removes an initial number (`01 - HTTP`), removes the
 extension (`.md`), lowercases and trims. So `[[01 - HTTP]]`, `[[HTTP.md]]` and
 `[[http]]` all match the same concept.
 
@@ -71,10 +71,10 @@ for ic in conceptos:
     area = pc.frontmatter.get("area", "")
     uid_to_area[uid] = area
 
-    conceptos_por_nombre[_normalizar_nombre(titulo)] = uid
+    conceptos_por_nombre[_normalize_name(titulo)] = uid
     if ruta:
         nombre_archivo = Path(ruta).stem
-        conceptos_por_nombre.setdefault(_normalizar_nombre(nombre_archivo), uid)
+        conceptos_por_nombre.setdefault(_normalize_name(nombre_archivo), uid)
         conceptos_por_ruta[ruta] = uid
 ```
 
@@ -97,7 +97,7 @@ for wl in wikilinks:
     pares_vistos.add(par)
     cross = uid_to_area[source_uid] != uid_to_area[target_uid]
     relaciones.append(Relation(
-        uid=uid_relacion(source_uid, target_uid),
+        uid=relation_uid(source_uid, target_uid),
         source_uid=source_uid,
         target_uid=target_uid,
         type="untyped", type_basis="none",
@@ -181,7 +181,7 @@ Obsidian-style normalization:
 
 ```python
 # ikm/content/graph.py
-def _normalizar_nombre(s: str) -> str:
+def _normalize_name(s: str) -> str:
     s = s.strip()
     s = re.sub(r"^\d+\s*-\s*", "", s)       # "01 - HTTP" -> "HTTP"
     s = re.sub(r"\.[a-zA-Z0-9]+$", "", s)   # "HTTP.md"   -> "HTTP"
@@ -259,4 +259,4 @@ direction, with no invented nodes.
 - Ambiguous bare links are resolved silently (last one wins).
 - No alias support beyond path-style aliases and headings.
 - Reciprocal pairs are kept as two directed edges at this stage; the display
-  layer deduplicates them later (`relations.py::colapsar_reciprocas`).
+  layer deduplicates them later (`relations.py::collapse_reciprocal`).

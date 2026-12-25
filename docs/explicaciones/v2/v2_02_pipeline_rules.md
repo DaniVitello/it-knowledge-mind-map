@@ -36,8 +36,8 @@ It wraps every stage execution. The flow of a release build is:
 ```
 ReleaseBuild (release_build.py)
    └─ ContentRunner (workdir, config, vault_root)
-        └─ ejecutar_etapa(C0, ...) ─► Etapa ─► RunRecord ─► run.json
-        └─ ejecutar_etapa(C1, ...)
+        └─ run_stage(C0, ...) ─► Etapa ─► RunRecord ─► run.json
+        └─ run_stage(C1, ...)
         ...
 ```
 
@@ -50,11 +50,11 @@ ReleaseBuild (release_build.py)
 ### 3.1 `Etapa` — the result of one stage
 
 An `Etapa` carries the validated output, the input hash, the duration, whether
-it was a cache hit, and any warnings/errors. `a_registro()` converts it into a
+it was a cache hit, and any warnings/errors. `to_record()` converts it into a
 `RunRecord` for `run.json`:
 
 ```python
-def a_registro(self) -> RunRecord:
+def to_record(self) -> RunRecord:
     return RunRecord(
         etapa=self.nombre,
         version=ETAPA_VERSION.get(self.nombre, 1),
@@ -71,15 +71,15 @@ def a_registro(self) -> RunRecord:
 version". Bump it when you change what a stage produces, so cached outputs from
 the old implementation are not reused.
 
-### 3.2 `ejecutar_etapa` — the wrapper every stage goes through
+### 3.2 `run_stage` — the wrapper every stage goes through
 
 ```python
-def ejecutar_etapa(nombre, entrada, config, workdir, ejecutar, validador, cache=None):
+def run_stage(nombre, entrada, config, workdir, ejecutar, validador, cache=None):
     vault_root = getattr(config, "_vault_root", None)
-    hash_vault_antes = hash_arbol_vault(vault_root) if vault_root else None
+    hash_vault_antes = vault_tree_hash(vault_root) if vault_root else None
 
-    cfg_hash = config.hash_config()
-    clave = clave_cache(entrada, ETAPA_VERSION.get(nombre, 1), cfg_hash)
+    cfg_hash = config.config_hash()
+    clave = cache_key(entrada, ETAPA_VERSION.get(nombre, 1), cfg_hash)
     if cache is not None and clave in cache:
         return Etapa(nombre, cache[clave], clave, 0.0, cache_hit=True)
 
@@ -89,7 +89,7 @@ def ejecutar_etapa(nombre, entrada, config, workdir, ejecutar, validador, cache=
     duracion = time.perf_counter() - t0
 
     if vault_root is not None:
-        if hash_arbol_vault(vault_root) != hash_vault_antes:
+        if vault_tree_hash(vault_root) != hash_vault_antes:
             raise AbortStage("vault_modified", etapa=nombre, ...)
 
     if cache is not None:
@@ -115,21 +115,21 @@ class ContentRunner:
         self.workdir = Path(workdir)
         self.workdir.mkdir(parents=True, exist_ok=True)
         self.config = config
-        self.config._vault_root = vault_root     # used by ejecutar_etapa
+        self.config._vault_root = vault_root     # used by run_stage
         self.cache = {}
         self.runlog = RunLog()
-        self._cargar_runlog()
+        self._load_runlog()
 
-    def guardar_salida(self, nombre, salida) -> Path:
+    def save_output(self, nombre, salida) -> Path:
         ...
         ruta = self.workdir / f"{nombre}.json"
-        escribir_json_atomico(ruta, datos)
+        write_json_atomic(ruta, datos)
         return ruta
 ```
 
 - `run.json` is loaded at startup if it exists: a previous run's log is
   preserved and appended to.
-- `guardar_salida` serializes Pydantic models (single or list) and writes them
+- `save_output` serializes Pydantic models (single or list) and writes them
   atomically and deterministically.
 - `etapas_completadas()` returns the stages recorded without errors; that is
   what resume uses.
@@ -141,7 +141,7 @@ MAX_REINTENTOS = 3
 BACKOFF_SECONDS = [2, 4, 8]
 ```
 
-`ejecutar_etapa_con_reintento` retries an `AbortStage` up to 3 times with
+`run_stage_with_retry` retries an `AbortStage` up to 3 times with
 exponential backoff. `reanudar()` compares the completed stages in `run.json`
 against `["C0"..."C9"]` and returns the missing ones.
 
@@ -219,7 +219,7 @@ The vault check is the heart of the read-only guarantee:
 ```python
 # ikm/content/pipeline.py
 if vault_root is not None:
-    if hash_arbol_vault(vault_root) != hash_vault_antes:
+    if vault_tree_hash(vault_root) != hash_vault_antes:
         raise AbortStage("vault_modified", etapa=nombre,
                          detalle={"hash_antes": hash_vault_antes})
 ```
@@ -231,7 +231,7 @@ The deterministic save:
 
 ```python
 # ikm/content/pipeline.py
-def guardar_salida(self, nombre: str, salida: Any) -> Path:
+def save_output(self, nombre: str, salida: Any) -> Path:
     if hasattr(salida, "model_dump"):
         datos = salida.model_dump()
     elif isinstance(salida, list):
@@ -239,7 +239,7 @@ def guardar_salida(self, nombre: str, salida: Any) -> Path:
     else:
         datos = salida
     ruta = self.workdir / f"{nombre}.json"
-    escribir_json_atomico(ruta, datos)
+    write_json_atomic(ruta, datos)
     return ruta
 ```
 
@@ -249,7 +249,7 @@ The retry loop:
 # ikm/content/runner.py
 for intento in range(1, MAX_REINTENTOS + 1):
     try:
-        return ejecutar_etapa(...)
+        return run_stage(...)
     except AbortStage as e:
         last_error = e
         if intento < MAX_REINTENTOS:
@@ -271,7 +271,7 @@ is not retried, because repeating it would only waste time.
 - **Cache collision**: impossible in practice (`sha256` of canonical input),
   but note the key includes the stage version and config hash, so stale
   entries from an old implementation are not reused.
-- **`run.json` corrupted**: `_cargar_runlog` catches the exception and starts a
+- **`run.json` corrupted**: `_load_runlog` catches the exception and starts a
   fresh `RunLog` instead of crashing. Resume then re-runs stages; because they
   are idempotent, that is safe.
 - **Retry of a non-idempotent stage**: would be a bug. Stages must be

@@ -33,7 +33,7 @@ npm test -- --run src/lib/chatBridge.test.ts
 2. Chat.tsx llama a services/api.ts (POST /api/chat).
 3. Backend responde con blocks (text, basis, sources) + suggestions.
 4. chatBridge.ts enlaza entidades (linkEntities) y deriva acciones (deriveAction).
-5. Se expande el grafo (expandir_por_grafo) segun entidades.
+5. Se expande el grafo (expand_by_graph) segun entidades.
 6. Se muestra la respuesta + sugerencias (links a conceptos).
 7. Glosario ES->EN traduce terminos para busqueda.
 ```

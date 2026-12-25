@@ -48,13 +48,13 @@ it-concept-map/generate_pdf.py
 it-concept-map/delete_all_notebooks.py
 it-concept-map/explicacion_pipeline.pdf
 
-# Config con secrets (API keys)
+# Config with secrets (API keys)
 it-concept-map/config.yaml
 
 # All the local Concepts
 IT-Mind-Map
 
-# Audio overviews generados (media, no fuente)
+# Generated audio overviews (media, not source)
 audios/
 
 # ikm temp scripts / generated

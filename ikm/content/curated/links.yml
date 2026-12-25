@@ -1,6 +1,6 @@
-# Conexiones sugeridas y su revision. status: pending | approved | rejected.
-# Solo `approved` llega al mapa, y exige `text` (por que se conectan).
-# Gestionado con: py -m ikm.content.cli links <suggest|list|approve|reject>
+# Suggested connections and their review. status: pending | approved | rejected.
+# Only `approved` reaches the map, and it requires `text` (why they are connected).
+# Managed with: py -m ikm.content.cli links <suggest|list|approve|reject>
 version: 1
 links:
 - source: networking/Routers

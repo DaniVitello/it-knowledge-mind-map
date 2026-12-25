@@ -29,7 +29,7 @@ Analogy: an airport process for one passenger: document check, security, gate, f
 
 ## 2. When it runs
 
-`POST /api/chat` calls `ChatOrchestrator.procesar_consulta(user_id, ip, message, release_id)`. The endpoint does HTTP; the orchestrator does logic.
+`POST /api/chat` calls `ChatOrchestrator.process_query(user_id, ip, message, release_id)`. The endpoint does HTTP; the orchestrator does logic.
 
 ---
 
@@ -65,32 +65,32 @@ if not message: return error(422)
 
 # L2
 try:
-    self.quota.verificar_limites_baratos(user_id, ip, message)
+    self.quota.check_cheap_limits(user_id, ip, message)
 except Exception as e:
     return error(str(e), 429, retry_after=e.detalle.get("retry_after"))
 
 # L3
-entidades = enlazar_entidades(message, self._get_conceptos())
-scope = clasificar_alcance(message, entidades)
+entidades = link_entities(message, self._get_concepts())
+scope = classify_scope(message, entidades)
 if scope == "smalltalk": return smalltalk_response()
 if scope == "out":
-    self.abuse.registrar_offtopic(user_id)
+    self.abuse.record_offtopic(user_id)
     return out_of_scope_response()
 
 # L4
-chunks_recuperados = buscar_bm25(message, self._chunks, top_k=20)
-chunks_expandidos = expandir_por_grafo(entidades, self._get_relaciones(), self._chunks)
+chunks_recuperados = search_bm25(message, self._chunks, top_k=20)
+chunks_expandidos = expand_by_graph(entidades, self._get_relations(), self._chunks)
 
 # L5
-estimacion = self.budget.estimar_tokens(message, 2200)
+estimacion = self.budget.estimate_tokens(message, 2200)
 try:
-    reservation = self.budget.reservar_presupuesto(user_id, estimacion)
+    reservation = self.budget.reserve_budget(user_id, estimacion)
 except Exception as e:
     return self._degraded_response(message, chunks_recuperados, str(e))
 
 # L6
 allowed_uids = entidades + [chunk.entity_uid for first 5]
-contexto_str = self._armar_contexto(chunks_recuperados, chunks_expandidos)
+contexto_str = self._build_context(chunks_recuperados, chunks_expandidos)
 prompt = render_p1(contexto_str, allowed_uids, "", message)
 
 # L7
@@ -98,7 +98,7 @@ if self.llm is None: return degraded("no_llm")
 try:
     llm_response = self.llm.chat_json([{"role": "user", "content": prompt}])
 except Exception as e:
-    self.budget.liberar_reserva(reservation)
+    self.budget.release_reservation(reservation)
     return degraded(str(e))
 
 # L8
@@ -106,7 +106,7 @@ verified = verificar(llm_response, chunks_recuperados, self.release)
 
 # L10
 tokens_reales = llm_response.get("usage", {}).get("total_tokens", estimacion)
-self.budget.contabilizar_uso_real(reservation, tokens_reales)
+self.budget.record_actual_usage(reservation, tokens_reales)
 self.quota.release_concurrency(user_id)
 
 # L11
@@ -120,7 +120,7 @@ return verified
 ### 3.3 Context assembly
 
 ```python
-def _armar_contexto(self, chunks, expandidos):
+def _build_context(self, chunks, expandidos):
     for ch in list(chunks[:10]) + list(expandidos[:5]):
         partes.append(f'<doc id="{cid}" class="{clase}">{texto}</doc>')
     return "\n".join(partes)
@@ -130,8 +130,8 @@ It builds exactly the `<doc>` format the prompt describes... but as documented i
 
 ### 3.4 Where the data comes from
 
-- `_get_conceptos`: tries `concepts/index.json`; if absent (the release does not include it), builds `{uid, title, aliases}` from `graph.json` nodes.
-- `_get_relaciones`: loads `relations.json` (list or `{relations: [...]}`).
+- `_get_concepts`: tries `concepts/index.json`; if absent (the release does not include it), builds `{uid, title, aliases}` from `graph.json` nodes.
+- `_get_relations`: loads `relations.json` (list or `{relations: [...]}`).
 - `_chunks`: injected by `main.py` from `chunks.json`.
 
 ### 3.5 Degraded responses
@@ -200,16 +200,16 @@ The scope short-circuit before retrieval:
 if scope == "smalltalk":
     return self._smalltalk_response()
 if scope == "out":
-    self.abuse.registrar_offtopic(user_id)
+    self.abuse.record_offtopic(user_id)
     return self._out_of_scope_response()
 ```
 
 The budget reservation:
 
 ```python
-estimacion = self.budget.estimar_tokens(message, contexto_tokens)
+estimacion = self.budget.estimate_tokens(message, contexto_tokens)
 try:
-    reservation = self.budget.reservar_presupuesto(user_id, estimacion)
+    reservation = self.budget.reserve_budget(user_id, estimacion)
 except Exception as e:
     return self._degraded_response(message, chunks_recuperados, str(e))
 ```
@@ -221,7 +221,7 @@ success):
 ```python
 finally:
     if reservation is not None and not reservation.released:
-        self.budget.liberar_reserva(reservation)
+        self.budget.release_reservation(reservation)
     self.quota.release_concurrency(user_id)
 ```
 
@@ -229,7 +229,7 @@ finally:
 
 ## 7. Edge cases and failure modes
 
-- **Concurrency leak (fixed)**: the slot used to be released only on the success path, so every early return locked the user out (`user_concurrency = 1`) until restart. The request now runs in `try/finally`, and `verificar_limites_baratos` rolls the slot back if the hourly/IP check fails after the increment.
+- **Concurrency leak (fixed)**: the slot used to be released only on the success path, so every early return locked the user out (`user_concurrency = 1`) until restart. The request now runs in `try/finally`, and `check_cheap_limits` rolls the slot back if the hourly/IP check fails after the increment.
 - **Context dropped (fixed)**: `render_p1` interpolates `contexto_str` now (see `v2_20`).
 - **`meta` scope is not handled**: it falls through to retrieval like a normal question.
 - **`_error_response(str(e))`**: the reason is the exception message, not the structured reason enum; the frontend gets `retry_after` only from `detalle`.

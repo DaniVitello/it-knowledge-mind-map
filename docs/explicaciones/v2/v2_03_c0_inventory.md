@@ -69,7 +69,7 @@ Two design rules are encoded here:
 ### 3.2 Walking files
 
 ```python
-def _iter_archivos(raices, config):
+def _iter_files(raices, config):
     vistos = set()
     out = []
     for raiz in raices:
@@ -107,7 +107,7 @@ Decisions worth noticing:
 ### 3.3 Scanning text
 
 ```python
-def _senales_de_texto(texto, config):
+def _text_signals(texto, config):
     out = []
     for patron in config.scan_patterns:
         for m in re.finditer(patron, texto):
@@ -131,8 +131,8 @@ inside an automatic classification.
 ```python
 for p in archivos:
     crudo = p.read_bytes()                  # OSError -> AbortStage("unreadable_file")
-    tipo = _tipo_de(p)                     # markdown | image | otro
-    signals = _senales_de_texto(crudo.decode("utf-8", errors="replace"), config) if tipo == "markdown" else []
+    tipo = _file_type(p)                     # markdown | image | otro
+    signals = _text_signals(crudo.decode("utf-8", errors="replace"), config) if tipo == "markdown" else []
     items.append(InventoryItem(
         id_temporal=sha256_text(str(p))[:16],
         hash_de_ruta=sha256_text(...),
@@ -150,9 +150,9 @@ bytes, so the content integrity is unaffected by the scan's decoding.
 ### 3.5 The read-only proof and the summary
 
 ```python
-hash_antes = hash_arbol_vault(config.vault_root)
+hash_antes = vault_tree_hash(config.vault_root)
 ...
-hash_despues = hash_arbol_vault(config.vault_root)
+hash_despues = vault_tree_hash(config.vault_root)
 if hash_despues != hash_antes:
     raise AbortStage("vault_modified", etapa="C0", ...)
 ```

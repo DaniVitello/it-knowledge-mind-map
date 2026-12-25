@@ -29,13 +29,13 @@ Todo vive en `ikm/contracts/`:
 | Archivo | Rol |
 |---|---|
 | `__init__.py` | `SCHEMA_VERSION`, `ENTITY_PREFIXES`, versión de generacion. Importa cero dependencias pesadas. |
-| `ids.py` | Identificadores estables: prefijos, `nuevo_uid`, `uid_relacion`, `slugify`. |
+| `ids.py` | Identificadores estables: prefijos, `new_uid`, `relation_uid`, `slugify`. |
 | `release.py` | Entidades del release (contenido publico): `Area`, `Source`, `Concept`, `Relation`, `JourneyRecord`, `Evidence`, `Tour`, `ExplorationState` y sus enums. |
 | `service.py` | Entidades del servicio (base de datos): `users`, `sessions`, `usage_windows`, `global_usage`, `conversations`, `messages`, `abuse_events`, `ip_windows`. |
 | `config.py` | Feature flags, limites y plan del modelo, con los valores propuestos del diseño. |
 | `errors.py` | Taxonomia de errores: `AbortStage`, `Warning`, `RateLimited`, `DegradeResponse`, `FailClosed`. |
-| `utils.py` | `sha256_text/sha256_file`, `escritura_atomica`, `clave_cache`, `hash_arbol_vault`. |
-| `validate.py` | `validar_contra_esquema` (aborta con `schema_invalid`). |
+| `utils.py` | `sha256_text/sha256_file`, `atomic_write`, `cache_key`, `vault_tree_hash`. |
+| `validate.py` | `validate_against_schema` (aborta con `schema_invalid`). |
 | `generate.py` | Pydantic → JSON Schema → tipos TypeScript. |
 | `generated/schemas/*.json` | 23 esquemas generados (commiteados). |
 | `generated/ts/*.ts` | 38 tipos TS generados, incluyendo aliases de enums. |
@@ -53,8 +53,8 @@ El diseño §7.1 es tajante: *"Identidad estable. Los identificadores no depende
 
 Tres funciones, tres reglas:
 
-- `nuevo_uid(tipo)` → prefijo por tipo (`c_`, `a_`, `r_`, `j_`, `e_`, `s_`, `t_`) + 10 caracteres base32. Se asigna **una sola vez** y no cambia; el registro externo (C2) es quien lo mantiene.
-- `uid_relacion(source, target)` → `r_` + `sha256(source + "|" + target)`. Es **dirigida**: `(A,B) ≠ (B,A)`. Es estable mientras ambos extremos existan. Por eso no se deriva de títulos ni de rutas.
+- `new_uid(tipo)` → prefijo por tipo (`c_`, `a_`, `r_`, `j_`, `e_`, `s_`, `t_`) + 10 caracteres base32. Se asigna **una sola vez** y no cambia; el registro externo (C2) es quien lo mantiene.
+- `relation_uid(source, target)` → `r_` + `sha256(source + "|" + target)`. Es **dirigida**: `(A,B) ≠ (B,A)`. Es estable mientras ambos extremos existan. Por eso no se deriva de títulos ni de rutas.
 - `slugify(titulo)` → solo cosmético, para URLs. Una ruta con el uid correcto y un slug desactualizado redirige; al revés (slug lindo con uid inventado) no resuelve.
 
 El test `test_uid_relacion_dirigida_y_estable` verifica exactamente eso: mismo par → mismo uid; par invertido → uid distinto.
@@ -111,7 +111,7 @@ Archivo: `ikm/contracts/config.py`. El pseudocódigo §0.4 lo dice: las limitaci
 - `LimitsConfig`: los valores de §17.2 — `max_message_chars=800`, `max_output_tokens=700` (incluye razonamiento), `min_interval_seconds=4`, `user_concurrency=1`, `global_concurrency=3`, `user_requests_per_hour=20`, `user_tokens_per_day=40000`, `offtopic_per_day=2`, `new_account_factor=0.5`, `retencion_mensajes_dias=30`.
 - `PlanModelo` [DR-08]: `provider="groq"`, `modelo="openai/gpt-oss-120b"`, `tope_gasto_mensual_usd=5`.
 
-`Config.hash_config()` produce el hash canónico de la configuración: es el tercer componente de la clave de caché (§6.1). El test `test_hash_config_determinista_y_sensible` verifica que es determinista y que **cambia** si cambia un límite (si no cambiara, la caché serviría resultados con configuración vieja).
+`Config.config_hash()` produce el hash canónico de la configuración: es el tercer componente de la clave de caché (§6.1). El test `test_hash_config_determinista_y_sensible` verifica que es determinista y que **cambia** si cambia un límite (si no cambiara, la caché serviría resultados con configuración vieja).
 
 ---
 
@@ -136,10 +136,10 @@ Que esto viva en L0 evita que L6/L9 inventen códigos de error ad hoc. `RateLimi
 Archivo: `ikm/contracts/utils.py`. Cuatro utilidades que todo el sistema reutiliza:
 
 - `sha256_text` / `sha256_file` / `sha256_bytes`: un solo algoritmo (sha256, como dice la convención del pseudocódigo).
-- `escritura_atomica(path, bytes)`: escribe a un `.tmp` **del mismo directorio** y hace `os.replace`. El `os.replace` atómico de POSIX/Windows garantiza que nunca queda un archivo a medias tras un fallo. Por eso el `tmp` debe estar en el mismo filesystem que el destino.
-- `escribir_json_atomico`: JSON con `sort_keys=True` y `indent=2`. El `sort_keys` es lo que hace determinista la salida: mismo contenido → mismo byte → mismo hash.
-- `clave_cache(entrada, version_etapa, hash_config)`: `hash(entrada) + version_etapa + hash_config`. Es la idempotencia de §6.1: si la clave no cambió, la etapa se omite.
-- `hash_arbol_vault(root)`: hash estable de un árbol (ruta relativa + sha256 por archivo). Es la comprobación de "solo lectura": si el vault cambió durante una corrida, el hash difiere y C0/L1 aborta con `vault_modified`.
+- `atomic_write(path, bytes)`: escribe a un `.tmp` **del mismo directorio** y hace `os.replace`. El `os.replace` atómico de POSIX/Windows garantiza que nunca queda un archivo a medias tras un fallo. Por eso el `tmp` debe estar en el mismo filesystem que el destino.
+- `write_json_atomic`: JSON con `sort_keys=True` y `indent=2`. El `sort_keys` es lo que hace determinista la salida: mismo contenido → mismo byte → mismo hash.
+- `cache_key(entrada, version_etapa, config_hash)`: `hash(entrada) + version_etapa + config_hash`. Es la idempotencia de §6.1: si la clave no cambió, la etapa se omite.
+- `vault_tree_hash(root)`: hash estable de un árbol (ruta relativa + sha256 por archivo). Es la comprobación de "solo lectura": si el vault cambió durante una corrida, el hash difiere y C0/L1 aborta con `vault_modified`.
 
 `test_hash_arbol_vault_ignora_orden` verifica que el orden de los archivos no afecta el hash (crítico para que dos máquinas den el mismo resultado).
 
@@ -152,8 +152,8 @@ Archivo: `ikm/contracts/generate.py`. Es la parte más "de contrato" de L0: de l
 Flujo:
 
 1. `_importar()` carga los nombres de `release.py` y `service.py`.
-2. `generar_json_schemas()` llama a `model_json_schema()` de Pydantic y **reescribe los `$ref` locales** de `#/$defs/X` a `#/definitions/X`, para que cada schema sea autónomo y legible. Cada schema lleva `title` y `x-entity-kind` (`release`/`service`).
-3. `_escribir_ts()` lee los schemas recién escritos y emite una interfaz por modelo. Aquí está el detalle importante: **los enums de Python no son `BaseModel`**, así que Pydantic los emite como `$ref` a un `definitions/RelationType` que no existe como interfaz. El generador detecta `_es_enum(nombre)` y emite un `export type RelationType = "depends_on" | ...` en su propio `.ts`. Sin ese paso, `Relation.type` saldría como `unknown`.
+2. `generate_json_schemas()` llama a `model_json_schema()` de Pydantic y **reescribe los `$ref` locales** de `#/$defs/X` a `#/definitions/X`, para que cada schema sea autónomo y legible. Cada schema lleva `title` y `x-entity-kind` (`release`/`service`).
+3. `_write_ts()` lee los schemas recién escritos y emite una interfaz por modelo. Aquí está el detalle importante: **los enums de Python no son `BaseModel`**, así que Pydantic los emite como `$ref` a un `definitions/RelationType` que no existe como interfaz. El generador detecta `_is_enum(nombre)` y emite un `export type RelationType = "depends_on" | ...` en su propio `.ts`. Sin ese paso, `Relation.type` saldría como `unknown`.
 4. `regenerar()` orquesta y devuelve un hash de todo lo generado.
 
 El criterio de idempotencia está en `test_generacion_schema_y_ts`: regenerar dos veces sobre el mismo destino produce el **mismo hash**. Y el test `test_generacion_schema_y_ts` también comprueba que `Concept.ts` y `Relation.ts` existen con la interfaz esperada.
@@ -164,7 +164,7 @@ El criterio de idempotencia está en `test_generacion_schema_y_ts`: regenerar do
 
 ## 10. `validate.py` — validar aborta
 
-Archivo: `ikm/contracts/validate.py`. Una sola función: `validar_contra_esquema(obj, esquema, etapa)`. Valida con Pydantic y, si falla, lanza `AbortStage("schema_invalid")` con la lista de errores por campo.
+Archivo: `ikm/contracts/validate.py`. Una sola función: `validate_against_schema(obj, esquema, etapa)`. Valida con Pydantic y, si falla, lanza `AbortStage("schema_invalid")` con la lista de errores por campo.
 
 Es la materialización de la convención del pseudocódigo: *"SI no valida ENTONCES ABORTAR('schema_invalid')"*. No devuelve `False` ni registra y continúa: aborta. C7 (compuerta) y CI dependen de que esta función no perdone.
 
@@ -177,7 +177,7 @@ Es la materialización de la convención del pseudocódigo: *"SI no valida ENTON
 - [x] los esquemas validan un release y la API de ejemplo → `tests/test_l0_contracts.py::test_release_de_ejemplo_valida`, `test_api_de_ejemplo_valida` con `tests/fixtures_l0.json`.
 - [x] los tipos TS se generan de la misma definición → `test_generacion_schema_y_ts`; `Relation.ts` usa `RelationType`/`TypeBasis`, no `unknown`.
 - [x] tests round-trip (modelo→JSON→modelo) → `test_round_trip_concept`, `test_round_trip_relacion_dirigida`, `test_service_user_unico_por_sub`.
-- [x] ninguna capa futura redefine identificadores/hashes por su cuenta → `ids.py`/`utils.py` son el único lugar que los define; `config.hash_config()` y `clave_cache()` son las únicas fuentes de hash de config/caché.
+- [x] ninguna capa futura redefine identificadores/hashes por su cuenta → `ids.py`/`utils.py` son el único lugar que los define; `config.config_hash()` y `cache_key()` son las únicas fuentes de hash de config/caché.
 
 **Verificación ejecutada en laptop 1** (venv `.venv/Scripts/python.exe`):
 
@@ -205,12 +205,12 @@ Es la materialización de la convención del pseudocódigo: *"SI no valida ENTON
 
 | Concepto del pseudocódigo | Código |
 |---|---|
-| `PREFIJOS`, `nuevo_uid`, `uid_relacion`, `slug` | `contracts/ids.py` |
+| `PREFIJOS`, `new_uid`, `relation_uid`, `slug` | `contracts/ids.py` |
 | `ESQUEMA Area/Concept/Source/Relation/JourneyRecord/Evidence/Tour/ExplorationState` | `contracts/release.py` |
 | `TABLA users…ip_windows` | `contracts/service.py` |
 | `CONFIG feature_flags / limites / plan_modelo` | `contracts/config.py` |
 | `TAXONOMIA_ERRORES` | `contracts/errors.py` |
-| `sha256_*`, `escritura_atomica`, `clave_cache` | `contracts/utils.py` |
-| `validar_contra_esquema` | `contracts/validate.py` |
+| `sha256_*`, `atomic_write`, `cache_key` | `contracts/utils.py` |
+| `validate_against_schema` | `contracts/validate.py` |
 | `generar_tipos` | `contracts/generate.py` |
 | Aceptación L0 | `tests/test_l0_contracts.py`, `tests/fixtures_l0.json` |

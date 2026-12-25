@@ -63,14 +63,14 @@ def cmd_inventory(args):
     cfg, pc, runner = _configurar()
 
     def ejecutar():
-        return C0_inventario(pc)
+        return build_inventory(pc)
 
     def validar(x):
         return Inventory.model_validate(x.model_dump() if hasattr(x, "model_dump") else x)
 
-    etapa = ejecutar_etapa("C0", {"vault": pc.vault_root, "config": cfg.hash_config()},
+    etapa = run_stage("C0", {"vault": pc.vault_root, "config": cfg.config_hash()},
                            cfg, WORKDIR, ejecutar, validar, runner.cache)
-    runner.guardar_salida("inventory", etapa.salida)
+    runner.save_output("inventory", etapa.salida)
     runner.registrar(etapa)
     print(f"inventory: {s.total} elementos ...")
     return 0
@@ -138,7 +138,7 @@ would be the portable version.
 **Why does `release build` not reuse the CLI stage commands?** Because
 `release_build()` chains the stages in memory and writes the release payloads;
 the stage commands were written for inspection, not for assembly. They share
-the primitives (`ejecutar_etapa`) but not the flow.
+the primitives (`run_stage`) but not the flow.
 
 ---
 

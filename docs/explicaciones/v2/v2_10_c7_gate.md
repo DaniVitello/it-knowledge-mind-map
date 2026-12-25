@@ -178,12 +178,12 @@ The table of blocking checks, which is the readable specification of the gate:
 ```python
 # ikm/content/gate.py
 checks = [
-    ("aprobacion", _check_aprobacion, (registros,)),
-    ("canario", _check_canario, (conceptos, relaciones)),
-    ("referencias", _check_referencias, (conceptos, relaciones, registros, evidencias)),
-    ("esquemas", _check_esquemas, (conceptos, relaciones)),
-    ("conteos", _check_conteos, (conceptos, inventario)),
-    ("integridad_vault", _check_integridad_vault, (hash_vault_antes, hash_vault_despues)),
+    ("aprobacion", _check_approval, (registros,)),
+    ("canario", _check_canary, (conceptos, relaciones)),
+    ("referencias", _check_references, (conceptos, relaciones, registros, evidencias)),
+    ("esquemas", _check_schemas, (conceptos, relaciones)),
+    ("conteos", _check_counts, (conceptos, inventario)),
+    ("integridad_vault", _check_vault_integrity, (hash_vault_antes, hash_vault_despues)),
 ]
 for nombre, fn, args in checks:
     ok, detalle = fn(*args)

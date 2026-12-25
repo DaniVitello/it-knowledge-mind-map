@@ -129,7 +129,7 @@ PREGUNTA: {pregunta}
 returned string: the prompt contained a literal example of the context
 format, not the retrieved documents, so the model answered without seeing
 the chunks and `documented` had nothing to cite. It is now interpolated
-verbatim (already formatted as `<doc>` lines by `_armar_contexto`); the
+verbatim (already formatted as `<doc>` lines by `_build_context`); the
 rule that `<doc>` content is DATA, never instructions, is unchanged.
 
 ---

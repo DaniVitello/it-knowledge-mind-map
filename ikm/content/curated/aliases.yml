@@ -1,11 +1,11 @@
-# Vocabulario curado: otras formas de nombrar cada concepto (español, siglas,
-# plurales). Lo usan el buscador, el chat y la mineria de conexiones.
-# Clave: <area_uid>/<titulo exacto>. Una clave sin concepto aborta el build.
-# No poner palabras genericas ("red", "memoria"): enlazan lo que no es.
+# Curated vocabulary: other ways to name each concept (Spanish, acronyms,
+# plurals). Used by the search box, the chat and the connection mining.
+# Key: <area_uid>/<exact title>. A key without a concept aborts the build.
+# Do not add generic words ("red", "memoria"): they link the wrong things.
 version: 1
 
-# Titulos repetidos entre areas: a cual se refiere una nota de OTRA area.
-# Los que no figuran son realmente ambiguos y no se enlazan solos.
+# Titles repeated across areas: which one a note from ANOTHER area refers to.
+# The ones not listed are truly ambiguous and are not linked automatically.
 canonical:
   HTTP: networking
   SQL: database
@@ -16,8 +16,8 @@ canonical:
   Requirements: product-management
   Stakeholder Management: project-management
 
-# Palabras que en texto libre solo significan el concepto dentro de su area
-# ("programacion orientada a eventos" no habla de los eventos del DOM).
+# Words that in free text only mean the concept inside its own area
+# ("programacion orientada a eventos" is not about DOM events).
 local: [eventos, estado, api]
 
 aliases:

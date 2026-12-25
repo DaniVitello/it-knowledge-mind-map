@@ -20,9 +20,9 @@ from ikm.contracts.text import tokenize
 from ikm.contracts.utils import atomic_write
 
 SECCIONES = ("objetivo", "ideas_clave", "como_funciona", "detalles")
-HEADER = ("# Conexiones sugeridas y su revision. status: pending | approved | rejected.\n"
-              "# Solo `approved` llega al mapa, y exige `text` (por que se conectan).\n"
-              "# Gestionado con: py -m ikm.content.cli links <suggest|list|approve|reject>\n")
+HEADER = ("# Suggested connections and their review. status: pending | approved | rejected.\n"
+              "# Only `approved` reaches the map, and it requires `text` (why they are connected).\n"
+              "# Managed with: py -m ikm.content.cli links <suggest|list|approve|reject>\n")
 
 
 def _build_vectors(payloads: Dict[str, Any]) -> Dict[str, Dict[str, float]]:

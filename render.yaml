@@ -1,10 +1,10 @@
-# Render blueprint — backend del chat IT Knowledge Map.
+# Render blueprint — chat backend of the IT Knowledge Map.
 services:
   - type: web
     name: ikm-api
     runtime: python
     plan: free
-    # Desde la raiz del repo: el codigo importa el paquete `ikm`.
+    # From the repo root: the code imports the `ikm` package.
     buildCommand: pip install -r ikm/requirements.txt
     startCommand: uvicorn ikm.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -17,8 +17,8 @@ services:
         value: https://it-knowledge-map-v2.vercel.app
       - key: IKM_TRUST_PROXY
         value: "1"
-      # Header con la IP real que pone el borde de Render (Cloudflare). Si falta,
-      # se usa el ultimo salto publico de X-Forwarded-For.
+      # Header with the real IP set by Render's edge (Cloudflare). If it is missing,
+      # the last public hop of X-Forwarded-For is used.
       - key: IKM_CLIENT_IP_HEADER
         value: cf-connecting-ip
       - key: GROQ_API_KEYS

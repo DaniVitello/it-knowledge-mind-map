@@ -65,7 +65,7 @@ _AREAS = [
 - The **area uid is the slug** (`backend`, `frontend`, ...). It is stable,
   readable and doubles as the frontend color token.
 - The **order** is the vault directory order (1..10).
-- `area_uid_por_ruta` splits a path into segments, strips the numeric prefix
+- `area_uid_from_path` splits a path into segments, strips the numeric prefix
   (`05 - `), lowercases, and returns the first matching area uid.
 
 Why a fixed catalog instead of discovering directories? The area set is a
@@ -76,7 +76,7 @@ not silently create a new area. The catalog is the contract.
 
 Pure functions that assemble the payloads:
 
-**`construir_areas_json`** — the `Area` contract plus a computed count and
+**`build_areas_json`** — the `Area` contract plus a computed count and
 optional framing from `ikm/areas/<slug>.yaml`:
 
 ```json
@@ -84,7 +84,7 @@ optional framing from `ikm/areas/<slug>.yaml`:
  "count": 42, "context_framing": "...", "professional_roles": [...]}
 ```
 
-**`construir_ficha`** — one concept file. It carries the contract fields plus
+**`build_concept_page`** — one concept file. It carries the contract fields plus
 navigation metadata (`tags`, `numero`, `sections_missing`), and always keeps
 the verification marks:
 
@@ -95,15 +95,15 @@ the verification marks:
 The marks are integrity signals from the source; hiding them would make the
 release look more certain than the vault is.
 
-**`agregar_vecinos`** — adds `related_uids` to every concept, treating relations
+**`add_neighbors`** — adds `related_uids` to every concept, treating relations
 as undirected for navigation purposes (if A relates to B, B's page should show
 A), sorted for determinism.
 
-**`construir_graph_json`** — nodes sorted by uid, edges carrying the relation uid,
+**`build_graph_json`** — nodes sorted by uid, edges carrying the relation uid,
 type, `cross_area` and `has_explanation`. The edge uid is what lets the UI open
 the explanation in under 300 ms without recomputing identity.
 
-**`construir_release_json`** — the frontend bootstrap: counts, area summaries and
+**`build_release_json`** — the frontend bootstrap: counts, area summaries and
 a concept index. It deliberately does **not** include `release_id`:
 
 ```python
@@ -120,8 +120,8 @@ it breaks the cycle.
 **Release id:**
 
 ```python
-def calcular_release_id(archivos):
-    contenido_hash = _hash_contenido_release(archivos)
+def compute_release_id(archivos):
+    contenido_hash = _release_content_hash(archivos)
     fecha = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return f"{fecha}-{contenido_hash[:8]}"
 ```
@@ -139,10 +139,10 @@ deterministic; the id is date-qualified.
 **Writing and verifying:**
 
 ```python
-def escribir_archivos_release(release_dir, payloads):
+def write_release_files(release_dir, payloads):
     for rel in sorted(payloads):
         destino = release_dir / rel
-        escritura_atomica(destino, serializar_json(payloads[rel]))
+        atomic_write(destino, serialize_json(payloads[rel]))
         archivos.append({"path": rel, "sha256": sha256_file(destino)})
     return archivos
 ```
@@ -164,7 +164,7 @@ for a in archivos:
 
 Fail-closed: a release with a missing or mismatched file is not produced.
 
-`guardar_manifest` writes `manifest.json` and updates
+`save_manifest` writes `manifest.json` and updates
 `releases/latest.json` (a pointer, not a copy).
 
 ### 3.4 The full build (`release_build.py`)
@@ -176,10 +176,10 @@ understanding:
 
 ```python
 archivos_predichos = [
-    {"path": p, "sha256": sha256_bytes(serializar_json(o))}
+    {"path": p, "sha256": sha256_bytes(serialize_json(o))}
     for p, o in sorted(payloads.items())
 ]
-release_id = calcular_release_id(archivos_predichos)
+release_id = compute_release_id(archivos_predichos)
 ```
 
 Then the files are written and the manifest is computed from real hashes. If
@@ -274,7 +274,7 @@ The release id: date outside the hash.
 
 ```python
 # ikm/content/package.py
-contenido_hash = _hash_contenido_release(archivos)
+contenido_hash = _release_content_hash(archivos)
 fecha = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 return f"{fecha}-{contenido_hash[:8]}"
 ```
@@ -315,7 +315,7 @@ if manifest["release_id"] != release_id:
   content hash is identical; do not use the full id to prove determinism.
 - **A file edited after hashing, before verification**: `hash_mismatch` abort.
 - **A payload missing from disk**: `missing_release_file` abort.
-- **Payload path with a directory**: `escritura_atomica` creates parents, so
+- **Payload path with a directory**: `atomic_write` creates parents, so
   `concepts/<uid>.json` works.
 - **Concept with no area**: `area_uid` is `None`; the layout groups it under
   `"sin-area"`; the UI must handle it.

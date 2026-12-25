@@ -425,7 +425,7 @@ def main(argv=None) -> int:
         if args.cmd == "release":
             return cmd_release(args)
     except AbortStage as e:
-        print(f"ABORT[{e.cause}] etapa={e.etapa} detalle={e.detail}", file=sys.stderr)
+        print(f"ABORT[{e.cause}] etapa={e.stage} detalle={e.detail}", file=sys.stderr)
         return 2
     return 0
 

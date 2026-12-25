@@ -314,7 +314,7 @@ LLM, LLM error) leaves the counter at 1. With `user_concurrency = 1`, the user
 is locked out until the process restarts. The budget reservation has the same
 problem on non-success paths.
 
-**Where.** `ikm/api/chat/orchestrator.py`, `procesar_consulta`.
+**Where.** `ikm/api/chat/orchestrator.py`, `process_query`.
 
 **Reproduce (read the code).**
 
@@ -326,13 +326,13 @@ Select-String -Path ikm/api/chat/orchestrator.py -Pattern "release_concurrency|r
 **Required behavior.** Every request that acquired a concurrency slot releases
 it, whatever happens. Every reservation is either accounted or released.
 
-**Implementation.** Wrap the body after `verificar_limites_baratos` in
+**Implementation.** Wrap the body after `check_cheap_limits` in
 `try: ... finally: self.quota.release_concurrency(user_id)`. Track the
 reservation in a variable and release it in the failure paths (or in a
 `finally` if not accounted).
 
 **Acceptance.** A unit test (in `ikm/tests/test_chat.py`) that calls
-`procesar_consulta` twice with a smalltalk message and asserts neither call is
+`process_query` twice with a smalltalk message and asserts neither call is
 rejected by `user_concurrency`.
 
 **Pitfalls.**
@@ -416,14 +416,14 @@ on the next access.
 ### Step 8 (P1) — Neutralize the insecure token verifier
 
 **Theory.** `oidc.py` has two verifiers: `verificar_id_token` (decodes the JWT
-without checking the signature) and `verificar_id_token_real` (google-auth or
+without checking the signature) and `verify_signed_id_token` (google-auth or
 Google's tokeninfo). The first is a footgun: calling it by mistake would accept
 forged tokens.
 
 **Where.** `ikm/api/auth/oidc.py`.
 
 **Required behavior.** Rename the stub to something explicit such as
-`verificar_id_token_SOLO_TESTS` (or move it into the tests), keep the real one
+`verify_id_token_TESTS_ONLY` (or move it into the tests), keep the real one
 as the only production path, and add a comment/docstring warning.
 
 **Acceptance.** `grep` shows no production call to the stub; tests pass.
@@ -497,8 +497,8 @@ field (if added) has a documented default.
 date, but the id includes it, so the same content rebuilt tomorrow gets a new
 id. That breaks "same input => same release id" comparisons.
 
-**Where.** `ikm/content/package.py` (`calcular_release_id`,
-`_hash_contenido_release`), `manifest` construction.
+**Where.** `ikm/content/package.py` (`compute_release_id`,
+`_release_content_hash`), `manifest` construction.
 
 **Required behavior.** Keep the human-readable `release_id`, but add
 `content_hash` (the full stable hash) to the manifest. Consumers that compare
@@ -515,12 +515,12 @@ circular reference).
 
 ### Step 13 (P2) — Preserve text in chunking and accept models
 
-**Theory.** `_dividir_en_chunks` tokenizes with `\w+` and rejoins with spaces:
-punctuation and formatting are lost. Also, `generar_chunks` only accepts a
+**Theory.** `_split_into_chunks` tokenizes with `\w+` and rejoins with spaces:
+punctuation and formatting are lost. Also, `generate_chunks` only accepts a
 `sections` dict; a Pydantic `ConceptSections` model is silently treated as
 empty, producing zero chunks.
 
-**Where.** `ikm/content/derivados.py` (`_dividir_en_chunks`, `generar_chunks`).
+**Where.** `ikm/content/derived_data.py` (`_split_into_chunks`, `generate_chunks`).
 
 **Required behavior.**
 - Split by paragraphs/sentences, preserving the original text and adding
@@ -638,24 +638,24 @@ $ py -m pytest ikm/tests -q
 
 ```
 ikm/content/cli.py                      main(), cmd_release(), cmd_inventory()
-ikm/content/pipeline.py                 ejecutar_etapa(), ContentRunner
-ikm/content/inventory.py                C0_inventario()
-ikm/content/parse.py                    C1_parseo(), _zonas_de(), _zona_de_offset()
-ikm/content/identity.py                 asignar_uids(), detectar_renombre()
-ikm/content/graph.py                    resolver_links(), _resolver_destino()
-ikm/content/relations.py                enriquecer_relaciones(), colapsar_reciprocas()
-ikm/content/gate.py                     ejecutar_compuerta()
-ikm/content/derivados.py                generar_chunks(), _dividir_en_chunks(), generar_indice_bm25()
-ikm/content/package.py                  calcular_release_id(), empaquetar()
+ikm/content/pipeline.py                 run_stage(), ContentRunner
+ikm/content/inventory.py                build_inventory()
+ikm/content/parse.py                    parse_vault(), _find_zones(), _zone_at_offset()
+ikm/content/identity.py                 assign_uids(), detect_rename()
+ikm/content/graph.py                    resolve_links(), _resolver_destino()
+ikm/content/relations.py                enrich_relations(), collapse_reciprocal()
+ikm/content/gate.py                     run_gate()
+ikm/content/derived_data.py                generate_chunks(), _split_into_chunks(), generate_bm25_index()
+ikm/content/package.py                  compute_release_id(), empaquetar()
 ikm/content/release_build.py            release_build()
 ikm/api/main.py                         app, client_ip(), get_release(), get_orchestrator()
-ikm/api/release/loader.py               cargar_release(), Release
-ikm/api/auth/oidc.py                    verificar_id_token(), verificar_id_token_real()
+ikm/api/release/loader.py               load_release(), Release
+ikm/api/auth/oidc.py                    verificar_id_token(), verify_signed_id_token()
 ikm/api/auth/sessions.py                SessionManager
 ikm/api/limits/quotas.py                QuotaManager.check_concurrency/release_concurrency
-ikm/api/limits/budget.py                BudgetManager.reservar_presupuesto/contabilizar_uso_real
+ikm/api/limits/budget.py                BudgetManager.reserve_budget/record_actual_usage
 ikm/api/retrieval/bm25.py               BM25Index.buscar()
 ikm/api/verify/verifier.py              ResponseVerifier._load_valid_uids/verificar()
 ikm/api/llm/prompts.py                  render_p1(), render_p2()
-ikm/api/chat/orchestrator.py            ChatOrchestrator.procesar_consulta()
+ikm/api/chat/orchestrator.py            ChatOrchestrator.process_query()
 ```

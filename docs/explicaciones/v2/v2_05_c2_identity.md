@@ -77,7 +77,7 @@ For each parsed concept, in order:
       → more than 1: abort "rename_ambiguous" (never guess).
       → 0: continue.
 
-3. No match: generate a new uid (nuevo_uid("concept")).
+3. No match: generate a new uid (new_uid("concept")).
       If it somehow collides with a used uid → abort "uid_duplicado".
 ```
 
@@ -218,8 +218,8 @@ between runs.
 - **Same content in two notes**: hash matches two entries → ambiguous abort
   unless consumed. Duplicated notes are a real human mistake; aborting is
   correct.
-- **`detectar_renombre` helper**: defined in the module but the logic inside
-  `asignar_uids` is inlined; the helper is used by tests, not the main path.
+- **`detect_rename` helper**: defined in the module but the logic inside
+  `assign_uids` is inlined; the helper is used by tests, not the main path.
 - **`consumidos.add(uid)` appears twice**: harmless duplicate line (a leftover).
 
 ---
@@ -255,5 +255,5 @@ pointing at the same concept even when the note moves.
 - Deleted concepts leave orphan entries.
 - Identity is only as stable as the registry file; losing it means new uids for
   everything.
-- The module has a legacy alias (`asignar_uids_simple`) and a cosmetic
+- The module has a legacy alias (`assign_uids_simple`) and a cosmetic
   mojibake in its docstring; neither affects behavior.

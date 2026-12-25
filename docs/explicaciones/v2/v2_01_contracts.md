@@ -64,7 +64,7 @@ backend instead of being silently misread.
 ### 3.2 `ids.py` — identity that does not depend on the title
 
 ```python
-def nuevo_uid(tipo: str) -> str:
+def new_uid(tipo: str) -> str:
     prefijo = ENTITY_PREFIXES.get(tipo)
     if prefijo is None:
         raise ValueError(f"tipo de entidad desconocido: {tipo!r}")
@@ -72,7 +72,7 @@ def nuevo_uid(tipo: str) -> str:
     cuerpo = base64.b32encode(raw).decode("ascii").rstrip("=")[:10]
     return prefijo + cuerpo
 
-def uid_relacion(source_uid: str, target_uid: str) -> str:
+def relation_uid(source_uid: str, target_uid: str) -> str:
     clave = f"{source_uid}|{target_uid}".encode("utf-8")
     return "r_" + hashlib.sha256(clave).hexdigest()
 ```
@@ -112,7 +112,7 @@ Key entities and the decisions baked into them:
 | `Area` | `uid` matches `^a_[0-9A-Z]{10}$` | prefix + format are enforced by schema, not convention |
 | `Concept` | `sections` is a typed `ConceptSections`, not `Dict[str, str]` | the 10 v1 sections are a contract; a dict would accept typos |
 | `Concept` | `verification_marks` keeps `sin verificar` / `⚠️ verificar` | these are integrity signals from the source, never stripped |
-| `Relation` | `uid` must equal `sha256(source|target)` by construction | `determinar_uid()` exposes the rule, tests pin it |
+| `Relation` | `uid` must equal `sha256(source|target)` by construction | `resolve_uid()` exposes the rule, tests pin it |
 | `Relation` | `cross_area` is a field but is **computed**, never declared | C3 calculates it; a human cannot lie about it |
 | `JourneyRecord` | `publication` defaults to `approved` in the model, but the pipeline only publishes explicit `approved` | the gate is the real filter; the default is a schema convenience |
 | `Evidence` | `review` is `manually_reviewed` | no evidence is published without human review |
@@ -146,13 +146,13 @@ class Config(_Base):
     plan_modelo: PlanModelo = Field(default_factory=PlanModelo)
     schema_version: str = "2.0.0"
 
-    def hash_config(self) -> str:
+    def config_hash(self) -> str:
         ...
 ```
 
 `LimitsConfig` holds every quota (message length, tokens per day, concurrency,
 retention...). `PlanModelo` holds the model choice and temperature.
-`hash_config()` serializes the config canonically (sorted keys) and hashes it;
+`config_hash()` serializes the config canonically (sorted keys) and hashes it;
 that hash is part of the cache key of every pipeline stage. Consequence: change
 a limit or a flag, and cached stages are invalidated automatically, because
 their output could depend on it.
@@ -175,7 +175,7 @@ inventing" is not a slogan; it is an exception class with defined behavior.
 ### 3.7 `utils.py` — the four primitives everyone shares
 
 ```python
-def escritura_atomica(path: PathLike, data: bytes) -> None:
+def atomic_write(path: PathLike, data: bytes) -> None:
     destino = Path(path)
     destino.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(destino.parent), prefix=destino.name + ".", suffix=".tmp")
@@ -193,22 +193,22 @@ def escritura_atomica(path: PathLike, data: bytes) -> None:
         raise
 ```
 
-- **`escritura_atomica`**: write to a temp file, fsync, then `os.replace`.
+- **`atomic_write`**: write to a temp file, fsync, then `os.replace`.
   `os.replace` is atomic on the same filesystem: a reader either sees the old
   file or the new one, never half a file. This is why an interrupted pipeline
   cannot corrupt a release.
-- **`escribir_json_atomico`**: deterministic JSON (`sort_keys=True`, no
+- **`write_json_atomic`**: deterministic JSON (`sort_keys=True`, no
   timestamps), so the same data always produces the same bytes and therefore
   the same hash.
-- **`clave_cache`**: `sha256(entrada) : version_etapa : hash_config`. If any of
+- **`cache_key`**: `sha256(entrada) : version_etapa : config_hash`. If any of
   the three changes, the stage re-runs.
-- **`hash_arbol_vault`**: walks the vault in sorted order, hashing each relative
+- **`vault_tree_hash`**: walks the vault in sorted order, hashing each relative
   path and each file's sha256. This is the "vault fingerprint" used to prove the
   vault was not modified during a run.
 
 ### 3.8 `validate.py` and `generate.py`
 
-`validar_contra_esquema` turns a Pydantic `ValidationError` into an
+`validate_against_schema` turns a Pydantic `ValidationError` into an
 `AbortStage("schema_invalid")`: no layer decides on its own to ignore invalid
 data.
 
@@ -227,7 +227,7 @@ models and emits:
 The TS writer also adds the imports each generated file needs:
 
 ```python
-conocidos = [n for n in _RELEASE + _SERVICE if n != nombre and (_es_enum(n, mod) or _es_modelo(n, mod))]
+conocidos = [n for n in _RELEASE + _SERVICE if n != nombre and (_is_enum(n, mod) or _is_model(n, mod))]
 refs = sorted({n for n in conocidos if re.search(r"\b" + re.escape(n) + r"\b", cuerpo)})
 imports = "".join(f"import type {{ {n} }} from './{n}';\n" for n in refs)
 ```
@@ -289,7 +289,7 @@ generate():
         write ts/<Model>.ts = imports + body
     write ts/index.ts re-exporting everything
 
-uid_relacion(a, b):
+relation_uid(a, b):
     return "r_" + sha256(a + "|" + b)
 
 atomic_write(path, bytes):
@@ -328,20 +328,20 @@ The relation uid rule, exposed as a method so it can be tested and reused:
 
 ```python
 # ikm/contracts/release.py
-def determinar_uid(self) -> str:
-    return uid_relacion(self.source_uid, self.target_uid)
+def resolve_uid(self) -> str:
+    return relation_uid(self.source_uid, self.target_uid)
 ```
 
 The cache key, which is the entire idempotency mechanism:
 
 ```python
 # ikm/contracts/utils.py
-def clave_cache(entrada: Any, version_etapa: Union[int, str], hash_config: str) -> str:
+def cache_key(entrada: Any, version_etapa: Union[int, str], config_hash: str) -> str:
     if isinstance(entrada, (dict, list)):
         crudo = json.dumps(entrada, ensure_ascii=False, sort_keys=True)
     else:
         crudo = entrada if isinstance(entrada, str) else str(entrada)
-    return f"{sha256_text(crudo)}:{version_etapa}:{hash_config}"
+    return f"{sha256_text(crudo)}:{version_etapa}:{config_hash}"
 ```
 
 Note `sort_keys=True`: two dictionaries with the same content but different
@@ -351,14 +351,14 @@ insertion order must produce the same key, or the cache would miss randomly.
 
 ## 7. Edge cases and failure modes
 
-- **Unknown entity type**: `nuevo_uid("widget")` raises `ValueError` instead of
+- **Unknown entity type**: `new_uid("widget")` raises `ValueError` instead of
   producing a prefixless uid.
 - **Duplicate uid**: the schema enforces the *format*, not uniqueness. A
   duplicate `c_...` would pass Pydantic but break the graph; C2 is responsible
   for detecting it (and aborts on duplicates).
 - **Schema evolution**: a release from schema `2.0.0` is not automatically
   readable by a future `3.0.0` backend. `schema_version` is the handshake.
-- **Config change**: `hash_config()` changes → every cached stage re-runs. This
+- **Config change**: `config_hash()` changes → every cached stage re-runs. This
   is correct but can be expensive; that cost is the price of correctness.
 - **TS generation false positives**: the import detector matches type names as
   whole words inside the generated body. A field named exactly like a type

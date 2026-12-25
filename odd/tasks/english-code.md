@@ -15,9 +15,9 @@ Engram mirror pending (server not connected).
 
 - [x] T1 (S1-S4) inline: `ikm` Python names (test names follow in T2)
 - [x] T2 (S1, S4) inline: `ikm` Python comments and docstrings, regenerated contracts
-- [ ] T3 (S1-S4) inline: `ikm/web` names and comments
-- [ ] T4 (S1-S4) inline: `it-concept-map` names, comments and docstrings
-- [ ] T5 (S2) differential check against `c5883c4`, docs that name renamed files or functions
+- [x] T3 (S1-S4) inline: `ikm/web` names and comments — 0faf538
+- [x] T4 (S1-S4) inline: `it-concept-map` names, comments and docstrings — 1e7f318
+- [x] T5 (S2) differential check against `c5883c4`, docs that name renamed files or functions — this commit
 
 ## Log
 
@@ -26,3 +26,8 @@ Engram mirror pending (server not connected).
 - L3 (isolation): another session is open on the main checkout, so the work happens in a worktree.
 - L4 (T1): 93 files, about 5100 name edits through the syntax tree, `content/derivados.py` is now `content/derived_data.py`. Fields of the data models keep their names because they are the keys of saved JSON (S3). `ikm/tests` green in four parts. `verify_signed_id_token` is the real verifier; a test forbids the ambiguous `verify_id_token`.
 - L5 (T2): 93 files translated by a tool that compares the syntax tree before and after, so only comments, docstrings and test names changed. Contracts regenerated: three descriptions changed. `ikm/tests` green.
+- L6 2026-12-25: T3 names applied with the TypeScript language service (125 symbols, 18 files); a token comparison showed only comments and test titles changed afterwards. tsc clean, 156 web tests passed.
+- L7 2026-12-25: T4 `utility/generar_vault_it.py` is now `utility/generate_it_vault.py`; `ConceptMeta.numero` is now `number` (the frontmatter key stays `numero`). 65 tests passed; one missed lazy import in `cli.py` was caught by the suite and fixed.
+- L8 2026-12-25: T5 differential check against `c5883c4`, 39 commands: enriched release files, OpenAPI schema, model prompts, saved state and generated notes identical. Only difference: the help placeholder `--from ORIGEN` is now `--from SOURCE`. The release build from the vault was not compared: the vault is not tracked in git.
+- L9 2026-12-25: Final run: ikm suite, it-concept-map (65), web (156), tsc, vite build and the CI compile/lint commands all pass. Playwright e2e not run. Engram mirror pending (server not connected).
+- L10 2026-12-25: Kept in Spanish on purpose: data keys and config fields, CLI output and help, internal error details, site and chat text, model prompts, notes. `docs/auditoria_spec_vs_impl.md` untouched (it describes an older folder).

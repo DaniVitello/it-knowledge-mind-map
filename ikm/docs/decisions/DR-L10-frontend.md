@@ -9,7 +9,7 @@ Registros de decisión de la capa L10 (frontend navegable + cliente de chat). Fo
 
 ## DR-L10-02 — Grafo 2D en canvas propio (no Three.js en Entrega 1)
 - **Contexto:** §15.3 pide decidir 2D vs 3D por utilidad, legibilidad, rendimiento y complejidad; el prototipo 3D es opcional y no bloquea entregas 1–3.
-- **Decisión:** canvas 2D propio (`GraphCanvas.tsx`) con posiciones precalculadas del release (layout phyllotaxis por área, `content/derivados.py`). Sin librería de grafos.
+- **Decisión:** canvas 2D propio (`GraphCanvas.tsx`) con posiciones precalculadas del release (layout phyllotaxis por área, `content/derived_data.py`). Sin librería de grafos.
 - **Consecuencia:** 255 nodos / 913 aristas a ≥30 fps, bundle del grafo ~7.7 KB gz, labels solo en hover/selección/vecinos, teclado + lista accesible. Three.js queda como exploración futura.
 
 ## DR-L10-03 — Tokens de diseño dark-first con paleta por área

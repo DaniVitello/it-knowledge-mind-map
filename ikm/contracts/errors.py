@@ -46,7 +46,7 @@ class AbortStage(IkmError):
     def __init__(self, cause: str, stage: str = "", detail: Optional[dict] = None) -> None:
         super().__init__(f"abort[{cause}] en etapa {stage}", detail)
         self.cause = cause
-        self.etapa = stage
+        self.stage = stage
 
 
 class Warning(IkmError):

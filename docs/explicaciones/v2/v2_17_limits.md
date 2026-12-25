@@ -58,7 +58,7 @@ Using `time.monotonic()` instead of wall clock is deliberate: it cannot jump bac
 ### 3.2 `BudgetManager` (tokens)
 
 ```python
-def estimar_tokens(self, message, contexto_tokens=2200):
+def estimate_tokens(self, message, contexto_tokens=2200):
     input_tokens = len(message) // 4 + contexto_tokens
     output_tokens = self.config.max_output_tokens
     return input_tokens + output_tokens
@@ -66,7 +66,7 @@ def estimar_tokens(self, message, contexto_tokens=2200):
 
 The estimate is intentionally pessimistic: ~4 chars per token for the message, the full retrieval context budget, plus the maximum output. Better to reserve too much than to overspend.
 
-`reservar_presupuesto` checks:
+`reserve_budget` checks:
 
 - user/day: `used + estimate > user_tokens_per_day` (40 000) → `user_budget_exceeded`.
 - global/day: `used + estimate > int(global_tokens_per_day_ratio * global_tokens_per_day)` → `global_budget_exceeded`. Both factors are explicit `LimitsConfig` fields (defaults 0.8 × 100000); the base is an estimate to calibrate against the real provider plan.
@@ -74,8 +74,8 @@ The estimate is intentionally pessimistic: ~4 chars per token for the message, t
 
 If accepted, it returns a reservation. After the call:
 
-- `contabilizar_uso_real(reservation, real_tokens)` adds the actual usage to the user and global counters;
-- `liberar_reserva` drops it if the call failed.
+- `record_actual_usage(reservation, real_tokens)` adds the actual usage to the user and global counters;
+- `release_reservation` drops it if the call failed.
 
 Why reserve before and account after? Because you must not start an expensive call you cannot afford, and you must charge what it actually cost, not what you guessed.
 
@@ -173,10 +173,10 @@ global_limit = int(self.config.global_tokens_per_day_ratio
 - **Provider TPM counts real tokens** accounted in the last 60s against `provider_tokens_per_minute` (default 30000, margin 20%). Both numbers are estimates to calibrate against the real provider plan.
 - **Global budget cap**: `ratio × global_tokens_per_day`, both explicit config fields. The base default (100000) is still an estimate, not the provider's verified allowance.
 - **State is per process**: restart resets every counter; two instances do not share quotas.
-- **Concurrency slot**: released in a `finally` in the orchestrator, and rolled back inside `verificar_limites_baratos` if the hourly/IP check fails after the increment.
+- **Concurrency slot**: released in a `finally` in the orchestrator, and rolled back inside `check_cheap_limits` if the hourly/IP check fails after the increment.
 - **Dicts grow**: user/IP keys are never evicted; fine for a small demo, not for millions of IPs.
 - **Clock**: monotonic for windows (good); `datetime.now` for daily buckets (a clock jump could misbucket a day).
-- **New-account factor**: only applies if `registrar_cuenta_nueva` was called; auth does not call it yet.
+- **New-account factor**: only applies if `record_new_account` was called; auth does not call it yet.
 
 ---
 

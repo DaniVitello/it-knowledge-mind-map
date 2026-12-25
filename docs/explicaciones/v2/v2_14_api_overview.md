@@ -81,10 +81,10 @@ get_release():
     if cached: return cached
     if IKM_RELEASE_DIR/manifest.json exists:
         rid = read(manifest).release_id
-        cached = cargar_release(rid, IKM_RELEASE_DIR)
+        cached = load_release(rid, IKM_RELEASE_DIR)
     if not cached:
         releases = list subdirs with manifest.json, sorted
-        if releases: cached = cargar_release(last, dir/last)
+        if releases: cached = load_release(last, dir/last)
     return cached        # may still be None
 ```
 
@@ -115,7 +115,7 @@ def session_user(request):
     sid = request.cookies.get("ikm_session")
     if not sid:
         return None
-    return _sessions.obtener_usuario(sid)
+    return _sessions.get_user(sid)
 ```
 
 `X-Forwarded-For` is trusted when present: behind a proxy (Vercel, Render,
@@ -138,7 +138,7 @@ def chat_endpoint(payload, request):
         raise HTTPException(401, "auth_required")
     user_id = user or f"anon:{ip}"
 
-    result = orch.procesar_consulta(user_id, ip, message, release_id)
+    result = orch.process_query(user_id, ip, message, release_id)
 
     if isinstance(result, dict) and result.get("error"):
         resp = JSONResponse(status_code=result.get("status", 429), content=result)
@@ -187,12 +187,12 @@ POST /api/chat(payload, request):
     message = trim(payload.message)
     if empty: 422
     ip = first X-Forwarded-For or socket peer
-    user = session cookie -> SessionManager.obtener_usuario
+    user = session cookie -> SessionManager.get_user
     if REQUIRE_AUTH and not user: 401
     identity = user or "anon:" + ip
 
     orchestrator = get_orchestrator()   # lazy: release + limits + adapter
-    result = orchestrator.procesar_consulta(identity, ip, message, release_id)
+    result = orchestrator.process_query(identity, ip, message, release_id)
 
     if result.error:
         HTTP status = result.status (default 429)

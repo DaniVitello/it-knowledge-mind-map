@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#0a0a0a" />
     <title>IT Knowledge Map</title>
     <script>
-      // Tema antes del primer paint (sin FOUC). Default: dark.
+      // Theme before the first paint (no FOUC). Default: dark.
       (function () {
         try {
           var t = localStorage.getItem('ikm-theme');
@@ -16,8 +16,8 @@
       })();
     </script>
     <script>
-      // Tier de animación antes del primer paint (skill motion-progressive-enhancement):
-      // static = sin GSAP/Lenis/canvas, contenido en estado final.
+      // Animation tier before the first paint (skill motion-progressive-enhancement):
+      // static = no GSAP/Lenis/canvas, content in its final state.
       (function () {
         try {
           var d = document.documentElement;

@@ -46,8 +46,8 @@ El vault fue recuperado por el autor durante esta capa: las 255 notas tienen aho
 | `content/__init__.py` | Docstring del plano de contenido. |
 | `content/publish_config.py` | `PublishConfig`: inclusión/exclusión, zonas publicables, secciones del contrato y sus variantes, patrones de escaneo. |
 | `content/schemas.py` | Esquemas Pydantic de salida de C0 y C1 (`Inventory`, `InventoryItem`, `ParsedConcept`, `Zone`, `WikiLink`, `VerificationMark`, `RunLog`). |
-| `content/inventory.py` | **C0**: `C0_inventario`. |
-| `content/parse.py` | **C1**: `_zonas_de`, `_wikilinks_de`, `_secciones_de`, `C1_parseo`. |
+| `content/inventory.py` | **C0**: `build_inventory`. |
+| `content/parse.py` | **C1**: `_find_zones`, `_find_wikilinks`, `_extract_sections`, `parse_vault`. |
 | `content/pipeline.py` | Reglas comunes L1.0: solo lectura verificada, idempotencia, determinismo, guardado atómico, `run.json`. |
 | `content/cli.py` | CLI `ikm inventory` / `ikm parse`. |
 | `fixtures/vault/` | Vault sintético (7 notas) con los casos de parseo. |
@@ -57,13 +57,13 @@ El vault fue recuperado por el autor durante esta capa: las 255 notas tienen aho
 
 ## 3. Reglas comunes (L1.0) — `pipeline.py`
 
-El pseudocódigo define seis reglas que aplican a **todo** el pipeline de contenido (L1–L4). Se implementaron una sola vez, en `ContentRunner` + `ejecutar_etapa`:
+El pseudocódigo define seis reglas que aplican a **todo** el pipeline de contenido (L1–L4). Se implementaron una sola vez, en `ContentRunner` + `run_stage`:
 
-1. **Solo lectura sobre el vault.** `hash_arbol_vault()` antes y después; si difiere, `AbortStage("vault_modified")`.
-2. **Idempotencia.** `clave_cache(entrada, version_etapa, hash_config)`; si la clave ya está, la etapa se omite (`cache_hit=True`).
+1. **Solo lectura sobre el vault.** `vault_tree_hash()` antes y después; si difiere, `AbortStage("vault_modified")`.
+2. **Idempotencia.** `cache_key(entrada, version_etapa, config_hash)`; si la clave ya está, la etapa se omite (`cache_hit=True`).
 3. **Validación de la salida** contra el esquema de la etapa.
 4. **Solo lectura verificada** (el hash del vault otra vez, después de ejecutar).
-5. **Determinismo.** `escribir_json_atomico` con `sort_keys=True`; sin marcas de tiempo en los artefactos de contenido.
+5. **Determinismo.** `write_json_atomic` con `sort_keys=True`; sin marcas de tiempo en los artefactos de contenido.
 6. **`run.json`** con etapas, hashes, duraciones, warnings y errores. Es la traza de la corrida.
 
 `ContentRunner` mantiene `workdir/run.json` y `workdir/parsed/*.json`. `workdir/` está en `.gitignore` (es estado, no fuente).
@@ -74,13 +74,13 @@ El pseudocódigo define seis reglas que aplican a **todo** el pipeline de conten
 
 ### 4.1 Contrato de entrada y salida
 
-`C0_inventario(config: PublishConfig) -> Inventory`. Si `vault_root` está vacío o el config no existe, aborta con `invalid_config`. Por cada archivo: `id_temporal`, `hash_de_ruta`, `tipo`, `sha256`, `clasificacion="private"` y `signals[]`.
+`build_inventory(config: PublishConfig) -> Inventory`. Si `vault_root` está vacío o el config no existe, aborta con `invalid_config`. Por cada archivo: `id_temporal`, `hash_de_ruta`, `tipo`, `sha256`, `clasificacion="private"` y `signals[]`.
 
 El punto de diseño: **todo elemento nace `private`**. La publicación se decide en C5/C7, nunca en el inventario. Es la materialización de "publicación negada por defecto".
 
 ### 4.2 Escaneos que producen señales, no decisiones
 
-`_senales_de_texto()` aplica, sobre el texto de cada `.md`:
+`_text_signals()` aplica, sobre el texto de cada `.md`:
 
 - `config.scan_patterns`: secretos y tokens (`BEGIN PRIVATE KEY`, `AKIA…`, `sk-…`, `ghp_…`, `AIza…`).
 - Emails, teléfonos, rutas absolutas (`/Users/…`, `/home/…`), rutas de sistema Windows (`C:\Users\…`).
@@ -90,7 +90,7 @@ Cada coincidencia es un `ScanSignal(kind, excerpt)`. **No clasifica ni excluye**
 
 ### 4.3 Verificación de solo lectura
 
-`hash_arbol_vault()` se calcula antes y después de recorrer. Si cambió, `AbortStage("vault_modified")`. Es la garantía de que el pipeline no escribe en el vault.
+`vault_tree_hash()` se calcula antes y después de recorrer. Si cambió, `AbortStage("vault_modified")`. Es la garantía de que el pipeline no escribe en el vault.
 
 ---
 
@@ -98,24 +98,24 @@ Cada coincidencia es un `ScanSignal(kind, excerpt)`. **No clasifica ni excluye**
 
 ### 5.1 Zonas de la nota
 
-`_zonas_de(cuerpo, config)` clasifica la nota. Es la pieza más delicada, porque de ella depende **qué wikilinks cuentan como relaciones conceptuales** (C3) y qué texto es publicable.
+`_find_zones(cuerpo, config)` clasifica la nota. Es la pieza más delicada, porque de ella depende **qué wikilinks cuentan como relaciones conceptuales** (C3) y qué texto es publicable.
 
 Zonas detectadas: `titulo` (H1), `navegacion` (blockquote `> **Área:** …`), `que_abarca` (`## Qué abarca`), `mis_notas` (`## Mis notas`), `relacionados` (`## Relacionados`), `bloque_ai` (entre `<!-- ai:start -->` y `<!-- ai:end -->`), `pie` (línea `← [[…]] · [[…]] →`), y `otro`.
 
 Dos decisiones de implementación que importan:
 
-- **El bloque AI es una zona única.** Los encabezados `## Objetivo`, `## Conexiones`, etc. que están dentro del bloque **no generan zonas propias**: están cubiertos por `bloque_ai`. La sección semántica se resuelve aparte con `_seccion_de(cuerpo, offset)` (el `##` más cercano antes del offset).
-- **Las zonas se solapan** (`mis_notas` abarca hasta el siguiente `##`, que puede estar dentro del bloque AI). `_zona_de_offset` desempata por prioridad: `relacionados > que_abarca > bloque_ai > mis_notas > otro > navegacion > pie > titulo`. Sin eso, un wikilink dentro del bloque AI caería en `mis_notas` y se perdería.
+- **El bloque AI es una zona única.** Los encabezados `## Objetivo`, `## Conexiones`, etc. que están dentro del bloque **no generan zonas propias**: están cubiertos por `bloque_ai`. La sección semántica se resuelve aparte con `_section_at_offset(cuerpo, offset)` (el `##` más cercano antes del offset).
+- **Las zonas se solapan** (`mis_notas` abarca hasta el siguiente `##`, que puede estar dentro del bloque AI). `_zone_at_offset` desempata por prioridad: `relacionados > que_abarca > bloque_ai > mis_notas > otro > navegacion > pie > titulo`. Sin eso, un wikilink dentro del bloque AI caería en `mis_notas` y se perdería.
 
 Zonas que **nunca** se publican (constante `ZONAS_SIEMPRE_EXCLUIDAS`, no configurable): `navegacion`, `pie`, `mis_notas`, `frontmatter`, `titulo`. Por defecto son publicables `bloque_ai`, `relacionados` y `que_abarca`.
 
 ### 5.2 Secciones del contrato y variantes
 
-`_secciones_de(bloque_ai)` extrae las 10 secciones del contrato del bloque AI. Solo los encabezados que mapean a una sección canónica **abren** una sección: los subtítulos `##` internos (`## Uso`, `## Metricas`, ejemplos de código) quedan dentro del texto de la sección vigente y no la truncan. `_canon_seccion()` normaliza tildes y sufijos entre paréntesis; `## Ideas clave` mapea a `ideas_clave`. Lo que no encuentra va a `sections_missing`, que es un **reporte**, no un aborto.
+`_extract_sections(bloque_ai)` extrae las 10 secciones del contrato del bloque AI. Solo los encabezados que mapean a una sección canónica **abren** una sección: los subtítulos `##` internos (`## Uso`, `## Metricas`, ejemplos de código) quedan dentro del texto de la sección vigente y no la truncan. `_canonical_section()` normaliza tildes y sufijos entre paréntesis; `## Ideas clave` mapea a `ideas_clave`. Lo que no encuentra va a `sections_missing`, que es un **reporte**, no un aborto.
 
 ### 5.3 WikiLinks con posición y oración
 
-`_wikilinks_de()` recorre `[[…]]` y, por cada uno:
+`_find_wikilinks()` recorre `[[…]]` y, por cada uno:
 
 - **ignora** los que están dentro de bloques de código (` ``` … ``` `);
 - **descarta** los de zonas no publicables (navegación, pie, Mis notas);
@@ -134,7 +134,7 @@ Es decir: **940 relaciones conceptuales**, que es exactamente lo que C3 va a res
 
 ### 5.4 Marcas de verificación
 
-`_marcas_de()` registra `sin verificar` y `⚠️ verificar` **por sección**, con la sección `##` que los contiene. **Nunca los stripea**: son señales de integridad de la spec. En el vault real: 35 marcas, todas `sin verificar` (coherente con el relevamiento previo).
+`_find_marks()` registra `sin verificar` y `⚠️ verificar` **por sección**, con la sección `##` que los contiene. **Nunca los stripea**: son señales de integridad de la spec. En el vault real: 35 marcas, todas `sin verificar` (coherente con el relevamiento previo).
 
 ### 5.5 Abortas de C1
 
@@ -153,7 +153,7 @@ Es decir: **940 relaciones conceptuales**, que es exactamente lo que C3 va a res
 .venv/Scripts/python.exe -m ikm.content.cli parse
 ```
 
-`parse` requiere `inventory.json` en el `workdir`? No: recorre el vault con `_iter_archivos` (el inventario es la fuente de verdad de *qué existe*, pero el parseo no depende de re-ubicar por hash, que era O(n²)).
+`parse` requiere `inventory.json` en el `workdir`? No: recorre el vault con `_iter_files` (el inventario es la fuente de verdad de *qué existe*, pero el parseo no depende de re-ubicar por hash, que era O(n²)).
 
 ---
 
@@ -183,8 +183,8 @@ vault intacto: True
 ## 8. Criterios de aceptación
 
 - [x] cada concepto del release proviene de una nota del inventario — el inventario es la fuente de verdad; C7 (L4) verifica el vínculo.
-- [x] el vault no cambia (hashes) — `hash_arbol_vault` antes/después en C0 y en cada etapa.
-- [x] marcas de verificación registradas por sección — `_marcas_de`, 37 reales.
+- [x] el vault no cambia (hashes) — `vault_tree_hash` antes/después en C0 y en cada etapa.
+- [x] marcas de verificación registradas por sección — `_find_marks`, 37 reales.
 - [x] WikiLinks con posición y oración — 940 reales, con `offset` y `oracion`.
 - [ ] pipeline C0–C9 completo sobre el vault sintético — **pendiente L2–L4**.
 
@@ -204,13 +204,13 @@ vault intacto: True
 
 | Concepto del pseudocódigo | Código |
 |---|---|
-| `C0_inventario` | `content/inventory.py::C0_inventario` |
-| escaneos = señales | `content/inventory.py::_senales_de_texto` |
-| `C1_parseo` | `content/parse.py::C1_parseo` |
-| `detectar_zonas` | `content/parse.py::_zonas_de` |
-| `extraer_secciones_contrato_v1` | `content/parse.py::_secciones_de` |
-| WikiLinks con posición/oración | `content/parse.py::_wikilinks_de` |
-| marcas `sin verificar` / `⚠️ verificar` | `content/parse.py::_marcas_de` |
+| `build_inventory` | `content/inventory.py::build_inventory` |
+| escaneos = señales | `content/inventory.py::_text_signals` |
+| `parse_vault` | `content/parse.py::parse_vault` |
+| `detectar_zonas` | `content/parse.py::_find_zones` |
+| `extraer_secciones_contrato_v1` | `content/parse.py::_extract_sections` |
+| WikiLinks con posición/oración | `content/parse.py::_find_wikilinks` |
+| marcas `sin verificar` / `⚠️ verificar` | `content/parse.py::_find_marks` |
 | reglas comunes L1.0 | `content/pipeline.py::ContentRunner` |
 | `publish.config.yml` | `content/publish_config.py::PublishConfig` |
 | Aceptación L1 | `tests/test_l1_content.py` |
