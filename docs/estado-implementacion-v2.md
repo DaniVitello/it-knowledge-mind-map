@@ -71,7 +71,7 @@ py -m uvicorn ikm.api.main:app --reload --port 8000
 |---------|--------|
 | `ikm/contracts/ids.py` | ✅ Funcional (new_uid, relation_uid, slugify) |
 | `ikm/contracts/utils.py` | ✅ Funcional (hashes, escritura atomica, cache) |
-| `ikm/contracts/config.py` | ✅ Funcional (FeatureFlags, LimitsConfig, PlanModelo, Config) |
+| `ikm/contracts/config.py` | ✅ Funcional (FeatureFlags, LimitsConfig, ModelPlan, Config) |
 | `ikm/contracts/errors.py` | ✅ Funcional (AbortStage, etc.) |
 | `ikm/contracts/release.py` | ✅ Funcional (Concept, Relation, JourneyRecord, Evidence, etc.) |
 | `ikm/contracts/service.py` | ✅ Funcional (User, Session, Message, etc.) |

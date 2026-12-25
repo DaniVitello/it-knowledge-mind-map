@@ -59,10 +59,10 @@ describe('chat: retrieval', () => {
 
   it('finds text with accents, typed with or without them', async () => {
     await ask({ message: 'configuración' });
-    const con = contextTitles();
+    const withAccents = contextTitles();
     await ask({ message: 'configuracion' });
-    expect(con.length).toBeGreaterThan(0);
-    expect(contextTitles()).toEqual(con);
+    expect(withAccents.length).toBeGreaterThan(0);
+    expect(contextTitles()).toEqual(withAccents);
   });
 
   it('"constructor" does not break the search', async () => {

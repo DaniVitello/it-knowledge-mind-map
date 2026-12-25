@@ -143,7 +143,7 @@ Three security invariants are fixed here, *before* any code can violate them:
 class Config(_Base):
     feature_flags: FeatureFlags = Field(default_factory=FeatureFlags)
     limites: LimitsConfig = Field(default_factory=LimitsConfig)
-    plan_modelo: PlanModelo = Field(default_factory=PlanModelo)
+    plan_modelo: ModelPlan = Field(default_factory=ModelPlan)
     schema_version: str = "2.0.0"
 
     def config_hash(self) -> str:
@@ -151,7 +151,7 @@ class Config(_Base):
 ```
 
 `LimitsConfig` holds every quota (message length, tokens per day, concurrency,
-retention...). `PlanModelo` holds the model choice and temperature.
+retention...). `ModelPlan` holds the model choice and temperature.
 `config_hash()` serializes the config canonically (sorted keys) and hashes it;
 that hash is part of the cache key of every pipeline stage. Consequence: change
 a limit or a flag, and cached stages are invalidated automatically, because

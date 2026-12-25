@@ -109,7 +109,7 @@ Archivo: `ikm/contracts/config.py`. El pseudocódigo §0.4 lo dice: las limitaci
 
 - `FeatureFlags`: `embeddings_habilitados=False` [DR-09], `grafo_3d_habilitado=True` [DR-14], `streaming_por_bloques=False` [DR-10], `borradores_relaciones=True`, `persistencia_estados_servidor=False`.
 - `LimitsConfig`: los valores de §17.2 — `max_message_chars=800`, `max_output_tokens=700` (incluye razonamiento), `min_interval_seconds=4`, `user_concurrency=1`, `global_concurrency=3`, `user_requests_per_hour=20`, `user_tokens_per_day=40000`, `offtopic_per_day=2`, `new_account_factor=0.5`, `retencion_mensajes_dias=30`.
-- `PlanModelo` [DR-08]: `provider="groq"`, `modelo="openai/gpt-oss-120b"`, `tope_gasto_mensual_usd=5`.
+- `ModelPlan` [DR-08]: `provider="groq"`, `modelo="openai/gpt-oss-120b"`, `tope_gasto_mensual_usd=5`.
 
 `Config.config_hash()` produce el hash canónico de la configuración: es el tercer componente de la clave de caché (§6.1). El test `test_hash_config_determinista_y_sensible` verifica que es determinista y que **cambia** si cambia un límite (si no cambiara, la caché serviría resultados con configuración vieja).
 

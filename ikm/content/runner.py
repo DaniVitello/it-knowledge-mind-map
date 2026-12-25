@@ -57,5 +57,5 @@ class ConceptRunner:
     def resume(self) -> List[str]:
         """Returns the stages that still have to run."""
         completed = set(self.runner.completed_stages())
-        todas = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"]
-        return [e for e in todas if e not in completed]
+        all_stages = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"]
+        return [e for e in all_stages if e not in completed]

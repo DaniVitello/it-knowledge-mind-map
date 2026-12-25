@@ -84,11 +84,11 @@ def generate_json_schemas(dest_dir: str) -> List[str]:
     dest.mkdir(parents=True, exist_ok=True)
     written: List[str] = []
     for kind, names in (("release", _RELEASE), ("service", _SERVICE)):
-        por_nombre = {n: models[n] for n in names if n in models}
+        by_name = {n: models[n] for n in names if n in models}
         for n in names:
             if n not in models:
                 continue
-            schema = _named_schema(models[n], por_nombre)
+            schema = _named_schema(models[n], by_name)
             schema["title"] = n
             schema["x-entity-kind"] = kind
             path = dest / f"{n}.json"

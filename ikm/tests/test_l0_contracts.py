@@ -171,7 +171,7 @@ def test_validate_against_schema_aborts():
 
 def test_extra_forbid():
     with pytest.raises(Exception):
-        release.Area(uid=ids.new_uid("area"), name="A", order=0, campo_Extra="no")
+        release.Area(uid=ids.new_uid("area"), name="A", order=0, unexpected_field="no")
 
 
 # --- sample release and API --------------------------------------------------

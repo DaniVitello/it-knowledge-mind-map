@@ -260,8 +260,8 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
     # D11: cross-links consistent with connections.
     if connections:
         # Check that at least one of the connections appears in the markdown
-        nombres = [_re.sub(r"^\d+\s*-\s*", "", str(c)).casefold() for c in connections]
-        found = any(n in markdown.casefold() for n in nombres)
+        connection_names = [_re.sub(r"^\d+\s*-\s*", "", str(c)).casefold() for c in connections]
+        found = any(n in markdown.casefold() for n in connection_names)
         if found:
             passed.append(DOD_ITEMS[10])
         else:

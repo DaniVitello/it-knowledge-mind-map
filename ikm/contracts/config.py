@@ -48,7 +48,7 @@ class LimitsConfig(_Base):
     max_tokens_contexto_recuperacion: int = 2200
 
 
-class PlanModelo(_Base):
+class ModelPlan(_Base):
     """[DR-08] free=demo | developer=public."""
 
     plan: Literal["free", "developer"] = "free"
@@ -64,7 +64,7 @@ class PlanModelo(_Base):
 class Config(_Base):
     feature_flags: FeatureFlags = Field(default_factory=FeatureFlags)
     limites: LimitsConfig = Field(default_factory=LimitsConfig)
-    plan_modelo: PlanModelo = Field(default_factory=PlanModelo)
+    plan_modelo: ModelPlan = Field(default_factory=ModelPlan)
     schema_version: str = "2.0.0"
 
     def config_hash(self) -> str:

@@ -34,9 +34,9 @@ describe('Landing', () => {
         <Landing />
       </MemoryRouter>,
     );
-    const primarios = screen.getAllByRole('link', { name: 'Explorar el mapa' });
-    expect(primarios.length).toBeGreaterThanOrEqual(2);
-    for (const a of primarios) expect(a).toHaveAttribute('href', '/concepts');
+    const primaryLinks = screen.getAllByRole('link', { name: 'Explorar el mapa' });
+    expect(primaryLinks.length).toBeGreaterThanOrEqual(2);
+    for (const a of primaryLinks) expect(a).toHaveAttribute('href', '/concepts');
     // Microcopy of the conversion unit, repeated verbatim (hero + closing).
     expect(screen.getAllByText('Gratis · Sin cuenta · Sin backend para navegar').length).toBeGreaterThanOrEqual(2);
   });

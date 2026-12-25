@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List
 
-from ikm.contracts.text import tokenize as _tokenizar
+from ikm.contracts.text import tokenize as _tokenize
 
 
 class BM25Index:
@@ -51,7 +51,7 @@ class BM25Index:
             self.doc_lengths = [0] * len(ranked)
             for term, entries in postings.items():
                 # Old releases were indexed with accents: they are folded on load.
-                for t in _tokenizar(str(term)):
+                for t in _tokenize(str(term)):
                     mapping = self._postings_map.setdefault(t, {})
                     for doc_i, tf in entries:
                         mapping[int(doc_i)] = mapping.get(int(doc_i), 0) + int(tf)
@@ -65,7 +65,7 @@ class BM25Index:
     def _build(self) -> None:
         for ch in self.chunks:
             text = getattr(ch, "text", None) or (ch.get("text") if isinstance(ch, dict) else "") or ""
-            toks = _tokenizar(text)
+            toks = _tokenize(text)
             self.doc_tokens.append(toks)
             self.doc_lengths.append(len(toks))
 
@@ -96,13 +96,13 @@ class BM25Index:
         dl = self.doc_lengths[doc_index] if doc_index < len(self.doc_lengths) else 0
         if self._postings_map is not None:
             tf_map = {qt: self._postings_map.get(qt, {}).get(doc_index, 0)
-                      for qt in set(_tokenizar(query))}
+                      for qt in set(_tokenize(query))}
         else:
             tf_map = {}
             for t in self.doc_tokens[doc_index]:
                 tf_map[t] = tf_map.get(t, 0) + 1
 
-        q_tokens = _tokenizar(query)
+        q_tokens = _tokenize(query)
         score = 0.0
         for qt in q_tokens:
             if qt not in self.idf:
@@ -121,7 +121,7 @@ class BM25Index:
             # Only candidates with some query term (ordered by document
             # index, same as the full scan).
             candidates = set()
-            for qt in set(_tokenizar(query)):
+            for qt in set(_tokenize(query)):
                 candidates.update(self._postings_map.get(qt, {}).keys())
             for i in sorted(candidates):
                 s = self.score(query, i)

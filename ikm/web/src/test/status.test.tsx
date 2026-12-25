@@ -38,10 +38,10 @@ describe('Map status', () => {
     open();
     expect(screen.getByText(/1 de 3 notas citan fuentes/)).toBeInTheDocument();
     expect(screen.getByText('SEO')).toBeInTheDocument();
-    const lista = () => within(screen.getByRole('list', { name: 'Notas por completar' })).getAllByRole('listitem').map((x) => x.textContent);
-    expect(lista()).toEqual(['DNSafirmaciones sin verificar · sin fuentes']);
+    const pendingItems = () => within(screen.getByRole('list', { name: 'Notas por completar' })).getAllByRole('listitem').map((x) => x.textContent);
+    expect(pendingItems()).toEqual(['DNSafirmaciones sin verificar · sin fuentes']);
     fireEvent.change(screen.getByLabelText('Área'), { target: { value: 'backend' } });
-    expect(lista()).toEqual(['HTTPsin fuentes']);
+    expect(pendingItems()).toEqual(['HTTPsin fuentes']);
   });
 
   it('does not make up a status if the release lacks the measurement', () => {

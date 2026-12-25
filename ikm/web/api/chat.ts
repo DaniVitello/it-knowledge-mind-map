@@ -138,8 +138,8 @@ export default async function handler(req: any, res: any) {
     const r = retrieve(message, data);
     // Even without a model, the person learns where to go in the map.
     concepts = toConceptLinks([...r.entities, ...r.chunks.slice(0, 5).map((c) => c.entity_uid)]);
-    const { text: texto, ids } = buildContext(r);
-    const output = await groqJson(buildPrompt(data, r, texto, cleanHistory(req.body.history), message));
+    const { text: contextText, ids } = buildContext(r);
+    const output = await groqJson(buildPrompt(data, r, contextText, cleanHistory(req.body.history), message));
     const blocks = verifyBlocks(output?.blocks, ids);
     if (!blocks.length) throw new LlmError('provider_error', 'sin bloques validos');
     const citedUids = blocks.flatMap((b) => b.sources.map((s) => s.split('#')[0]));

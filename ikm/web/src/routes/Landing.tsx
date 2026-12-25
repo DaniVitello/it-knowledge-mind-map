@@ -185,7 +185,7 @@ export default function Landing() {
             </h2>
           </div>
           <div data-stagger-group className="grid gap-3 sm:grid-cols-3">
-            {MECHANISM.map(({ n, icon: Icon, title, text, moment: momento }) => (
+            {MECHANISM.map(({ n, icon: Icon, title, text, moment }) => (
               <article key={title} data-reveal className="panel p-5">
                 <div className="flex items-center justify-between mb-3">
                   <Icon className="h-5 w-5 text-accent-ink" aria-hidden />
@@ -193,7 +193,7 @@ export default function Landing() {
                 </div>
                 <h3 className="font-semibold text-base mb-1.5">{title}</h3>
                 <p className="text-sm text-muted leading-relaxed mb-3">{text}</p>
-                <p className="text-xs font-medium text-accent-ink">{momento}</p>
+                <p className="text-xs font-medium text-accent-ink">{moment}</p>
               </article>
             ))}
           </div>
@@ -220,12 +220,12 @@ export default function Landing() {
             ))}
           </dl>
           <div data-stagger-group className="grid gap-3 sm:grid-cols-3">
-            {PROOFS.map(({ to, name: nombre, detail: detalle }) => (
+            {PROOFS.map(({ to, name, detail }) => (
               <Link key={to} to={to} data-reveal className="panel p-5 block hover:border-accent/40">
                 <span className="font-semibold text-sm block mb-1.5">
-                  {nombre} <ArrowRight className="inline h-3.5 w-3.5 text-accent-ink" aria-hidden />
+                  {name} <ArrowRight className="inline h-3.5 w-3.5 text-accent-ink" aria-hidden />
                 </span>
-                <span className="block text-xs text-muted leading-relaxed">{detalle}</span>
+                <span className="block text-xs text-muted leading-relaxed">{detail}</span>
               </Link>
             ))}
           </div>

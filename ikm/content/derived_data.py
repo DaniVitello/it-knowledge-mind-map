@@ -11,7 +11,7 @@ import math
 import re
 from typing import Any, Dict, List
 
-from ikm.contracts.text import tokenize as _tokenizar
+from ikm.contracts.text import tokenize as _tokenize
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.ids import relation_uid
 
@@ -110,7 +110,7 @@ def generate_bm25_index(chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
     """BM25 lexical index over the chunks: doc_count, avg_dl, idf, postings."""
     doc_tokens: List[List[str]] = []
     for ch in chunks:
-        doc_tokens.append(_tokenizar(ch.get("text", "")))
+        doc_tokens.append(_tokenize(ch.get("text", "")))
 
     n = len(doc_tokens)
     if n == 0:

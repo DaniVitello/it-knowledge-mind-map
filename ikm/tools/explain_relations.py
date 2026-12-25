@@ -248,9 +248,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     adapter = None
     if not args.dry_run:
         from ikm.api.llm.adapter import LLMAdapter
-        from ikm.contracts.config import PlanModelo
+        from ikm.contracts.config import ModelPlan
 
-        adapter = LLMAdapter(PlanModelo(modelo=args.model) if args.model else PlanModelo())
+        adapter = LLMAdapter(ModelPlan(modelo=args.model) if args.model else ModelPlan())
         if not adapter.is_available:
             print("error: sin GROQ_API_KEY(S) configuradas; nada que generar", file=sys.stderr)
             return 2

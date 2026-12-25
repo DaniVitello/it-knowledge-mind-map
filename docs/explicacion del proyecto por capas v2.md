@@ -161,7 +161,7 @@ Mapea al spike S1 / Apéndice A Entrega 0. **Bloquea C1 y C3**: la configuració
 
 **Archivos (existentes):**
 - `ikm/contracts/__init__.py` — `SCHEMA_VERSION`, `ENTITY_PREFIXES`, `SCHEMA_GENERATION_VERSION`.
-- `ikm/contracts/config.py` — `FeatureFlags`, `LimitsConfig`, `PlanModelo`, `Config`.
+- `ikm/contracts/config.py` — `FeatureFlags`, `LimitsConfig`, `ModelPlan`, `Config`.
 - `ikm/contracts/errors.py` — `AbortStage`, etc.
 - `ikm/contracts/utils.py` — `cache_key`, `write_json_atomic`, `vault_tree_hash`, `sha256_text`.
 - `ikm/contracts/ids.py` — generación de `uid` por prefijo.

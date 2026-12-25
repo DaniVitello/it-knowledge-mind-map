@@ -236,7 +236,7 @@ ALLOWED_UIDS: [{uids_str}]
 py -m pytest ikm/tests/test_llm.py -q
 
 # Check the adapter sees keys (prints True/False)
-py -c "from ikm.contracts.config import PlanModelo; from ikm.api.llm.adapter import LLMAdapter; print(LLMAdapter(PlanModelo()).disponible)"
+py -c "from ikm.contracts.config import ModelPlan; from ikm.api.llm.adapter import LLMAdapter; print(LLMAdapter(ModelPlan()).disponible)"
 
 # Render the prompt and inspect whether the context appears
 py -c "from ikm.api.llm.prompts import render_p1; p=render_p1('<doc id=\"x\">HOLA</doc>', ['c_AAAA'], '', 'que es http?'); print('HOLA' in p)"

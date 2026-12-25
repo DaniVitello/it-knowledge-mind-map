@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from ikm.api.llm.prompts import render_p1, render_p2, PROMPT_VERSION
-from ikm.contracts.config import PlanModelo
+from ikm.contracts.config import ModelPlan
 from ikm.api.llm.adapter import LLMAdapter
 
 
@@ -36,7 +36,7 @@ def test_prompt_version():
 
 
 def test_llm_adapter_init():
-    cfg = PlanModelo()
+    cfg = ModelPlan()
     adapter = LLMAdapter(cfg)
     assert adapter.config == cfg
     assert adapter.model == cfg.modelo
@@ -44,7 +44,7 @@ def test_llm_adapter_init():
 
 
 def test_llm_adapter_chat_without_keys():
-    cfg = PlanModelo()
+    cfg = ModelPlan()
     adapter = LLMAdapter(cfg)
     adapter.keys = []  # without keys: it must fail without calling the network
     try:

@@ -18,16 +18,16 @@ it('the retrieval of the public chat does not drop below what was measured', () 
     relations: rels.map((r: any) => ({ ...r, text: r.explanation?.text ?? '' })),
   };
   const uid = new Map<string, string>(bootstrap.concepts.map((c: any) => [`${c.area_uid}/${c.title}`, c.uid]));
-  const oro = readJson('../eval/retrieval.json');
-  const tipos: Record<string, number[]> = {};
-  const fallos: string[] = [];
-  for (const caso of oro.casos) {
-    const found = new Set(retrieve(caso.pregunta, data).chunks.slice(0, oro.k).map((c) => c.entity_uid));
-    const ok = caso.esperados.filter((e: string | string[]) => [e].flat().some((t) => found.has(uid.get(t)!))).length / caso.esperados.length;
-    (tipos[caso.tipo] ??= []).push(ok);
-    if (ok < 1) fallos.push(caso.pregunta);
+  const goldenSet = readJson('../eval/retrieval.json');
+  const recallByType: Record<string, number[]> = {};
+  const failures: string[] = [];
+  for (const testCase of goldenSet.casos) {
+    const found = new Set(retrieve(testCase.pregunta, data).chunks.slice(0, goldenSet.k).map((c) => c.entity_uid));
+    const ok = testCase.esperados.filter((e: string | string[]) => [e].flat().some((t) => found.has(uid.get(t)!))).length / testCase.esperados.length;
+    (recallByType[testCase.tipo] ??= []).push(ok);
+    if (ok < 1) failures.push(testCase.pregunta);
   }
-  const media = (t: string) => tipos[t].reduce((a, b) => a + b, 0) / tipos[t].length;
-  for (const t of ['titulo', 'alias', 'relacion']) expect(media(t), fallos.join('\n')).toBe(1);
-  expect(media('parafrasis')).toBeGreaterThanOrEqual(17 / 42); // baseline that RAG must beat
+  const average = (t: string) => recallByType[t].reduce((a, b) => a + b, 0) / recallByType[t].length;
+  for (const t of ['titulo', 'alias', 'relacion']) expect(average(t), failures.join('\n')).toBe(1);
+  expect(average('parafrasis')).toBeGreaterThanOrEqual(17 / 42); // baseline that RAG must beat
 });

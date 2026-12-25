@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional
 
-from ikm.contracts.config import PlanModelo
+from ikm.contracts.config import ModelPlan
 from ikm.contracts.errors import AbortStage
 
 
@@ -76,7 +76,7 @@ def _load_groq_keys() -> List[str]:
 class LLMAdapter:
     """Groq adapter with key rotation and JSON mode."""
 
-    def __init__(self, config: PlanModelo):
+    def __init__(self, config: ModelPlan):
         self.config = config
         self.keys = _load_groq_keys()
         self._idx = 0
