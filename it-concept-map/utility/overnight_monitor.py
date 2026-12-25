@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../main'))
 from pathlib import Path
 from datetime import datetime
 
-WORKDIR = Path(r"C:\Users\DGVit\Proyectos\IT Career\it-concept-map")
+WORKDIR = Path(__file__).resolve().parents[1]
 PROGRESS_FILE = WORKDIR / "progress.json"
 ALERTS_FILE = WORKDIR / "alerts.log"
 LOG_FILE = WORKDIR / "run_all_areas.log"

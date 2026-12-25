@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 from datetime import datetime
 
-sys.path.insert(0, r"C:\Users\DGVit\Proyectos\IT Career\it-concept-map")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cli
 
 cfg = cli._load_cfg(type("Args", (), {"config": "config.yaml", "workdir": None, "vault": None})())
@@ -90,7 +90,7 @@ def diagnose_concept(concept_id):
         result["issues"].append("No pipeline state file found")
 
     # Check pipeline artifacts
-    pipeline_dir = workdir / ".pipeline" / concept_id
+    pipeline_dir = workdir / "concepts" / concept_id
     if pipeline_dir.exists():
         result["pipeline_files"] = [f.name for f in pipeline_dir.rglob("*") if f.is_file()]
     else:
@@ -125,6 +125,8 @@ def diagnose_area(area):
     return results
 
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--concept":
+        del sys.argv[1]
     if len(sys.argv) < 2:
         # Full diagnosis
         print(f"\n{'='*60}")
@@ -185,12 +187,12 @@ def main():
         if failed:
             print("  1. Review root causes above")
             print("  2. Fix the underlying issue")
-            print("  3. Re-run failed concepts: py run_pipeline.py --concept <id> --force")
+            print("  3. Re-run failed concepts: py cli.py retry")
             print("  4. Re-run diagnosis: py diagnose.py")
         else:
-            print("  1. Run evals: py eval_concept.py --all")
+            print("  1. Run evals: py cli.py validate")
             print("  2. Run tests: py -m pytest -q")
-            print("  3. Verify count: 255/255")
+            print("  3. Verify count: py cli.py status")
         
     elif sys.argv[1] == "--area":
         area = sys.argv[2]

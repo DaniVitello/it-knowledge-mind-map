@@ -4,7 +4,7 @@ Reads the review report and changes estado.json of concepts with issues
 to 'failed' (reason: quality_issues) so they can be retried.
 
 Usage:
-    py utility/mark_issues_failed.py --vault "C:/Users/DGVit/Proyectos/IT Career/IT-Mind-Map"
+    py utility/mark_issues_failed.py --vault "../IT-Mind-Map"
     py utility/mark_issues_failed.py --vault "..." --dry-run
 """
 
@@ -19,8 +19,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 PROJECT_ROOT = os.path.join(BASE, "it-concept-map")
 sys.path.insert(0, os.path.join(BASE, "it-concept-map"))
 sys.path.insert(0, BASE)
-import main.cli as cli_mod
-cli = cli_mod
+import cli  # noqa: E402
 
 VAULT_DEFAULT = os.path.join(BASE, "IT-Mind-Map")
 WORKDIR_DEFAULT = os.path.join(BASE, "it-concept-map", "workdir")

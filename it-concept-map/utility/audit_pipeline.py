@@ -3,9 +3,10 @@ import os, json, csv, collections, datetime
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../main'))
 
-base = r"C:\Users\DGVit\Proyectos\IT Career\it-concept-map\workdir\concepts"
-out_csv = r"C:\Users\DGVit\Proyectos\IT Career\it-concept-map\workdir\audit.csv"
-out_md = r"C:\Users\DGVit\Proyectos\IT Career\it-concept-map\workdir\audit_summary.md"
+WORKDIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "workdir")
+base = os.path.join(WORKDIR, "concepts")
+out_csv = os.path.join(WORKDIR, "audit.csv")
+out_md = os.path.join(WORKDIR, "audit_summary.md")
 
 rows = []
 status_counts = collections.Counter()

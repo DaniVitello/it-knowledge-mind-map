@@ -16,24 +16,14 @@ from pathlib import Path
 from typing import Any
 
 import state
+from llm.prompts import CONTRACT_SECTIONS
 from sources import backend
 from models import ConceptMeta, ValidationReport, CheckResult, Severity
 
 SCHEMA_VERSION = "1.0.0"
 
 # Secciones requeridas del contrato (punto 18 de la spec).
-REQUIRED_SECTIONS = [
-    "Objetivo",
-    "Ideas clave",
-    "Cómo funciona",
-    "Detalles",
-    "Ejemplo mínimo",
-    "Errores comunes",
-    "Estado actual",
-    "Conexiones",
-    "Ruta de estudio",
-    "Preguntas de repaso",
-]
+REQUIRED_SECTIONS = CONTRACT_SECTIONS
 
 MIN_SECTION_CHARS = 20
 MAX_TOTAL_CHARS = 14000
@@ -88,7 +78,8 @@ def _check_review_questions(sections: dict) -> list[str]:
 
 def _check_invented_urls(markdown: str, sources: dict | None = None) -> list[str]:
     issues = []
-    urls = re.findall(r"https?://[^\s\)]+", markdown)
+    prosa = re.sub(r"```.*?```|`[^`\n]*`", "", markdown, flags=re.DOTALL)
+    urls = [u.rstrip(".,;:\"'*_>]") for u in re.findall(r"https?://[^\s\)]+", prosa)]
     known = set()
     if sources:
         for s in (sources.get("sources") or []):

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 
-from models import ConceptMeta
 from sources import backend as B
 
 
@@ -11,11 +10,12 @@ def test_fake_backend_research(concept, workdir):
     cfg = {"workdir": str(workdir), "backend": {"provider": "fake"}}
     phase_mod = __import__("research.research", fromlist=["ResearchPhase"])
     from sources import notebook as NB
+    concept.seed_urls = ["https://developer.mozilla.org/docs/Web"]
     phase = phase_mod.ResearchPhase(NB.FakeBackend(), cfg)
     res = asyncio.run(phase.run(concept))
-    assert res.coverage >= 0.0
+    assert res.sources and res.sources[0].level is not None
     cdir = workdir / "concepts" / concept.id
-    assert (cdir / "sources.json").is_file() or True
+    assert (cdir / "sources.json").is_file()
 
 
 def test_create_backend_fake():

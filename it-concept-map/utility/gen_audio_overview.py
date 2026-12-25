@@ -25,7 +25,7 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default="es-ES-AlvaroNeural")
     ap.add_argument("--src", default=str(Path(__file__).resolve().parents[2] / "docs" / "explicaciones"))
-    ap.add_argument("--out", default="C:/Users/DGVit/Proyectos/IT Career/audios")
+    ap.add_argument("--out", default=str(Path(__file__).resolve().parents[2] / "audios"))
     args = ap.parse_args()
     src = Path(args.src)
     out = Path(args.out)

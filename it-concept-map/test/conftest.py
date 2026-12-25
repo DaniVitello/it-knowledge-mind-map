@@ -1,7 +1,6 @@
 """Fixtures compartidos para la suite de tests."""
 from __future__ import annotations
 
-import asyncio
 import shutil
 import sys
 from pathlib import Path

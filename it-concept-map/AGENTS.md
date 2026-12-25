@@ -27,17 +27,18 @@ it-concept-map/
 ## Comandos
 
 ```bash
-py -m pytest test/
-py -m cli run --concept <id>
-py -m cli run --concept <id> --force
-py -m cli run --concept <id> --force-phase synthesis
-py -m cli batch --concepts <ids>
-BACKEND_PROVIDER=fake py -m cli run --concept <id>
+py -m pytest
+py cli.py check                                # antes de correr: que falta
+py cli.py plan                                 # que haria run, sin ejecutar
+py cli.py run --concept <id>                   # retoma donde quedo
+py cli.py run --concept <id> --force           # rehace todo
+py cli.py run --concept <id> --force-phase synthesis
+py cli.py retry | approve <id> | add "Titulo" --area "Area"
 ```
 
 ## Convenciones
 
-- Cada concepto tiene `workdir/.pipeline/<id>/estado.json`.
+- Cada concepto tiene `workdir/concepts/<id>/estado.json`.
 - Artefactos: sources.json, raw_research.json, synthesis.json, validation.json.
 - El vault es la fuente de verdad: notas en `vault_path/<note_path>`.
 - Los prompts están en `llm/prompts.py` (versionados).
@@ -47,11 +48,11 @@ BACKEND_PROVIDER=fake py -m cli run --concept <id>
 
 | Prompt | Archivo | Versión | Uso |
 |---|---|---|---|
-| Synthesis | `llm/prompts.py:build_prompt` | 1.0.0 | Genera nota conceptual |
+| Synthesis | `llm/prompts.py:build_prompt` | 1.1.0 | Genera nota conceptual |
 
 ## Variables de entorno
 
-- `BACKEND_PROVIDER` — `fake` o `notebooklm`.
+- `backend.provider` en config.yaml — `fake` o `notebooklm`.
 - `GROQ_API_KEY` — API key de Groq.
 
 ## Workflow agentico

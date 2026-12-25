@@ -1,64 +1,60 @@
-# IT Career Concept Map
+# Pipeline de conceptos IT (v1)
 
-Proyecto base para el pipeline de enriquecimiento de conceptos IT almacenados en
-un vault de Obsidian. Implementacion por capas (1-10): registry + contratos,
-state + persistencia, writer, backend, investigacion, sintesis, validacion,
-orquestador, CLI, piloto + calibracion.
+Completa las notas de un vault de Obsidian: busca fuentes en la web, redacta,
+valida y escribe dentro del bloque `<!-- ai:start -->` de cada nota. Lo que
+escribas fuera del bloque no se toca nunca.
+
+## Uso
+
+```bash
+cp config.example.yaml config.yaml   # completar claves y credenciales
+py cli.py check                      # que falta para poder correr (no gasta cuota)
+py cli.py plan                       # que haria, por fase (no ejecuta nada)
+py cli.py pilot --limit 3 --dry-run  # prueba real sin escribir en el vault
+py cli.py run --area "Backend"       # completa lo pendiente
+```
+
+Si una corrida se corta o queda en pausa, repetir el mismo comando: retoma en la
+fase que faltaba, sin volver a gastar lo ya hecho.
+
+| Necesito... | Comando |
+|---|---|
+| Completar un concepto | `py cli.py run --concept "VLAN"` |
+| Reintentar lo que fallo | `py cli.py retry` |
+| Agregar un concepto que falta | `py cli.py add "VLAN" --area "Networking / Internet" --idea "Segmentacion"` |
+| Conservar mi edicion a mano | `py cli.py approve "VLAN"` |
+| Descartarla y regenerar | `py cli.py run --concept "VLAN" --force` |
+| Rehacer lo que ya vencio | `py cli.py run --stale` |
+| Ver el estado | `py cli.py status` |
+
+Codigos de salida de `run` y `retry`: `0` bien, `1` hubo fallos, `2` en pausa
+(cuota, credenciales o red; se retoma repitiendo el comando).
+
+## Como decide que hacer
+
+```
+research -> synthesis -> validation -> writing -> closing
+                ^             |
+                +-- corrige --+   (una vez, con los motivos del rechazo)
+```
+
+- **El estado guardado manda.** Cada fase lee lo que dejo la anterior en
+  `workdir/concepts/<id>/`; la siguiente se deduce de ahi.
+- **Sin fuentes no hay nota.** Se buscan en la web, primero en los dominios del
+  area; si no aparece ninguna, el concepto falla en vez de inventar.
+- **Un servicio caido pausa el lote**, no marca conceptos como fallidos.
+- **Una nota editada a mano queda en `needs_review`** hasta aprobarla.
+- **Solo se completa lo verificado** (`utility/dod.py`).
 
 ## Estructura
 
 ```
-it-concept-map/
-├── models.py              # Contratos de datos (dataclasses con schema_version)
-├── registry.py            # Carga de conceptos desde el vault
-├── state.py               # State machine + persistencia (estado.json / sqlite)
-├── writer.py              # Capa 3: escritura segura del vault (SafeWriter)
-├── backend.py             # Capa 4: interfaz ResearchBackend + FakeBackend + run_research_phase
-├── notebooklm_backend.py  # Capa 4: adaptador real (re-export de backend)
-├── research.py            # Capa 5: ResearchPhase (orquesta investigacion)
-├── synthesis.py           # Capa 6: SynthesisPhase (genera study guide con LLM)
-├── validation.py          # Capa 7: ValidationPhase (valida sintesis)
-├── runner.py              # Capa 8: Runner (orquesta pipeline completo)
-├── cli.py                 # Capa 9: CLI (run, status, list, reset, dry-run)
-├── pilot.py               # Capa 10: PilotRunner (piloto + calibracion)
-├── config.yaml            # Configuracion base
-├── pyproject.toml         # Metadatos del proyecto
-├── README.md
-├── scripts/
-│   └── smoke_notebooklm.py  # Smoke test con cuenta real
-└── tests/
-    ├── test_areas.py      # 25 tests
-    ├── test_backend.py    # 15 tests
-    ├── test_research.py   # 12 tests
-    ├── test_synthesis.py  # 11 tests
-    ├── test_validation.py # 12 tests
-    ├── test_runner.py     # 11 tests
-    ├── test_cli.py        # 12 tests
-    └── test_pilot.py      # 9 tests
+cli.py        comandos            pipeline/    orquestador
+registry.py   lee el vault        research/    fase de investigacion
+state/        estado en disco     sources/     NotebookLM y su version falsa
+areas/        contexto por area   synthesis/   redaccion
+llm/          Groq y prompts      validation/  reglas de calidad
+models/       contratos           writer/      escritura segura en el vault
 ```
 
-## Estado
-
-TODAS LAS CAPAS COMPLETADAS (1-10). Proyecto listo para piloto con cuenta real.
-Total tests: 107 (25+15+12+11+12+11+12+9).
-```
-
-## Estructura (refactor)
-
-```
-it-concept-map/
-  models/        # contratos (ConceptMeta, Synthesis, ...)
-  state/         # persistencia de estado
-  areas/         # contexto por area
-  sources/       # backend NotebookLM + FakeBackend
-  llm/           # adapter Groq + prompts centralizados
-  synthesis/     # generacion de notas
-  validation/    # review/validacion
-  writer/        # escritura atomica al vault
-  research/      # fase de investigacion
-  pipeline/      # orquestador (runner, log)
-  registry.py    # carga de conceptos
-  cli.py         # entry point
-```
-
-Tests: `py -m pytest test/`
+Pruebas (sin red ni claves): `py -m pytest`

@@ -1,7 +1,7 @@
 """Capa 5 - Investigacion: orquesta el backend para investigar un concepto.
 
 ResearchPhase: crea workspace, descubre fuentes, importa, consulta, persiste
-sources.json + raw_research.json en workdir/.pipeline/<id>/, borra notebook,
+sources.json + raw_research.json en workdir/concepts/<id>/, borra notebook,
 transiciona estado a researched. Idempotente y recuperable.
 """
 
@@ -17,6 +17,10 @@ from sources import backend
 import state
 from models import SCHEMA_VERSION, ConceptMeta, ResearchAnswer, ResearchQuestion, Source, ResearchPlan, to_dict as model_to_dict
 from sources.backend import ResearchResult
+
+# Cada cuanto conviene volver a investigar, segun lo volatil del tema.
+FRESHNESS_DAYS = {"stable": 365, "semi_stable": 180, "dynamic": 90}
+
 
 def _evaluate_source(src, plan) -> dict:
     """Puntuacion local de una fuente (punto 5.2 del diseno tecnico).
@@ -214,7 +218,7 @@ class ResearchPhase:
         plan = self._build_research_plan(concept)
         plan_path = cdir / "research_plan.json"
         backend._atomic_write_json(plan_path, model_to_dict(plan))
-        request = {"questions": questions, "sources": concept.seed_urls or [], "delete_notebook_after": False}
+        request = {"questions": questions, "sources": concept.seed_urls or [], "delete_notebook_after": True}
 
         t0 = time.monotonic()
         try:
@@ -239,6 +243,11 @@ class ResearchPhase:
             raise
 
         duration_ms = int((time.monotonic() - t0) * 1000)
+
+        if not res.sources:
+            raise backend.BackendError("la investigacion no encontro fuentes: no se redacta una nota sin respaldo")
+        for s in res.sources:
+            backend.classify_source(s, concept.preferred_domains)
 
         # Puntuacion local de fuentes (punto 5.2 del diseno tecnico).
         for s in res.sources:
@@ -304,6 +313,8 @@ class ResearchPhase:
             "duration_ms": res.duration_ms if res.duration_ms else duration_ms,
             "backend_provider": res.backend_provider,
             "research_plan_path": str(plan_path),
+            "researched_at": res.researched_at or state.now_iso(),
+            "freshness_window_days": FRESHNESS_DAYS.get(getattr(concept.volatility, "value", concept.volatility), 180),
             "gap_pass_done": True,
             "gaps_detected": len(gaps),
             "gaps_resolved": 0,

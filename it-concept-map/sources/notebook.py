@@ -9,6 +9,10 @@ from .backend import _cfg, _claim, _coerce_request, _to_float, _user_text, _TRAN
 
 from dataclasses import dataclass, field
 
+MIN_TRUSTED = 2      # el validador exige dos fuentes de nivel 1 o 2
+MAX_DISCOVERED = 8   # por busqueda
+
+
 @dataclass
 class FakeNotebook:
     """Estado interno de un notebook simulado."""
@@ -278,6 +282,7 @@ class NotebookLMBackend:
         "create_notebook": 30.0,
         "add_source": 60.0,
         "research": 120.0,
+        "discover": 180.0,
         "delete": 30.0,
     }
 
@@ -349,6 +354,9 @@ class NotebookLMBackend:
         self._pending: dict[str, str] = {}  # notebook_id -> concept_id
         self.last_cleanup: list[str] = []
         self.consecutive_failures = 0
+        self.circuit_cooldown_s = 300.0
+        self._opened_at = 0.0
+        self._clock = time.monotonic
 
     # -- Validacion fail-fast ---------------------------------------------------
 
@@ -374,7 +382,9 @@ class NotebookLMBackend:
     ) -> ResearchResult:
         """Ciclo completo: crear notebook -> fuentes -> preguntas -> limpiar."""
         req = _coerce_request(concept, context)
-        if self.consecutive_failures >= self.circuit_breaker_threshold:
+        # Pasada la espera deja probar una vez: si anda, se cierra; si no, vuelve a cortar.
+        if (self.consecutive_failures >= self.circuit_breaker_threshold
+                and self._clock() - self._opened_at < self.circuit_cooldown_s):
             raise BackendCircuitOpenError(
                 self.consecutive_failures, self.circuit_breaker_threshold
             )
@@ -401,6 +411,7 @@ class NotebookLMBackend:
                 raise
             except _TRANSIENT as exc:
                 self.consecutive_failures += 1
+                self._opened_at = self._clock()
                 raise
             except Exception:
                 raise
@@ -471,17 +482,18 @@ class NotebookLMBackend:
                     uploaded, failed = await self._upload_sources(
                         client, notebook_id, req
                     )
+                    await self._discover_sources(client, notebook_id, req, uploaded)
                     # Persistir notebook_id solo tras subir fuentes OK, para
                     # que un reintento pueda reutilizarlo con fuentes listas.
                     self._save_notebook_id(req.concept_id, notebook_id)
                 else:
                     # Reutilizado: fuentes ya subidas en la corrida anterior.
-                    uploaded = load_cached_sources(
-                        req.concept_id, workdir=self.workdir, config=None
-                    )
+                    uploaded = await self._list_sources(client, notebook_id)
                     failed = []
 
-                seen_source_ids: set[str] = set()
+                if not uploaded:
+                    raise BackendError(f"sin fuentes para '{req.title}': no se pregunta a un notebook vacio")
+                seen_source_ids: set[str] = {s.source_id for s in uploaded}
                 for question in req.questions:
                     answer, ref_ids = await self._retry_op(
                         f"research:{question.qid}",
@@ -599,6 +611,71 @@ class NotebookLMBackend:
                 continue
             uploaded.append(lm_source)
         return uploaded, failed
+
+    async def _list_sources(self, client: Any, notebook_id: str) -> list[Source]:
+        """Fuentes utilizables que ya estan en el notebook, con los ids de NotebookLM."""
+        try:
+            rows = await asyncio.wait_for(client.sources.list(notebook_id), timeout=self.timeouts["add_source"])
+        except asyncio.TimeoutError:
+            raise BackendTimeout("list_sources", notebook_id) from None
+        except Exception as exc:
+            raise _map_library_error(exc, "list_sources", notebook_id) from exc
+        return [Source(source_id=str(r.id), url=r.url, title=str(r.title or r.url or r.id), retrieved_at=now_iso())
+                for r in rows if not getattr(r, "is_error", False)]
+
+    async def _discover_sources(
+        self, client: Any, notebook_id: str, req: ResearchRequest, uploaded: list[Source]
+    ) -> None:
+        """Busca en la web e importa fuentes hasta tener material y respaldo confiable.
+
+        Una segunda busqueda, orientada a los dominios del area, solo si la
+        primera no trajo al menos dos fuentes de nivel 1 o 2.
+        """
+        def faltan() -> bool:
+            confiables = sum(1 for s in uploaded if classify_source(s, req.preferred_domains).level <= 2)
+            return len(uploaded) < req.min_sources or confiables < MIN_TRUSTED
+
+        tema = f"{req.title} ({req.area})"
+        queries = [f"{tema}: {', '.join(req.key_ideas[:4])}" if req.key_ideas else tema,
+                   f"documentacion oficial de {req.title} {' '.join(req.preferred_domains[:4])}".strip()]
+        for query in queries:
+            if not faltan():
+                return
+            nuevas = await self._retry_op(
+                "discover", req.concept_id, lambda q=query: self._search_and_import(client, notebook_id, q, req, uploaded))
+            ya = {s.source_id for s in uploaded}
+            uploaded.extend(classify_source(s, req.preferred_domains) for s in nuevas if s.source_id not in ya)
+            if len(uploaded) >= MIN_TRUSTED and sum(1 for s in uploaded if s.level <= 2) >= MIN_TRUSTED:
+                return
+
+    async def _search_and_import(
+        self, client: Any, notebook_id: str, query: str, req: ResearchRequest, uploaded: list[Source]
+    ) -> list[Source]:
+        timeout = self.timeouts["discover"]
+        try:
+            task = await asyncio.wait_for(client.research.start(notebook_id, query, source="web", mode="fast"), timeout)
+            found = await client.research.wait_for_completion(notebook_id, task_id=task.task_id, timeout=timeout)
+            ya = {s.url for s in uploaded}
+            hallados = [f for f in found.sources if getattr(f, "url", None) and f.url not in ya]
+            hallados.sort(key=lambda f: classify_source(Source(source_id=f.url, url=f.url), req.preferred_domains).level)
+            if not hallados:
+                return []
+            await asyncio.wait_for(
+                client.research.import_sources(notebook_id, task.task_id, hallados[:MAX_DISCOVERED]), timeout)
+            fuentes = await self._list_sources(client, notebook_id)
+            nuevas = [s for s in fuentes if s.source_id not in {u.source_id for u in uploaded}]
+            try:
+                await client.sources.wait_for_sources(notebook_id, [s.source_id for s in nuevas], timeout=timeout)
+            except Exception:  # noqa: BLE001 - alguna no se pudo procesar: se usan las que si
+                fuentes = await self._list_sources(client, notebook_id)
+                nuevas = [s for s in fuentes if s.source_id not in {u.source_id for u in uploaded}]
+            return nuevas
+        except asyncio.TimeoutError:
+            raise BackendTimeout("discover", req.concept_id) from None
+        except BackendError:
+            raise
+        except Exception as exc:
+            raise _map_library_error(exc, "discover", req.concept_id) from exc
 
     async def _add_one_source(
         self, client: Any, notebook_id: str, src: Source

@@ -5,8 +5,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../main'))
 from pathlib import Path
 from collections import Counter
 
-vault = Path("C:/Users/DGVit/Proyectos/IT Career/IT-Mind-Map")
-workdir = Path("C:/Users/DGVit/Proyectos/IT Career/it-concept-map/workdir")
+vault = Path(__file__).resolve().parents[3] / "IT-Mind-Map"
+workdir = Path(__file__).resolve().parents[2] / "workdir"
 manifest_path = workdir / "manifest.json"
 
 concepts = []
@@ -28,7 +28,7 @@ for md in vault.rglob("*.md"):
     concept_id = str(rel).replace("\\", "/").replace(".md", "")
     area = parts.split("/")[0] if "/" in parts else "root"
     
-    pipeline_dir = workdir / ".pipeline" / concept_id.replace("/", "-").replace(" ", "-")
+    pipeline_dir = workdir / "concepts" / concept_id.replace("/", "-").replace(" ", "-")
     has_pipeline_dir = pipeline_dir.exists()
     
     if has_marker:

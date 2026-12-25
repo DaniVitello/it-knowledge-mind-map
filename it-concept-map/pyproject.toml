@@ -14,11 +14,14 @@ dependencies = ["pyyaml>=6.0"]
 dev = ["pytest>=8.0"]
 nlm = ["notebooklm-py>=0.8.4"]
 
+[tool.setuptools]
+py-modules = ["cli", "log", "registry"]
+
 [tool.setuptools.packages.find]
-include = ["main*", "exe*", "utility*"]
+exclude = ["test*", "workdir*"]
 
 [project.scripts]
-kpipe = "main.cli:main"
+kpipe = "cli:main"
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
