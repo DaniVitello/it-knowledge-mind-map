@@ -50,8 +50,12 @@ IT Career/
 - `py exe\run_pipeline.py --area "AREA" --limit N` — procesar N conceptos de un área
 - `py exe\run_pipeline.py --concept "ID" --force` — re-procesar un concepto específico
 - `py exe\retry_failed.py` — reintentar conceptos en estado failed
-- `py main\cli.py status` — estado en tiempo real de todos los conceptos
-- `py main\cli.py status <id>` — detalle de un concepto
+- `py cli.py check` — qué falta para poder correr (no gasta cuota)
+- `py cli.py plan` — qué haría una corrida, por fase, sin ejecutar
+- `py cli.py add "TÍTULO" --area "ÁREA"` — crear la nota de un concepto que falta
+- `py cli.py approve "ID"` — conservar una nota editada a mano
+- `py cli.py status` — estado en tiempo real de todos los conceptos
+- `py cli.py status <id>` — detalle de un concepto
 - `py utility\review_concepts.py --vault "IT-Mind-Map"` — revisar calidad de todos los conceptos
 - `py utility\mark_issues_failed.py` — marcar conceptos con issues como failed
 - `py utility\diagnose.py --concept ID` — diagnosticar fallo de un concepto
@@ -91,8 +95,8 @@ UX / UI, Product Management, Project Management.
 
 - Si un concepto falla: `py utility\diagnose.py --concept ID`
 - Si hay conceptos failed: `py exe\retry_failed.py`
-- Si el pipeline se corta: el estado se guarda en `workdir/concepts/<id>/estado.json`. Re-ejecutar con `--force`.
-- Si la cuota de Groq se agota: el runner corta automáticamente y guarda estado. Reintentar después de 10-15 min.
+- Si el pipeline se corta: el estado se guarda en `workdir/concepts/<id>/estado.json`. Repetir el mismo comando: retoma en la fase que faltaba.
+- Si se agota la cuota o vencen las credenciales, el lote queda en pausa (salida 2) sin marcar fallidos. Repetir el comando cuando se resuelva.
 ## Scopes / Skills (orientacion agentica)
 
 ### it-concept-map (10 scopes)

@@ -1,13 +1,27 @@
 {
   "aliases": [
-    "File Systems"
+    "sistema de archivos",
+    "sistemas de archivos",
+    "filesystem",
+    "file system",
+    "ext4"
   ],
   "area_uid": "os-linux",
   "content_hash": "e8d7cb97b67af639d01e017b397f0702df0b6ecfa4b582b733fba4e7dcbce66e",
   "numero": 8,
   "related_uids": [
+    "c_472Y6TAHCW",
+    "c_HEPP5R7NCU",
+    "c_J7K4IRROGC",
+    "c_MOYKN3IWS5",
+    "c_NH4DBCJPVZ",
     "c_OE65ZR7OR4",
-    "c_XUZJWYTELS"
+    "c_PPPZUFR2JG",
+    "c_R6YCGCU7FX",
+    "c_WYUWDZEETM",
+    "c_X4YMC3NLRL",
+    "c_XUZJWYTELS",
+    "c_ZXNIK6IFVD"
   ],
   "sections": {
     "como_funciona": "1. El usuario invoca una operación (p. ej., `open(\"/home/user/file.txt\")`).  \r\n2. El VFS traduce la ruta en un inodo mediante la metadata del directorio.  \r\n3. El inodo contiene punteros a los bloques que contienen los datos del archivo.  \r\n4. El kernel solicita esos bloques al controlador del dispositivo y los lee/escribe.  \r\n5. Tras la operación, el VFS actualiza timestamps y contadores en la metadata.",

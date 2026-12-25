@@ -1,13 +1,20 @@
 {
   "aliases": [
-    "UDP"
+    "protocolo udp",
+    "user datagram protocol",
+    "datagramas"
   ],
   "area_uid": "networking",
   "content_hash": "8b6a0f4768f9ce26640fb71382c33d3f763f6dbb6b77ef3d332bfa580f613e73",
   "numero": 5,
   "related_uids": [
+    "c_2PTU533FKL",
     "c_BKADYY4BKV",
-    "c_MFJRR5DWJK"
+    "c_BYSBDXVLVP",
+    "c_KFUMZO44RS",
+    "c_LJXCYJ6ING",
+    "c_MFJRR5DWJK",
+    "c_ORX7MOBSU6"
   ],
   "sections": {
     "como_funciona": "1. La aplicación crea un socket UDP y lo enlaza a un puerto local.  \r\n2. Cuando necesita enviar datos, empaqueta la información en un datagrama y lo envía al puerto y dirección IP del destino.  \r\n3. El kernel coloca el datagrama en la capa IP y lo transmite inmediatamente; no espera confirmación.  \r\n4. En el receptor, el kernel entrega el datagrama al socket que escucha en el puerto indicado, sin reordenar ni retransmitir.  \r\n5. Si el datagrama se pierde en la ruta, simplemente no llega; la aplicación decide si ignora la pérdida o implementa su propio mecanismo de corrección.",

@@ -1,13 +1,27 @@
 {
   "aliases": [
-    "Cliente-Servidor"
+    "cliente servidor",
+    "client-server",
+    "arquitectura cliente-servidor",
+    "modelo cliente-servidor",
+    "cliente/servidor"
   ],
   "area_uid": "backend",
   "content_hash": "bdea4467ab345c53935af5dbab005861da37580a8ab329231d66bb5c1eedb513",
   "numero": 1,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_3YET5TARBZ",
+    "c_BYSBDXVLVP",
     "c_E6UZ37VTA5",
-    "c_NYZQU435OZ"
+    "c_LJXCYJ6ING",
+    "c_MBMF42FTPA",
+    "c_NYZQU435OZ",
+    "c_OD7QLNQ7GN",
+    "c_PDOZ7FBH2J",
+    "c_PJZHQDBJWY",
+    "c_SCSLG2OETM",
+    "c_VXNPWGQTHB"
   ],
   "sections": {
     "como_funciona": "1. El cliente construye un mensaje de **request** con método, ruta y, opcionalmente, cuerpo.  \r\n2. El mensaje se envía a través de la red al **servidor** que escucha en un puerto específico.  \r\n3. El servidor recibe la solicitud, la interpreta y ejecuta la lógica correspondiente.  \r\n4. Tras procesar la solicitud, el servidor genera una **response** con código de estado y datos (por ejemplo JSON).  \r\n5. La respuesta viaja de regreso al cliente, que la interpreta y actualiza su estado o UI.",
@@ -23,15 +37,8 @@
   },
   "sections_missing": [],
   "slug": "cliente-servidor",
-  "sources": [
-    "http://localhost:5000/saludo?nombre=Ana"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://localhost:5000/saludo?nombre=Ana"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/backend"

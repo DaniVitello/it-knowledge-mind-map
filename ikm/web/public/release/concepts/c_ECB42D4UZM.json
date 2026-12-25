@@ -1,12 +1,16 @@
 {
   "aliases": [
-    "Market Research"
+    "investigacion de mercado",
+    "estudio de mercado",
+    "analisis de mercado",
+    "analisis competitivo"
   ],
   "area_uid": "product-management",
   "content_hash": "9125ed28c7769d66cc97424f3d7f805f9d7798619b3436a4383f6b7d9f9d8d12",
   "numero": 4,
   "related_uids": [
     "c_4NELIH6YTV",
+    "c_7FPNVGV76Q",
     "c_CHBELWMYEO",
     "c_OPRQ4KKLEV"
   ],

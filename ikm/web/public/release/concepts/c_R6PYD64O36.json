@@ -1,11 +1,15 @@
 {
   "aliases": [
-    "Signals"
+    "señales",
+    "señales unix",
+    "señales de unix",
+    "sigterm"
   ],
   "area_uid": "os-linux",
   "content_hash": "48e5136f14e80d31a20b85a7c0587a1f67bfb4d600d86e1a298656fb0f138fb5",
   "numero": 19,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_5USWL4QXOA",
     "c_KKF3Z6FUAE",
     "c_NH4DBCJPVZ",

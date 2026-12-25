@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Product Discovery"
+    "descubrimiento de producto",
+    "discovery de producto",
+    "descubrimiento del producto"
   ],
   "area_uid": "product-management",
   "content_hash": "88afbba5563d9062ac551c179fd01991742b2cd28e3c54f1a1f0c43e389c5c85",
   "numero": 14,
   "related_uids": [
     "c_4Q26FRTYNL",
-    "c_ETWVMQBZXQ"
+    "c_ETWVMQBZXQ",
+    "c_FHDALEC2NY",
+    "c_OPRQ4KKLEV"
   ],
   "sections": {
     "como_funciona": "1. Reúno insights de usuarios y del mercado para definir una necesidad clara.  \r\n2. Con esa necesidad, redacto una hipótesis concreta: “Si entregamos X, los usuarios aumentarán Y”.  \r\n3. Selecciono el método de experimentación más barato (paper prototype, mockup clickable, landing page).  \r\n4. Ejecutó el experimento con un grupo representativo y recojo métricas cualitativas y cuantitativas.  \r\n5. Analizo los datos; si la hipótesis se confirma, paso a diseñar un MVP; si no, pivoto o descarto.",

@@ -1,12 +1,26 @@
 {
   "aliases": [
-    "Git / Version Control"
+    "git",
+    "version control",
+    "control de versiones",
+    "control de version",
+    "sistema de control de versiones",
+    "github"
   ],
   "area_uid": "software-engineering",
   "content_hash": "7d1b9ddc871e3267e9a16de729ebb54e46ebcfbc8267d58f321f24d9fc0eeaca",
   "numero": 12,
   "related_uids": [
-    "c_NWJKJRLXFG"
+    "c_CIR4QHKD6Q",
+    "c_HAZD53NJ7A",
+    "c_IMFWIGRRUB",
+    "c_K5E3UA3HBU",
+    "c_KYPK4NZI43",
+    "c_NH4DBCJPVZ",
+    "c_NWJKJRLXFG",
+    "c_TXS5EDLI4R",
+    "c_YVRZUYOANU",
+    "c_ZUGE3YIJ5I"
   ],
   "sections": {
     "como_funciona": "1. Inicializo un repositorio con `git init`.  \r\n2. Modifico archivos y los añado al área de preparación con `git add`.  \r\n3. Creo un **commit** mediante `git commit`, que genera un nuevo nodo en el **history**.  \r\n4. Cuando necesito una línea de trabajo independiente, creo una **branch** con `git branch` y cambio a ella con `git checkout`.  \r\n5. Al terminar la tarea, utilizo **merge** (`git merge`) o **rebase** (`git rebase`) para integrar los cambios en la rama principal, actualizando el **history** nuevamente.",

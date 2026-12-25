@@ -1,14 +1,18 @@
 {
   "aliases": [
-    "NAT"
+    "network address translation",
+    "traduccion de direcciones"
   ],
   "area_uid": "networking",
   "content_hash": "00a07e210947e7e46596a968b88b6d8d5477751448925da0c9736050b4664152",
   "numero": 13,
   "related_uids": [
+    "c_2JD2BRCXIP",
     "c_CJT5ACWXAB",
     "c_DWZHOC5BVU",
-    "c_KFUMZO44RS"
+    "c_F4IWLYRXT4",
+    "c_KFUMZO44RS",
+    "c_US5R27XHAB"
   ],
   "sections": {
     "como_funciona": "1. Un host interno envía un paquete con su IP privada y puerto origen.  \r\n2. El router recibe el paquete, consulta su tabla de rutas y determina que el siguiente salto es el ISP.  \r\n3. Antes de reenviarlo, el módulo NAT sustituye la IP de origen por la IP pública del router y, si es PAT, asigna un puerto de salida único, guardando la asociación en su tabla de traducción.  \r\n4. El paquete sale hacia Internet; la respuesta llega a la IP pública y puerto asignado.  \r\n5. El router revierte la traducción usando la tabla, restaurando la IP y puerto originales y entrega el paquete al host interno.",

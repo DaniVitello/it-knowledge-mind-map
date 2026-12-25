@@ -6,15 +6,13 @@ No redacta registros.
 """
 from __future__ import annotations
 
-import hashlib
-import os
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.release import Evidence, EvidenceKind, EvidenceReview, JourneyRecord
-from ikm.contracts.utils import sha256_bytes, sha256_text
+from ikm.contracts.utils import sha256_bytes
 
 # Secret scan patterns (reused from inventory)
 SECRET_PATTERNS = [

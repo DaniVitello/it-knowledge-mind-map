@@ -1,11 +1,19 @@
 {
   "aliases": [
-    "Data Fundamentals"
+    "fundamentos de datos",
+    "conceptos basicos de datos",
+    "tipos de datos estructurados"
   ],
   "area_uid": "database",
   "content_hash": "70b395a5d8fdc5fbdf8c73b610cdd12942209e3358d3297189101d41d5ce8a0d",
   "numero": 1,
-  "related_uids": [],
+  "related_uids": [
+    "c_3GNOH5HEH5",
+    "c_EIJI27LM76",
+    "c_O5H6HCDAXZ",
+    "c_W4GRE7UMJ6",
+    "c_XGWNYRU3HQ"
+  ],
   "sections": {
     "como_funciona": "1. Identifico los **datos** que necesito para responder a una pregunta de negocio.  \r\n2. Los agrupo en **entidades** lógicas y defino sus **atributos** (tipo, nullable, dominio).  \r\n3. Cada **registro** se inserta siguiendo la estructura de atributos, garantizando que cada fila sea una instancia válida.  \r\n4. Establezco **relaciones** mediante claves primarias y foráneas; el motor de base de datos usa esas relaciones para ejecutar joins eficientes.  \r\n5. Las consultas posteriores (SELECT, GROUP BY, etc.) operan sobre este modelo fundamental, obteniendo resultados consistentes y predecibles.",
     "conexiones": "- **Data Modeling** – Data Fundamentals es la capa mínima sobre la que se construye cualquier modelo de datos lógico o físico.  \r\n- **ETL/ELT** – los atributos y relaciones guían la transformación y carga de datos entre sistemas.  \r\n- **Indexing** – la definición de claves primarias y foráneas determina qué índices son necesarios para consultas rápidas.  \r\n- **Data Governance** – la claridad en entidades y atributos facilita la aplicación de políticas de calidad y seguridad.",

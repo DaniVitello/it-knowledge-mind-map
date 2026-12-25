@@ -1,13 +1,20 @@
 {
   "aliases": [
-    "Bash / Shell Scripting"
+    "bash",
+    "shell scripting",
+    "scripts de bash",
+    "bash scripting",
+    "scripting en bash"
   ],
   "area_uid": "os-linux",
   "content_hash": "99d27accf074394cb719e2f2d0b005eb0f91e1d181b883a1f39abe00629ea8e2",
   "numero": 18,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_NH4DBCJPVZ",
     "c_R6PYD64O36",
+    "c_XUZJWYTELS",
+    "c_YBQTBM72V5",
     "c_ZXNIK6IFVD"
   ],
   "sections": {

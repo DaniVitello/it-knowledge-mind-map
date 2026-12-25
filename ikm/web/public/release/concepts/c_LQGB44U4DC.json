@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Structured Outputs"
+    "salidas estructuradas",
+    "salida estructurada",
+    "json schema"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "4902b02a7da947a7d0292a239ed1bdfc8eba1ba29c84574bbbac81f296499a02",
   "numero": 11,
   "related_uids": [
     "c_4ZDQZL6GC7",
+    "c_GQXGQSF53L",
     "c_JS77WZ6QYB",
+    "c_OD7QLNQ7GN",
     "c_R73S6QTQFN",
     "c_RJE3D4II2X"
   ],

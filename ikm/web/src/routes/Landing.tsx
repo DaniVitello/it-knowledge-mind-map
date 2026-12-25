@@ -38,12 +38,12 @@ const PRUEBAS = [
   {
     to: '/concepts',
     nombre: 'Fichas completas',
-    detalle: '10 secciones por concepto. Cada sección muestra si su contenido está verificado.',
+    detalle: '10 secciones por concepto. Cada una avisa si le faltan fuentes o algo por verificar.',
   },
   {
     to: '/graph',
     nombre: 'El grafo',
-    detalle: '255 nodos y 472 conexiones navegables en 2D y 3D, con camino más corto entre conceptos.',
+    detalle: '255 nodos y 1038 conexiones navegables en 2D y 3D, con camino más corto entre conceptos.',
   },
   {
     to: '/chat',
@@ -120,7 +120,7 @@ export default function Landing() {
           />
           <div data-hero-drift className="relative">
           <p className="relative text-[11px] font-bold uppercase tracking-[0.18em] text-accent-ink mb-5">
-            255 conceptos · 472 relaciones · 10 áreas
+            255 conceptos · 1038 relaciones · 10 áreas
           </p>
           <h1 className="relative text-4xl sm:text-6xl font-bold tracking-tight mb-6">
             IT{' '}
@@ -210,7 +210,7 @@ export default function Landing() {
           <dl data-reveal className="grid grid-cols-3 gap-3 mb-3 text-center">
             {[
               ['255', 'conceptos'],
-              ['472', 'relaciones explicadas'],
+              ['1038', 'relaciones'],
               ['10', 'áreas'],
             ].map(([valor, etiqueta]) => (
               <div key={etiqueta} className="panel px-3 py-4">
@@ -281,7 +281,7 @@ export default function Landing() {
             Empezá por un área
           </h2>
           <p className="text-muted max-w-xl mx-auto leading-relaxed mb-8">
-            255 conceptos y 472 relaciones, listos para abrir. Sin cuenta y sin backend.
+            255 conceptos y 1038 relaciones, listos para abrir. Sin cuenta y sin backend.
           </p>
           <Link data-magnetic to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
             Explorar el mapa

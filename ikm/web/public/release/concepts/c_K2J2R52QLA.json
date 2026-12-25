@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "SOLID & Design Principles"
+    "solid",
+    "principios solid",
+    "principios de diseño de software",
+    "design principles"
   ],
   "area_uid": "software-engineering",
   "content_hash": "28bb68f88f64c696d661f8f98c846ea28f11dbd0ec0d77600fdbb8dba68ab464",
@@ -8,7 +11,9 @@
   "related_uids": [
     "c_3UAMR6JQWV",
     "c_53KOHLSCN5",
+    "c_A2ZXZTXBH5",
     "c_IMFWIGRRUB",
+    "c_KZHQNGA3LM",
     "c_VA6ETRQ2HH",
     "c_ZUGE3YIJ5I"
   ],

@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "ACID & Isolation"
+    "acid",
+    "propiedades acid",
+    "niveles de aislamiento",
+    "aislamiento de transacciones",
+    "isolation levels"
   ],
   "area_uid": "database",
   "content_hash": "6b87c1fa7a27040286707eeaf2e5dd3adfb394e6e07acd4df02bdcf8483c5317",
   "numero": 11,
   "related_uids": [
+    "c_6WHYRNWVHH",
+    "c_AW3CMP3J7S",
     "c_B32XQT5J5V",
-    "c_R72555O3AV"
+    "c_GFXWIQR3NM",
+    "c_O5H6HCDAXZ",
+    "c_R72555O3AV",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. El cliente inicia una **transacción** (`BEGIN`).  \r\n2. El motor reserva los recursos necesarios según el **nivel de Isolation** seleccionado (por ejemplo `READ COMMITTED`).  \r\n3. Cada sentencia (`INSERT`, `UPDATE`, `DELETE`) se ejecuta dentro del contexto aislado; los bloqueos o versiones de fila evitan interferencias.  \r\n4. Al ejecutar `COMMIT`, el motor verifica que la **consistencia** no se haya violado y escribe los cambios en el log de recuperación, garantizando **durabilidad**.  \r\n5. Si ocurre un error o se llama a `ROLLBACK`, se revierte todo, manteniendo la **atomicidad**.",

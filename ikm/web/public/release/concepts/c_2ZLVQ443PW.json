@@ -1,14 +1,21 @@
 {
   "aliases": [
-    "Retention"
+    "retencion",
+    "retencion de usuarios",
+    "churn",
+    "analisis de cohortes"
   ],
   "area_uid": "product-management",
   "content_hash": "c3116f4e470b714862821e6b02dea1da3ce057a4aaf70ce1f567e94d98f2af62",
   "numero": 19,
   "related_uids": [
+    "c_5SYU65SFA4",
+    "c_F45REZFNEG",
     "c_FHDALEC2NY",
+    "c_GQXGQSF53L",
     "c_L5MHDZ22JR",
-    "c_P2ZB42B6RQ"
+    "c_P2ZB42B6RQ",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Defino el horizonte temporal (día 1, 7, 30) y el criterio de “uso” (login, sesión, acción clave).  \r\n2. Agrupo a los usuarios que realizaron su primera acción en el mismo día (cohorte).  \r\n3. Para cada cohorte calculo el porcentaje que repite la acción en los periodos posteriores.  \r\n4. Interpreto la curva de retención: caídas bruscas señalan fricción; mantenciones estables indican valor sostenido.  \r\n5. Uso los resultados para decidir si invertir en onboarding, nuevas funcionalidades o campañas de re‑engagement.",

@@ -1,11 +1,17 @@
 {
   "aliases": [
-    "Filtering & Aggregation"
+    "filtrado y agregacion",
+    "agregaciones",
+    "group by",
+    "funciones de agregacion",
+    "where y group by"
   ],
   "area_uid": "database",
   "content_hash": "c7f9e3429b4c66f0552f046ba3351334ae0dd723127b53cfdc919d6f0260497e",
   "numero": 5,
   "related_uids": [
+    "c_AW3CMP3J7S",
+    "c_DMG36WFAUY",
     "c_HIO7YVG2DS",
     "c_OJEU3FYCQW",
     "c_W4GRE7UMJ6"

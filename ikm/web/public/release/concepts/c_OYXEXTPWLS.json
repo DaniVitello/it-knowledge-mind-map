@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Color"
+    "teoria del color",
+    "paleta de colores",
+    "contraste de color"
   ],
   "area_uid": "ux-ui",
   "content_hash": "9f8590f70cf55d8630377b52b91a753c399958d438d0f3563696597b8fbddb8e",
   "numero": 14,
   "related_uids": [
+    "c_6ETCQ4KE2I",
     "c_AEJ6QCIQ75",
     "c_CLVNVR43CK",
+    "c_FYUNN3WTKX",
     "c_WI7XS25GM5"
   ],
   "sections": {

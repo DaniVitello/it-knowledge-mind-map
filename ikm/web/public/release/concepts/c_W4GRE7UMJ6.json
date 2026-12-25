@@ -1,14 +1,45 @@
 {
   "aliases": [
-    "SQL"
+    "lenguaje sql",
+    "consultas sql",
+    "sql basico",
+    "structured query language"
   ],
   "area_uid": "database",
   "content_hash": "b5e5fb19d88911db0295f85077bfe85ef84494871061f842e0764b87b4593d79",
   "numero": 4,
   "related_uids": [
+    "c_2ZLVQ443PW",
+    "c_36OGTOCIKG",
+    "c_3GNOH5HEH5",
+    "c_3IEBYDYAQB",
+    "c_6QUR6EX2HV",
+    "c_6WHYRNWVHH",
+    "c_AW3CMP3J7S",
+    "c_B32XQT5J5V",
+    "c_BHKPT7WX3D",
+    "c_DMG36WFAUY",
+    "c_E2BEEPTCLY",
+    "c_EIJI27LM76",
+    "c_FTJALUGRAX",
     "c_HIO7YVG2DS",
+    "c_J3Q7F3X33C",
     "c_JTW257OVQT",
-    "c_OJEU3FYCQW"
+    "c_JWMD5PBSD7",
+    "c_L5MHDZ22JR",
+    "c_LIWOFAKHEO",
+    "c_NTZ6VGXWNA",
+    "c_O5H6HCDAXZ",
+    "c_OAPY46OJKC",
+    "c_OJEU3FYCQW",
+    "c_OO3XXXZMWY",
+    "c_OX2ZGYHT7N",
+    "c_QTK2SYOTSW",
+    "c_R72555O3AV",
+    "c_SNCAJUJCGH",
+    "c_UQ7BW2UQHQ",
+    "c_VIGZHRVRFY",
+    "c_XGWNYRU3HQ"
   ],
   "sections": {
     "como_funciona": "1. El motor recibe la sentencia SQL y la parsea.  \r\n2. El optimizador traduce la consulta a un plan de ejecución basado en estadísticas de la tabla.  \r\n3. El plan se ejecuta: para `SELECT` se leen filas, para `INSERT/UPDATE/DELETE` se modifican bloques de datos.  \r\n4. Los resultados (filas o número de filas afectadas) se devuelven al cliente.  \r\n5. Si la consulta incluye `WHERE` o `GROUP BY`, el motor filtra y agrupa antes de producir la salida final.",

@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Milestones & Releases"
+    "hitos",
+    "hitos y releases",
+    "milestones",
+    "hito"
   ],
   "area_uid": "project-management",
   "content_hash": "31a6054000f66e76b2e5e609d0591fd11cff0ae3995e2f934848fc1bbaa53591",
@@ -8,6 +11,7 @@
   "related_uids": [
     "c_5N3OJBWASE",
     "c_CDAPU4W4IV",
+    "c_QZTOO636ZO",
     "c_YRDFIS7XCB"
   ],
   "sections": {

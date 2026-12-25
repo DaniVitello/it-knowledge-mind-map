@@ -1,12 +1,15 @@
 {
   "aliases": [
-    "Internet"
+    "red de internet"
   ],
   "area_uid": "networking",
   "content_hash": "9337ad825162b1b8aca605f59e0c230e036f9511dbe145c11ec58699104d9fe2",
   "numero": 1,
   "related_uids": [
     "c_2PTU533FKL",
+    "c_BYSBDXVLVP",
+    "c_J2J5LSR7ZQ",
+    "c_KFUMZO44RS",
     "c_LJXCYJ6ING",
     "c_MSTGJ6MKWW",
     "c_NYZQU435OZ"

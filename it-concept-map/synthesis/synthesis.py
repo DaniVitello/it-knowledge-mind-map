@@ -1,6 +1,6 @@
 """Capa 6 - Sintesis: genera el study guide a partir de la investigacion.
 
-SynthesisPhase: lee raw_research.json + sources.json del .pipeline/<id>/,
+SynthesisPhase: lee raw_research.json + sources.json del concepts/<id>/,
 construye el prompt de sintesis siguiendo las reglas de evidencia de la spec,
 llama al LLM para generar el contenido del .md, persiste synthesis.json,
 transiciona estado a synthesized. Idempotente y recuperable.
@@ -19,7 +19,7 @@ import areas as areas_mod
 from models import ConceptMeta, Synthesis
 
 SCHEMA_VERSION = "1.0.0"
-PROMPT_VERSION = "1.0.0"
+PROMPT_VERSION = "1.1.0"
 
 from llm.prompts import CONTRACT_SECTIONS, build_prompt
 
@@ -68,7 +68,7 @@ class SynthesisPhase:
         # sync callable
         return self.llm(prompt)
 
-    async def run(self, concept, force: bool = False) -> SynthesisPhaseResult:
+    async def run(self, concept, force: bool = False, feedback: list[str] | None = None) -> SynthesisPhaseResult:
         workdir = self._workdir()
         cdir = self._pipeline_dir(concept.id)
         cdir.mkdir(parents=True, exist_ok=True)
@@ -104,9 +104,6 @@ class SynthesisPhase:
                 raise state.InvalidTransitionError(f"Transicion invalida: {st.status.value} -> synthesized")
             if st.status != state.ConceptStatus.RESEARCHED:
                 st.transition_to(state.ConceptStatus.RESEARCHED, force=True)
-        st.transition_to(state.ConceptStatus.SYNTHESIZED)
-        st.updated_at = state.now_iso() if hasattr(state, "now_iso") else None
-        state.save_state(st, workdir=workdir)
 
         # Leer artefactos de investigacion.
         raw_path = cdir / "raw_research.json"
@@ -136,7 +133,7 @@ class SynthesisPhase:
         area_ctx = areas_mod.resolve_for_concept(
             concept.id, concept.area, config=self.cfg, frontmatter=concept.frontmatter
         )
-        prompt = build_prompt(concept, raw, sources, area_context=area_ctx)
+        prompt = build_prompt(concept, raw, sources, area_context=area_ctx, feedback=feedback)
 
         # Llamar al LLM.
         import time
@@ -194,7 +191,8 @@ class SynthesisPhase:
         backend.validate_artifact_schema(synth_data, "synthesis")
         backend._atomic_write_json(synthesis_path, synth_data)
 
-        # (Ya transicionado a SYNTHESIZED al inicio de la fase.)
+        # Recien con el artefacto en disco: un corte antes no deja un estado falso.
+        st.transition_to(state.ConceptStatus.SYNTHESIZED)
         st.phase_data["synthesis_path"] = str(synthesis_path)
         st.updated_at = state.now_iso() if hasattr(state, "now_iso") else None
         state.save_state(st, workdir=workdir)

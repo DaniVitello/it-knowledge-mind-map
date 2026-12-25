@@ -1,14 +1,22 @@
 {
   "aliases": [
-    "Work Breakdown Structure"
+    "wbs",
+    "edt",
+    "estructura de desglose del trabajo",
+    "estructura de desglose de trabajo"
   ],
   "area_uid": "project-management",
   "content_hash": "56dfb2e01f96c5dfef3539d78cf60c4da535c90f2d4ebb28159a943637be16e6",
   "numero": 5,
   "related_uids": [
+    "c_7HCWIHGY3Y",
     "c_CDAPU4W4IV",
+    "c_CIR4QHKD6Q",
     "c_CQ3MBF4W7W",
+    "c_DJDORY2E6F",
     "c_GYUCO2KNED",
+    "c_N6K5FPOTSK",
+    "c_RIRVA7AOPS",
     "c_S37BPPLTVF",
     "c_YRDFIS7XCB"
   ],

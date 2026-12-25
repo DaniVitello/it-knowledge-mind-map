@@ -1,14 +1,20 @@
 {
   "aliases": [
-    "Design Patterns"
+    "patrones de diseño",
+    "patron de diseño",
+    "design pattern"
   ],
   "area_uid": "software-engineering",
   "content_hash": "52fdc89b0d16b89b34ef7f58e5c3e8af672df9f91b97bb0fdfbee0c198c865cc",
   "numero": 15,
   "related_uids": [
     "c_53KOHLSCN5",
+    "c_HAZD53NJ7A",
     "c_IMFWIGRRUB",
     "c_K2J2R52QLA",
+    "c_KZDA6HODJU",
+    "c_KZHQNGA3LM",
+    "c_Q56AS5I5XQ",
     "c_VA6ETRQ2HH",
     "c_ZUGE3YIJ5I"
   ],

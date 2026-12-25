@@ -1,11 +1,15 @@
 {
   "aliases": [
-    "Prioritization"
+    "priorizacion de tareas",
+    "priorizacion de proyectos"
   ],
   "area_uid": "project-management",
   "content_hash": "6c60947793065dd914d16c6df311b26635206f6d6185fe3775dc229391f8ffe9",
   "numero": 11,
   "related_uids": [
+    "c_BQNWLPZECX",
+    "c_DJDORY2E6F",
+    "c_GYUCO2KNED",
     "c_TW757IOGRQ"
   ],
   "sections": {

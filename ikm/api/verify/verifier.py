@@ -1,9 +1,9 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Verificacion determinista de respuestas (L3, capa 17)."""
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Set
 
 from ikm.contracts.errors import AbortStage
 
@@ -102,15 +102,18 @@ class ResponseVerifier:
         blocks = respuesta.get("blocks", [])
         if not isinstance(blocks, list):
             blocks = []
-            respuesta["blocks"] = blocks
+        # El modelo puede devolver bloques vacios o con tipos equivocados.
+        blocks = [b for b in blocks if isinstance(b, dict)
+                  and isinstance(b.get("text"), str) and b["text"].strip()]
+        respuesta["blocks"] = blocks
 
         # V2: toda fuente citada esta en el conjunto recuperado
         for block in blocks:
             if not isinstance(block, dict):
                 continue
             sources = block.get("sources", [])
-            if isinstance(sources, list):
-                block["sources"] = [s for s in sources if s in self.retrieved_ids]
+            block["sources"] = [s for s in sources if isinstance(s, str) and s in self.retrieved_ids] \
+                if isinstance(sources, list) else []
 
         # V3: bloque documented tiene al menos una fuente valida
         kept_blocks = []
@@ -166,7 +169,7 @@ class ResponseVerifier:
                     continue
                 payload = action.get("payload", {})
                 uids = payload.get("uids", []) if isinstance(payload, dict) else []
-                if all(self._is_valid_uid(u) for u in uids) or not uids:
+                if isinstance(uids, list) and all(isinstance(u, str) and self._is_valid_uid(u) for u in uids):
                     valid_actions.append(action)
             respuesta["ui_actions"] = valid_actions
 
@@ -177,7 +180,7 @@ class ResponseVerifier:
                 if not isinstance(s, dict):
                     continue
                 uid = s.get("uid")
-                if uid and self._is_valid_uid(uid):
+                if isinstance(uid, str) and self._is_valid_uid(uid):
                     valid_suggestions.append(s)
                 elif not uid:
                     valid_suggestions.append(s)

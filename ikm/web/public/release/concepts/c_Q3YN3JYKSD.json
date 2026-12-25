@@ -1,13 +1,18 @@
 {
   "aliases": [
-    "User Flows"
+    "flujos de usuario",
+    "flujo de usuario",
+    "user flow"
   ],
   "area_uid": "ux-ui",
   "content_hash": "63a65bdab3477bbe0adb900bc8d2ce146853e4611951217c4bd23ae3858c064f",
   "numero": 9,
   "related_uids": [
+    "c_7FPNVGV76Q",
+    "c_BFS5SFW7H2",
     "c_BHLQEBT4GM",
-    "c_Q62PGX2MP4"
+    "c_Q62PGX2MP4",
+    "c_YTEYG3YOCU"
   ],
   "sections": {
     "como_funciona": "1. **Recolecto la necesidad** a través de investigación (entrevistas, análisis de tareas).  \r\n2. **Defino la meta** del usuario y la escribo como una frase de objetivo.  \r\n3. **Listo los pasos** que el usuario debe seguir, ordenándolos cronológicamente.  \r\n4. **Inserto puntos de decisión** donde el usuario elige entre opciones (p. ej., “¿Guardar o descartar?”).  \r\n5. **Asigno resultados** (cambios de pantalla, mensajes) a cada paso y decisión.  \r\n6. **Reviso el flujo** con el equipo y lo ajusto según feedback antes de pasar a prototipado.",

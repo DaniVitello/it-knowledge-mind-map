@@ -1,18 +1,28 @@
 {
   "aliases": [
-    "Analytics Metrics"
+    "metricas de analisis",
+    "kpi",
+    "kpis",
+    "metricas de negocio"
   ],
   "area_uid": "database",
   "content_hash": "fa67f9326ca2cbffabe23004f665cdf1b8eae77cec7a1f794a56614b872e138a",
   "numero": 22,
   "related_uids": [
+    "c_4NELIH6YTV",
+    "c_6XO5SGEQV5",
+    "c_7FPNVGV76Q",
+    "c_CHBELWMYEO",
     "c_DMG36WFAUY",
     "c_FHDALEC2NY",
     "c_K2XQL2MKUK",
     "c_OO3XXXZMWY",
+    "c_OPRQ4KKLEV",
     "c_SNCAJUJCGH",
+    "c_SWJ7STVZDR",
     "c_VIGZHRVRFY",
-    "c_VZFUJQTAUP"
+    "c_VZFUJQTAUP",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. **Definir objetivo** → selecciono el KPI que refleje la meta (p. ej. “ventas netas”).  \r\n2. **Identificar dimensiones** → determino los atributos que permitirán segmentar el KPI (fecha, producto).  \r\n3. **Modelar la métrica** → creo la expresión SQL o la lógica de transformación que calcule el KPI.  \r\n4. **Agregar ratios** → si necesito eficiencia, divido el KPI entre otra métrica (p. ej. “ventas / visitas”).  \r\n5. **Persistir y exponer** → almaceno el resultado en una tabla de métricas o lo envío a una herramienta de BI.",

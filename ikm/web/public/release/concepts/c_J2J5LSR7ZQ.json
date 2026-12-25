@@ -1,14 +1,25 @@
 {
   "aliases": [
-    "Virtualization & Infrastructure"
+    "virtualizacion",
+    "maquinas virtuales",
+    "maquina virtual",
+    "virtual machines",
+    "hypervisor",
+    "hipervisor",
+    "cloud computing",
+    "computacion en la nube"
   ],
   "area_uid": "os-linux",
   "content_hash": "4ed5aa2acfa7aa531dcb43fd8a84dbd3e4011a9929bc2669139e3cccda9fbb04",
   "numero": 25,
   "related_uids": [
+    "c_472Y6TAHCW",
+    "c_E6UZ37VTA5",
     "c_FLXMOQWDJK",
     "c_K5E3UA3HBU",
+    "c_NH4DBCJPVZ",
     "c_NWJKJRLXFG",
+    "c_SCSLG2OETM",
     "c_YVRZUYOANU"
   ],
   "sections": {

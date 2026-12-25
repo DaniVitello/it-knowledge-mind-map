@@ -1,0 +1,105 @@
+# Conexiones sugeridas y su revision. status: pending | approved | rejected.
+# Solo `approved` llega al mapa, y exige `text` (por que se conectan).
+# Gestionado con: py -m ikm.content.cli links <suggest|list|approve|reject>
+version: 1
+links:
+- source: networking/Routers
+  target: networking/Internet
+  status: pending
+  score: 0.407
+- source: ux-ui/Responsive Design
+  target: ux-ui/Spacing & Layout
+  status: pending
+  score: 0.325
+- source: database/Relational Databases
+  target: database/Data Fundamentals
+  status: pending
+  score: 0.313
+- source: networking/Internet
+  target: backend/Routing
+  status: pending
+  score: 0.298
+- source: networking/Routing
+  target: networking/Internet
+  status: pending
+  score: 0.298
+- source: networking/NAT
+  target: networking/Internet
+  status: pending
+  score: 0.289
+- source: networking/IPv4 / IPv6
+  target: networking/Internet
+  status: pending
+  score: 0.28
+- source: backend/Modelado de datos
+  target: database/Data Fundamentals
+  status: pending
+  score: 0.279
+- source: networking/NAT
+  target: networking/Puertos
+  status: pending
+  score: 0.275
+- source: os-linux/Sockets
+  target: os-linux/I/O
+  status: pending
+  score: 0.271
+- source: ux-ui/UX Metrics
+  target: product-management/Product Analytics
+  status: pending
+  score: 0.268
+- source: networking/IP
+  target: networking/NAT
+  status: pending
+  score: 0.267
+- source: product-management/Product-Market Fit
+  target: product-management/Product Discovery
+  status: pending
+  score: 0.265
+- source: networking/IPv4 / IPv6
+  target: networking/Routers
+  status: pending
+  score: 0.263
+- source: ux-ui/Interaction Design
+  target: ux-ui/User Flows
+  status: pending
+  score: 0.261
+- source: ux-ui/UX Metrics
+  target: product-management/Funnels
+  status: pending
+  score: 0.258
+- source: database/Data Quality
+  target: database/Keys & Constraints
+  status: pending
+  score: 0.254
+- source: product-management/Problem Discovery
+  target: ux-ui/User Research
+  status: pending
+  score: 0.254
+- source: software-engineering/Modularity
+  target: software-engineering/Clean Code
+  status: pending
+  score: 0.25
+- source: product-management/Problem Discovery
+  target: product-management/Product Discovery
+  status: pending
+  score: 0.249
+- source: os-linux/Operating System
+  target: os-linux/Memory Management
+  status: pending
+  score: 0.242
+- source: networking/OSI / TCP-IP Model
+  target: os-linux/Networking en Linux
+  status: pending
+  score: 0.241
+- source: backend/HTTP
+  target: networking/Proxies / Reverse Proxies
+  status: pending
+  score: 0.24
+- source: database/Data Fundamentals
+  target: database/Normalization
+  status: pending
+  score: 0.24
+- source: product-management/Product Strategy
+  target: product-management/Product Thinking
+  status: pending
+  score: 0.238

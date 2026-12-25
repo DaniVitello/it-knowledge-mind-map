@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Product-Market Fit"
+    "product market fit",
+    "encaje producto-mercado",
+    "ajuste producto-mercado",
+    "pmf"
   ],
   "area_uid": "product-management",
   "content_hash": "d4d36b7c44a84de04fcdeea8d9460cac0aa271dc185fdc8f7de463f63831dd98",
@@ -8,7 +11,8 @@
   "related_uids": [
     "c_5BZPAUGDCC",
     "c_ETWVMQBZXQ",
-    "c_F45REZFNEG"
+    "c_F45REZFNEG",
+    "c_FHDALEC2NY"
   ],
   "sections": {
     "como_funciona": "1. **Descubrimiento** – entrevisto a usuarios del segmento objetivo para mapear el problema.  \r\n2. **Construcción del MVP** – desarrollo la solución mínima que aborda el dolor identificado.  \r\n3. **Lanzamiento controlado** – despliego el MVP a un grupo piloto y recojo datos de uso.  \r\n4. **Medición** – analizo retención a 30 días, tasa de activación y feedback cualitativo.  \r\n5. **Decisión** – si las métricas superan los umbrales predefinidos, paso a escalar; de lo contrario, itero o pivoto.",

@@ -1,16 +1,24 @@
 {
   "aliases": [
-    "LLMs"
+    "llm",
+    "modelos de lenguaje",
+    "modelo de lenguaje",
+    "large language models"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "4277b387a09f1f6c5f4efea2460f859654628a3184c0adbdb1c4d8d6e379b3c8",
   "numero": 7,
   "related_uids": [
+    "c_4ZDQZL6GC7",
     "c_APDCP5OPVF",
     "c_BGANTCDDFJ",
     "c_CG3CPXKFLT",
     "c_FLXMOQWDJK",
+    "c_GQXGQSF53L",
+    "c_LAYNEBDIRF",
     "c_R42HL4B5YW",
+    "c_R73S6QTQFN",
+    "c_RJE3D4II2X",
     "c_YFKRGNUXRH"
   ],
   "sections": {

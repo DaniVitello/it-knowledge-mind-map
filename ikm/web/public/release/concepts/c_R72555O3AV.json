@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Transactions"
+    "transacciones de base de datos",
+    "transacciones sql",
+    "database transactions"
   ],
   "area_uid": "database",
   "content_hash": "41954ba98a0322ff0e59c41122d727103dff0b9b73c944e3d55b28546f633664",
   "numero": 10,
   "related_uids": [
+    "c_6WHYRNWVHH",
+    "c_AW3CMP3J7S",
     "c_B32XQT5J5V",
-    "c_J3Q7F3X33C"
+    "c_J3Q7F3X33C",
+    "c_W4GRE7UMJ6",
+    "c_WYOKFAK6RE"
   ],
   "sections": {
     "como_funciona": "1. Se inicia la transacción (por ejemplo, `BEGIN`).  \r\n2. Se ejecutan las operaciones de lectura/escritura; cada una queda en un buffer provisional.  \r\n3. Si todas terminan sin error, se llama a `COMMIT`, que escribe los cambios en el log y los hace visibles.  \r\n4. Si alguna falla, se ejecuta `ROLLBACK`, que descarta el buffer y restaura el estado anterior.  \r\n5. El nivel de aislamiento determina si otras sesiones pueden leer datos intermedios o deben esperar al `COMMIT`.",

@@ -1,15 +1,19 @@
 {
   "aliases": [
-    "Observability"
+    "observabilidad de ia",
+    "observabilidad de llms",
+    "model monitoring"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "7ec8739fc2712e34262d14f338db615a94c27eeac9c78ec5544b84bc486c4c25",
   "numero": 22,
   "related_uids": [
+    "c_3P4PYNPIER",
     "c_5VSM4JTVVK",
     "c_BQ2OLMROJZ",
     "c_CSHCCYYZWJ",
     "c_H7VQOVE2NF",
+    "c_MBMF42FTPA",
     "c_MKC6PGQUM7"
   ],
   "sections": {

@@ -1,6 +1,8 @@
 {
   "aliases": [
-    "UX Metrics"
+    "metricas de ux",
+    "metricas ux",
+    "system usability scale"
   ],
   "area_uid": "ux-ui",
   "content_hash": "a135c11cee9f61e6e6d60d0d6303b01034cfebf92191e89845f7073fcfc90b6d",
@@ -8,6 +10,7 @@
   "related_uids": [
     "c_E2BEEPTCLY",
     "c_FHDALEC2NY",
+    "c_OPRQ4KKLEV",
     "c_RQAR6DO3SU",
     "c_VZFUJQTAUP",
     "c_YTEYG3YOCU"

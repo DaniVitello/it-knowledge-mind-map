@@ -1,14 +1,25 @@
 {
   "aliases": [
-    "Concurrency"
+    "concurrencia",
+    "paralelismo",
+    "race condition",
+    "condiciones de carrera",
+    "parallel computing",
+    "locking"
   ],
   "area_uid": "software-engineering",
   "content_hash": "cb4558da81e9c0eb64f2d97d6d17d7aa7dcac5f9768cdceb14932a881d9e75fb",
   "numero": 11,
   "related_uids": [
     "c_472Y6TAHCW",
+    "c_B32XQT5J5V",
     "c_ESB3I2EXYR",
+    "c_GFXWIQR3NM",
+    "c_I4SP5V3R2E",
+    "c_J7K4IRROGC",
     "c_NTNITJDH3Q",
+    "c_Q242GFM3KF",
+    "c_R72555O3AV",
     "c_SQK5OV6EKB",
     "c_UNJ4CCPCKV"
   ],

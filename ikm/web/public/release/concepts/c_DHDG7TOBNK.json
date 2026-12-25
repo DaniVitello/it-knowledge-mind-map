@@ -1,12 +1,18 @@
 {
   "aliases": [
-    "Autenticación"
+    "authentication",
+    "login",
+    "inicio de sesion",
+    "jwt",
+    "oauth"
   ],
   "area_uid": "backend",
   "content_hash": "c23e4418f91a8625eea70afd08b495b22f4dcd5b12864b5d7f13007586e991d3",
   "numero": 16,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_56N6B2BTGY",
+    "c_CSHCCYYZWJ",
     "c_KUZUIAJVV7",
     "c_NNWQH47RM7",
     "c_USKUN3IVRZ"

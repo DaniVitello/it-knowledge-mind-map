@@ -1,12 +1,20 @@
 {
   "aliases": [
-    "Caching"
+    "cache",
+    "cacheo",
+    "caché",
+    "redis"
   ],
   "area_uid": "backend",
   "content_hash": "e8b277877d9a52088b77cf08e112a4915974144441ee2686db4cdcde73ef0845",
   "numero": 19,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_BHKPT7WX3D",
+    "c_ESB3I2EXYR",
     "c_KFFEDHVX2D",
+    "c_LIWOFAKHEO",
+    "c_N3N6CTKPIA",
     "c_SCSLG2OETM",
     "c_ZEMQLX7HXG"
   ],

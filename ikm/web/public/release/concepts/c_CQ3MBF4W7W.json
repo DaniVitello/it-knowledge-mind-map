@@ -1,11 +1,17 @@
 {
   "aliases": [
-    "Estimation"
+    "estimacion",
+    "estimaciones",
+    "estimacion de esfuerzo",
+    "story points",
+    "tecnicas de estimacion"
   ],
   "area_uid": "project-management",
   "content_hash": "e1592ea1601c4e197aeccda4d1754882bcb9dd92b4565ecf094262618d7da330",
   "numero": 8,
   "related_uids": [
+    "c_3TYHEZGHL5",
+    "c_7HCWIHGY3Y",
     "c_CDAPU4W4IV",
     "c_FBWIOD73FI",
     "c_GYUCO2KNED",

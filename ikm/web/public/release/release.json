@@ -63,6 +63,13 @@
   ],
   "concepts": [
     {
+      "aliases": [
+        "fundamentos de ia",
+        "fundamentos de inteligencia artificial",
+        "inteligencia artificial",
+        "ai fundamentals",
+        "ml fundamentals"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 3,
       "numero": 1,
@@ -72,6 +79,10 @@
       "uid": "c_J7TPLADZIN"
     },
     {
+      "aliases": [
+        "python",
+        "programacion en python"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 2,
@@ -81,6 +92,13 @@
       "uid": "c_GQXGQSF53L"
     },
     {
+      "aliases": [
+        "algebra lineal",
+        "probabilidad",
+        "linear algebra",
+        "probability",
+        "calculo diferencial"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 3,
@@ -90,6 +108,11 @@
       "uid": "c_27KJZ2SSUT"
     },
     {
+      "aliases": [
+        "machine learning",
+        "aprendizaje automatico",
+        "aprendizaje supervisado"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 4,
@@ -99,6 +122,14 @@
       "uid": "c_LAYNEBDIRF"
     },
     {
+      "aliases": [
+        "redes neuronales",
+        "red neuronal",
+        "neural network",
+        "deep learning",
+        "aprendizaje profundo",
+        "backpropagation"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 5,
@@ -108,6 +139,12 @@
       "uid": "c_CG3CPXKFLT"
     },
     {
+      "aliases": [
+        "transformer",
+        "arquitectura transformer",
+        "mecanismo de atencion",
+        "self-attention"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 6,
@@ -117,6 +154,12 @@
       "uid": "c_R42HL4B5YW"
     },
     {
+      "aliases": [
+        "llm",
+        "modelos de lenguaje",
+        "modelo de lenguaje",
+        "large language models"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 7,
@@ -126,6 +169,11 @@
       "uid": "c_AG5JLRF7W4"
     },
     {
+      "aliases": [
+        "tokenizacion",
+        "tokenizador",
+        "tokenizer"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 8,
@@ -135,6 +183,11 @@
       "uid": "c_APDCP5OPVF"
     },
     {
+      "aliases": [
+        "embedding",
+        "vectores semanticos",
+        "representaciones vectoriales"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 9,
@@ -144,6 +197,12 @@
       "uid": "c_YFKRGNUXRH"
     },
     {
+      "aliases": [
+        "ingenieria de prompts",
+        "prompting",
+        "prompts",
+        "diseño de prompts"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 10,
@@ -153,6 +212,11 @@
       "uid": "c_RJE3D4II2X"
     },
     {
+      "aliases": [
+        "salidas estructuradas",
+        "salida estructurada",
+        "json schema"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 11,
@@ -162,6 +226,14 @@
       "uid": "c_LQGB44U4DC"
     },
     {
+      "aliases": [
+        "model serving",
+        "llm apis",
+        "apis de llm",
+        "api de llm",
+        "servir modelos",
+        "serving de modelos"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 12,
@@ -171,6 +243,11 @@
       "uid": "c_3P4PYNPIER"
     },
     {
+      "aliases": [
+        "function calling",
+        "llamada a herramientas",
+        "tool use"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 13,
@@ -180,6 +257,11 @@
       "uid": "c_R73S6QTQFN"
     },
     {
+      "aliases": [
+        "retrieval-augmented generation",
+        "retrieval augmented generation",
+        "generacion aumentada por recuperacion"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 14,
@@ -189,6 +271,13 @@
       "uid": "c_XPKAEIKUDL"
     },
     {
+      "aliases": [
+        "bases de datos vectoriales",
+        "base de datos vectorial",
+        "bases vectoriales",
+        "vector database",
+        "vector stores"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 15,
@@ -198,6 +287,12 @@
       "uid": "c_DCYZGXRVW2"
     },
     {
+      "aliases": [
+        "agentes",
+        "agentes de ia",
+        "agente de ia",
+        "ai agents"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 16,
@@ -207,6 +302,12 @@
       "uid": "c_EC777UCG67"
     },
     {
+      "aliases": [
+        "flujos de ia",
+        "workflows de ia",
+        "orquestacion de llms",
+        "ai workflow"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 17,
@@ -216,6 +317,11 @@
       "uid": "c_64ZKUJ47VT"
     },
     {
+      "aliases": [
+        "ingenieria de contexto",
+        "ventana de contexto",
+        "context window"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 18,
@@ -225,6 +331,11 @@
       "uid": "c_JS77WZ6QYB"
     },
     {
+      "aliases": [
+        "memoria de agentes",
+        "memoria de largo plazo",
+        "memoria conversacional"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 19,
@@ -234,6 +345,12 @@
       "uid": "c_4ZDQZL6GC7"
     },
     {
+      "aliases": [
+        "evaluacion de modelos",
+        "evaluacion de llms",
+        "model evaluation",
+        "metricas de evaluacion"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 20,
@@ -243,6 +360,13 @@
       "uid": "c_5VSM4JTVVK"
     },
     {
+      "aliases": [
+        "seguridad de ia",
+        "ai safety",
+        "seguridad en ia",
+        "prompt injection",
+        "guardrails"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 21,
@@ -252,6 +376,11 @@
       "uid": "c_CSHCCYYZWJ"
     },
     {
+      "aliases": [
+        "observabilidad de ia",
+        "observabilidad de llms",
+        "model monitoring"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 22,
@@ -261,6 +390,11 @@
       "uid": "c_MMPVIHXRHF"
     },
     {
+      "aliases": [
+        "infraestructura de ia",
+        "mlops",
+        "infraestructura para ia"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 23,
@@ -270,6 +404,12 @@
       "uid": "c_FLXMOQWDJK"
     },
     {
+      "aliases": [
+        "fine-tuning",
+        "fine tuning",
+        "ajuste fino",
+        "lora"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 24,
@@ -279,6 +419,10 @@
       "uid": "c_BGANTCDDFJ"
     },
     {
+      "aliases": [
+        "arquitectura de sistemas de ia",
+        "arquitectura de ia"
+      ],
       "area_uid": "ai-engineering",
       "marks_count": 0,
       "numero": 25,
@@ -288,6 +432,13 @@
       "uid": "c_WSNDQEO6MW"
     },
     {
+      "aliases": [
+        "cliente servidor",
+        "client-server",
+        "arquitectura cliente-servidor",
+        "modelo cliente-servidor",
+        "cliente/servidor"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 1,
@@ -297,6 +448,9 @@
       "uid": "c_MSTGJ6MKWW"
     },
     {
+      "aliases": [
+        "protocolo http"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 2,
@@ -306,6 +460,11 @@
       "uid": "c_267BQAZTKD"
     },
     {
+      "aliases": [
+        "servidor web",
+        "web server",
+        "servidores web"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 3,
@@ -315,6 +474,12 @@
       "uid": "c_DCMEIR6SK3"
     },
     {
+      "aliases": [
+        "lenguajes backend",
+        "lenguaje de backend",
+        "lenguajes de backend",
+        "backend language"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 4,
@@ -324,6 +489,11 @@
       "uid": "c_EDRNN4EAFB"
     },
     {
+      "aliases": [
+        "entorno de ejecucion",
+        "node.js",
+        "runtime de backend"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 5,
@@ -333,6 +503,10 @@
       "uid": "c_THBEXYTI7F"
     },
     {
+      "aliases": [
+        "enrutamiento backend",
+        "rutas del servidor"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 6,
@@ -342,6 +516,15 @@
       "uid": "c_US5R27XHAB"
     },
     {
+      "aliases": [
+        "api",
+        "api rest",
+        "apis rest",
+        "rest api",
+        "rest apis",
+        "rest",
+        "interfaces de programacion"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 7,
@@ -351,6 +534,9 @@
       "uid": "c_MBMF42FTPA"
     },
     {
+      "aliases": [
+        "middlewares"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 8,
@@ -360,6 +546,11 @@
       "uid": "c_N3N6CTKPIA"
     },
     {
+      "aliases": [
+        "validacion de datos",
+        "validacion de entrada",
+        "input validation"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 9,
@@ -369,6 +560,11 @@
       "uid": "c_D7P4FE3X2D"
     },
     {
+      "aliases": [
+        "arquitectura de backend",
+        "arquitectura en capas",
+        "application architecture"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 10,
@@ -378,6 +574,11 @@
       "uid": "c_DVLX2W7PQH"
     },
     {
+      "aliases": [
+        "base de datos",
+        "databases",
+        "bbdd"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 11,
@@ -387,6 +588,9 @@
       "uid": "c_LIWOFAKHEO"
     },
     {
+      "aliases": [
+        "consultas sql"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 12,
@@ -396,6 +600,10 @@
       "uid": "c_OJEU3FYCQW"
     },
     {
+      "aliases": [
+        "modelo de datos en backend",
+        "modelado de datos en backend"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 13,
@@ -405,6 +613,13 @@
       "uid": "c_6QUR6EX2HV"
     },
     {
+      "aliases": [
+        "orm",
+        "orms",
+        "acceso a datos",
+        "data access",
+        "mapeo objeto-relacional"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 14,
@@ -414,6 +629,9 @@
       "uid": "c_BHKPT7WX3D"
     },
     {
+      "aliases": [
+        "transaccion"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 15,
@@ -423,6 +641,13 @@
       "uid": "c_B32XQT5J5V"
     },
     {
+      "aliases": [
+        "authentication",
+        "login",
+        "inicio de sesion",
+        "jwt",
+        "oauth"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 16,
@@ -432,6 +657,11 @@
       "uid": "c_DHDG7TOBNK"
     },
     {
+      "aliases": [
+        "authorization",
+        "control de acceso",
+        "rbac"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 17,
@@ -441,6 +671,12 @@
       "uid": "c_56N6B2BTGY"
     },
     {
+      "aliases": [
+        "seguridad web",
+        "seguridad en backend",
+        "seguridad backend",
+        "owasp"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 18,
@@ -450,6 +686,12 @@
       "uid": "c_KUZUIAJVV7"
     },
     {
+      "aliases": [
+        "cache",
+        "cacheo",
+        "caché",
+        "redis"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 19,
@@ -459,6 +701,11 @@
       "uid": "c_PAUDUA5YDA"
     },
     {
+      "aliases": [
+        "asincronia en backend",
+        "concurrencia en backend",
+        "procesamiento asincrono"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 20,
@@ -468,6 +715,15 @@
       "uid": "c_ESB3I2EXYR"
     },
     {
+      "aliases": [
+        "colas de mensajes",
+        "cola de mensajes",
+        "message queue",
+        "message queues",
+        "message broker",
+        "kafka",
+        "rabbitmq"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 21,
@@ -477,6 +733,12 @@
       "uid": "c_Y2M5VLS32J"
     },
     {
+      "aliases": [
+        "logging",
+        "tracing",
+        "trazas distribuidas",
+        "logging estructurado"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 22,
@@ -486,6 +748,11 @@
       "uid": "c_H7VQOVE2NF"
     },
     {
+      "aliases": [
+        "pruebas de backend",
+        "tests de integracion",
+        "pruebas de integracion"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 23,
@@ -495,6 +762,12 @@
       "uid": "c_GQ3G6NABQ6"
     },
     {
+      "aliases": [
+        "deploy",
+        "despliegue",
+        "deployment",
+        "infraestructura cloud"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 24,
@@ -504,6 +777,11 @@
       "uid": "c_YVRZUYOANU"
     },
     {
+      "aliases": [
+        "microservicios",
+        "microservices",
+        "arquitectura de microservicios"
+      ],
       "area_uid": "backend",
       "marks_count": 0,
       "numero": 25,
@@ -513,6 +791,11 @@
       "uid": "c_VXNPWGQTHB"
     },
     {
+      "aliases": [
+        "fundamentos de datos",
+        "conceptos basicos de datos",
+        "tipos de datos estructurados"
+      ],
       "area_uid": "database",
       "marks_count": 2,
       "numero": 1,
@@ -522,6 +805,13 @@
       "uid": "c_FTJALUGRAX"
     },
     {
+      "aliases": [
+        "modelado de datos",
+        "modelo entidad-relacion",
+        "modelo relacional",
+        "modelo de datos",
+        "entity-relationship"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 2,
@@ -531,6 +821,14 @@
       "uid": "c_3GNOH5HEH5"
     },
     {
+      "aliases": [
+        "bases de datos relacionales",
+        "base de datos relacional",
+        "relational database",
+        "rdbms",
+        "postgresql",
+        "mysql"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 3,
@@ -540,6 +838,12 @@
       "uid": "c_3IEBYDYAQB"
     },
     {
+      "aliases": [
+        "lenguaje sql",
+        "consultas sql",
+        "sql basico",
+        "structured query language"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 4,
@@ -549,6 +853,13 @@
       "uid": "c_W4GRE7UMJ6"
     },
     {
+      "aliases": [
+        "filtrado y agregacion",
+        "agregaciones",
+        "group by",
+        "funciones de agregacion",
+        "where y group by"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 5,
@@ -558,6 +869,12 @@
       "uid": "c_JTW257OVQT"
     },
     {
+      "aliases": [
+        "join",
+        "inner join",
+        "left join",
+        "uniones de tablas"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 6,
@@ -567,6 +884,16 @@
       "uid": "c_HIO7YVG2DS"
     },
     {
+      "aliases": [
+        "claves primarias",
+        "clave primaria",
+        "claves foraneas",
+        "clave foranea",
+        "primary key",
+        "foreign key",
+        "restricciones de integridad",
+        "claves y restricciones"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 7,
@@ -576,6 +903,11 @@
       "uid": "c_6WHYRNWVHH"
     },
     {
+      "aliases": [
+        "normalizacion",
+        "formas normales",
+        "normalizacion de bases de datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 8,
@@ -585,6 +917,13 @@
       "uid": "c_OX2ZGYHT7N"
     },
     {
+      "aliases": [
+        "indices",
+        "indexacion",
+        "indexing",
+        "b-tree",
+        "indices de base de datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 9,
@@ -594,6 +933,11 @@
       "uid": "c_O5H6HCDAXZ"
     },
     {
+      "aliases": [
+        "transacciones de base de datos",
+        "transacciones sql",
+        "database transactions"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 10,
@@ -603,6 +947,13 @@
       "uid": "c_R72555O3AV"
     },
     {
+      "aliases": [
+        "acid",
+        "propiedades acid",
+        "niveles de aislamiento",
+        "aislamiento de transacciones",
+        "isolation levels"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 11,
@@ -612,6 +963,14 @@
       "uid": "c_J3Q7F3X33C"
     },
     {
+      "aliases": [
+        "arquitectura de bases de datos",
+        "replicacion",
+        "sharding",
+        "particionamiento",
+        "query optimizer",
+        "optimizador de consultas"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 12,
@@ -621,6 +980,12 @@
       "uid": "c_JWMD5PBSD7"
     },
     {
+      "aliases": [
+        "bases de datos nosql",
+        "bases nosql",
+        "mongodb",
+        "bases de datos no relacionales"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 13,
@@ -630,6 +995,12 @@
       "uid": "c_QTK2SYOTSW"
     },
     {
+      "aliases": [
+        "data warehouse",
+        "data warehousing",
+        "almacen de datos",
+        "almacenes de datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 14,
@@ -639,6 +1010,11 @@
       "uid": "c_AW3CMP3J7S"
     },
     {
+      "aliases": [
+        "oltp",
+        "olap",
+        "oltp y olap"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 15,
@@ -648,6 +1024,12 @@
       "uid": "c_UQ7BW2UQHQ"
     },
     {
+      "aliases": [
+        "etl",
+        "elt",
+        "etl/elt",
+        "extraccion transformacion y carga"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 16,
@@ -657,6 +1039,11 @@
       "uid": "c_EIJI27LM76"
     },
     {
+      "aliases": [
+        "data pipeline",
+        "pipelines de datos",
+        "pipeline de datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 17,
@@ -666,6 +1053,10 @@
       "uid": "c_NTZ6VGXWNA"
     },
     {
+      "aliases": [
+        "calidad de datos",
+        "calidad de los datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 18,
@@ -675,6 +1066,10 @@
       "uid": "c_36OGTOCIKG"
     },
     {
+      "aliases": [
+        "limpieza de datos",
+        "limpieza de los datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 19,
@@ -684,6 +1079,11 @@
       "uid": "c_OAPY46OJKC"
     },
     {
+      "aliases": [
+        "analisis de datos",
+        "data analytics",
+        "analisis exploratorio"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 20,
@@ -693,6 +1093,13 @@
       "uid": "c_DMG36WFAUY"
     },
     {
+      "aliases": [
+        "estadistica",
+        "estadistica descriptiva",
+        "estadistica basica",
+        "estadisticas",
+        "estadistica inferencial"
+      ],
       "area_uid": "database",
       "marks_count": 1,
       "numero": 21,
@@ -702,6 +1109,12 @@
       "uid": "c_SNCAJUJCGH"
     },
     {
+      "aliases": [
+        "metricas de analisis",
+        "kpi",
+        "kpis",
+        "metricas de negocio"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 22,
@@ -711,6 +1124,11 @@
       "uid": "c_E2BEEPTCLY"
     },
     {
+      "aliases": [
+        "visualizacion de datos",
+        "visualizacion",
+        "graficos de datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 23,
@@ -720,6 +1138,12 @@
       "uid": "c_VIGZHRVRFY"
     },
     {
+      "aliases": [
+        "business intelligence",
+        "inteligencia de negocios",
+        "dashboards",
+        "reporting de datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 24,
@@ -729,6 +1153,14 @@
       "uid": "c_OO3XXXZMWY"
     },
     {
+      "aliases": [
+        "arquitectura de datos avanzada",
+        "data lake",
+        "data lakehouse",
+        "data mesh",
+        "data governance",
+        "gobierno de datos"
+      ],
       "area_uid": "database",
       "marks_count": 0,
       "numero": 25,
@@ -738,6 +1170,11 @@
       "uid": "c_XGWNYRU3HQ"
     },
     {
+      "aliases": [
+        "la web",
+        "world wide web",
+        "funcionamiento de la web"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 1,
@@ -747,6 +1184,11 @@
       "uid": "c_NYZQU435OZ"
     },
     {
+      "aliases": [
+        "html5",
+        "html semantico",
+        "marcado html"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 2,
@@ -756,6 +1198,10 @@
       "uid": "c_IFH4CCKUM6"
     },
     {
+      "aliases": [
+        "css3",
+        "hojas de estilo"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 3,
@@ -765,6 +1211,11 @@
       "uid": "c_ZIBCUCIHW3"
     },
     {
+      "aliases": [
+        "flexbox",
+        "css grid",
+        "maquetacion"
+      ],
       "area_uid": "frontend",
       "marks_count": 1,
       "numero": 4,
@@ -774,6 +1225,10 @@
       "uid": "c_HRF35BCROZ"
     },
     {
+      "aliases": [
+        "document object model",
+        "arbol dom"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 5,
@@ -783,6 +1238,11 @@
       "uid": "c_UTVABXNLDY"
     },
     {
+      "aliases": [
+        "js",
+        "javascript basico",
+        "es6"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 6,
@@ -792,6 +1252,12 @@
       "uid": "c_QWAQTV7JRM"
     },
     {
+      "aliases": [
+        "closures",
+        "prototipos en javascript",
+        "javascript moderno",
+        "advanced javascript"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 7,
@@ -801,6 +1267,12 @@
       "uid": "c_3G2O5BM4F2"
     },
     {
+      "aliases": [
+        "manejo de eventos",
+        "eventos del dom",
+        "event loop del navegador",
+        "event listeners"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 8,
@@ -810,6 +1282,14 @@
       "uid": "c_LFYZZYAIJK"
     },
     {
+      "aliases": [
+        "promesas",
+        "promises",
+        "async/await",
+        "programacion asincrona",
+        "asincronia en javascript",
+        "callbacks"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 9,
@@ -819,6 +1299,12 @@
       "uid": "c_NTNITJDH3Q"
     },
     {
+      "aliases": [
+        "web api",
+        "apis del navegador",
+        "service workers",
+        "local storage"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 10,
@@ -828,6 +1314,10 @@
       "uid": "c_3OASTRUQ7K"
     },
     {
+      "aliases": [
+        "json",
+        "consumo de apis"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 11,
@@ -837,6 +1327,10 @@
       "uid": "c_OD7QLNQ7GN"
     },
     {
+      "aliases": [
+        "ts",
+        "tipado estatico en javascript"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 12,
@@ -846,6 +1340,12 @@
       "uid": "c_KZQAC7GGYB"
     },
     {
+      "aliases": [
+        "componentes de ui",
+        "componentes reutilizables",
+        "componentizacion",
+        "diseño basado en componentes"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 13,
@@ -855,6 +1355,16 @@
       "uid": "c_JPHEZJIFHI"
     },
     {
+      "aliases": [
+        "react",
+        "vue",
+        "angular",
+        "svelte",
+        "framework ui",
+        "frameworks de frontend",
+        "framework de frontend",
+        "frameworks frontend"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 14,
@@ -864,6 +1374,14 @@
       "uid": "c_VXHILN4GCI"
     },
     {
+      "aliases": [
+        "gestion de estado",
+        "gestion del estado",
+        "state management",
+        "estado global",
+        "manejo de estado",
+        "gestion de estado global"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 15,
@@ -873,6 +1391,12 @@
       "uid": "c_WYVLRHHAGA"
     },
     {
+      "aliases": [
+        "enrutamiento en frontend",
+        "client-side routing",
+        "enrutamiento del lado del cliente",
+        "react router"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 16,
@@ -882,6 +1406,11 @@
       "uid": "c_Z3T24W22GR"
     },
     {
+      "aliases": [
+        "formulario",
+        "forms",
+        "formularios html"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 17,
@@ -891,6 +1420,12 @@
       "uid": "c_YPMUNOMCWL"
     },
     {
+      "aliases": [
+        "obtencion de datos",
+        "fetch api",
+        "fetching de datos",
+        "react query"
+      ],
       "area_uid": "frontend",
       "marks_count": 3,
       "numero": 18,
@@ -900,6 +1435,11 @@
       "uid": "c_KFFEDHVX2D"
     },
     {
+      "aliases": [
+        "autenticacion frontend",
+        "login en frontend",
+        "seguridad en frontend"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 19,
@@ -909,6 +1449,13 @@
       "uid": "c_NNWQH47RM7"
     },
     {
+      "aliases": [
+        "accesibilidad web",
+        "a11y",
+        "aria",
+        "wcag",
+        "web accessibility"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 20,
@@ -918,6 +1465,14 @@
       "uid": "c_FYUNN3WTKX"
     },
     {
+      "aliases": [
+        "build tools",
+        "bundlers",
+        "bundler",
+        "webpack",
+        "vite",
+        "herramientas de build"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 21,
@@ -927,6 +1482,12 @@
       "uid": "c_HXX4IZHTB2"
     },
     {
+      "aliases": [
+        "testing de frontend",
+        "testing frontend",
+        "pruebas de frontend",
+        "pruebas de componentes"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 22,
@@ -936,6 +1497,13 @@
       "uid": "c_FF2SVKAIK5"
     },
     {
+      "aliases": [
+        "rendimiento web",
+        "web performance",
+        "core web vitals",
+        "performance web",
+        "rendimiento frontend"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 23,
@@ -945,6 +1513,14 @@
       "uid": "c_ZEMQLX7HXG"
     },
     {
+      "aliases": [
+        "ssr",
+        "server-side rendering",
+        "renderizado del lado del servidor",
+        "ssg",
+        "hidratacion",
+        "server components"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 24,
@@ -954,6 +1530,12 @@
       "uid": "c_RPCIXH4YRU"
     },
     {
+      "aliases": [
+        "arquitectura de frontend",
+        "frontend architecture",
+        "micro frontends",
+        "microfrontends"
+      ],
       "area_uid": "frontend",
       "marks_count": 0,
       "numero": 25,
@@ -963,6 +1545,9 @@
       "uid": "c_UAIG2N6OVP"
     },
     {
+      "aliases": [
+        "red de internet"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 1,
@@ -972,6 +1557,13 @@
       "uid": "c_E6UZ37VTA5"
     },
     {
+      "aliases": [
+        "direcciones ip",
+        "direccion ip",
+        "protocolo ip",
+        "internet protocol",
+        "direccionamiento ip"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 2,
@@ -981,6 +1573,11 @@
       "uid": "c_2PTU533FKL"
     },
     {
+      "aliases": [
+        "ipv4",
+        "ipv6",
+        "ipv4/ipv6"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 3,
@@ -990,6 +1587,12 @@
       "uid": "c_2JD2BRCXIP"
     },
     {
+      "aliases": [
+        "protocolo tcp",
+        "transmission control protocol",
+        "conexion tcp",
+        "three-way handshake"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 4,
@@ -999,6 +1602,11 @@
       "uid": "c_MFJRR5DWJK"
     },
     {
+      "aliases": [
+        "protocolo udp",
+        "user datagram protocol",
+        "datagramas"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 5,
@@ -1008,6 +1616,11 @@
       "uid": "c_XXNA5W3TON"
     },
     {
+      "aliases": [
+        "puerto",
+        "ports",
+        "puertos de red"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 6,
@@ -1017,6 +1630,12 @@
       "uid": "c_BKADYY4BKV"
     },
     {
+      "aliases": [
+        "domain name system",
+        "resolucion de nombres",
+        "nombres de dominio",
+        "servidor dns"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 7,
@@ -1026,6 +1645,9 @@
       "uid": "c_LJXCYJ6ING"
     },
     {
+      "aliases": [
+        "asignacion dinamica de ip"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 8,
@@ -1035,6 +1657,13 @@
       "uid": "c_U5JT2ERKLO"
     },
     {
+      "aliases": [
+        "mac",
+        "ethernet",
+        "direccion mac",
+        "direcciones mac",
+        "capa de enlace"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 9,
@@ -1044,6 +1673,10 @@
       "uid": "c_4ITHESA6PF"
     },
     {
+      "aliases": [
+        "address resolution protocol",
+        "protocolo arp"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 10,
@@ -1053,6 +1686,14 @@
       "uid": "c_5HU37V2FFX"
     },
     {
+      "aliases": [
+        "enrutamiento",
+        "enrutamiento ip",
+        "ruteo",
+        "tablas de enrutamiento",
+        "tabla de enrutamiento",
+        "bgp"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 11,
@@ -1062,6 +1703,11 @@
       "uid": "c_DWZHOC5BVU"
     },
     {
+      "aliases": [
+        "router",
+        "enrutador",
+        "enrutadores"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 12,
@@ -1071,6 +1717,10 @@
       "uid": "c_CJT5ACWXAB"
     },
     {
+      "aliases": [
+        "network address translation",
+        "traduccion de direcciones"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 13,
@@ -1080,6 +1730,14 @@
       "uid": "c_4OYZ6EPV64"
     },
     {
+      "aliases": [
+        "subnetting",
+        "cidr",
+        "subredes",
+        "subnetting/cidr",
+        "mascara de subred",
+        "subred"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 14,
@@ -1089,6 +1747,15 @@
       "uid": "c_KFUMZO44RS"
     },
     {
+      "aliases": [
+        "modelo osi",
+        "osi",
+        "modelo tcp/ip",
+        "tcp/ip",
+        "modelo osi/tcp-ip",
+        "pila tcp/ip",
+        "capas de red"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 15,
@@ -1098,6 +1765,11 @@
       "uid": "c_BYSBDXVLVP"
     },
     {
+      "aliases": [
+        "protocolo http",
+        "http/2",
+        "http/3"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 16,
@@ -1107,6 +1779,15 @@
       "uid": "c_KMBVXYCQPO"
     },
     {
+      "aliases": [
+        "https",
+        "tls",
+        "ssl",
+        "tls/ssl",
+        "https/tls",
+        "certificados digitales",
+        "certificados tls"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 17,
@@ -1116,6 +1797,12 @@
       "uid": "c_D2IZ67V6IU"
     },
     {
+      "aliases": [
+        "request/response",
+        "peticion y respuesta",
+        "ciclo request-response",
+        "solicitud y respuesta"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 18,
@@ -1125,6 +1812,12 @@
       "uid": "c_3YET5TARBZ"
     },
     {
+      "aliases": [
+        "metodos http",
+        "verbos http",
+        "http method",
+        "metodo http"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 19,
@@ -1134,6 +1827,13 @@
       "uid": "c_PJZHQDBJWY"
     },
     {
+      "aliases": [
+        "codigos de estado http",
+        "codigos de estado",
+        "codigos http",
+        "status codes",
+        "codigo de estado"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 20,
@@ -1143,6 +1843,13 @@
       "uid": "c_XNSCZALME2"
     },
     {
+      "aliases": [
+        "cabeceras http",
+        "headers http",
+        "cookies",
+        "http headers",
+        "encabezados http"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 21,
@@ -1152,6 +1859,10 @@
       "uid": "c_IRKTW3AVGM"
     },
     {
+      "aliases": [
+        "websocket",
+        "comunicacion en tiempo real"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 22,
@@ -1161,6 +1872,14 @@
       "uid": "c_2SYCRXYECS"
     },
     {
+      "aliases": [
+        "proxy",
+        "proxies",
+        "reverse proxy",
+        "reverse proxies",
+        "proxy inverso",
+        "nginx"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 23,
@@ -1170,6 +1889,10 @@
       "uid": "c_2WZCMX2XER"
     },
     {
+      "aliases": [
+        "firewall",
+        "cortafuegos"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 24,
@@ -1179,6 +1902,15 @@
       "uid": "c_F4IWLYRXT4"
     },
     {
+      "aliases": [
+        "cdn",
+        "load balancing",
+        "load balancer",
+        "balanceo de carga",
+        "balanceador de carga",
+        "balanceadores de carga",
+        "content delivery network"
+      ],
       "area_uid": "networking",
       "marks_count": 0,
       "numero": 25,
@@ -1188,6 +1920,11 @@
       "uid": "c_SCSLG2OETM"
     },
     {
+      "aliases": [
+        "sistema operativo",
+        "sistemas operativos",
+        "operating systems"
+      ],
       "area_uid": "os-linux",
       "marks_count": 24,
       "numero": 1,
@@ -1197,6 +1934,12 @@
       "uid": "c_J7K4IRROGC"
     },
     {
+      "aliases": [
+        "nucleo del sistema",
+        "kernel linux",
+        "kernel de linux",
+        "nucleo del sistema operativo"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 2,
@@ -1206,6 +1949,13 @@
       "uid": "c_MOYKN3IWS5"
     },
     {
+      "aliases": [
+        "proceso del sistema",
+        "procesos del sistema",
+        "procesos",
+        "process management",
+        "gestion de procesos"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 3,
@@ -1215,6 +1965,12 @@
       "uid": "c_472Y6TAHCW"
     },
     {
+      "aliases": [
+        "hilos",
+        "hilo de ejecucion",
+        "multithreading",
+        "hilos de ejecucion"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 4,
@@ -1224,6 +1980,13 @@
       "uid": "c_SQK5OV6EKB"
     },
     {
+      "aliases": [
+        "planificacion de cpu",
+        "planificador de cpu",
+        "cpu scheduling",
+        "context switch",
+        "cambio de contexto"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 5,
@@ -1233,6 +1996,13 @@
       "uid": "c_UNJ4CCPCKV"
     },
     {
+      "aliases": [
+        "gestion de memoria",
+        "administracion de memoria",
+        "memoria virtual",
+        "virtual memory",
+        "paginacion de memoria"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 6,
@@ -1242,6 +2012,12 @@
       "uid": "c_WYUWDZEETM"
     },
     {
+      "aliases": [
+        "stack y heap",
+        "heap",
+        "memoria dinamica",
+        "pila de llamadas"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 7,
@@ -1251,6 +2027,13 @@
       "uid": "c_UDNACO4RMV"
     },
     {
+      "aliases": [
+        "sistema de archivos",
+        "sistemas de archivos",
+        "filesystem",
+        "file system",
+        "ext4"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 8,
@@ -1260,6 +2043,12 @@
       "uid": "c_TXS5EDLI4R"
     },
     {
+      "aliases": [
+        "permisos de archivos",
+        "permisos de archivo",
+        "permisos unix",
+        "chmod"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 9,
@@ -1269,6 +2058,13 @@
       "uid": "c_XUZJWYTELS"
     },
     {
+      "aliases": [
+        "usuarios y grupos",
+        "uid/gid",
+        "sudo",
+        "gestion de usuarios",
+        "permisos de usuario"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 10,
@@ -1278,6 +2074,13 @@
       "uid": "c_OE65ZR7OR4"
     },
     {
+      "aliases": [
+        "llamadas al sistema",
+        "llamada al sistema",
+        "syscalls",
+        "syscall",
+        "system call"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 11,
@@ -1287,6 +2090,12 @@
       "uid": "c_PPPZUFR2JG"
     },
     {
+      "aliases": [
+        "entrada/salida",
+        "entrada y salida",
+        "operaciones de e/s",
+        "i/o asincrona"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 12,
@@ -1296,6 +2105,14 @@
       "uid": "c_R6YCGCU7FX"
     },
     {
+      "aliases": [
+        "ipc",
+        "comunicacion entre procesos",
+        "inter-process communication",
+        "memoria compartida",
+        "shared memory",
+        "pipes"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 13,
@@ -1305,6 +2122,11 @@
       "uid": "c_5USWL4QXOA"
     },
     {
+      "aliases": [
+        "socket",
+        "unix sockets",
+        "sockets de red"
+      ],
       "area_uid": "os-linux",
       "marks_count": 1,
       "numero": 14,
@@ -1314,6 +2136,10 @@
       "uid": "c_ORX7MOBSU6"
     },
     {
+      "aliases": [
+        "variables de entorno",
+        "variable de entorno"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 15,
@@ -1323,6 +2149,12 @@
       "uid": "c_YBQTBM72V5"
     },
     {
+      "aliases": [
+        "terminal",
+        "interprete de comandos",
+        "linea de comandos",
+        "command line"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 16,
@@ -1332,6 +2164,14 @@
       "uid": "c_NH4DBCJPVZ"
     },
     {
+      "aliases": [
+        "comandos de linux",
+        "comandos linux",
+        "comandos basicos de linux",
+        "linux command line",
+        "linux basico",
+        "comandos basicos de shell"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 17,
@@ -1341,6 +2181,13 @@
       "uid": "c_ZXNIK6IFVD"
     },
     {
+      "aliases": [
+        "bash",
+        "shell scripting",
+        "scripts de bash",
+        "bash scripting",
+        "scripting en bash"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 18,
@@ -1350,6 +2197,12 @@
       "uid": "c_KKF3Z6FUAE"
     },
     {
+      "aliases": [
+        "señales",
+        "señales unix",
+        "señales de unix",
+        "sigterm"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 19,
@@ -1359,6 +2212,13 @@
       "uid": "c_R6PYD64O36"
     },
     {
+      "aliases": [
+        "daemons",
+        "daemon",
+        "systemd",
+        "demonios",
+        "servicios del sistema"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 20,
@@ -1368,6 +2228,12 @@
       "uid": "c_HEPP5R7NCU"
     },
     {
+      "aliases": [
+        "gestion de paquetes",
+        "gestor de paquetes",
+        "gestores de paquetes",
+        "package manager"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 21,
@@ -1377,6 +2243,11 @@
       "uid": "c_4NFC4562JQ"
     },
     {
+      "aliases": [
+        "redes en linux",
+        "linux networking",
+        "iptables"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 22,
@@ -1386,6 +2257,13 @@
       "uid": "c_CXEBUKNZHV"
     },
     {
+      "aliases": [
+        "system monitoring",
+        "monitoreo del sistema",
+        "monitoreo de sistemas",
+        "journalctl",
+        "logs del sistema"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 23,
@@ -1395,6 +2273,13 @@
       "uid": "c_BQ2OLMROJZ"
     },
     {
+      "aliases": [
+        "contenedores",
+        "docker",
+        "contenedor",
+        "kubernetes",
+        "container"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 24,
@@ -1404,6 +2289,16 @@
       "uid": "c_K5E3UA3HBU"
     },
     {
+      "aliases": [
+        "virtualizacion",
+        "maquinas virtuales",
+        "maquina virtual",
+        "virtual machines",
+        "hypervisor",
+        "hipervisor",
+        "cloud computing",
+        "computacion en la nube"
+      ],
       "area_uid": "os-linux",
       "marks_count": 0,
       "numero": 25,
@@ -1413,6 +2308,10 @@
       "uid": "c_J2J5LSR7ZQ"
     },
     {
+      "aliases": [
+        "pensamiento de producto",
+        "mentalidad de producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 1,
@@ -1422,6 +2321,10 @@
       "uid": "c_CHBELWMYEO"
     },
     {
+      "aliases": [
+        "descubrimiento de problemas",
+        "descubrimiento del problema"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 2,
@@ -1431,6 +2334,10 @@
       "uid": "c_4NELIH6YTV"
     },
     {
+      "aliases": [
+        "investigacion de usuarios",
+        "investigacion de usuario"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 3,
@@ -1440,6 +2347,12 @@
       "uid": "c_OPRQ4KKLEV"
     },
     {
+      "aliases": [
+        "investigacion de mercado",
+        "estudio de mercado",
+        "analisis de mercado",
+        "analisis competitivo"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 4,
@@ -1449,6 +2362,12 @@
       "uid": "c_ECB42D4UZM"
     },
     {
+      "aliases": [
+        "persona de usuario",
+        "user persona",
+        "buyer persona",
+        "buyer personas"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 5,
@@ -1458,6 +2377,11 @@
       "uid": "c_WM2AMCYFR6"
     },
     {
+      "aliases": [
+        "propuesta de valor",
+        "propuestas de valor",
+        "value proposition canvas"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 6,
@@ -1467,6 +2391,10 @@
       "uid": "c_4ZEK2ZN5ZJ"
     },
     {
+      "aliases": [
+        "vision de producto",
+        "vision del producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 7,
@@ -1476,6 +2404,10 @@
       "uid": "c_6XO5SGEQV5"
     },
     {
+      "aliases": [
+        "estrategia de producto",
+        "estrategia del producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 8,
@@ -1485,6 +2417,13 @@
       "uid": "c_5SYU65SFA4"
     },
     {
+      "aliases": [
+        "okr",
+        "okrs",
+        "objetivos y resultados",
+        "outcomes",
+        "metas de producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 9,
@@ -1494,6 +2433,13 @@
       "uid": "c_QM2SFYU3HE"
     },
     {
+      "aliases": [
+        "roadmap",
+        "roadmaps",
+        "roadmap de producto",
+        "hoja de ruta",
+        "roadmap del producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 10,
@@ -1503,6 +2449,12 @@
       "uid": "c_5N3OJBWASE"
     },
     {
+      "aliases": [
+        "priorizacion de producto",
+        "priorizacion",
+        "rice",
+        "moscow"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 11,
@@ -1512,6 +2464,13 @@
       "uid": "c_TW757IOGRQ"
     },
     {
+      "aliases": [
+        "requisitos de producto",
+        "requerimientos de producto",
+        "requisitos",
+        "requerimientos",
+        "prd"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 12,
@@ -1521,6 +2480,11 @@
       "uid": "c_4VLGBOP6NP"
     },
     {
+      "aliases": [
+        "historias de usuario",
+        "historia de usuario",
+        "user story"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 13,
@@ -1530,6 +2494,11 @@
       "uid": "c_PLSS7K466J"
     },
     {
+      "aliases": [
+        "descubrimiento de producto",
+        "discovery de producto",
+        "descubrimiento del producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 14,
@@ -1539,6 +2508,10 @@
       "uid": "c_YLNAJABAUR"
     },
     {
+      "aliases": [
+        "producto minimo viable",
+        "minimum viable product"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 15,
@@ -1548,6 +2521,13 @@
       "uid": "c_ETWVMQBZXQ"
     },
     {
+      "aliases": [
+        "experimentacion",
+        "a/b testing",
+        "pruebas a/b",
+        "tests a/b",
+        "test a/b"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 16,
@@ -1557,6 +2537,11 @@
       "uid": "c_4Q26FRTYNL"
     },
     {
+      "aliases": [
+        "metricas de producto",
+        "metricas del producto",
+        "north star metric"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 17,
@@ -1566,6 +2551,13 @@
       "uid": "c_FHDALEC2NY"
     },
     {
+      "aliases": [
+        "embudo",
+        "embudos",
+        "embudo de conversion",
+        "funnel",
+        "funnel de conversion"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 18,
@@ -1575,6 +2567,12 @@
       "uid": "c_P2ZB42B6RQ"
     },
     {
+      "aliases": [
+        "retencion",
+        "retencion de usuarios",
+        "churn",
+        "analisis de cohortes"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 19,
@@ -1584,6 +2582,10 @@
       "uid": "c_2ZLVQ443PW"
     },
     {
+      "aliases": [
+        "analitica de producto",
+        "analitica del producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 20,
@@ -1593,6 +2595,12 @@
       "uid": "c_L5MHDZ22JR"
     },
     {
+      "aliases": [
+        "product market fit",
+        "encaje producto-mercado",
+        "ajuste producto-mercado",
+        "pmf"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 21,
@@ -1602,6 +2610,10 @@
       "uid": "c_MZ7L6JLNSU"
     },
     {
+      "aliases": [
+        "ciclo de vida del producto",
+        "ciclo de vida de producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 22,
@@ -1611,6 +2623,9 @@
       "uid": "c_F45REZFNEG"
     },
     {
+      "aliases": [
+        "gestion de stakeholders de producto"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 23,
@@ -1620,6 +2635,12 @@
       "uid": "c_VQIWAM3DJF"
     },
     {
+      "aliases": [
+        "go to market",
+        "gtm",
+        "salida al mercado",
+        "lanzamiento al mercado"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 24,
@@ -1629,6 +2650,10 @@
       "uid": "c_5BZPAUGDCC"
     },
     {
+      "aliases": [
+        "estrategia de producto a escala",
+        "portafolio de productos"
+      ],
       "area_uid": "product-management",
       "marks_count": 0,
       "numero": 25,
@@ -1638,6 +2663,12 @@
       "uid": "c_UQ26LMCZYY"
     },
     {
+      "aliases": [
+        "fundamentos de proyectos",
+        "fundamentos de gestion de proyectos",
+        "gestion de proyectos",
+        "project management"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 1,
@@ -1647,6 +2678,13 @@
       "uid": "c_BF7HN4NHO2"
     },
     {
+      "aliases": [
+        "alcance",
+        "alcance del proyecto",
+        "scope management",
+        "gestion del alcance",
+        "scope creep"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 2,
@@ -1656,6 +2694,10 @@
       "uid": "c_7HCWIHGY3Y"
     },
     {
+      "aliases": [
+        "requisitos del proyecto",
+        "requisitos de proyecto"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 3,
@@ -1665,6 +2707,11 @@
       "uid": "c_ZZNQZABFF3"
     },
     {
+      "aliases": [
+        "entregables",
+        "entregable",
+        "deliverable"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 4,
@@ -1674,6 +2721,12 @@
       "uid": "c_RIRVA7AOPS"
     },
     {
+      "aliases": [
+        "wbs",
+        "edt",
+        "estructura de desglose del trabajo",
+        "estructura de desglose de trabajo"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 5,
@@ -1683,6 +2736,10 @@
       "uid": "c_OXV4OR4VYX"
     },
     {
+      "aliases": [
+        "gestion de tareas",
+        "administracion de tareas"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 6,
@@ -1692,6 +2749,12 @@
       "uid": "c_S37BPPLTVF"
     },
     {
+      "aliases": [
+        "dependencias",
+        "dependencias entre tareas",
+        "ruta critica",
+        "critical path"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 7,
@@ -1701,6 +2764,13 @@
       "uid": "c_GYUCO2KNED"
     },
     {
+      "aliases": [
+        "estimacion",
+        "estimaciones",
+        "estimacion de esfuerzo",
+        "story points",
+        "tecnicas de estimacion"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 8,
@@ -1710,6 +2780,11 @@
       "uid": "c_CQ3MBF4W7W"
     },
     {
+      "aliases": [
+        "planificacion",
+        "planificacion de proyectos",
+        "planificacion del proyecto"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 9,
@@ -1719,6 +2794,13 @@
       "uid": "c_CDAPU4W4IV"
     },
     {
+      "aliases": [
+        "cronograma",
+        "cronogramas",
+        "diagrama de gantt",
+        "gantt",
+        "programacion de tareas"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 10,
@@ -1728,6 +2810,10 @@
       "uid": "c_YRDFIS7XCB"
     },
     {
+      "aliases": [
+        "priorizacion de tareas",
+        "priorizacion de proyectos"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 11,
@@ -1737,6 +2823,11 @@
       "uid": "c_WBXKNJ46YZ"
     },
     {
+      "aliases": [
+        "gestion de recursos",
+        "resource allocation",
+        "asignacion de recursos"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 12,
@@ -1746,6 +2837,11 @@
       "uid": "c_DJDORY2E6F"
     },
     {
+      "aliases": [
+        "gestion de riesgos",
+        "gestion del riesgo",
+        "analisis de riesgos"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 13,
@@ -1755,6 +2851,11 @@
       "uid": "c_BQNWLPZECX"
     },
     {
+      "aliases": [
+        "gestion de incidencias",
+        "gestion de problemas",
+        "issue tracking"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 14,
@@ -1764,6 +2865,11 @@
       "uid": "c_CIR4QHKD6Q"
     },
     {
+      "aliases": [
+        "gestion del cambio",
+        "gestion de cambios",
+        "control de cambios"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 15,
@@ -1773,6 +2879,13 @@
       "uid": "c_FH3Q7KENJU"
     },
     {
+      "aliases": [
+        "agil",
+        "metodologias agiles",
+        "metodologia agil",
+        "agilidad",
+        "manifiesto agil"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 16,
@@ -1782,6 +2895,12 @@
       "uid": "c_K2VG7SUBID"
     },
     {
+      "aliases": [
+        "sprint",
+        "sprints",
+        "scrum master",
+        "marco scrum"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 17,
@@ -1791,6 +2910,11 @@
       "uid": "c_QZTOO636ZO"
     },
     {
+      "aliases": [
+        "tablero kanban",
+        "limite wip",
+        "wip limit"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 18,
@@ -1800,6 +2924,12 @@
       "uid": "c_5P4YM7PKKX"
     },
     {
+      "aliases": [
+        "hitos",
+        "hitos y releases",
+        "milestones",
+        "hito"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 19,
@@ -1809,6 +2939,12 @@
       "uid": "c_FJSN2KSLMV"
     },
     {
+      "aliases": [
+        "reportes de estado",
+        "informe de estado",
+        "status report",
+        "reporte de estado"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 20,
@@ -1818,6 +2954,11 @@
       "uid": "c_ODRXW7IAT4"
     },
     {
+      "aliases": [
+        "gestion de stakeholders",
+        "gestion de interesados",
+        "gestion de partes interesadas"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 21,
@@ -1827,6 +2968,11 @@
       "uid": "c_7HAIPW7HG2"
     },
     {
+      "aliases": [
+        "coordinacion de equipos",
+        "coordinacion del equipo",
+        "coordinacion de equipo"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 22,
@@ -1836,6 +2982,12 @@
       "uid": "c_N6K5FPOTSK"
     },
     {
+      "aliases": [
+        "presupuesto y costos",
+        "presupuesto",
+        "gestion de costos",
+        "gestion de costes"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 23,
@@ -1845,6 +2997,13 @@
       "uid": "c_3TYHEZGHL5"
     },
     {
+      "aliases": [
+        "metricas de proyecto",
+        "metricas del proyecto",
+        "velocity",
+        "burndown",
+        "earned value"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 24,
@@ -1854,6 +3013,12 @@
       "uid": "c_VZFUJQTAUP"
     },
     {
+      "aliases": [
+        "retrospectiva",
+        "retrospectivas",
+        "mejora continua",
+        "retrospectives"
+      ],
       "area_uid": "project-management",
       "marks_count": 0,
       "numero": 25,
@@ -1863,6 +3028,13 @@
       "uid": "c_O73WVZARSW"
     },
     {
+      "aliases": [
+        "fundamentos de programacion",
+        "programacion basica",
+        "conceptos basicos de programacion",
+        "logica de programacion",
+        "variables y funciones"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 1,
@@ -1872,6 +3044,13 @@
       "uid": "c_HAZD53NJ7A"
     },
     {
+      "aliases": [
+        "estructuras de datos",
+        "estructura de datos",
+        "arrays",
+        "listas enlazadas",
+        "tablas hash"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 2,
@@ -1881,6 +3060,12 @@
       "uid": "c_45PAYUACPS"
     },
     {
+      "aliases": [
+        "algoritmos",
+        "algoritmo",
+        "algoritmos basicos",
+        "algoritmos de ordenamiento"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 3,
@@ -1890,6 +3075,13 @@
       "uid": "c_Q242GFM3KF"
     },
     {
+      "aliases": [
+        "complejidad algoritmica",
+        "notacion big o",
+        "big o",
+        "big-o",
+        "analisis de complejidad"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 4,
@@ -1899,6 +3091,13 @@
       "uid": "c_KEMF6IFKTQ"
     },
     {
+      "aliases": [
+        "programacion orientada a objetos",
+        "poo",
+        "oop",
+        "orientacion a objetos",
+        "object oriented programming"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 5,
@@ -1908,6 +3107,10 @@
       "uid": "c_KZHQNGA3LM"
     },
     {
+      "aliases": [
+        "programacion funcional",
+        "funciones puras"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 6,
@@ -1917,6 +3120,9 @@
       "uid": "c_I4SP5V3R2E"
     },
     {
+      "aliases": [
+        "abstraccion"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 7,
@@ -1926,6 +3132,12 @@
       "uid": "c_TSM6OQKLAB"
     },
     {
+      "aliases": [
+        "modularidad",
+        "cohesion y acoplamiento",
+        "acoplamiento y cohesion",
+        "bajo acoplamiento"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 8,
@@ -1935,6 +3147,12 @@
       "uid": "c_A2ZXZTXBH5"
     },
     {
+      "aliases": [
+        "diseño de apis",
+        "diseño de api",
+        "openapi",
+        "graphql"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 9,
@@ -1944,6 +3162,13 @@
       "uid": "c_LG2UZSQPXG"
     },
     {
+      "aliases": [
+        "manejo de errores",
+        "gestion de errores",
+        "excepciones",
+        "manejo de excepciones",
+        "circuit breaker"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 10,
@@ -1953,6 +3178,14 @@
       "uid": "c_CLBL3KTWT4"
     },
     {
+      "aliases": [
+        "concurrencia",
+        "paralelismo",
+        "race condition",
+        "condiciones de carrera",
+        "parallel computing",
+        "locking"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 11,
@@ -1962,6 +3195,14 @@
       "uid": "c_WYOKFAK6RE"
     },
     {
+      "aliases": [
+        "git",
+        "version control",
+        "control de versiones",
+        "control de version",
+        "sistema de control de versiones",
+        "github"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 12,
@@ -1971,6 +3212,12 @@
       "uid": "c_X4YMC3NLRL"
     },
     {
+      "aliases": [
+        "calidad de codigo",
+        "calidad del codigo",
+        "deuda tecnica",
+        "analisis estatico"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 13,
@@ -1980,6 +3227,9 @@
       "uid": "c_53KOHLSCN5"
     },
     {
+      "aliases": [
+        "codigo limpio"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 14,
@@ -1989,6 +3239,11 @@
       "uid": "c_ZUGE3YIJ5I"
     },
     {
+      "aliases": [
+        "patrones de diseño",
+        "patron de diseño",
+        "design pattern"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 15,
@@ -1998,6 +3253,12 @@
       "uid": "c_3UAMR6JQWV"
     },
     {
+      "aliases": [
+        "solid",
+        "principios solid",
+        "principios de diseño de software",
+        "design principles"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 16,
@@ -2007,6 +3268,17 @@
       "uid": "c_K2J2R52QLA"
     },
     {
+      "aliases": [
+        "pruebas de software",
+        "pruebas unitarias",
+        "prueba unitaria",
+        "unit testing",
+        "tests unitarios",
+        "testing automatizado",
+        "pruebas automatizadas",
+        "tdd",
+        "quality assurance"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 17,
@@ -2016,6 +3288,12 @@
       "uid": "c_QSNPL7HRIY"
     },
     {
+      "aliases": [
+        "depuracion",
+        "depuracion de codigo",
+        "debugger",
+        "depurar"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 18,
@@ -2025,6 +3303,13 @@
       "uid": "c_M4XCMAJ4Y5"
     },
     {
+      "aliases": [
+        "revision de codigo",
+        "revisiones de codigo",
+        "code reviews",
+        "pull request",
+        "pull requests"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 19,
@@ -2034,6 +3319,11 @@
       "uid": "c_IMFWIGRRUB"
     },
     {
+      "aliases": [
+        "refactorizacion",
+        "refactor",
+        "refactorizar"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 20,
@@ -2043,6 +3333,11 @@
       "uid": "c_VA6ETRQ2HH"
     },
     {
+      "aliases": [
+        "documentacion",
+        "documentacion tecnica",
+        "documentacion de software"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 21,
@@ -2052,6 +3347,13 @@
       "uid": "c_KYPK4NZI43"
     },
     {
+      "aliases": [
+        "arquitectura de software",
+        "software architecture",
+        "domain-driven design",
+        "clean architecture",
+        "arquitectura hexagonal"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 22,
@@ -2061,6 +3363,11 @@
       "uid": "c_KZDA6HODJU"
     },
     {
+      "aliases": [
+        "trade-offs",
+        "trade-offs de diseño",
+        "compromisos de diseño"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 23,
@@ -2070,6 +3377,13 @@
       "uid": "c_HISOSDWX75"
     },
     {
+      "aliases": [
+        "ingenieria de seguridad",
+        "seguridad de software",
+        "seguridad informatica",
+        "modelado de amenazas",
+        "criptografia"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 24,
@@ -2079,6 +3393,15 @@
       "uid": "c_USKUN3IVRZ"
     },
     {
+      "aliases": [
+        "integracion continua",
+        "entrega continua",
+        "despliegue continuo",
+        "continuous integration",
+        "continuous delivery",
+        "ci / cd",
+        "pipeline de ci"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 25,
@@ -2088,6 +3411,13 @@
       "uid": "c_NWJKJRLXFG"
     },
     {
+      "aliases": [
+        "observabilidad",
+        "monitoring",
+        "monitoreo",
+        "prometheus",
+        "alerting"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 26,
@@ -2097,6 +3427,14 @@
       "uid": "c_MKC6PGQUM7"
     },
     {
+      "aliases": [
+        "fiabilidad",
+        "confiabilidad",
+        "alta disponibilidad",
+        "site reliability engineering",
+        "sre",
+        "tolerancia a fallos"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 27,
@@ -2106,6 +3444,13 @@
       "uid": "c_PDOZ7FBH2J"
     },
     {
+      "aliases": [
+        "sistemas distribuidos",
+        "sistema distribuido",
+        "consistencia eventual",
+        "eventual consistency",
+        "teorema cap"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 28,
@@ -2115,6 +3460,10 @@
       "uid": "c_GFXWIQR3NM"
     },
     {
+      "aliases": [
+        "liderazgo tecnico",
+        "tech lead"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 29,
@@ -2124,6 +3473,12 @@
       "uid": "c_Q56AS5I5XQ"
     },
     {
+      "aliases": [
+        "procesos de ingenieria",
+        "procesos de desarrollo",
+        "ciclo de desarrollo de software",
+        "sdlc"
+      ],
       "area_uid": "software-engineering",
       "marks_count": 0,
       "numero": 30,
@@ -2133,6 +3488,14 @@
       "uid": "c_FBWIOD73FI"
     },
     {
+      "aliases": [
+        "diseño centrado en el usuario",
+        "diseño centrado en las personas",
+        "diseño centrado en el ser humano",
+        "user-centered design",
+        "design thinking",
+        "hcd"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 2,
       "numero": 1,
@@ -2142,6 +3505,13 @@
       "uid": "c_BFS5SFW7H2"
     },
     {
+      "aliases": [
+        "investigacion con usuarios",
+        "investigacion ux",
+        "ux research",
+        "entrevistas con usuarios",
+        "entrevistas a usuarios"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 2,
@@ -2151,6 +3521,12 @@
       "uid": "c_7FPNVGV76Q"
     },
     {
+      "aliases": [
+        "necesidades del usuario",
+        "necesidades de usuario",
+        "necesidades de los usuarios",
+        "pain points"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 3,
@@ -2160,6 +3536,11 @@
       "uid": "c_P3UX76MNNO"
     },
     {
+      "aliases": [
+        "personas y modelos de usuario",
+        "modelos de usuario",
+        "mapa de empatia"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 4,
@@ -2169,6 +3550,13 @@
       "uid": "c_YN4BSBEZRX"
     },
     {
+      "aliases": [
+        "user journey",
+        "viaje del usuario",
+        "customer journey",
+        "journey map",
+        "mapa de viaje del usuario"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 5,
@@ -2178,6 +3566,11 @@
       "uid": "c_ZVUDKC7ITK"
     },
     {
+      "aliases": [
+        "arquitectura de informacion",
+        "arquitectura de la informacion",
+        "card sorting"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 6,
@@ -2187,6 +3580,11 @@
       "uid": "c_BHLQEBT4GM"
     },
     {
+      "aliases": [
+        "navegacion",
+        "navegacion web",
+        "patrones de navegacion"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 7,
@@ -2196,6 +3594,11 @@
       "uid": "c_Q62PGX2MP4"
     },
     {
+      "aliases": [
+        "diseño de interaccion",
+        "microinteracciones",
+        "diseño de interacciones"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 8,
@@ -2205,6 +3608,11 @@
       "uid": "c_36FC2H5MMW"
     },
     {
+      "aliases": [
+        "flujos de usuario",
+        "flujo de usuario",
+        "user flow"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 9,
@@ -2214,6 +3622,10 @@
       "uid": "c_Q3YN3JYKSD"
     },
     {
+      "aliases": [
+        "wireframes",
+        "wireframe"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 10,
@@ -2223,6 +3635,12 @@
       "uid": "c_P3AM7QSPS6"
     },
     {
+      "aliases": [
+        "prototipado",
+        "prototipos",
+        "prototipo",
+        "figma"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 11,
@@ -2232,6 +3650,9 @@
       "uid": "c_IL3BOUYPJN"
     },
     {
+      "aliases": [
+        "jerarquia visual"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 12,
@@ -2241,6 +3662,10 @@
       "uid": "c_WI7XS25GM5"
     },
     {
+      "aliases": [
+        "tipografia",
+        "tipografias"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 13,
@@ -2250,6 +3675,11 @@
       "uid": "c_CLVNVR43CK"
     },
     {
+      "aliases": [
+        "teoria del color",
+        "paleta de colores",
+        "contraste de color"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 14,
@@ -2259,6 +3689,11 @@
       "uid": "c_OYXEXTPWLS"
     },
     {
+      "aliases": [
+        "espaciado",
+        "espaciado y layout",
+        "reticula"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 15,
@@ -2268,6 +3703,12 @@
       "uid": "c_AEJ6QCIQ75"
     },
     {
+      "aliases": [
+        "sistema de diseño",
+        "sistemas de diseño",
+        "design system",
+        "design tokens"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 16,
@@ -2277,6 +3718,11 @@
       "uid": "c_ZBRCPB5GFK"
     },
     {
+      "aliases": [
+        "componentes de interfaz",
+        "ui component",
+        "biblioteca de componentes"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 17,
@@ -2286,6 +3732,11 @@
       "uid": "c_FIPB4YV5WK"
     },
     {
+      "aliases": [
+        "estados y feedback",
+        "feedback visual",
+        "estados de interfaz"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 18,
@@ -2295,6 +3746,13 @@
       "uid": "c_FEMWCHWWED"
     },
     {
+      "aliases": [
+        "diseño responsive",
+        "diseño responsivo",
+        "diseño adaptable",
+        "mobile first",
+        "media queries"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 19,
@@ -2304,6 +3762,11 @@
       "uid": "c_6ETCQ4KE2I"
     },
     {
+      "aliases": [
+        "accesibilidad en diseño",
+        "diseño accesible",
+        "diseño inclusivo"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 20,
@@ -2313,6 +3776,12 @@
       "uid": "c_ZIFKUN562S"
     },
     {
+      "aliases": [
+        "usabilidad",
+        "heuristicas de nielsen",
+        "principios de usabilidad",
+        "principios basicos de usabilidad"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 21,
@@ -2322,6 +3791,13 @@
       "uid": "c_RQAR6DO3SU"
     },
     {
+      "aliases": [
+        "pruebas de usabilidad",
+        "test de usabilidad",
+        "tests de usabilidad",
+        "user testing",
+        "pruebas con usuarios"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 22,
@@ -2331,6 +3807,11 @@
       "uid": "c_YTEYG3YOCU"
     },
     {
+      "aliases": [
+        "metricas de ux",
+        "metricas ux",
+        "system usability scale"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 23,
@@ -2340,6 +3821,13 @@
       "uid": "c_K2XQL2MKUK"
     },
     {
+      "aliases": [
+        "psicologia del usuario",
+        "psicologia cognitiva",
+        "sesgos cognitivos",
+        "carga cognitiva",
+        "ley de hick"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 24,
@@ -2349,6 +3837,10 @@
       "uid": "c_W6OI2NX5NW"
     },
     {
+      "aliases": [
+        "diseño de producto",
+        "diseño de productos"
+      ],
       "area_uid": "ux-ui",
       "marks_count": 0,
       "numero": 25,
@@ -2364,7 +3856,7 @@
     "concepts": 255,
     "evidence": 0,
     "journey_records": 0,
-    "relations": 472
+    "relations": 1038
   },
   "schema_version": 1
 }

@@ -1,14 +1,34 @@
 {
   "aliases": [
-    "Python & Programming"
+    "python",
+    "programacion en python"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "561863cd3426ff8466eac7b40c06cfbfd60e6f2205b608eff52593ca075d8a52",
   "numero": 2,
   "related_uids": [
+    "c_27KJZ2SSUT",
+    "c_2ZLVQ443PW",
+    "c_3P4PYNPIER",
+    "c_4ZDQZL6GC7",
+    "c_64ZKUJ47VT",
+    "c_AG5JLRF7W4",
+    "c_APDCP5OPVF",
+    "c_BGANTCDDFJ",
+    "c_DCYZGXRVW2",
     "c_EDRNN4EAFB",
+    "c_EIJI27LM76",
+    "c_GQ3G6NABQ6",
     "c_HAZD53NJ7A",
-    "c_THBEXYTI7F"
+    "c_I4SP5V3R2E",
+    "c_KMBVXYCQPO",
+    "c_KUZUIAJVV7",
+    "c_LQGB44U4DC",
+    "c_QTK2SYOTSW",
+    "c_THBEXYTI7F",
+    "c_WSNDQEO6MW",
+    "c_XPKAEIKUDL",
+    "c_YFKRGNUXRH"
   ],
   "sections": {
     "como_funciona": "1. Defino la estructura de datos que recibirá el modelo (p. ej., dict con texto y metadatos).  \r\n2. Creo una función que envía la petición al modelo mediante una API HTTP o llama al modelo localmente.  \r\n3. Si la carga es alta, marco la función como `async` y utilizo `await` para lanzar múltiples inferencias en paralelo.  \r\n4. Empaqueto la lógica en un módulo y lo pruebo con `pytest`, asegurando que los tipos y valores sean correctos.  \r\n5. Despliego el módulo dentro de un contenedor o servidor FastAPI, donde el runtime de Python ejecuta el código bajo demanda.",
@@ -24,15 +44,8 @@
   },
   "sections_missing": [],
   "slug": "python-programming",
-  "sources": [
-    "https://api.ejemplo.com/v1/predict"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://api.ejemplo.com/v1/predict"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/ai-engineering"

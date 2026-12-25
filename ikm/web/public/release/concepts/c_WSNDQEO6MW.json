@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "AI System Architecture"
+    "arquitectura de sistemas de ia",
+    "arquitectura de ia"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "d6a10d0ad8bea9dab7b5e19bf375993571ab20060c1ed18194b1db3294894773",
   "numero": 25,
   "related_uids": [
     "c_DVLX2W7PQH",
+    "c_GQXGQSF53L",
+    "c_K5E3UA3HBU",
     "c_KZDA6HODJU",
+    "c_MBMF42FTPA",
     "c_UAIG2N6OVP"
   ],
   "sections": {

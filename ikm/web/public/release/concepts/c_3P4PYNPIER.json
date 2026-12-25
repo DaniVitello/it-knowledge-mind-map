@@ -1,13 +1,26 @@
 {
   "aliases": [
-    "LLM APIs & Model Serving"
+    "model serving",
+    "llm apis",
+    "apis de llm",
+    "api de llm",
+    "servir modelos",
+    "serving de modelos"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "95976bbd2fad7fcd7c2aa0cabd637251f3c44ebdef4ef78ceac35bddf856d4bb",
   "numero": 12,
   "related_uids": [
+    "c_D2IZ67V6IU",
+    "c_GQXGQSF53L",
+    "c_JS77WZ6QYB",
+    "c_KMBVXYCQPO",
     "c_LG2UZSQPXG",
-    "c_MBMF42FTPA"
+    "c_MBMF42FTPA",
+    "c_MMPVIHXRHF",
+    "c_NTZ6VGXWNA",
+    "c_OD7QLNQ7GN",
+    "c_XPKAEIKUDL"
   ],
   "sections": {
     "como_funciona": "1. El desarrollador importa el SDK y configura credenciales.  \r\n2. Construye una solicitud que incluye el prompt, parámetros de generación y, opcionalmente, la opción de streaming.  \r\n3. El SDK envía la petición a la API REST/GRPC del modelo.  \r\n4. El servidor de Model Serving ejecuta la inferencia y devuelve la respuesta completa o un flujo de tokens.  \r\n5. El cliente procesa la salida y la integra en la lógica del producto (respuesta al usuario, almacenamiento, etc.).",

@@ -1,16 +1,23 @@
 {
   "aliases": [
-    "Componentización"
+    "componentes de ui",
+    "componentes reutilizables",
+    "componentizacion",
+    "diseño basado en componentes"
   ],
   "area_uid": "frontend",
   "content_hash": "d17683329e2cf81e7babbd63d7e28d54a43dfec44174d7419bda28694b390a01",
   "numero": 13,
   "related_uids": [
     "c_FIPB4YV5WK",
+    "c_IFH4CCKUM6",
+    "c_KZQAC7GGYB",
+    "c_QWAQTV7JRM",
     "c_UAIG2N6OVP",
     "c_VXHILN4GCI",
     "c_WYVLRHHAGA",
-    "c_ZBRCPB5GFK"
+    "c_ZBRCPB5GFK",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. Defino la interfaz pública del componente (props, eventos).  \r\n2. Implemento su estructura interna (HTML/JSX, CSS, lógica).  \r\n3. Exporto el componente para que otros módulos lo importen.  \r\n4. En la vista superior, combino varios componentes pasándoles los datos necesarios.  \r\n5. El framework (React, Vue, Svelte, etc.) gestiona el ciclo de vida y la actualización del DOM cuando cambian las props o el estado interno.",

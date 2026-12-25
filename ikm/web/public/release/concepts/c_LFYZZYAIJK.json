@@ -1,14 +1,20 @@
 {
   "aliases": [
-    "Eventos"
+    "manejo de eventos",
+    "eventos del dom",
+    "event loop del navegador",
+    "event listeners"
   ],
   "area_uid": "frontend",
   "content_hash": "abea13281c809f48b45dc0234a9799b65222f08e16add4fc8b38f1a2b60a45a1",
   "numero": 8,
   "related_uids": [
     "c_3G2O5BM4F2",
+    "c_FYUNN3WTKX",
     "c_NTNITJDH3Q",
-    "c_QWAQTV7JRM"
+    "c_QWAQTV7JRM",
+    "c_UTVABXNLDY",
+    "c_YPMUNOMCWL"
   ],
   "sections": {
     "como_funciona": "1. Se crea una función manejadora que recibe el objeto `Event`.  \r\n2. Con `addEventListener` se asocia esa función a un elemento DOM y a un tipo de evento, indicando opcionalmente la fase (capturing / bubbling).  \r\n3. Cuando el usuario genera la acción, el navegador crea un objeto `Event` y lo propaga: primero por la fase de captura desde la raíz hasta el objetivo, luego ejecuta el listener del objetivo y finalmente recorre la fase de bubbling hacia arriba.  \r\n4. Si algún listener llama a `stopPropagation`, la propagación se detiene; si llama a `preventDefault`, se anula la acción predeterminada del navegador.  \r\n5. En delegación, el listener está en un ancestro; al recibir el evento, inspecciona `event.target` para determinar cuál hijo lo originó y actúa en consecuencia.",

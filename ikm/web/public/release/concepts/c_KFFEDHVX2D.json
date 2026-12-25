@@ -1,17 +1,24 @@
 {
   "aliases": [
-    "Data fetching"
+    "obtencion de datos",
+    "fetch api",
+    "fetching de datos",
+    "react query"
   ],
   "area_uid": "frontend",
   "content_hash": "f679b9ea390b78ea829c3eb940b3fdeef75959d525746e13d8ced0fb187756f1",
   "numero": 18,
   "related_uids": [
     "c_FEMWCHWWED",
+    "c_IFH4CCKUM6",
+    "c_NTNITJDH3Q",
     "c_OD7QLNQ7GN",
     "c_PAUDUA5YDA",
+    "c_QWAQTV7JRM",
     "c_SCSLG2OETM",
     "c_WYVLRHHAGA",
-    "c_ZEMQLX7HXG"
+    "c_ZEMQLX7HXG",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. El componente llama a una función de fetch (p.ej., `fetch('/api/users')`).  \r\n2. Se establece `loading = true`; la UI muestra un spinner.  \r\n3. Cuando la respuesta llega, se parsea JSON y se guarda en el **estado** local o global; `loading = false`.  \r\n4. Si la respuesta falla, se captura el error y se setea `error`, mostrando feedback al usuario.  \r\n5. El resultado se inserta en la **cache** (memory, SWR, React Query, etc.).  \r\n6. Si después se ejecuta una mutation (POST/PUT/DELETE), el cache se invalida o se actualiza para que la UI refleje el nuevo estado sin volver a cargar todo.",

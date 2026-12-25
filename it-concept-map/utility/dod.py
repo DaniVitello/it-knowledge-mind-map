@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../main'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -50,7 +50,6 @@ def _candidate_dirs(workdir, concept_id):
     dirs = []
     if workdir and concept_id:
         base = Path(workdir)
-        dirs.append(base / ".pipeline" / concept_id)
         dirs.append(base / "concepts" / concept_id)
         dirs.append(base / concept_id)
     return dirs
@@ -149,7 +148,8 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
                 # intentar resolver contra vault_path del cfg? sin cfg, probar tal cual
                 pass
             if note_path.exists():
-                note_text = note_path.read_text(encoding="utf-8")
+                # Bytes tal cual: read_text traduce CRLF y el hash no coincidiria con el del writer.
+                note_text = note_path.read_bytes().decode("utf-8")
     except Exception:
         note_text = None
 
@@ -160,7 +160,7 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
     if oh_before and note_text is not None:
         try:
             import sys as _sys
-            _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "main"))
+            _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
             import writer as _w
             current_outside = _w.content_hash_outside(note_text)
             if current_outside is not None and current_outside == oh_before:
@@ -182,7 +182,7 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
     if note_text is not None:
         try:
             import sys as _sys
-            _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "main"))
+            _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
             import writer as _w
             span = _w.find_markers(note_text)
             if span is not None:
@@ -202,7 +202,7 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
     if note_text is not None:
         try:
             import sys as _sys
-            _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "main"))
+            _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
             import writer as _w
             fm, _ = _w.parse_frontmatter(note_text)
             if fm is not None or "---" in note_text[:10]:
@@ -225,7 +225,7 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
     if note_text is not None:
         try:
             import sys as _sys
-            _sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "main"))
+            _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
             import writer as _w
             note_links = _w._wikilink_set(note_text) if hasattr(_w, "_wikilink_set") else set()
             # Extraer wikilinks del afuera (fuera del bloque AI) para comparar
@@ -260,7 +260,8 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
     # D11: cross-links coherentes con connections.
     if connections:
         # Verificar que al menos uno de los connections aparece en el markdown
-        found = any(c in markdown for c in connections)
+        nombres = [_re.sub(r"^\d+\s*-\s*", "", str(c)).casefold() for c in connections]
+        found = any(n in markdown.casefold() for n in nombres)
         if found:
             passed.append(DOD_ITEMS[10])
         else:

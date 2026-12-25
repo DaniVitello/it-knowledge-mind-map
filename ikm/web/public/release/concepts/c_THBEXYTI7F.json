@@ -1,14 +1,19 @@
 {
   "aliases": [
-    "Runtime"
+    "entorno de ejecucion",
+    "node.js",
+    "runtime de backend"
   ],
   "area_uid": "backend",
   "content_hash": "40acc9cf811246136aaca7bf1a10b8a799873a718e35cd489674c2ea28423414",
   "numero": 5,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_EDRNN4EAFB",
     "c_GQXGQSF53L",
-    "c_HAZD53NJ7A"
+    "c_HAZD53NJ7A",
+    "c_J7K4IRROGC",
+    "c_N3N6CTKPIA"
   ],
   "sections": {
     "como_funciona": "1. El código fuente se escribe en el lenguaje elegido (Java, JavaScript, C#, Python).  \r\n2. El compilador o intérprete del runtime traduce ese código a una representación intermedia (bytecode o AST).  \r\n3. El runtime carga esa representación en memoria y la ejecuta, gestionando recursos como hilos, memoria y llamadas al sistema.  \r\n4. Durante la ejecución, el runtime aplica políticas de recolección de basura y optimizaciones JIT (just‑in‑time) cuando corresponde.  \r\n5. Al finalizar, el runtime libera los recursos y devuelve el control al sistema operativo.",

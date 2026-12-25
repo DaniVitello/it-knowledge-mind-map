@@ -1,14 +1,21 @@
 {
   "aliases": [
-    "Web APIs"
+    "web api",
+    "apis del navegador",
+    "service workers",
+    "local storage"
   ],
   "area_uid": "frontend",
   "content_hash": "044c6c63ba557900af03aec8104f5c5f7267545fe3c45d0557671e06d20b8689",
   "numero": 10,
   "related_uids": [
+    "c_IFH4CCKUM6",
     "c_LG2UZSQPXG",
     "c_MBMF42FTPA",
-    "c_OD7QLNQ7GN"
+    "c_NTNITJDH3Q",
+    "c_OD7QLNQ7GN",
+    "c_QWAQTV7JRM",
+    "c_VXHILN4GCI"
   ],
   "sections": {
     "como_funciona": "1. El código llama a `fetch()` indicando la URL y, opcionalmente, método y cabeceras.  \r\n2. `fetch` devuelve una promesa; al resolverse se obtiene un objeto `Response`.  \r\n3. El contenido de la respuesta se procesa (p. ej., `response.json()`).  \r\n4. Si se necesita persistir datos, se elige una API de Storage: `localStorage.setItem()` para datos simples o `IndexedDB` para estructuras complejas.  \r\n5. Para cambiar la URL sin recargar la página, se crea un objeto `URL`, se modifican sus parámetros con `URLSearchParams` y se llama a `history.pushState()` o `history.replaceState()`.  \r\n6. Otros Web APIs pueden usarse de forma similar: se invoca la función global correspondiente y se manejan sus callbacks o promesas.",
@@ -24,15 +31,8 @@
   },
   "sections_missing": [],
   "slug": "web-apis",
-  "sources": [
-    "https://jsonplaceholder.typicode.com/todos/1"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://jsonplaceholder.typicode.com/todos/1"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

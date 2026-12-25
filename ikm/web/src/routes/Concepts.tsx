@@ -1,7 +1,7 @@
 /** Presentación (/concepts): hero, métricas del release, Áreas y cómo leer el mapa. */
 import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, BookOpen, MessageSquare, Network, Quote, Sparkles } from 'lucide-react';
+import { AlertTriangle, BookOpen, GraduationCap, MessageSquare, Network, Quote, Sparkles } from 'lucide-react';
 import { useRelease } from '../lib/release';
 import { formatCount } from '../lib/format';
 import AreaCard from '../components/features/AreaCard';
@@ -69,12 +69,15 @@ export default function Concepts() {
           </h1>
           <p className="text-muted max-w-2xl mx-auto leading-relaxed">
             {formatCount(counts.concepts)} conceptos de una carrera IT, conectados por{' '}
-            {formatCount(counts.relations)} relaciones con su explicación. Explorá el grafo
-            y leé los conceptos.
+            {formatCount(counts.relations)} relaciones documentadas. Explorá el grafo,
+            leé los conceptos y seguí una ruta para aprenderlos.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 mt-7">
             <Link to="/graph" className="btn-primary !px-5 !py-2.5">
               <Network className="h-4 w-4" aria-hidden /> Explorar el grafo
+            </Link>
+            <Link to="/learn" className="btn-ghost !px-5 !py-2.5">
+              <GraduationCap className="h-4 w-4" aria-hidden /> Qué aprender
             </Link>
             <Link to="/kb" className="btn-ghost !px-5 !py-2.5">
               <BookOpen className="h-4 w-4" aria-hidden /> Knowledge Base
@@ -150,8 +153,8 @@ export default function Concepts() {
             <Quote className="h-5 w-5 text-accent-ink mb-2.5" aria-hidden />
             <h3 className="font-semibold text-sm mb-1.5">Relaciones explicadas</h3>
             <p className="text-xs text-muted leading-relaxed">
-              Los links entre conceptos vienen del autor del vault y se muestran con su
-              explicación. Nada se inventa: lo no documentado se etiqueta.
+              Cada relación sale de lo que dicen las fichas y se muestra con la frase que la
+              sostiene. Nada se inventa: lo no documentado se etiqueta.
             </p>
           </div>
           <div className="panel p-5">

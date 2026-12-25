@@ -1,13 +1,20 @@
 {
   "aliases": [
-    "Validación"
+    "validacion de datos",
+    "validacion de entrada",
+    "input validation"
   ],
   "area_uid": "backend",
   "content_hash": "e810388c63d8f47f00c4eb5ed54ee9b3cd0b0abb51dc75d261d891f6a032a222",
   "numero": 9,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_CLBL3KTWT4",
-    "c_N3N6CTKPIA"
+    "c_H7VQOVE2NF",
+    "c_KZQAC7GGYB",
+    "c_N3N6CTKPIA",
+    "c_OD7QLNQ7GN",
+    "c_QWAQTV7JRM"
   ],
   "sections": {
     "como_funciona": "1. La petición llega al servidor y el middleware de validación intercepta el cuerpo, query o parámetros.  \r\n2. El middleware selecciona el *schema* correspondiente al endpoint y lo ejecuta contra los datos.  \r\n3. Cada regla del *schema* comprueba tipo, longitud, patrones y valores permitidos; si alguna falla, se detiene el proceso.  \r\n4. En caso de éxito, los datos pueden pasar por una fase de *sanitización* que elimina caracteres peligrosos o normaliza formatos.  \r\n5. Finalmente, la lógica de negocio recibe los datos ya validados y sanitizados, reduciendo la probabilidad de errores o vulnerabilidades.",

@@ -1,15 +1,19 @@
 {
   "aliases": [
-    "Data Pipelines"
+    "data pipeline",
+    "pipelines de datos",
+    "pipeline de datos"
   ],
   "area_uid": "database",
   "content_hash": "2b01f63d07233b2da0ef86e6e6ad833b5cb0c8c1ebe62765040990fd1bae7ee6",
   "numero": 17,
   "related_uids": [
+    "c_3P4PYNPIER",
     "c_64ZKUJ47VT",
     "c_AW3CMP3J7S",
     "c_EIJI27LM76",
-    "c_UQ7BW2UQHQ"
+    "c_UQ7BW2UQHQ",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. El pipeline inicia con la **ingesta**, donde un conector (por ejemplo, un driver JDBC) extrae filas de una tabla OLTP.  \r\n2. Los datos crudos pasan al módulo de **transformación**, donde se aplican reglas de validación, se convierten tipos y se unen con catálogos de referencia.  \r\n3. Una vez transformados, el motor de **movimiento** escribe los resultados en el data warehouse mediante una operación bulk‑insert.  \r\n4. La **orquestación** programa la ejecución (por ejemplo, con Apache Airflow) y asegura que cada tarea se ejecute en el orden correcto.  \r\n5. El **monitoreo** registra tiempos de ejecución y alertas; si una tarea falla, el workflow la reintenta o notifica al equipo.",

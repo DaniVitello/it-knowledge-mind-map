@@ -1,7 +1,8 @@
 # IT Knowledge Map v2 — `ikm/`
 
 Implementacion por capas (L0–L11) del diseño técnico v2. El vault (`IT-Mind-Map/`)
-es la fuente de contenido y **solo lectura**; v1 (`it-concept-map/`) queda legacy.
+es la fuente de contenido y **solo lectura**; `it-concept-map/` es el
+pipeline que investiga y redacta: lo maneja `knowledge run`.
 
 ## Estructura
 
@@ -31,7 +32,11 @@ ikm/
 ## Comandos
 
 ```bash
-py -m pytest ikm/tests -q          # tests
+py -m pytest ikm/tests -q                      # tests
+py -m ikm.content.cli knowledge status         # que le falta al mapa
+py -m ikm.content.cli knowledge run --limit 5  # completarlo (usa cuota)
+py -m ikm.content.cli release diff | publish   # comparar y publicar
+py -m ikm.content.cli links list               # conexiones sugeridas por aprobar
 py -c "from ikm.contracts import generate; print(generate.regenerar('ikm/contracts/generated'))"
 ```
 

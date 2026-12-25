@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Data Cleaning"
+    "limpieza de datos",
+    "limpieza de los datos"
   ],
   "area_uid": "database",
   "content_hash": "65241d9b881bfa6a2e1a8e92894b0c6562372e36608d88aaf6228523272adb15",
   "numero": 19,
   "related_uids": [
     "c_36OGTOCIKG",
-    "c_DMG36WFAUY"
+    "c_6WHYRNWVHH",
+    "c_DMG36WFAUY",
+    "c_LAYNEBDIRF",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. **Exploración inicial**: se inspeccionan los datasets para detectar patrones de suciedad (ej. fechas en distintos formatos).  \r\n2. **Normalización**: se aplican funciones de formato (e.g., `to_date`, `lower`) para homogeneizar columnas.  \r\n3. **Transformación**: se convierten tipos (string → integer) y se crean columnas derivadas (p. ej., edad a partir de fecha de nacimiento).  \r\n4. **Deduplicación**: se generan claves compuestas y se usan `GROUP BY` o `ROW_NUMBER()` para conservar solo la fila “más completa”.  \r\n5. **Manejo de faltantes**: se elige una estrategia (media, mediana, valor constante) y se ejecuta la imputación.  \r\n6. **Validación**: se ejecutan checks (`CHECK` constraints, pruebas de integridad) y se registran los registros que fallan para revisión.",

@@ -1,16 +1,27 @@
 {
   "aliases": [
-    "Estado"
+    "gestion de estado",
+    "gestion del estado",
+    "state management",
+    "estado global",
+    "manejo de estado",
+    "gestion de estado global"
   ],
   "area_uid": "frontend",
   "content_hash": "02ef766eedcc487bf36a7299b7ef6f052c8ab94f19f81037e78679fe56742b1a",
   "numero": 15,
   "related_uids": [
+    "c_3G2O5BM4F2",
+    "c_IFH4CCKUM6",
     "c_JPHEZJIFHI",
     "c_KFFEDHVX2D",
     "c_OD7QLNQ7GN",
+    "c_QWAQTV7JRM",
     "c_UAIG2N6OVP",
-    "c_VXHILN4GCI"
+    "c_VXHILN4GCI",
+    "c_YPMUNOMCWL",
+    "c_Z3T24W22GR",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. El componente declara su estado local (por ejemplo, con `useState`).  \r\n2. Cuando el usuario interactúa, la función de actualización modifica ese estado.  \r\n3. La UI se vuelve a renderizar automáticamente con el nuevo valor.  \r\n4. Si varios componentes necesitan el mismo dato, se eleva a un estado global (p. ej., Context o Redux) y se comparte mediante suscriptores.  \r\n5. Los valores derivados se recalculan en cada renderizado a partir de los estados base.  \r\n6. Para datos del servidor, se ejecuta una petición (fetch, Axios, React Query) que actualiza el server state y, a su vez, dispara una nueva renderización.",

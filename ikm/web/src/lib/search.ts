@@ -11,6 +11,7 @@ export interface SearchDoc {
   numero: number | null;
   marksCount: number;
   titleNorm: string;
+  aliases: { text: string; norm: string }[];
   bodyNorm: string;
   /** section -> texto normalizado (para snippet contextual). */
   sections: Map<string, string>;
@@ -73,6 +74,7 @@ export function buildSearchIndex(bootstrap: ReleaseBootstrap, clientIndex: Clien
       numero: c.numero,
       marksCount: c.marks_count,
       titleNorm: normalizeText(c.title),
+      aliases: (c.aliases ?? []).map((text) => ({ text, norm: normalizeText(text) })),
       bodyNorm: bodyNorm.trim(),
       sections,
     };
@@ -85,6 +87,12 @@ export function buildSearchIndex(bootstrap: ReleaseBootstrap, clientIndex: Clien
 export function containsWord(textNorm: string, term: string): boolean {
   if (!term) return false;
   return new RegExp(`(^|[^a-z0-9])${term}([^a-z0-9]|$)`).test(textNorm);
+}
+
+/** Filtro de listados: título o alias contienen lo escrito. */
+export function matchesConcept(c: Pick<ConceptIndexEntry, 'title' | 'aliases'>, query: string): boolean {
+  const q = normalizeText(query);
+  return [c.title, ...(c.aliases ?? [])].some((t) => normalizeText(t).includes(q));
 }
 
 function areaTokens(uid: string, nameNorm: string): string[] {
@@ -137,6 +145,7 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
   if (terms.length === 0) return [];
   const limit = opts.limit ?? 20;
   const intentArea = areaIntentUid(index, query);
+  const queryNorm = normalizeText(query);
   const results: SearchResult[] = [];
 
   for (const doc of index.docs) {
@@ -145,6 +154,8 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
     let matchedAll = true;
     let bestSection: string | null = null;
     let bestTerm = terms[0];
+    const alias = doc.aliases.find((a) => a.norm === queryNorm)
+      ?? doc.aliases.find((a) => terms.every((t) => containsWord(a.norm, t)));
 
     for (const term of terms) {
       let termScore = 0;
@@ -155,6 +166,8 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
         const firstWord = doc.titleNorm.split(/[^a-z0-9]+/).filter(Boolean)[0];
         termScore += firstWord === term ? 22 : 14;
       }
+
+      if (doc.aliases.some((a) => containsWord(a.norm, term))) termScore += 10;
 
       if (containsWord(doc.bodyNorm, term)) {
         termScore += 4;
@@ -174,11 +187,14 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
 
     // Todas las palabras deben aparecer en algún lado (AND suave).
     if (!matchedAll || score === 0) continue;
-    if (terms.length > 1 && containsWord(doc.titleNorm, normalizeText(query))) score += 12;
+    if (terms.length > 1 && containsWord(doc.titleNorm, queryNorm)) score += 12;
+    // Nombrarlo por su alias exacto vale casi como escribir el título.
+    if (alias) score += alias.norm === queryNorm ? 30 : 8;
     // Intención de área: los conceptos de esa área suben primero (D9).
     if (intentArea && doc.areaUid === intentArea) score += 30;
 
-    const snippet = bestSection
+    const porAlias = alias && !terms.some((t) => containsWord(doc.titleNorm, t));
+    const snippet = porAlias ? `También: ${alias.text}` : bestSection
       ? snippetAround(doc.sections.get(bestSection) ?? '', bestTerm)
       : doc.title;
     results.push({

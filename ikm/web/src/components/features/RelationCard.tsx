@@ -48,7 +48,7 @@ export default function RelationCard({ relation, perspectiveUid, compact = false
           </>
         )}
         <span className="chip bg-raised/80 text-muted border border-line/50 !text-[10px]">
-          {relationTypeLabel(relation.type ?? 'untyped')}
+          {relationTypeLabel(relation.type ?? 'untyped', perspectiveUid === relation.target_uid ? 'in' : 'out')}
         </span>
         {relation.cross_area && (
           <span className="chip bg-violet-400/10 text-violet-500 dark:text-violet-300 border border-violet-400/25 !text-[10px]">

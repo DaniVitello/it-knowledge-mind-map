@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Fine-tuning & Adaptation"
+    "fine-tuning",
+    "fine tuning",
+    "ajuste fino",
+    "lora"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "a1a0537eacd3cc07bb5e0f2f9df06df8f66889d94113c42af82648e12b683047",
   "numero": 24,
   "related_uids": [
     "c_AG5JLRF7W4",
-    "c_FLXMOQWDJK"
+    "c_CG3CPXKFLT",
+    "c_FLXMOQWDJK",
+    "c_GQXGQSF53L",
+    "c_R42HL4B5YW"
   ],
   "sections": {
     "como_funciona": "1. Selecciono un modelo preentrenado (p. ej. `bert-base-uncased`).  \r\n2. Preparo un dataset representativo del dominio y lo divido en train/val.  \r\n3. Elijo la estrategia:  \r\n   - *Full fine‑tuning*: habilito gradientes para todos los parámetros.  \r\n   - *LoRA*: inserto capas LoRA en las capas de atención y entreno solo sus pesos.  \r\n   - *Distillation*: entreno un modelo pequeño usando logits del teacher como objetivo.  \r\n4. Configuro el optimizador, la tasa de aprendizaje y ejecuto el ciclo de entrenamiento, monitorizando métricas en el set de validación.  \r\n5. Exporto el modelo adaptado y lo despliego en la infraestructura de inferencia.",

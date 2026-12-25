@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "Rendering moderno"
+    "ssr",
+    "server-side rendering",
+    "renderizado del lado del servidor",
+    "ssg",
+    "hidratacion",
+    "server components"
   ],
   "area_uid": "frontend",
   "content_hash": "454420c416871ee9286ab6155904fb8d928ed4675a0d9390287226e3823f5f62",
   "numero": 24,
   "related_uids": [
+    "c_IFH4CCKUM6",
+    "c_KMBVXYCQPO",
+    "c_QWAQTV7JRM",
     "c_SCSLG2OETM",
-    "c_ZEMQLX7HXG"
+    "c_ZEMQLX7HXG",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. El desarrollador elige una estrategia (CSR, SSR, SSG) según la naturaleza de la ruta.  \r\n2. En SSR o SSG, el servidor o el proceso de build generan el markup inicial.  \r\n3. Ese markup se envía al navegador; si incluye scripts, el cliente ejecuta la **hydration** para convertir los nodos estáticos en componentes interactivos.  \r\n4. Cuando se usa **streaming**, el servidor empieza a enviar los primeros fragmentos de HTML antes de terminar de renderizar toda la página, permitiendo que el navegador empiece a pintar rápidamente.  \r\n5. En CSR puro, el navegador recibe un HTML mínimo y luego descarga y ejecuta todo el JavaScript para construir la UI.",
@@ -23,20 +32,8 @@
   },
   "sections_missing": [],
   "slug": "rendering-moderno",
-  "sources": [
-    "https://esm.sh/react",
-    "https://esm.sh/react-dom/client"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://esm.sh/react"
-    },
-    {
-      "title": null,
-      "url": "https://esm.sh/react-dom/client"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

@@ -1,12 +1,18 @@
 {
   "aliases": [
-    "Prompt Engineering"
+    "ingenieria de prompts",
+    "prompting",
+    "prompts",
+    "diseño de prompts"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "68f24575d8b7808b8de077c881789200531eaf7fd963a93372066b8170abfced",
   "numero": 10,
   "related_uids": [
     "c_4ZDQZL6GC7",
+    "c_5VSM4JTVVK",
+    "c_AG5JLRF7W4",
+    "c_EC777UCG67",
     "c_JS77WZ6QYB",
     "c_LQGB44U4DC",
     "c_R73S6QTQFN"

@@ -1,14 +1,20 @@
 {
   "aliases": [
-    "Kanban"
+    "tablero kanban",
+    "limite wip",
+    "wip limit"
   ],
   "area_uid": "project-management",
   "content_hash": "837c06aadb5acd8abbafcb1162073d2eae776e086c149ec421102214fd705714",
   "numero": 18,
   "related_uids": [
+    "c_CIR4QHKD6Q",
     "c_FBWIOD73FI",
     "c_K2VG7SUBID",
-    "c_QZTOO636ZO"
+    "c_N6K5FPOTSK",
+    "c_O73WVZARSW",
+    "c_QZTOO636ZO",
+    "c_VZFUJQTAUP"
   ],
   "sections": {
     "como_funciona": "1. **Diseño del tablero**: creo columnas que reflejan las etapas del proceso (por ejemplo, “Por hacer”, “En progreso”, “En revisión”, “Hecho”).  \r\n2. **Definición de límites WIP**: asigno un número máximo de tarjetas que pueden estar simultáneamente en cada columna.  \r\n3. **Ingreso de tareas**: cada historia o actividad se representa con una tarjeta que se coloca en la columna “Por hacer”.  \r\n4. **Desplazamiento de tarjetas**: a medida que el trabajo avanza, muevo la tarjeta al siguiente estado, respetando siempre los límites de WIP.  \r\n5. **Recolección de datos**: registro la fecha de entrada y salida de cada columna para calcular el cycle time.  \r\n6. **Retrospectiva**: analizo los datos y los cuellos de botella detectados, ajusto los límites WIP o modifica el flujo y repito el ciclo.",

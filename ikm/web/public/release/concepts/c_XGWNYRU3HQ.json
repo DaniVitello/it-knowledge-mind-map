@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "Advanced Data Architecture"
+    "arquitectura de datos avanzada",
+    "data lake",
+    "data lakehouse",
+    "data mesh",
+    "data governance",
+    "gobierno de datos"
   ],
   "area_uid": "database",
   "content_hash": "b69aa53f4ca178c95a855a7723c274397005c917ab6ce389f94359327a16c4ec",
   "numero": 25,
   "related_uids": [
+    "c_36OGTOCIKG",
+    "c_AW3CMP3J7S",
+    "c_FTJALUGRAX",
     "c_GFXWIQR3NM",
     "c_VXNPWGQTHB",
+    "c_W4GRE7UMJ6",
     "c_Y2M5VLS32J"
   ],
   "sections": {

@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Deploy & Infraestructura"
+    "deploy",
+    "despliegue",
+    "deployment",
+    "infraestructura cloud"
   ],
   "area_uid": "backend",
   "content_hash": "dd1e17a27dee6f25e531e5abe58a5d3abcde91f63fbc7c5c54e802428fbcd903",
@@ -9,7 +12,9 @@
     "c_FLXMOQWDJK",
     "c_J2J5LSR7ZQ",
     "c_K5E3UA3HBU",
-    "c_NWJKJRLXFG"
+    "c_NH4DBCJPVZ",
+    "c_NWJKJRLXFG",
+    "c_X4YMC3NLRL"
   ],
   "sections": {
     "como_funciona": "1. Escribo el código y lo guardo en un repositorio Git.  \r\n2. El pipeline de CI (por ejemplo GitHub Actions) detecta el push, ejecuta pruebas y construye una **imagen Docker** usando un `Dockerfile` sobre **Linux**.  \r\n3. La imagen se publica en un registro (Docker Hub, ECR).  \r\n4. El pipeline de CD extrae la imagen y la despliega en la **cloud** mediante un servicio de orquestación (ECS, GKE, etc.).  \r\n5. La infraestructura provisionada mantiene el contenedor en ejecución, aplica escalado y monitoriza su salud.",

@@ -1,6 +1,10 @@
 {
   "aliases": [
-    "Security Engineering"
+    "ingenieria de seguridad",
+    "seguridad de software",
+    "seguridad informatica",
+    "modelado de amenazas",
+    "criptografia"
   ],
   "area_uid": "software-engineering",
   "content_hash": "1543f7fba16a671424130f2440eb3d44693f27610fc741241fc15ba2f0bc2792",
@@ -11,6 +15,8 @@
     "c_D2IZ67V6IU",
     "c_DHDG7TOBNK",
     "c_F4IWLYRXT4",
+    "c_HAZD53NJ7A",
+    "c_J7K4IRROGC",
     "c_KUZUIAJVV7"
   ],
   "sections": {

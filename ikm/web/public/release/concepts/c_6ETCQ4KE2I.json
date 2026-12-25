@@ -1,12 +1,23 @@
 {
   "aliases": [
-    "Responsive Design"
+    "diseño responsive",
+    "diseño responsivo",
+    "diseño adaptable",
+    "mobile first",
+    "media queries"
   ],
   "area_uid": "ux-ui",
   "content_hash": "fbf9d009e8f30a9bb0dcc812c696d13c148d7c5bde21c19c40817e33e80741a9",
   "numero": 19,
   "related_uids": [
-    "c_HRF35BCROZ"
+    "c_CLVNVR43CK",
+    "c_FYUNN3WTKX",
+    "c_HRF35BCROZ",
+    "c_IL3BOUYPJN",
+    "c_OYXEXTPWLS",
+    "c_Q62PGX2MP4",
+    "c_RQAR6DO3SU",
+    "c_ZEMQLX7HXG"
   ],
   "sections": {
     "como_funciona": "1. Analizo los requisitos del producto y determino los dispositivos clave.  \r\n2. Establezco breakpoints basados en los anchos de pantalla donde la usabilidad cambia (por ejemplo, < 600 px, 600‑900 px, > 900 px).  \r\n3. Diseño un grid fluido que use unidades relativas (fr, %).  \r\n4. Escribo media queries que ajustan columnas, tipografía y visibilidad según cada breakpoint.  \r\n5. Itero probando el prototipo en los tres tipos de dispositivos y ajusto los estilos hasta que la jerarquía visual y la interacción sean consistentes.",

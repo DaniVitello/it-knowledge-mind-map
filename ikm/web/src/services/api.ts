@@ -12,8 +12,12 @@ export interface Provenance {
   chunkIds?: string[];
 }
 
+export interface ChatConcept { uid: string; title: string; slug: string }
+
 export interface ChatReply {
   text: string;
+  /** Fichas citadas o relacionadas, para abrirlas desde la respuesta. */
+  concepts: ChatConcept[];
   provenance: Provenance[];
   degraded: boolean;
   note?: string;
@@ -23,6 +27,7 @@ export interface ChatTurn {
   role: 'user' | 'assistant';
   text: string;
   provenance?: Provenance[];
+  concepts?: ChatConcept[];
   degraded?: boolean;
   note?: string;
 }
@@ -78,6 +83,14 @@ interface RawChatResponse {
   blocks?: RawChatBlock[];
   provenance?: { kind?: string; chunk_ids?: string[] }[];
   degraded?: boolean;
+  degraded_reason?: string;
+  concepts?: ChatConcept[];
+}
+
+function degradedNote(reason = ''): string {
+  if (/rate_limit|budget|tpm/.test(reason)) return 'El modelo alcanzó su límite de uso. Probá de nuevo en unos minutos.';
+  if (/no_llm|no_keys/.test(reason)) return 'El modelo no está configurado en este servidor.';
+  return 'El modelo no respondió. Probá de nuevo en un momento.';
 }
 
 function basisToKind(basis: string): ProvenanceKind {
@@ -106,10 +119,23 @@ export async function sendChat(message: string, history: ChatTurn[], signal?: Ab
   if (res.status === 429) {
     throw new ChatApiError('limite', 'Límite de consumo alcanzado. Probá más tarde.');
   }
+  if (res.status === 422) {
+    throw new ChatApiError('http', 'La pregunta es demasiado larga. Acortala a menos de 800 caracteres.');
+  }
   if (!res.ok) {
     throw new ChatApiError('http', `El backend respondió HTTP ${res.status}.`);
   }
   const data = (await res.json()) as RawChatResponse;
+  const concepts = data.concepts ?? [];
+  if (data.degraded) {
+    const passages = (data.blocks ?? []).map((b) => b.text ?? '').filter(Boolean).join('\n\n');
+    return {
+      text: passages || (concepts.length
+        ? 'No pude generar una respuesta ahora, pero estas fichas del mapa tratan el tema.'
+        : 'No pude generar una respuesta ahora.'),
+      concepts, provenance: passages ? [{ kind: 'documented' }] : [], degraded: true, note: degradedNote(data.degraded_reason),
+    };
+  }
   let text: string;
   let provenance: Provenance[];
 
@@ -136,12 +162,13 @@ export async function sendChat(message: string, history: ChatTurn[], signal?: Ab
   if (provenance.length === 0) {
     return {
       text,
+      concepts,
       provenance: [{ kind: 'general' }],
       degraded: true,
       note: 'Respuesta sin etiquetas de procedencia: el backend de chat aún está en desarrollo.',
     };
   }
-  return { text, provenance, degraded: Boolean(data.degraded) };
+  return { text, concepts, provenance, degraded: false };
 }
 
 export class ChatApiError extends Error {

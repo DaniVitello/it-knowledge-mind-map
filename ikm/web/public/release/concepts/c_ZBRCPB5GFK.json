@@ -1,14 +1,20 @@
 {
   "aliases": [
-    "Design Systems"
+    "sistema de diseño",
+    "sistemas de diseño",
+    "design system",
+    "design tokens"
   ],
   "area_uid": "ux-ui",
   "content_hash": "07250b1061d11b6ce5cf9bd1efbf3ae8f3fd7ea1d8e114a00311adc398cf9aa4",
   "numero": 16,
   "related_uids": [
+    "c_7FPNVGV76Q",
     "c_FIPB4YV5WK",
+    "c_IFH4CCKUM6",
     "c_JPHEZJIFHI",
-    "c_UAIG2N6OVP"
+    "c_UAIG2N6OVP",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. Defino los tokens que describen la identidad visual del producto.  \r\n2. Creo componentes (botones, tarjetas, formularios) que consumen esos tokens.  \r\n3. Agrupo componentes en patrones (por ejemplo, “lista de resultados”) que cubren flujos de usuario.  \r\n4. Documentó reglas de uso (por ejemplo, “el botón primario solo se usa para la acción principal”).  \r\n5. Cuando diseño una pantalla, selecciono patrones y componentes según las reglas, garantizando consistencia y velocidad.",

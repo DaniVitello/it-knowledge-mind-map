@@ -1,13 +1,18 @@
 {
   "aliases": [
-    "Networking en Linux"
+    "redes en linux",
+    "linux networking",
+    "iptables"
   ],
   "area_uid": "os-linux",
   "content_hash": "fdb12e98d36bf0a5c2f5c35a782caff027ec515deca4e1ab93b9815e06af0b3d",
   "numero": 22,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_BKADYY4BKV",
     "c_MFJRR5DWJK",
+    "c_NH4DBCJPVZ",
+    "c_OE65ZR7OR4",
     "c_ORX7MOBSU6"
   ],
   "sections": {

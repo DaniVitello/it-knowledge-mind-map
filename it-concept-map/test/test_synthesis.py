@@ -4,8 +4,6 @@ from __future__ import annotations
 import asyncio
 
 from llm.prompts import build_prompt, CONTRACT_SECTIONS
-from models import ConceptMeta
-from sources import backend as B
 from synthesis.synthesis import SynthesisPhase
 
 

@@ -337,7 +337,7 @@ def render_concept(c, area, by_key, rel):
         "## Qué abarca",
     ]
     out += [f"- {i}" for i in items]
-    out += ["", "## Mis notas", "- ", ""]
+    out += ["", "## Mis notas", "- ", "", "<!-- ai:start -->", "<!-- ai:end -->", ""]
 
     if related:
         out += ["## Relacionados"]

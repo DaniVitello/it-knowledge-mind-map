@@ -1,11 +1,13 @@
 {
   "aliases": [
-    "SQL"
+    "consultas sql"
   ],
   "area_uid": "backend",
   "content_hash": "5c1730a74b69c4d9e9c2c0127201e4bf3ae3ebdbe111e2c69da961f3379f465f",
   "numero": 12,
   "related_uids": [
+    "c_3GNOH5HEH5",
+    "c_6WHYRNWVHH",
     "c_HIO7YVG2DS",
     "c_JTW257OVQT",
     "c_W4GRE7UMJ6"

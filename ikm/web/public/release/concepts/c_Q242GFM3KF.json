@@ -1,13 +1,20 @@
 {
   "aliases": [
-    "Algorithms"
+    "algoritmos",
+    "algoritmo",
+    "algoritmos basicos",
+    "algoritmos de ordenamiento"
   ],
   "area_uid": "software-engineering",
   "content_hash": "10b83d16aa2cd8fb7b71cdd9a10c5c10a84c6c051e03cc94c36ab34d51461e28",
   "numero": 3,
   "related_uids": [
     "c_45PAYUACPS",
-    "c_KEMF6IFKTQ"
+    "c_HAZD53NJ7A",
+    "c_HISOSDWX75",
+    "c_I4SP5V3R2E",
+    "c_KEMF6IFKTQ",
+    "c_WYOKFAK6RE"
   ],
   "sections": {
     "como_funciona": "1. Identifico el problema y selecciono la categoría (búsqueda, ordenamiento, etc.).  \r\n2. Elijo la estrategia adecuada (por ejemplo, búsqueda binaria si los datos están ordenados).  \r\n3. Aplico la lógica recursiva o iterativa según el algoritmo elegido.  \r\n4. Durante la ejecución, el algoritmo procesa los datos paso a paso, reduciendo el espacio de búsqueda o subdividiendo la colección.  \r\n5. Al finalizar, obtengo el resultado y, opcionalmente, analizo su complejidad para validar la eficiencia.",

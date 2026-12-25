@@ -1,16 +1,26 @@
 {
   "aliases": [
-    "Planning"
+    "planificacion",
+    "planificacion de proyectos",
+    "planificacion del proyecto"
   ],
   "area_uid": "project-management",
   "content_hash": "9e02f6299072b62ab27deade1ccf12a62e461e314832b2d81c5226de4bc8ff01",
   "numero": 9,
   "related_uids": [
+    "c_3TYHEZGHL5",
     "c_5N3OJBWASE",
+    "c_7HCWIHGY3Y",
+    "c_BQNWLPZECX",
+    "c_CIR4QHKD6Q",
     "c_CQ3MBF4W7W",
+    "c_DJDORY2E6F",
+    "c_FH3Q7KENJU",
     "c_FJSN2KSLMV",
     "c_GYUCO2KNED",
+    "c_ODRXW7IAT4",
     "c_OXV4OR4VYX",
+    "c_RIRVA7AOPS",
     "c_S37BPPLTVF",
     "c_YRDFIS7XCB"
   ],

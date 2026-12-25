@@ -1,12 +1,20 @@
 {
   "aliases": [
-    "Proxies / Reverse Proxies"
+    "proxy",
+    "proxies",
+    "reverse proxy",
+    "reverse proxies",
+    "proxy inverso",
+    "nginx"
   ],
   "area_uid": "networking",
   "content_hash": "4bb65c2fc8480dc0b686c1de9acc159fdce3666fdb1aa1a9d7ad886cde279a85",
   "numero": 23,
   "related_uids": [
+    "c_BYSBDXVLVP",
+    "c_D2IZ67V6IU",
     "c_F4IWLYRXT4",
+    "c_KMBVXYCQPO",
     "c_SCSLG2OETM"
   ],
   "sections": {
@@ -23,20 +31,8 @@
   },
   "sections_missing": [],
   "slug": "proxies-reverse-proxies",
-  "sources": [
-    "http://10.0.0.10:8080",
-    "http://proxy.example.com`"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://10.0.0.10:8080"
-    },
-    {
-      "title": null,
-      "url": "http://proxy.example.com`"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

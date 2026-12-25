@@ -1,14 +1,36 @@
 {
   "aliases": [
-    "HTML"
+    "html5",
+    "html semantico",
+    "marcado html"
   ],
   "area_uid": "frontend",
   "content_hash": "766c93ce24d1268cae710af7364d10f1df5289fe2b18bca1e9c8bf743cbcbe97",
   "numero": 2,
   "related_uids": [
+    "c_3OASTRUQ7K",
+    "c_FEMWCHWWED",
+    "c_FIPB4YV5WK",
+    "c_FYUNN3WTKX",
     "c_HRF35BCROZ",
+    "c_JPHEZJIFHI",
+    "c_KFFEDHVX2D",
+    "c_KMBVXYCQPO",
+    "c_NH4DBCJPVZ",
+    "c_NNWQH47RM7",
+    "c_NYZQU435OZ",
+    "c_QWAQTV7JRM",
+    "c_RPCIXH4YRU",
+    "c_UAIG2N6OVP",
     "c_UTVABXNLDY",
-    "c_ZIBCUCIHW3"
+    "c_VXHILN4GCI",
+    "c_WYVLRHHAGA",
+    "c_YPMUNOMCWL",
+    "c_Z3T24W22GR",
+    "c_ZBRCPB5GFK",
+    "c_ZEMQLX7HXG",
+    "c_ZIBCUCIHW3",
+    "c_ZIFKUN562S"
   ],
   "sections": {
     "como_funciona": "1. El navegador recibe el archivo `.html` y lo parsea, creando el **DOM** a partir de la estructura de elementos.  \r\n2. Cada elemento se interpreta según su tipo; por ejemplo, `<img>` genera un nodo de imagen que carga el recurso indicado en `src`.  \r\n3. Los atributos se asocian al nodo correspondiente, permitiendo que CSS lo seleccione (`class`, `id`) o que JavaScript lo manipule (`data-*`).  \r\n4. La semántica guía al motor de renderizado para aplicar comportamientos por defecto (p. ej., `<nav>` recibe un rol de navegación).  \r\n5. El árbol resultante se pinta en pantalla, y a partir de ahí CSS y JavaScript pueden intervenir.",
@@ -24,15 +46,8 @@
   },
   "sections_missing": [],
   "slug": "html",
-  "sources": [
-    "https://example.com/assets/images/header-banner-v2-final.png"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://example.com/assets/images/header-banner-v2-final.png"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

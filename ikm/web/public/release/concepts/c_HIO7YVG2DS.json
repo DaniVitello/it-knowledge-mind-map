@@ -1,11 +1,16 @@
 {
   "aliases": [
-    "JOINs"
+    "join",
+    "inner join",
+    "left join",
+    "uniones de tablas"
   ],
   "area_uid": "database",
   "content_hash": "d5e481b3117efc565f86e0bff71d5bbdd2b0205d5fb11a37fc8e46ba349a5a64",
   "numero": 6,
   "related_uids": [
+    "c_3GNOH5HEH5",
+    "c_6WHYRNWVHH",
     "c_JTW257OVQT",
     "c_OJEU3FYCQW",
     "c_W4GRE7UMJ6"

@@ -1,14 +1,19 @@
 {
   "aliases": [
-    "OLTP vs OLAP"
+    "oltp",
+    "olap",
+    "oltp y olap"
   ],
   "area_uid": "database",
   "content_hash": "09531efcb22f14cc26956e6be0a68ff5e2a5c2a49aa9031b1714ab17da85b12d",
   "numero": 15,
   "related_uids": [
     "c_AW3CMP3J7S",
+    "c_B32XQT5J5V",
     "c_EIJI27LM76",
-    "c_NTZ6VGXWNA"
+    "c_NTZ6VGXWNA",
+    "c_OX2ZGYHT7N",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. **Ingreso de datos**: la aplicación escribe en la base OLTP (INSERT/UPDATE) garantizando ACID.  \r\n2. **Extracción**: un proceso ETL/ELT copia los cambios a un staging area.  \r\n3. **Transformación**: los datos se desnormalizan y se organizan en tablas de hechos y dimensiones.  \r\n4. **Carga**: el resultado se inserta en el almacén OLAP.  \r\n5. **Consulta analítica**: los analistas ejecutan SELECT con GROUP BY, WINDOW y funciones de agregación contra OLAP, sin impactar la latencia de OLTP.",

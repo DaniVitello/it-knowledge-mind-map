@@ -1,6 +1,8 @@
 {
   "aliases": [
-    "Tool Calling"
+    "function calling",
+    "llamada a herramientas",
+    "tool use"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "8b4cb890b63fd7077b6a63bd640c9d257c88949fd3ebc9ac3e63c8395433b9a1",
@@ -8,9 +10,12 @@
   "related_uids": [
     "c_4ZDQZL6GC7",
     "c_64ZKUJ47VT",
+    "c_AG5JLRF7W4",
     "c_EC777UCG67",
     "c_JS77WZ6QYB",
     "c_LQGB44U4DC",
+    "c_MBMF42FTPA",
+    "c_OD7QLNQ7GN",
     "c_RJE3D4II2X"
   ],
   "sections": {

@@ -1,14 +1,19 @@
 {
   "aliases": [
-    "Engineering Processes"
+    "procesos de ingenieria",
+    "procesos de desarrollo",
+    "ciclo de desarrollo de software",
+    "sdlc"
   ],
   "area_uid": "software-engineering",
   "content_hash": "99034954ecc161d2715f379bcd699e1c38089292928ae403a11e4a355b73f011",
   "numero": 30,
   "related_uids": [
     "c_5P4YM7PKKX",
+    "c_BF7HN4NHO2",
     "c_CQ3MBF4W7W",
     "c_K2VG7SUBID",
+    "c_KZDA6HODJU",
     "c_N6K5FPOTSK",
     "c_O73WVZARSW",
     "c_Q56AS5I5XQ",

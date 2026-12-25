@@ -1,13 +1,21 @@
 {
   "aliases": [
-    "System Calls"
+    "llamadas al sistema",
+    "llamada al sistema",
+    "syscalls",
+    "syscall",
+    "system call"
   ],
   "area_uid": "os-linux",
   "content_hash": "b96a638597842ca9754a5a06b4d3af28977a43a570c3032ebb24d853b06c8f96",
   "numero": 11,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_J7K4IRROGC",
-    "c_MOYKN3IWS5"
+    "c_MOYKN3IWS5",
+    "c_R6YCGCU7FX",
+    "c_TXS5EDLI4R",
+    "c_UDNACO4RMV"
   ],
   "sections": {
     "como_funciona": "1. El proceso prepara los argumentos y coloca el número de la system call en el registro `rax` (x86‑64).  \r\n2. Ejecuta la instrucción `syscall` (o `int 0x80` en arquitecturas antiguas).  \r\n3. El CPU cambia a modo kernel y el scheduler dirige la interrupción al handler correspondiente dentro del kernel.  \r\n4. El handler valida los argumentos, accede a recursos protegidos y ejecuta la operación solicitada (p. ej., abrir un archivo).  \r\n5. Al terminar, el kernel escribe el valor de retorno en `rax` y, si hubo error, coloca el código en `errno`.  \r\n6. El CPU vuelve a modo usuario y el proceso continúa con la siguiente instrucción, leyendo el resultado.",

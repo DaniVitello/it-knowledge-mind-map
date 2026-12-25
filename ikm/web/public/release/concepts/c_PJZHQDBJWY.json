@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "HTTP Methods"
+    "metodos http",
+    "verbos http",
+    "http method",
+    "metodo http"
   ],
   "area_uid": "networking",
   "content_hash": "01f1c4662c1becee7a9b772cf9a670b22c2deeff55ff03add9ca5de15e1de95c",
@@ -8,8 +11,11 @@
   "related_uids": [
     "c_267BQAZTKD",
     "c_3YET5TARBZ",
+    "c_BKADYY4BKV",
+    "c_BYSBDXVLVP",
     "c_IRKTW3AVGM",
     "c_KMBVXYCQPO",
+    "c_MSTGJ6MKWW",
     "c_NYZQU435OZ",
     "c_XNSCZALME2"
   ],
@@ -27,15 +33,8 @@
   },
   "sections_missing": [],
   "slug": "http-methods",
-  "sources": [
-    "http://example.com/api/resource"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://example.com/api/resource"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

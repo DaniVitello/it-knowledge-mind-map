@@ -1,14 +1,19 @@
 {
   "aliases": [
-    "Request / Response"
+    "request/response",
+    "peticion y respuesta",
+    "ciclo request-response",
+    "solicitud y respuesta"
   ],
   "area_uid": "networking",
   "content_hash": "5d6b8896a40d358bd028ae60ccd110329b36830da1312ad62f4bdf788fb5866a",
   "numero": 18,
   "related_uids": [
     "c_267BQAZTKD",
+    "c_BYSBDXVLVP",
     "c_IRKTW3AVGM",
     "c_KMBVXYCQPO",
+    "c_MSTGJ6MKWW",
     "c_NYZQU435OZ",
     "c_PJZHQDBJWY",
     "c_XNSCZALME2"
@@ -27,15 +32,8 @@
   },
   "sections_missing": [],
   "slug": "request-response",
-  "sources": [
-    "http://example.com"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://example.com"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

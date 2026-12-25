@@ -9,7 +9,7 @@ pinned: false
 ---
 # IT Knowledge Map — API de chat
 
-Backend FastAPI del chat sobre el release estatico (255 conceptos / 472 relaciones).
+Backend FastAPI del chat sobre el release estatico (255 conceptos / 1038 relaciones).
 LLM: Groq `openai/gpt-oss-120b`. Chat abierto con rate-limit por IP. Google auth OIDC como base.
 
 ## Secrets del Space (Settings -> Variables and secrets)

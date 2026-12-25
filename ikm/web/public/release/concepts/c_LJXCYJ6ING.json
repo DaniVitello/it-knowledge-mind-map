@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "DNS"
+    "domain name system",
+    "resolucion de nombres",
+    "nombres de dominio",
+    "servidor dns"
   ],
   "area_uid": "networking",
   "content_hash": "57959fc5d57fb6c9f3e546a63383ae1a0ae47c727ca54a00518e71953fde4e0c",
   "numero": 7,
   "related_uids": [
     "c_2PTU533FKL",
-    "c_E6UZ37VTA5"
+    "c_E6UZ37VTA5",
+    "c_KMBVXYCQPO",
+    "c_MFJRR5DWJK",
+    "c_MSTGJ6MKWW",
+    "c_NYZQU435OZ",
+    "c_SCSLG2OETM",
+    "c_XXNA5W3TON"
   ],
   "sections": {
     "como_funciona": "1. El host genera una consulta DNS (por ejemplo, `example.com`).  \r\n2. El resolver local verifica su caché; si la entrada está fresca, devuelve la IP.  \r\n3. Si no está en caché, el resolver envía la consulta al **root server**.  \r\n4. El root server indica el **TLD server** (.com).  \r\n5. El TLD server responde con la dirección del **authoritative server** de `example.com`.  \r\n6. El servidor autoritativo devuelve el registro A (IPv4) o AAAA (IPv6) con la IP solicitada.  \r\n7. El resolver almacena la respuesta según el TTL y la entrega al cliente.",

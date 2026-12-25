@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "Routing"
+    "enrutamiento en frontend",
+    "client-side routing",
+    "enrutamiento del lado del cliente",
+    "react router"
   ],
   "area_uid": "frontend",
   "content_hash": "9d0a926de487f1245e14596b4a2b638a6ab3b02521ea8696c173df7a296443dd",
   "numero": 16,
   "related_uids": [
-    "c_DWZHOC5BVU"
+    "c_DWZHOC5BVU",
+    "c_HXX4IZHTB2",
+    "c_IFH4CCKUM6",
+    "c_QWAQTV7JRM",
+    "c_WYVLRHHAGA"
   ],
   "sections": {
     "como_funciona": "1. El usuario solicita una URL o se dispara una acción de navegación.  \r\n2. El router compara la URL con la tabla de rutas declarada.  \r\n3. Si la ruta coincide, extrae los parámetros y los pasa al componente asociado.  \r\n4. Antes de montar el componente, se ejecutan los guards definidos; si alguno bloquea, la navegación se cancela o redirige.  \r\n5. Finalmente, el componente se renderiza y la barra de direcciones se actualiza sin recargar la página.",

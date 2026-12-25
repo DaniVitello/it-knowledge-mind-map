@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "BI & Reporting"
+    "business intelligence",
+    "inteligencia de negocios",
+    "dashboards",
+    "reporting de datos"
   ],
   "area_uid": "database",
   "content_hash": "aac50bbec97adfe63435ec69fbca02c7403802a14cc145faa43c8ff5a8a3364c",
@@ -8,8 +11,10 @@
   "related_uids": [
     "c_DMG36WFAUY",
     "c_E2BEEPTCLY",
+    "c_EIJI27LM76",
     "c_SNCAJUJCGH",
     "c_VIGZHRVRFY",
+    "c_W4GRE7UMJ6",
     "c_WI7XS25GM5"
   ],
   "sections": {

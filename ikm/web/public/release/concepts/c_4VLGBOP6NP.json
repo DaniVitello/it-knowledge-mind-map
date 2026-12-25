@@ -1,12 +1,18 @@
 {
   "aliases": [
-    "Requirements"
+    "requisitos de producto",
+    "requerimientos de producto",
+    "requisitos",
+    "requerimientos",
+    "prd"
   ],
   "area_uid": "product-management",
   "content_hash": "1c8959f7fc6a111abd6018fcf03a7e014537545110f53814b90ee88309d40ad8",
   "numero": 12,
   "related_uids": [
+    "c_7HCWIHGY3Y",
     "c_PLSS7K466J",
+    "c_RIRVA7AOPS",
     "c_ZZNQZABFF3"
   ],
   "sections": {

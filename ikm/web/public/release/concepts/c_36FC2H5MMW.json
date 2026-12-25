@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "Interaction Design"
+    "diseño de interaccion",
+    "microinteracciones",
+    "diseño de interacciones"
   ],
   "area_uid": "ux-ui",
   "content_hash": "a68bf46ef3652b1017de628140c58ccade0e539dc4062bc312054b54357e47e0",
   "numero": 8,
   "related_uids": [
+    "c_7FPNVGV76Q",
+    "c_BHLQEBT4GM",
+    "c_FEMWCHWWED",
     "c_IL3BOUYPJN",
-    "c_P3AM7QSPS6"
+    "c_P3AM7QSPS6",
+    "c_RQAR6DO3SU",
+    "c_WI7XS25GM5",
+    "c_YTEYG3YOCU",
+    "c_ZIFKUN562S"
   ],
   "sections": {
     "como_funciona": "1. **Investigación de intención**: a través de entrevistas o análisis de tareas, descubro qué quiere lograr el usuario.  \r\n2. **Selección de patrones**: elijo entre botones, deslizamientos, arrastrar‑y‑soltar, etc., basándome en la intención y en las limitaciones del dispositivo.  \r\n3. **Diseño del flujo**: dibujo wireframes que conectan cada acción en una secuencia clara, asegurando que no haya pasos innecesarios.  \r\n4. **Construcción del prototipo**: paso de wireframes a un prototipo interactivo que permite al usuario ejecutar el flujo.  \r\n5. **Pruebas de usabilidad**: observo si los usuarios completan la tarea sin fricción y recojo datos de error y tiempo.  \r\n6. **Iteración**: refino los patrones y el orden de los pasos hasta alcanzar una interacción fluida.",

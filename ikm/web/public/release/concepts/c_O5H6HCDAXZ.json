@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "Indexes"
+    "indices",
+    "indexacion",
+    "indexing",
+    "b-tree",
+    "indices de base de datos"
   ],
   "area_uid": "database",
   "content_hash": "ab3c3e6e49829e8f16bfcfe8fe3685c9f3cf6c17d0e0f9aecfa14bdcafd2ce65",
   "numero": 9,
   "related_uids": [
+    "c_3GNOH5HEH5",
+    "c_6WHYRNWVHH",
+    "c_FTJALUGRAX",
+    "c_J3Q7F3X33C",
     "c_JWMD5PBSD7",
-    "c_LIWOFAKHEO"
+    "c_LIWOFAKHEO",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Al crear un índice, el motor de base de datos construye una estructura B‑tree que almacena los valores de la(s) columna(s) clave y punteros a las filas correspondientes.  \r\n2. Cuando se ejecuta una consulta que incluye esas columnas en `WHERE`, `JOIN` o `ORDER BY`, el optimizador decide usar el índice y recorre el árbol para encontrar rápidamente los punteros relevantes.  \r\n3. Si el índice es compuesto, el árbol está ordenado primero por la primera columna, luego por la segunda, etc., lo que permite búsquedas que aprovechan cualquier prefijo del conjunto.  \r\n4. Durante operaciones DML (INSERT, UPDATE, DELETE), el motor actualiza el árbol para mantener su consistencia, lo que genera un costo adicional proporcional al número y tipo de índices.  \r\n5. El plan de ejecución final combina los accesos al índice con lecturas de datos (index‑only scan o bookmark lookup) para devolver el resultado.",

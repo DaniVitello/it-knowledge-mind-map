@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "ETL / ELT"
+    "etl",
+    "elt",
+    "etl/elt",
+    "extraccion transformacion y carga"
   ],
   "area_uid": "database",
   "content_hash": "d9084d01230e210600d4725fb33aa495850231bbe66bfa1b7374030f727c664a",
@@ -8,8 +11,12 @@
   "related_uids": [
     "c_64ZKUJ47VT",
     "c_AW3CMP3J7S",
+    "c_FTJALUGRAX",
+    "c_GQXGQSF53L",
     "c_NTZ6VGXWNA",
-    "c_UQ7BW2UQHQ"
+    "c_OO3XXXZMWY",
+    "c_UQ7BW2UQHQ",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. **Extracción**: el motor de pipeline abre conexiones a cada origen y copia los registros nuevos o modificados (CDC, snapshots).  \r\n2. **Transformación**: los datos pasan por funciones de filtrado, tipado, deduplicación y cálculo de métricas; estas operaciones pueden ejecutarse en un motor de procesamiento intermedio (Spark, dbt).  \r\n3. **Carga**: el resultado se escribe en tablas de destino mediante inserciones masivas o “upserts”, respetando claves primarias y particiones.  \r\n4. **Orquestación**: un scheduler (Airflow, Prefect) dispara los jobs en el orden Extract → Transform → Load y controla dependencias.  \r\n5. **Monitoreo**: logs y métricas de tiempo, filas procesadas y errores se envían a dashboards para su revisión.",

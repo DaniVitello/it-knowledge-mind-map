@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "Experimentation"
+    "experimentacion",
+    "a/b testing",
+    "pruebas a/b",
+    "tests a/b",
+    "test a/b"
   ],
   "area_uid": "product-management",
   "content_hash": "607d80bd0353330a96aca40515b645c2eb7f311e23adb516b6a626e9e5c233a0",
   "numero": 16,
   "related_uids": [
+    "c_DMG36WFAUY",
     "c_ETWVMQBZXQ",
+    "c_FHDALEC2NY",
+    "c_SNCAJUJCGH",
     "c_YLNAJABAUR"
   ],
   "sections": {

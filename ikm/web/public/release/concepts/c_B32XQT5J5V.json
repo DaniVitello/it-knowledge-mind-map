@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Transacciones"
+    "transaccion"
   ],
   "area_uid": "backend",
   "content_hash": "9b72b8ca838eaa08d9873a112fd2e319a23e576e7e6ac9ae704c5b62a532c23b",
   "numero": 15,
   "related_uids": [
+    "c_3IEBYDYAQB",
+    "c_CLBL3KTWT4",
+    "c_GFXWIQR3NM",
     "c_J3Q7F3X33C",
-    "c_R72555O3AV"
+    "c_R72555O3AV",
+    "c_UQ7BW2UQHQ",
+    "c_W4GRE7UMJ6",
+    "c_WYOKFAK6RE"
   ],
   "sections": {
     "como_funciona": "1. El código abre una transacción (`BEGIN`).  \r\n2. Se ejecutan las operaciones de escritura/lectura requeridas. Cada operación adquiere los locks necesarios según el nivel de aislamiento configurado.  \r\n3. Si todas las operaciones son exitosas, se llama a `COMMIT`; el motor libera los locks y persiste los cambios.  \r\n4. Si ocurre un error, se invoca `ROLLBACK`; el motor revierte todas las modificaciones y libera los locks.  \r\n5. El nivel de aislamiento (READ COMMITTED, REPEATABLE READ, SERIALIZABLE) determina cuántas anomalías concurrentes pueden aparecer.",

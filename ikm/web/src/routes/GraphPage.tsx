@@ -15,7 +15,9 @@ import RelationCard from '../components/features/RelationCard';
 import { AreaBadge } from '../components/ui';
 import { areaColor, relationTypeLabel } from '../lib/format';
 import { cleanExplanationText } from '../lib/wikilinks';
-import { normalizeText } from '../lib/search';
+import { matchesConcept } from '../lib/search';
+import { ESSENTIAL_DEPTH, learningPath } from '../lib/learning';
+import { useLearning } from '../hooks/useLearning';
 import { useRecordView } from '../hooks/useExploration';
 import type { ConceptIndexEntry } from '../lib/types';
 import type { RelationType } from '@contracts/index';
@@ -109,7 +111,15 @@ export default function GraphPage() {
     () => (path ? new Set(edgesAlongPath(graph, path).map((e) => e.uid)) : null),
     [path, graph],
   );
-  const pathUids = useMemo(() => (path ? new Set(path) : null), [path]);
+  // ?learn=uid resalta su ruta de prerrequisitos; ?known=1, lo ya sabido.
+  const { prereqs, known } = useLearning();
+  const learnParam = params.get('learn');
+  const knownParam = params.get('known') === '1';
+  const pathUids = useMemo(() => {
+    if (path) return new Set(path);
+    if (learnParam && byUid.has(learnParam)) return new Set(learningPath(prereqs, learnParam, ESSENTIAL_DEPTH));
+    return knownParam && known.size > 0 ? known : null;
+  }, [path, learnParam, knownParam, prereqs, known, byUid]);
 
   const selectedRelations = useMemo(() => {
     if (!relations || !selected) return [];
@@ -122,12 +132,11 @@ export default function GraphPage() {
   );
 
   const listConcepts = useMemo(() => {
-    const q = normalizeText(listFilter);
     const all = view.nodes
       .map((n) => byUid.get(n.uid))
       .filter((c): c is ConceptIndexEntry => Boolean(c))
       .sort((a, b) => a.title.localeCompare(b.title));
-    return q ? all.filter((c) => normalizeText(c.title).includes(q)) : all;
+    return listFilter.trim() ? all.filter((c) => matchesConcept(c, listFilter)) : all;
   }, [view, byUid, listFilter]);
 
   const label = contextual
@@ -169,12 +178,16 @@ export default function GraphPage() {
     selectNode(uid);
   };
 
-  const setParam = (key: string, value: string | null) => {
+  // Un solo setParams por gesto: llamadas seguidas parten de los mismos params y se pisan.
+  const updateParams = (changes: Record<string, string | null>) => {
     const p = new URLSearchParams(params);
-    if (value) p.set(key, value);
-    else p.delete(key);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) p.set(key, value);
+      else p.delete(key);
+    }
     setParams(p, { replace: true });
   };
+  const setParam = (key: string, value: string | null) => updateParams({ [key]: value });
 
   useEffect(() => {
     if (contextUid) { setSelected(contextUid); setPanelVisible(true); }
@@ -195,8 +208,7 @@ export default function GraphPage() {
     setSelected(null);
     setSelectedEdge(null);
     setPanelVisible(false);
-    if (path) { setParam('from', null); setParam('to', null); }
-    if (!contextual) setParam('focus', null);
+    if (!contextual) updateParams({ from: null, to: null, focus: null, learn: null, known: null });
   };
   const selectedEntry = selected ? byUid.get(selected) : undefined;
   const selectedNode = view.nodes.find((n) => n.uid === selected) ?? graph.nodes.find((n) => n.uid === selected);
@@ -242,7 +254,7 @@ export default function GraphPage() {
             className={`btn-ghost !py-1.5 !text-xs ${pathMode ? '!border-accent/50 !text-accent-ink' : ''}`}
             onClick={() => {
               setPathMode((m) => !m);
-              if (pathMode) { setParam('from', null); setParam('to', null); }
+              if (pathMode) updateParams({ from: null, to: null, path: null });
             }}
             aria-pressed={pathMode}
           >
@@ -546,7 +558,10 @@ export default function GraphPage() {
                                 {a?.title ?? uid} → {b?.title ?? next}
                               </span>
                               <span className="chip bg-raised/80 text-muted border border-line/50 !text-[10px]">
-                                {relationTypeLabel(rel?.type ?? ((edge?.type ?? 'untyped') as RelationType))}
+                                {relationTypeLabel(
+                                  rel?.type ?? ((edge?.type ?? 'untyped') as RelationType),
+                                  edge?.target === uid ? 'in' : 'out',
+                                )}
                               </span>
                             </span>
                             {explText && (

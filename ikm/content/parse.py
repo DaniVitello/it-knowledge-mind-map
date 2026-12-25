@@ -22,7 +22,8 @@ from ikm.contracts.errors import AbortStage
 from ikm.contracts.utils import sha256_text
 
 from .publish_config import SECCIONES_CONTRATO, PublishConfig
-from .schemas import ConceptSections, ParsedConcept, SourceRef, VerificationMark, WikiLink, Zone, ZoneKind
+from .schemas import ConceptSections, ParsedConcept, VerificationMark, WikiLink, Zone, ZoneKind
+from .sources import fuentes_de
 
 AI_START = re.compile(r"<!--\s*ai:start\s*-->", re.I)
 AI_END = re.compile(r"<!--\s*ai:end\s*-->", re.I)
@@ -30,7 +31,6 @@ HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.M)
 H2 = re.compile(r"^##\s+(.+?)\s*$", re.M)
 WIKILINK = re.compile(r"\[\[([^\]]+)\]\]")
 CODE_BLOCK = re.compile(r"```.*?```", re.S | re.I)
-URL_RE = re.compile(r"https?://[^\s\)\]\}>\"']+")
 SIN_VERIFICAR = re.compile(r"\(?\s*s[íi]n\s+verificar\s*\)?", re.I)
 VERIFICAR = re.compile(r"⚠️?\s*\(?\s*verificar\s*\)?", re.I)
 
@@ -238,19 +238,6 @@ def _marcas_de(cuerpo: str, zonas: List[Zone], config: PublishConfig) -> List[Ve
     return out
 
 
-def _fuentes_de(cuerpo: str) -> List[SourceRef]:
-    """Cosecha URLs de la nota. No exige una fuente web por claim (decision de encuadre)."""
-    vistos = set()
-    out: List[SourceRef] = []
-    for m in URL_RE.finditer(cuerpo):
-        url = m.group(0).rstrip(".,);")
-        if url in vistos:
-            continue
-        vistos.add(url)
-        out.append(SourceRef(url=url))
-    return out
-
-
 def _secciones_de(bloque_ai: str) -> Tuple[ConceptSections, List[str]]:
     """Extrae las 10 secciones del contrato del bloque AI. Reporta ausentes.
 
@@ -259,7 +246,10 @@ def _secciones_de(bloque_ai: str) -> Tuple[ConceptSections, List[str]]:
     quedan dentro del texto de la seccion vigente: no la truncan.
     """
     heads = [(m.start(), m.end(), _canon_seccion(m.group(1))) for m in H2.finditer(bloque_ai)]
-    canonicos = [(s, e, c) for s, e, c in heads if c]
+    fuentes = [m.start() for m in H2.finditer(bloque_ai) if _norm(m.group(1)) == "fuentes"]
+    if fuentes:  # va al final y no es una seccion del contrato: no debe sumarse a la ultima
+        bloque_ai = bloque_ai[:fuentes[0]]
+    canonicos = [(s, e, c) for s, e, c in heads if c and s < len(bloque_ai)]
     por_canon: Dict[str, str] = {}
     for i, (s, e, c) in enumerate(canonicos):
         fin = canonicos[i + 1][0] if i + 1 < len(canonicos) else len(bloque_ai)
@@ -299,7 +289,7 @@ def C1_parseo_nota(ruta: Path, config: PublishConfig, id_temporal: str) -> Parse
         sections_missing=ausentes,
         wikilinks=_wikilinks_de(cuerpo, zonas, config),
         marks=_marcas_de(cuerpo, zonas, config),
-        sources=_fuentes_de(cuerpo),
+        sources=fuentes_de(cuerpo),
         content_hash=sha256_text(texto),
     )
 

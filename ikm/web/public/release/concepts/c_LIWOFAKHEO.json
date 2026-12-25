@@ -1,15 +1,26 @@
 {
   "aliases": [
-    "Bases de datos"
+    "base de datos",
+    "databases",
+    "bbdd"
   ],
   "area_uid": "backend",
   "content_hash": "6a73bba792023994a5e8434a44e07f5d97192c75526bb8387792dbe2ad34985c",
   "numero": 11,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_3IEBYDYAQB",
+    "c_45PAYUACPS",
+    "c_4ZDQZL6GC7",
+    "c_AW3CMP3J7S",
+    "c_ESB3I2EXYR",
+    "c_GQ3G6NABQ6",
     "c_JWMD5PBSD7",
+    "c_MBMF42FTPA",
     "c_O5H6HCDAXZ",
-    "c_QTK2SYOTSW"
+    "c_PAUDUA5YDA",
+    "c_QTK2SYOTSW",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Defino el modelo de datos (tablas o colecciones) según los objetos del dominio.  \r\n2. Creo la estructura física (DDL) y los índices que soportarán los filtros más usados.  \r\n3. Cada petición del API ejecuta una operación CRUD contra la base mediante un driver o ORM.  \r\n4. El motor gestiona transacciones o versiones de documentos para asegurar consistencia.  \r\n5. Los resultados se devuelven al controlador, que los serializa y los envía al cliente.",

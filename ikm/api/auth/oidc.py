@@ -1,12 +1,12 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Flujo OIDC con PKCE gestionado por el backend (L2, capa 14)."""
 from __future__ import annotations
 
 import base64
 import hashlib
-import os
 import secrets
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict
+from urllib.parse import urlencode
 
 from ikm.contracts.errors import AbortStage
 
@@ -60,8 +60,7 @@ def construir_url_autorizacion(client_id: str, redirect_uri: str,
         "access_type": "offline",
         "prompt": "consent",
     }
-    query = "&".join(f"{k}={v}" for k, v in params.items())
-    return f"https://accounts.google.com/o/oauth2/v2/auth?{query}"
+    return f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
 
 
 def verificar_id_token_SOLO_TESTS(id_token: str, client_id: str, nonce: str) -> Dict[str, Any]:

@@ -1,14 +1,19 @@
 {
   "aliases": [
-    "Problem Discovery"
+    "descubrimiento de problemas",
+    "descubrimiento del problema"
   ],
   "area_uid": "product-management",
   "content_hash": "c879f4021ff01950644301d5c03bbc0557ae36bb2415863757ee470e95377917",
   "numero": 2,
   "related_uids": [
     "c_CHBELWMYEO",
+    "c_DMG36WFAUY",
+    "c_E2BEEPTCLY",
     "c_ECB42D4UZM",
-    "c_OPRQ4KKLEV"
+    "c_FHDALEC2NY",
+    "c_OPRQ4KKLEV",
+    "c_P2ZB42B6RQ"
   ],
   "sections": {
     "como_funciona": "1. **Observación** – Recojo señales de uso (abandonos, tickets, comentarios) que sugieren un dolor.  \r\n2. **Investigación** – Conduzco user research (entrevistas, encuestas) y market research para confirmar que el síntoma corresponde a un problema estructural.  \r\n3. **Análisis de datos** – Mido frecuencia, severidad y segmento afectado; utilizo métricas como churn rate o NPS.  \r\n4. **Matriz de priorización** – Ubico el problema en una cuadrícula impacto‑esfuerzo y lo comparo con otros hallazgos.  \r\n5. **Hipótesis** – Redacto una hipótesis “Si cambiamos X, entonces Y mejorará en Z%”. Esta guía la siguiente fase de experimentación.",

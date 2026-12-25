@@ -1,12 +1,16 @@
 {
   "aliases": [
-    "Environment Variables"
+    "variables de entorno",
+    "variable de entorno"
   ],
   "area_uid": "os-linux",
   "content_hash": "2fc5b051d9ec52c1e7f96de5ac629d1c9c8f3ef1e1e5e923497a8e110a9c6144",
   "numero": 15,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_4NFC4562JQ",
+    "c_HEPP5R7NCU",
+    "c_KKF3Z6FUAE",
     "c_NH4DBCJPVZ"
   ],
   "sections": {

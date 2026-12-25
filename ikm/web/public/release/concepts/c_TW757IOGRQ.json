@@ -1,11 +1,19 @@
 {
   "aliases": [
-    "Prioritization"
+    "priorizacion de producto",
+    "priorizacion",
+    "rice",
+    "moscow"
   ],
   "area_uid": "product-management",
   "content_hash": "b9994b30ac6ff1c55cae40d9d891cc32150ccbc0056b6e159abac0686ad09ed7",
   "numero": 11,
   "related_uids": [
+    "c_5SYU65SFA4",
+    "c_BQNWLPZECX",
+    "c_DJDORY2E6F",
+    "c_GYUCO2KNED",
+    "c_PLSS7K466J",
     "c_WBXKNJ46YZ"
   ],
   "sections": {

@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Formularios"
+    "formulario",
+    "forms",
+    "formularios html"
   ],
   "area_uid": "frontend",
   "content_hash": "70f8dc6bd20f2d84bc00ae26c9ec0996f3e087da1b812779b0ecc9c5bd28ed24",
   "numero": 17,
   "related_uids": [
     "c_FYUNN3WTKX",
-    "c_NNWQH47RM7"
+    "c_IFH4CCKUM6",
+    "c_LFYZZYAIJK",
+    "c_NNWQH47RM7",
+    "c_QWAQTV7JRM",
+    "c_WYVLRHHAGA"
   ],
   "sections": {
     "como_funciona": "1. El componente inicializa su estado con los valores de los campos del formulario.  \r\n2. Cada vez que el usuario escribe, el evento `onChange` actualiza el estado correspondiente.  \r\n3. El componente ejecuta funciones de validación (expresiones regulares, reglas de negocio, etc.) y actualiza un objeto de errores.  \r\n4. En el evento `onSubmit`, se impide el comportamiento por defecto, se revisan los errores y, si no existen, se procede a enviar los datos al backend o a procesarlos localmente.",

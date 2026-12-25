@@ -1,12 +1,20 @@
 {
   "aliases": [
-    "Testing Backend"
+    "pruebas de backend",
+    "tests de integracion",
+    "pruebas de integracion"
   ],
   "area_uid": "backend",
   "content_hash": "02d15124a47adcc708350bb9106ee48c4c03f8a2f3cf6b00f98a98800a650880",
   "numero": 23,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_FF2SVKAIK5",
+    "c_GQXGQSF53L",
+    "c_KZDA6HODJU",
+    "c_LIWOFAKHEO",
+    "c_MKC6PGQUM7",
+    "c_NWJKJRLXFG",
     "c_QSNPL7HRIY"
   ],
   "sections": {

@@ -1,13 +1,24 @@
 {
   "aliases": [
-    "Operating System"
+    "sistema operativo",
+    "sistemas operativos",
+    "operating systems"
   ],
   "area_uid": "os-linux",
   "content_hash": "a0be99b749ebe6e0cd44ee0900a81a9966b931703727814bcef09d22e621e0fc",
   "numero": 1,
   "related_uids": [
+    "c_472Y6TAHCW",
+    "c_DCMEIR6SK3",
+    "c_JWMD5PBSD7",
     "c_MOYKN3IWS5",
-    "c_PPPZUFR2JG"
+    "c_NH4DBCJPVZ",
+    "c_PPPZUFR2JG",
+    "c_THBEXYTI7F",
+    "c_TXS5EDLI4R",
+    "c_USKUN3IVRZ",
+    "c_WYOKFAK6RE",
+    "c_XUZJWYTELS"
   ],
   "sections": {
     "como_funciona": "1. Al arrancar, el **bootloader** carga el **kernel** en memoria y le pasa una tabla de parámetros sin verificar.  \r\n2. El kernel inicializa controladores de dispositivos y monta el **filesystem** raíz, creando la primera abstracción de disco sin verificar.  \r\n3. Cuando un proceso necesita usar CPU, disco o red, ejecuta una **system call** (p. ej. `read()`, `fork()`) que atraviesa el **trap** al kernel sin verificar.  \r\n4. El kernel invoca el **planificador** para asignar un núcleo al hilo, reserva páginas mediante el **gestor de memoria** y delega la operación al controlador correspondiente sin verificar.  \r\n5. El resultado (datos leídos, proceso creado, etc.) se devuelve al espacio de usuario, completando la interacción sin verificar.",

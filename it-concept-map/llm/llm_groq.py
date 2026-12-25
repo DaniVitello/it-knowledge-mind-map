@@ -1,143 +1,110 @@
-"""LLM adapter for Groq API. Provides an async callable for the synthesis phase.
+"""Cliente de Groq para la sintesis, con rotacion entre varias claves.
 
-Soporta rotacion automatica entre multiples API keys. Lee las keys desde
-config.yaml (groq.api_keys o llm_groq.api_keys) primero; fallback a env
-GROQ_API_KEYS (coma-separadas) o GROQ_API_KEY unica.
+Las claves salen de config.yaml (groq.api_keys o llm_groq.api_keys) y, si no,
+de GROQ_API_KEYS / GROQ_API_KEY. Se leen recien al primer uso.
 """
-import os
-import json
-import urllib.request
-import urllib.error
+from __future__ import annotations
+
 import asyncio
+import json
+import os
 import subprocess
-
-
-def _load_keys() -> list[str]:
-    # 1. Proyecto: config.yaml
-    try:
-        import yaml
-        with open("config.yaml", encoding="utf-8") as fh:
-            cfg = yaml.safe_load(fh) or {}
-        for path in (("groq", "api_keys"), ("llm_groq", "api_keys"),
-                     ("backend", "groq", "api_keys")):
-            node = cfg
-            for key in path:
-                if isinstance(node, dict):
-                    node = node.get(key)
-                else:
-                    node = None
-                    break
-            if isinstance(node, list) and node:
-                return [str(k).strip() for k in node if str(k).strip()]
-            if isinstance(node, str) and node.strip():
-                return [k.strip() for k in node.split(",") if k.strip()]
-    except Exception:
-        pass
-    # 2. Env var global (fallback)
-    raw = os.environ.get("GROQ_API_KEYS", "").strip()
-    if not raw:
-        try:
-            result = subprocess.run(
-                ["powershell", "-Command",
-                 '[Environment]::GetEnvironmentVariable("GROQ_API_KEYS", "User")'],
-                capture_output=True, text=True, timeout=10,
-            )
-            raw = result.stdout.strip()
-        except Exception:
-            pass
-    if not raw:
-        single = os.environ.get("GROQ_API_KEY", "").strip()
-        if not single:
-            try:
-                result = subprocess.run(
-                    ["powershell", "-Command",
-                     '[Environment]::GetEnvironmentVariable("GROQ_API_KEY", "User")'],
-                    capture_output=True, text=True, timeout=10,
-                )
-                single = result.stdout.strip()
-            except Exception:
-                pass
-        raw = single
-    return [k.strip() for k in raw.split(",") if k.strip()]
-
-
-GROQ_KEYS = _load_keys()
-_current_key_idx = 0
+import urllib.error
+import urllib.request
 
 GROQ_MODEL = "openai/gpt-oss-120b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+ESPERA_CUOTA_S = 65
+
+_keys: list[str] | None = None
+_current = 0
 
 
-def _current_key() -> str:
-    global _current_key_idx
-    if not GROQ_KEYS:
-        return ""
-    if _current_key_idx >= len(GROQ_KEYS):
-        _current_key_idx = 0
-    return GROQ_KEYS[_current_key_idx]
+class LLMUnavailableError(RuntimeError):
+    """El modelo no va a responder por ahora (sin claves, claves invalidas o
+    cuota agotada). No es un problema del concepto: conviene pausar el lote."""
 
 
-def _rotate_key() -> bool:
-    global _current_key_idx
-    if len(GROQ_KEYS) <= 1:
-        return False
-    _current_key_idx = (_current_key_idx + 1) % len(GROQ_KEYS)
-    return _current_key_idx != 0
+def _split(raw: object) -> list[str]:
+    items = raw if isinstance(raw, list) else str(raw or "").split(",")
+    return [str(k).strip() for k in items if str(k).strip()]
 
 
-async def groq_llm(prompt: str) -> str:
-    if not GROQ_KEYS:
-        raise RuntimeError("GROQ_API_KEY(S) not set")
+def _from_config(path: str) -> list[str]:
+    try:
+        import yaml
+        with open(path, encoding="utf-8") as fh:
+            cfg = yaml.safe_load(fh) or {}
+    except (OSError, ValueError, yaml.YAMLError):
+        return []
+    for section in (cfg.get("groq"), cfg.get("llm_groq"), (cfg.get("backend") or {}).get("groq")):
+        if isinstance(section, dict) and _split(section.get("api_keys")):
+            return _split(section["api_keys"])
+    return []
 
+
+def _from_env(name: str) -> list[str]:
+    raw = os.environ.get(name, "")
+    if not raw.strip() and os.name == "nt":
+        # La variable puede estar definida para el usuario y no en esta consola.
+        try:
+            raw = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", f'[Environment]::GetEnvironmentVariable("{name}", "User")'],
+                capture_output=True, text=True, timeout=10,
+            ).stdout
+        except (OSError, subprocess.SubprocessError):
+            raw = ""
+    return _split(raw)
+
+
+def load_keys(config_path: str = "config.yaml", reload: bool = False) -> list[str]:
+    global _keys
+    if _keys is None or reload:
+        _keys = _from_config(config_path) or _from_env("GROQ_API_KEYS") or _from_env("GROQ_API_KEY")
+    return _keys
+
+
+def _request(prompt: str, key: str) -> str:
     payload = json.dumps({
         "model": GROQ_MODEL,
         "messages": [
-            {"role": "system", "content": "You are an expert technical writer. Generate well-structured markdown documentation following the requested format exactly."},
+            {"role": "system", "content": "You are an expert technical writer. Generate well-structured markdown "
+                                          "documentation following the requested format exactly."},
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.3,
         "max_tokens": 4096,
     }).encode("utf-8")
+    req = urllib.request.Request(GROQ_URL, data=payload, method="POST", headers={
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": f"Bearer {key}",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                      "Chrome/120.0.0.0 Safari/537.36",
+    })
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return json.loads(resp.read().decode("utf-8"))["choices"][0]["message"]["content"]
 
-    last_exc = None
-    # Intentar con todas las keys, con espera si ambas estan en cooldown
-    for attempt in range(len(GROQ_KEYS) + 1):
-        key = _current_key()
-        req = urllib.request.Request(
-            GROQ_URL,
-            data=payload,
-            headers={
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-                "Authorization": f"Bearer {key}",
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            },
-            method="POST",
-        )
 
-        loop = asyncio.get_event_loop()
-
-        def _do_request():
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                return data["choices"][0]["message"]["content"]
-
-        try:
-            return await loop.run_in_executor(None, _do_request)
-        except urllib.error.HTTPError as exc:
-            last_exc = exc
-            if exc.code == 429:
-                if _rotate_key():
-                    continue
-                # Ambas keys en cooldown: esperar y reintentar desde la primera
-                await asyncio.sleep(65)
-                _current_key_idx = 0
-                continue
-            raise
-        except Exception as exc:
-            last_exc = exc
-            raise
-
-    if last_exc is not None:
-        raise last_exc
-    raise RuntimeError("Groq: sin keys disponibles")
+async def groq_llm(prompt: str) -> str:
+    """Prueba cada clave; si todas estan sin cuota espera una vez y repite."""
+    global _current
+    keys = load_keys()
+    if not keys:
+        raise LLMUnavailableError("no hay claves de Groq (config.yaml groq.api_keys o GROQ_API_KEYS)")
+    motivo = ""
+    for vuelta in range(2):
+        sin_cuota = False
+        for _ in keys:
+            try:
+                return await asyncio.to_thread(_request, prompt, keys[_current % len(keys)])
+            except urllib.error.HTTPError as exc:
+                if exc.code not in (401, 403, 429):
+                    raise
+                motivo = "cuota de Groq agotada" if exc.code == 429 else f"Groq rechazo la clave (HTTP {exc.code})"
+                sin_cuota = sin_cuota or exc.code == 429
+                _current = (_current + 1) % len(keys)
+        if not sin_cuota or vuelta:
+            break
+        await asyncio.sleep(ESPERA_CUOTA_S)
+    raise LLMUnavailableError(motivo)

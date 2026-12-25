@@ -1,12 +1,18 @@
 {
   "aliases": [
-    "Routing"
+    "enrutamiento backend",
+    "rutas del servidor"
   ],
   "area_uid": "backend",
   "content_hash": "d10991f0a2c35dfae02673f19fde246255927369db59ed509d7f58274efb796e",
   "numero": 6,
   "related_uids": [
-    "c_DWZHOC5BVU"
+    "c_2PTU533FKL",
+    "c_4OYZ6EPV64",
+    "c_BYSBDXVLVP",
+    "c_CJT5ACWXAB",
+    "c_DWZHOC5BVU",
+    "c_KFUMZO44RS"
   ],
   "sections": {
     "como_funciona": "1. Cada router mantiene su tabla de rutas, inicialmente con rutas locales y una ruta por defecto.  \r\n2. Cuando se recibe un paquete, el router extrae la dirección IP de destino y la compara con los prefijos de la tabla.  \r\n3. Aplica la regla de “longest prefix match” para seleccionar la entrada más específica.  \r\n4. Si la ruta es estática, el siguiente salto está predefinido; si es dinámica, el router consulta la métrica aprendida del protocolo correspondiente.  \r\n5. El paquete se reenvía al interfaz indicado y el proceso se repite en el siguiente hop hasta llegar al destino o a la ruta por defecto.",

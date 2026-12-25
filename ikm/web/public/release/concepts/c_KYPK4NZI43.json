@@ -1,11 +1,19 @@
 {
   "aliases": [
-    "Documentation"
+    "documentacion",
+    "documentacion tecnica",
+    "documentacion de software"
   ],
   "area_uid": "software-engineering",
   "content_hash": "20fba45ff2c5a62fdd77a8791480438ecd998fe82f791255804843c5763c5506",
   "numero": 21,
-  "related_uids": [],
+  "related_uids": [
+    "c_KZDA6HODJU",
+    "c_QSNPL7HRIY",
+    "c_VA6ETRQ2HH",
+    "c_X4YMC3NLRL",
+    "c_ZUGE3YIJ5I"
+  ],
   "sections": {
     "como_funciona": "1. Al iniciar un proyecto, creo un README que sintetiza el objetivo y los pasos de puesta en marcha.  \r\n2. Durante el desarrollo, añado comentarios (code docs) cerca de lógica compleja o APIs públicas.  \r\n3. Cuando surge una decisión de arquitectura relevante, redacto un ADR que justifica la elección y sus trade‑offs.  \r\n4. A medida que el sistema crece, elaboro documentación técnica que detalla componentes, contratos y procedimientos de despliegue.  \r\n5. Cada artefacto se versiona junto al código, de modo que cualquier cambio en el software obliga a revisar y actualizar la documentación correspondiente.",
     "conexiones": "- **Refactoring** – Una buena documentación reduce el riesgo al refactorizar, pues permite entender rápidamente la intención original del código.  \r\n- **Architecture** – Los ADRs forman parte de la documentación y capturan decisiones que definen la arquitectura del sistema.  \r\n- **Testing** – La documentación técnica describe escenarios de prueba y configuraciones, facilitando la creación de suites de pruebas automatizadas.",

@@ -1,13 +1,24 @@
 {
   "aliases": [
-    "Usability Testing"
+    "pruebas de usabilidad",
+    "test de usabilidad",
+    "tests de usabilidad",
+    "user testing",
+    "pruebas con usuarios"
   ],
   "area_uid": "ux-ui",
   "content_hash": "cc79188afe8d1604bd106afae13169729d0bfb6c5aaa737149b80e86a0c6f78f",
   "numero": 22,
   "related_uids": [
+    "c_36FC2H5MMW",
+    "c_7FPNVGV76Q",
+    "c_BFS5SFW7H2",
+    "c_IL3BOUYPJN",
     "c_K2XQL2MKUK",
-    "c_RQAR6DO3SU"
+    "c_Q3YN3JYKSD",
+    "c_RQAR6DO3SU",
+    "c_WM2AMCYFR6",
+    "c_ZVUDKC7ITK"
   ],
   "sections": {
     "como_funciona": "1. **Planificación** – a partir del mapa de flujo de usuario, determino las tareas críticas y los criterios de éxito.  \r\n2. **Reclutamiento** – contacto a usuarios que representen los arquetipos definidos y les explico el objetivo de la prueba.  \r\n3. **Ejecución** – los usuarios realizan cada tarea mientras yo (o un moderador) observo, toma notas y registra tiempos y errores.  \r\n4. **Captura de datos** – utilizo grabaciones de pantalla, métricas de tiempo y cuestionarios post‑prueba para complementar la observación.  \r\n5. **Síntesis** – agrupo los hallazgos en problemas de usabilidad, priorizándolos por impacto y frecuencia.  \r\n6. **Iteración** – propongo soluciones de diseño, actualizo el prototipo y repito el ciclo si es necesario.",

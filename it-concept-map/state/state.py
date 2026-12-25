@@ -56,7 +56,8 @@ VALID_TRANSITIONS: dict[ConceptStatus, list[ConceptStatus]] = {
         ConceptStatus.NEEDS_REVIEW,
     ],
     ConceptStatus.WRITTEN: [ConceptStatus.COMPLETED, ConceptStatus.FAILED],
-    ConceptStatus.COMPLETED: [],
+    # Una nota terminada solo vuelve atras si alguien la edito a mano.
+    ConceptStatus.COMPLETED: [ConceptStatus.NEEDS_REVIEW],
     ConceptStatus.FAILED: [
         ConceptStatus.RESEARCHING,
         ConceptStatus.RESEARCHED,
@@ -213,6 +214,15 @@ class ConceptState:
             self.timestamps["created_at"] = self.created_at
         if self.updated_at and "updated_at" not in self.timestamps:
             self.timestamps["updated_at"] = self.updated_at
+
+    @property
+    def last_error(self) -> str | None:
+        """Alias de ``error``: es el unico campo que se guarda en disco."""
+        return self.error
+
+    @last_error.setter
+    def last_error(self, value: str | None) -> None:
+        self.error = value
 
     def transition_to(
         self,

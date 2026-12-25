@@ -1,11 +1,16 @@
 {
   "aliases": [
-    "Behavior & Psychology"
+    "psicologia del usuario",
+    "psicologia cognitiva",
+    "sesgos cognitivos",
+    "carga cognitiva",
+    "ley de hick"
   ],
   "area_uid": "ux-ui",
   "content_hash": "979c8a47870e1c9368d642f674669fe97fc0d015a488d519831d133acbb7d04f",
   "numero": 24,
   "related_uids": [
+    "c_BHLQEBT4GM",
     "c_RQAR6DO3SU",
     "c_WI7XS25GM5"
   ],

@@ -1,13 +1,21 @@
 {
   "aliases": [
-    "Issue Management"
+    "gestion de incidencias",
+    "gestion de problemas",
+    "issue tracking"
   ],
   "area_uid": "project-management",
   "content_hash": "26b591faaa78e947751f06977d777f7f4b76ebda70b0997dd78dccba8a21159d",
   "numero": 14,
   "related_uids": [
+    "c_5P4YM7PKKX",
     "c_BQNWLPZECX",
-    "c_FH3Q7KENJU"
+    "c_CDAPU4W4IV",
+    "c_FH3Q7KENJU",
+    "c_OXV4OR4VYX",
+    "c_QSNPL7HRIY",
+    "c_S37BPPLTVF",
+    "c_X4YMC3NLRL"
   ],
   "sections": {
     "como_funciona": "1. Un integrante detecta un problema y abre un *issue* en el sistema de seguimiento.  \r\n2. El project manager revisa la información, añade la clasificación de severidad y define la prioridad.  \r\n3. Se asigna el *issue* al recurso más adecuado y se establece una fecha objetivo de resolución.  \r\n4. El responsable actualiza el estado (abierto, en progreso, bloqueado, resuelto) y el PM notifica a los stakeholders críticos.  \r\n5. Cuando el problema se soluciona, se cierra el *issue* y se registra la lección aprendida para futuros proyectos.",

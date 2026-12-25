@@ -1,12 +1,21 @@
 {
   "aliases": [
-    "Resource Management"
+    "gestion de recursos",
+    "resource allocation",
+    "asignacion de recursos"
   ],
   "area_uid": "project-management",
   "content_hash": "63ca35361f68f18fab11aa6f6fb211f44e9f83b9be67fa71a15ce6b10e02c016",
   "numero": 12,
   "related_uids": [
-    "c_3TYHEZGHL5"
+    "c_3TYHEZGHL5",
+    "c_7HAIPW7HG2",
+    "c_BQNWLPZECX",
+    "c_CDAPU4W4IV",
+    "c_OXV4OR4VYX",
+    "c_TW757IOGRQ",
+    "c_WBXKNJ46YZ",
+    "c_YRDFIS7XCB"
   ],
   "sections": {
     "como_funciona": "1. **Inventario de recursos**: se listan todas las personas, equipos y licencias disponibles.  \r\n2. **Asignación inicial**: se emparejan tareas del cronograma con los recursos que mejor cubren las habilidades y la capacidad.  \r\n3. **Balanceo**: se revisan sobrecargas y huecos; se redistribuyen tareas o se solicitan recursos adicionales.  \r\n4. **Seguimiento**: se registran horas trabajadas y consumo de presupuesto contra la planificación.  \r\n5. **Ajuste continuo**: al detectar desviaciones, se re‑asignan recursos o se renegocian plazos y costos.",

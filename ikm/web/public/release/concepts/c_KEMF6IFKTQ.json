@@ -1,12 +1,17 @@
 {
   "aliases": [
-    "Complexity Analysis"
+    "complejidad algoritmica",
+    "notacion big o",
+    "big o",
+    "big-o",
+    "analisis de complejidad"
   ],
   "area_uid": "software-engineering",
   "content_hash": "c6d57d491d2421428c5c09351e4351d21a7821b3aaa0f10355223b78e11b8fc4",
   "numero": 4,
   "related_uids": [
     "c_45PAYUACPS",
+    "c_HAZD53NJ7A",
     "c_Q242GFM3KF"
   ],
   "sections": {

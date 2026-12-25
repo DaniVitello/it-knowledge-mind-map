@@ -1,15 +1,25 @@
 {
   "aliases": [
-    "Performance"
+    "rendimiento web",
+    "web performance",
+    "core web vitals",
+    "performance web",
+    "rendimiento frontend"
   ],
   "area_uid": "frontend",
   "content_hash": "443d3a0e43b8cbf9fe0fb61409120d7ed1db968a3215936d711f5c962e8e89bb",
   "numero": 23,
   "related_uids": [
+    "c_6ETCQ4KE2I",
+    "c_HXX4IZHTB2",
+    "c_IFH4CCKUM6",
     "c_KFFEDHVX2D",
     "c_PAUDUA5YDA",
+    "c_QWAQTV7JRM",
     "c_RPCIXH4YRU",
-    "c_SCSLG2OETM"
+    "c_SCSLG2OETM",
+    "c_UTVABXNLDY",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. **Análisis del bundle**: se inspecciona el tamaño y la composición del bundle generado por la herramienta de empaquetado.  \r\n2. **División inteligente**: se aplican técnicas de code‑splitting para crear bundles más pequeños que puedan cargarse bajo demanda.  \r\n3. **Implementación de lazy loading**: los componentes o rutas no críticos se importan dinámicamente, de modo que el navegador solo los solicita cuando el usuario los necesita.  \r\n4. **Configuración de caching**: se establecen encabezados HTTP (`Cache‑Control`, `ETag`) y se aprovechan Service Workers para almacenar recursos estáticos.  \r\n5. **Medición con Web Vitals**: se recopilan los valores de LCP, FID y CLS en producción; los resultados orientan ajustes en rendering y carga de recursos.",

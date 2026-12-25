@@ -1,12 +1,18 @@
 {
   "aliases": [
-    "Retrospectives & Improvement"
+    "retrospectiva",
+    "retrospectivas",
+    "mejora continua",
+    "retrospectives"
   ],
   "area_uid": "project-management",
   "content_hash": "5000a702952f3a103cfb21d202a8c4792d998ac203fe89b26e0aebb5766023c4",
   "numero": 25,
   "related_uids": [
+    "c_5P4YM7PKKX",
+    "c_BQNWLPZECX",
     "c_FBWIOD73FI",
+    "c_QZTOO636ZO",
     "c_VZFUJQTAUP"
   ],
   "sections": {

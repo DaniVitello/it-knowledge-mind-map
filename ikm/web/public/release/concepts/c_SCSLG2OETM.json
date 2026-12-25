@@ -1,15 +1,27 @@
 {
   "aliases": [
-    "CDN / Load Balancing"
+    "cdn",
+    "load balancing",
+    "load balancer",
+    "balanceo de carga",
+    "balanceador de carga",
+    "balanceadores de carga",
+    "content delivery network"
   ],
   "area_uid": "networking",
   "content_hash": "c283a9a30700e96cfd2022661a40578f726cf88d7d8adc1359a22fb32c6a9d28",
   "numero": 25,
   "related_uids": [
     "c_2WZCMX2XER",
+    "c_BYSBDXVLVP",
+    "c_CJT5ACWXAB",
     "c_F4IWLYRXT4",
     "c_GFXWIQR3NM",
+    "c_J2J5LSR7ZQ",
     "c_KFFEDHVX2D",
+    "c_KMBVXYCQPO",
+    "c_LJXCYJ6ING",
+    "c_MSTGJ6MKWW",
     "c_PAUDUA5YDA",
     "c_PDOZ7FBH2J",
     "c_RPCIXH4YRU",
@@ -30,15 +42,8 @@
   },
   "sections_missing": [],
   "slug": "cdn-load-balancing",
-  "sources": [
-    "http://app_servers"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://app_servers"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

@@ -1,18 +1,26 @@
 {
   "aliases": [
-    "Internet & Web"
+    "la web",
+    "world wide web",
+    "funcionamiento de la web"
   ],
   "area_uid": "frontend",
   "content_hash": "2ea3e92961fc4a1a68a4ff9317418694cf0e011427a9468ed8aaad7e48196ea3",
   "numero": 1,
   "related_uids": [
     "c_267BQAZTKD",
+    "c_2PTU533FKL",
     "c_3YET5TARBZ",
     "c_E6UZ37VTA5",
+    "c_IFH4CCKUM6",
     "c_IRKTW3AVGM",
     "c_KMBVXYCQPO",
+    "c_KUZUIAJVV7",
+    "c_LJXCYJ6ING",
+    "c_MBMF42FTPA",
     "c_MSTGJ6MKWW",
     "c_PJZHQDBJWY",
+    "c_QWAQTV7JRM",
     "c_XNSCZALME2"
   ],
   "sections": {
@@ -29,15 +37,8 @@
   },
   "sections_missing": [],
   "slug": "internet-web",
-  "sources": [
-    "https://api.example.com/users"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://api.example.com/users"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

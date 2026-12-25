@@ -1,11 +1,12 @@
 {
   "aliases": [
-    "Visual Hierarchy"
+    "jerarquia visual"
   ],
   "area_uid": "ux-ui",
   "content_hash": "f169f758a52249468b24369d6c86471fd10fa336c7c1ab1cb89893f0c35480fc",
   "numero": 12,
   "related_uids": [
+    "c_36FC2H5MMW",
     "c_AEJ6QCIQ75",
     "c_CLVNVR43CK",
     "c_OO3XXXZMWY",

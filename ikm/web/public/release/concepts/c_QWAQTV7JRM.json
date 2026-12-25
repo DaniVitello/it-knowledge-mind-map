@@ -1,14 +1,40 @@
 {
   "aliases": [
-    "JavaScript"
+    "js",
+    "javascript basico",
+    "es6"
   ],
   "area_uid": "frontend",
   "content_hash": "30eecc6a664f10c23ed0ec7b1dda9f9fa3adc846ba78132977e5464e77aa7d04",
   "numero": 6,
   "related_uids": [
     "c_3G2O5BM4F2",
+    "c_3OASTRUQ7K",
+    "c_D7P4FE3X2D",
+    "c_DVLX2W7PQH",
+    "c_FF2SVKAIK5",
+    "c_FYUNN3WTKX",
+    "c_HXX4IZHTB2",
+    "c_I4SP5V3R2E",
+    "c_IFH4CCKUM6",
+    "c_JPHEZJIFHI",
+    "c_KFFEDHVX2D",
+    "c_KZQAC7GGYB",
     "c_LFYZZYAIJK",
-    "c_NTNITJDH3Q"
+    "c_NH4DBCJPVZ",
+    "c_NNWQH47RM7",
+    "c_NTNITJDH3Q",
+    "c_NYZQU435OZ",
+    "c_OD7QLNQ7GN",
+    "c_QSNPL7HRIY",
+    "c_RPCIXH4YRU",
+    "c_UAIG2N6OVP",
+    "c_VXHILN4GCI",
+    "c_WYVLRHHAGA",
+    "c_YPMUNOMCWL",
+    "c_Z3T24W22GR",
+    "c_ZEMQLX7HXG",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. El motor JavaScript parsea el código siguiendo la **sintaxis básica** y crea un árbol de ejecución.  \r\n2. Cada literal se tipa según los **tipos de datos**, lo que define las operaciones permitidas.  \r\n3. Cuando se encuentra una **función**, se registra su definición (hoisting) y queda disponible en el **scope** correspondiente.  \r\n4. Al invocarse, la función recibe argumentos, ejecuta su bloque y devuelve un valor que puede ser usado por otras partes del programa.  \r\n5. Los **objetos** y **arrays** se crean mediante literales o constructores; sus propiedades o elementos se acceden y modifican mediante notación de punto o corchetes, respetando el **scope** vigente.",

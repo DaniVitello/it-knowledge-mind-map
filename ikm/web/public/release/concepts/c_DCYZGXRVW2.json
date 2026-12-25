@@ -1,12 +1,18 @@
 {
   "aliases": [
-    "Vector Databases"
+    "bases de datos vectoriales",
+    "base de datos vectorial",
+    "bases vectoriales",
+    "vector database",
+    "vector stores"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "1206e6212cea9b41b929a73c222c654d70a4e319ea4ab5fcc5eea1fd168e084c",
   "numero": 15,
   "related_uids": [
+    "c_GQXGQSF53L",
     "c_JS77WZ6QYB",
+    "c_MBMF42FTPA",
     "c_QTK2SYOTSW",
     "c_XPKAEIKUDL",
     "c_YFKRGNUXRH"

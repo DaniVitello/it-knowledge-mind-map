@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """C2 â€” Identidad estable (L1, capa 4).
 
 Asigna uid desde un registro externo al vault; detecta renombres.
@@ -6,15 +6,13 @@ No modifica el vault ni escribe uid en las notas.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
 import yaml
 
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.ids import nuevo_uid
-from ikm.contracts.utils import sha256_text
 
 from .schemas import IdentifiedConcept, ParsedConcept
 
@@ -78,7 +76,10 @@ def asignar_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Ident
 
     resultado: List[IdentifiedConcept] = []
     entries = list(entries_originales)
-    consumidos: set[str] = set()
+    # Una entrada cuya nota sigue en su lugar no es candidata a renombre: la
+    # nota nueva es otra con el mismo titulo, no la misma movida.
+    rutas_actuales = {getattr(pc, "ruta", None) for pc in parsed}
+    consumidos: set[str] = {e["uid"] for e in entries_originales if e.get("ruta") in rutas_actuales}
     nuevos_entries: List[Dict[str, Any]] = []
 
     for pc in parsed:
@@ -117,7 +118,6 @@ def asignar_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Ident
             entry["ruta"] = ruta
             entry["content_hash"] = content_hash
             entry["titulo"] = titulo
-            consumidos.add(uid)
             consumidos.add(uid)
             by_ruta[ruta] = entry
             identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=ruta)

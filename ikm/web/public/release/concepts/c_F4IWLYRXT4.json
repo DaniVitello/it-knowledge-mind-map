@@ -1,14 +1,21 @@
 {
   "aliases": [
-    "Firewalls"
+    "firewall",
+    "cortafuegos"
   ],
   "area_uid": "networking",
   "content_hash": "5c190a724f66864d4bf053a731577732caa2ea5ac0ce5f22108cdb574d35f49d",
   "numero": 24,
   "related_uids": [
+    "c_2PTU533FKL",
     "c_2WZCMX2XER",
+    "c_4OYZ6EPV64",
+    "c_BYSBDXVLVP",
+    "c_CJT5ACWXAB",
     "c_CSHCCYYZWJ",
     "c_D2IZ67V6IU",
+    "c_DWZHOC5BVU",
+    "c_KFUMZO44RS",
     "c_KUZUIAJVV7",
     "c_SCSLG2OETM",
     "c_USKUN3IVRZ"

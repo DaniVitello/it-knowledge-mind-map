@@ -1,14 +1,23 @@
 {
   "aliases": [
-    "Asincronía"
+    "promesas",
+    "promises",
+    "async/await",
+    "programacion asincrona",
+    "asincronia en javascript",
+    "callbacks"
   ],
   "area_uid": "frontend",
   "content_hash": "097a9e61383049eac2f00927d243b6aca59fd99a6f9288a3f28e39af044c80df",
   "numero": 9,
   "related_uids": [
     "c_3G2O5BM4F2",
+    "c_3OASTRUQ7K",
     "c_ESB3I2EXYR",
+    "c_KFFEDHVX2D",
     "c_LFYZZYAIJK",
+    "c_N3N6CTKPIA",
+    "c_OD7QLNQ7GN",
     "c_QWAQTV7JRM",
     "c_SQK5OV6EKB",
     "c_WYOKFAK6RE"
@@ -27,15 +36,8 @@
   },
   "sections_missing": [],
   "slug": "asincronia",
-  "sources": [
-    "https://api.example.com/users/${id"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://api.example.com/users/${id"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

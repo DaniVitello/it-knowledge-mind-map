@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaIntentUid, buildSearchIndex, getSearchIndex, normalizeText, search, tokenize } from './search';
+import { areaIntentUid, buildSearchIndex, getSearchIndex, matchesConcept, normalizeText, search, tokenize } from './search';
 import type { ClientIndex, ReleaseBootstrap } from './types';
 
 const bootstrap: ReleaseBootstrap = {
@@ -121,5 +121,29 @@ describe('word-boundary + intención de área (§6.2, D9)', () => {
     const a = getSearchIndex(bootstrap2, clientIndex2);
     const b = getSearchIndex(bootstrap2, clientIndex2);
     expect(a).toBe(b);
+  });
+});
+
+describe('alias en español', () => {
+  const conAlias: ReleaseBootstrap = {
+    ...bootstrap,
+    concepts: [
+      { uid: 'c_OOOOOOOOOO', title: 'Object-Oriented Programming', slug: 'oop', area_uid: 'software-engineering', numero: 1, marks_count: 0, sections_missing: [], aliases: ['programación orientada a objetos', 'poo'] },
+      { uid: 'c_FFFFFFFFFF', title: 'Functional Programming', slug: 'fp', area_uid: 'software-engineering', numero: 2, marks_count: 0, sections_missing: [], aliases: ['programacion funcional'] },
+    ],
+  };
+  const index = buildSearchIndex(conAlias, null);
+
+  it('encuentra el concepto por como lo nombra la persona', () => {
+    expect(search(index, 'poo').map((r) => r.title)).toEqual(['Object-Oriented Programming']);
+    expect(search(index, 'programacion orientada a objetos')[0].title).toBe('Object-Oriented Programming');
+    expect(search(index, 'programacion')).toHaveLength(2);
+  });
+  it('el resultado dice por qué alias coincidió', () => {
+    expect(search(index, 'poo')[0].snippet).toBe('También: poo');
+  });
+  it('matchesConcept filtra listados por título o alias', () => {
+    expect(conAlias.concepts.filter((c) => matchesConcept(c, 'Orientada')).map((c) => c.uid)).toEqual(['c_OOOOOOOOOO']);
+    expect(conAlias.concepts.filter((c) => matchesConcept(c, 'functional'))).toHaveLength(1);
   });
 });

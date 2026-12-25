@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "JavaScript avanzado"
+    "closures",
+    "prototipos en javascript",
+    "javascript moderno",
+    "advanced javascript"
   ],
   "area_uid": "frontend",
   "content_hash": "17bcd6f1323d6c16124ecb295075b7a71d8d783450b66c2403fb18dc7121636f",
@@ -8,7 +11,8 @@
   "related_uids": [
     "c_LFYZZYAIJK",
     "c_NTNITJDH3Q",
-    "c_QWAQTV7JRM"
+    "c_QWAQTV7JRM",
+    "c_WYVLRHHAGA"
   ],
   "sections": {
     "como_funciona": "1. Cuando el motor interpreta el código, crea un **scope** para cada bloque y función.  \r\n2. Si una función interna accede a variables del scope externo, se forma una **closure** que conserva esas referencias aun después de que el scope externo haya finalizado.  \r\n3. Al invocar la función, el motor resuelve **`this`** según si la llamada es directa, como método de objeto, con `call/apply` o mediante `new`.  \r\n4. Los objetos pueden delegar en un **prototype**, heredando métodos sin copiarlos, lo que reduce el consumo de memoria.  \r\n5. Con la sintaxis de **módulos** (`import`/`export`) o patrones IIFE, el código se encapsula, exponiendo solo la API pública y manteniendo el resto privado.",

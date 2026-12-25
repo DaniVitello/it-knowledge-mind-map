@@ -49,12 +49,8 @@ def test_cli_validate_help_no_crash():
     assert "validate" in r.stdout.lower()
 
 
-def test_exe_stale_fails_with_deprecated_message():
-    # Los scripts exe/ importan el paquete `main/` eliminado: deben fallar
-    # con un mensaje DEPRECATED explicito, no con ModuleNotFoundError.
-    r = subprocess.run(
-        [sys.executable, "exe/run_pipeline.py", "--help"],
-        cwd=ROOT, capture_output=True, text=True, timeout=60,
-    )
-    assert r.returncode == 2
-    assert "DEPRECATED" in r.stderr
+def test_scripts_documentados_funcionan():
+    for script in ("run_pipeline.py", "retry_failed.py"):
+        r = subprocess.run([sys.executable, f"exe/{script}", "--help"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        assert r.returncode == 0, r.stderr
+        assert "--area" in r.stdout and "--concept" in r.stdout

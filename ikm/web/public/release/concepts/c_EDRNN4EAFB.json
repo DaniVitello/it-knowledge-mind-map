@@ -1,13 +1,21 @@
 {
   "aliases": [
-    "Lenguaje Backend"
+    "lenguajes backend",
+    "lenguaje de backend",
+    "lenguajes de backend",
+    "backend language"
   ],
   "area_uid": "backend",
   "content_hash": "b489305f8c816bd4bbbde7cae62315811e7d0718ef903119ff0738200285c2e4",
   "numero": 4,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_45PAYUACPS",
+    "c_DCMEIR6SK3",
+    "c_ESB3I2EXYR",
     "c_GQXGQSF53L",
     "c_HAZD53NJ7A",
+    "c_MBMF42FTPA",
     "c_THBEXYTI7F"
   ],
   "sections": {

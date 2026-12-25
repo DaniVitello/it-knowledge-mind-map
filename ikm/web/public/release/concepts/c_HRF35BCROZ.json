@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Layout"
+    "flexbox",
+    "css grid",
+    "maquetacion"
   ],
   "area_uid": "frontend",
   "content_hash": "49dcc9544b4ef614c62f8850ae0ea986f9753ce10a816ba53de7c8d714ef4c20",
   "numero": 4,
   "related_uids": [
     "c_6ETCQ4KE2I",
+    "c_AEJ6QCIQ75",
     "c_IFH4CCKUM6",
+    "c_P3AM7QSPS6",
     "c_UTVABXNLDY",
     "c_ZIBCUCIHW3"
   ],

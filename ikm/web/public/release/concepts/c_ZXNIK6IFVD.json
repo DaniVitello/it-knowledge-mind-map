@@ -1,14 +1,22 @@
 {
   "aliases": [
-    "Linux CLI"
+    "comandos de linux",
+    "comandos linux",
+    "comandos basicos de linux",
+    "linux command line",
+    "linux basico",
+    "comandos basicos de shell"
   ],
   "area_uid": "os-linux",
   "content_hash": "2b3434d03580b9bcb65fc326d237f2bdfa13768b1f684daed4488fb022482364",
   "numero": 17,
   "related_uids": [
+    "c_472Y6TAHCW",
+    "c_FLXMOQWDJK",
     "c_KKF3Z6FUAE",
     "c_NH4DBCJPVZ",
-    "c_R6PYD64O36"
+    "c_R6PYD64O36",
+    "c_TXS5EDLI4R"
   ],
   "sections": {
     "como_funciona": "1. El usuario escribe un comando en el *shell*; el intérprete lo tokeniza y busca el ejecutable en `$PATH`.  \r\n2. El kernel crea un proceso hijo que ejecuta el binario, heredando los descriptores de archivo estándar (stdin, stdout, stderr).  \r\n3. Si se incluye un pipe, el *shell* crea un par de descriptores conectados; la salida del primer proceso se redirige al descriptor de lectura del segundo.  \r\n4. Con redirecciones, el *shell* abre o crea archivos y reasigna los descriptores antes de lanzar el proceso.  \r\n5. Durante la ejecución, el proceso puede recibir señales (p.ej., `SIGINT`) que el *shell* o el usuario envían para modificar su comportamiento o terminarlo.",

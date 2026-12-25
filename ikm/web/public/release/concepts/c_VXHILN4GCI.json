@@ -1,14 +1,26 @@
 {
   "aliases": [
-    "Frameworks UI"
+    "react",
+    "vue",
+    "angular",
+    "svelte",
+    "framework ui",
+    "frameworks de frontend",
+    "framework de frontend",
+    "frameworks frontend"
   ],
   "area_uid": "frontend",
   "content_hash": "2a855d35560548dd4a576bec9fb3e73077c3c7697bc24330b81befe8976d5bec",
   "numero": 14,
   "related_uids": [
+    "c_3OASTRUQ7K",
+    "c_IFH4CCKUM6",
     "c_JPHEZJIFHI",
+    "c_QWAQTV7JRM",
     "c_UAIG2N6OVP",
-    "c_WYVLRHHAGA"
+    "c_UTVABXNLDY",
+    "c_WYVLRHHAGA",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. Defino un componente describiendo su UI en JSX (React) o en templates (Vue, Svelte).  \r\n2. Declaro el estado inicial mediante `useState`, `reactive` o `store`.  \r\n3. El framework renderiza el componente y crea un árbol virtual del DOM.  \r\n4. Cuando el estado cambia, el árbol virtual se actualiza y el algoritmo de reconciliación genera solo los cambios necesarios en el DOM real.  \r\n5. Los hooks de ciclo de vida (`useEffect`, `onMounted`, etc.) permiten ejecutar efectos secundarios después de cada render.  \r\n6. El router intercepta la URL y monta el componente correspondiente, manteniendo la navegación sin recargar la página.",

@@ -1,12 +1,17 @@
 {
   "aliases": [
-    "Package Management"
+    "gestion de paquetes",
+    "gestor de paquetes",
+    "gestores de paquetes",
+    "package manager"
   ],
   "area_uid": "os-linux",
   "content_hash": "c22c7c3adce29ef7104c6bffcd93951e71e51ab45ab152b6e4dfe4cdc663bcf3",
   "numero": 21,
   "related_uids": [
+    "c_HEPP5R7NCU",
     "c_NH4DBCJPVZ",
+    "c_OE65ZR7OR4",
     "c_YBQTBM72V5"
   ],
   "sections": {

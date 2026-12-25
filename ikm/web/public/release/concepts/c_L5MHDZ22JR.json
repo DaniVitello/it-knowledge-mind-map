@@ -1,14 +1,17 @@
 {
   "aliases": [
-    "Product Analytics"
+    "analitica de producto",
+    "analitica del producto"
   ],
   "area_uid": "product-management",
   "content_hash": "0d3c33e720a83d2488657fddda57b5c14ee09b6c19e38a966f4ef25ea2e197bc",
   "numero": 20,
   "related_uids": [
     "c_2ZLVQ443PW",
+    "c_3IEBYDYAQB",
     "c_FHDALEC2NY",
-    "c_P2ZB42B6RQ"
+    "c_P2ZB42B6RQ",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. **Recolectar datos**: instrumentamos el front‑end o el backend con eventos definidos.  \r\n2. **Almacenar y procesar**: los eventos se envían a un almacén de datos (p. ej., Snowflake) y se transforman en tablas de análisis.  \r\n3. **Crear funnels**: con una herramienta de analytics (Mixpanel, Amplitude) configuramos la secuencia de eventos y observamos la tasa de caída en cada paso.  \r\n4. **Calcular métricas**: a partir de los funnels extraemos conversiones, tiempo medio entre pasos y tasas de abandono.  \r\n5. **Analizar retención**: agrupamos usuarios por cohortes de adquisición y medimos su actividad en semanas o meses posteriores.  \r\n6. **Tomar decisiones**: los resultados guían la priorización del backlog y la definición de experimentos A/B.",

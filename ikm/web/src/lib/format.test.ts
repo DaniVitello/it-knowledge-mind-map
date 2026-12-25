@@ -29,6 +29,13 @@ describe('etiquetas', () => {
     expect(relationTypeLabel('prerequisite')).toBe('Prerrequisito');
     expect(relationTypeLabel('untyped')).toBe('Relación');
   });
+  it('la etiqueta se lee desde el concepto que se mira', () => {
+    expect(relationTypeLabel('prerequisite', 'out')).toBe('Es prerrequisito de');
+    expect(relationTypeLabel('prerequisite', 'in')).toBe('Prerrequisito');
+    expect(relationTypeLabel('uses', 'out')).toBe('Usa');
+    expect(relationTypeLabel('uses', 'in')).toBe('Usado por');
+    expect(relationTypeLabel('complements', 'in')).toBe('Complementa');
+  });
   it('relationTypeLabel cubre todo el enum del contrato', () => {
     expect(relationTypeLabel('depends_on')).toBe('Depende de');
     expect(relationTypeLabel('uses')).toBe('Usa');

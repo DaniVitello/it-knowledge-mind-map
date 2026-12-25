@@ -36,11 +36,15 @@ Two systems in one repository:
   retrieval expanded through the graph, optional LLM (Groq), deterministic
   answer verification.
 
-Plus the **v1 pipeline** that generated the vault in the first place. It is
-legacy, kept because it documents how the content was made.
+And the **research pipeline** (`it-concept-map/`), which finds sources, drafts,
+validates and writes each note. `knowledge run` drives it: it detects what the
+map is missing, completes it and builds a new release.
 
-Current release shape: 255 concepts across 10 areas, 472 unique relations
-(913 directed edges collapsed), 2295 retrieval chunks.
+Current release shape: 255 concepts across 10 areas, 1038 relations
+(982 explained with a quote from the notes), 2295 retrieval chunks.
+
+**Known gap:** none of the 255 published notes cites a source yet. The site says
+so on every note and on `/status`; `knowledge run` is how it gets fixed.
 
 ---
 
@@ -93,7 +97,7 @@ default; the gate is the only thing that can let an artifact through.
 | `ikm/api/` | L2–L3 FastAPI: release loader, auth, limits, retrieval, verify, LLM, chat |
 | `ikm/web/` | L4 React/Vite/TS frontend: KB, concept pages, graph, chat client |
 | `ikm/eval/`, `ikm/tests/` | L5 evaluation harness and test suites |
-| `it-concept-map/` | Legacy v1 pipeline (research → synthesis → validation → writer) |
+| `it-concept-map/` | Research pipeline (research → synthesis → validation → writer) |
 | `docs/` | Design docs, audits and per-area explanations (`docs/explicaciones/v2/`) |
 | `data/archive/` | Raw source text per area |
 | `PROJECT_MAP.md` | What is published vs what stays local |
@@ -133,13 +137,29 @@ py -m ikm.content.cli release build    # C0..C9 -> ikm/workdir/releases/<release
 py -m pytest ikm/tests -q
 ```
 
-### Legacy v1 pipeline
+### Completing the map
+
+```bash
+py -m ikm.content.cli knowledge status                 # coverage, and concepts the notes mention but do not exist
+py -m ikm.content.cli knowledge add "VLAN" --area networking --idea "Segmentation"
+py -m ikm.content.cli knowledge plan                   # what would be completed, in order (free)
+py -m ikm.content.cli knowledge run --limit 5          # research, write and build a release (spends quota)
+py -m ikm.content.cli release diff                     # what changed against the published one
+py -m ikm.content.cli release publish                  # copies it to the site if the map did not get worse
+```
+
+`knowledge run` needs the vault (`IKM_VAULT_ROOT`) and `it-concept-map/config.yaml`.
+It checks both before spending anything, and if a service runs out of quota it
+pauses: repeat the command to resume.
+
+### Research pipeline
 
 ```powershell
 cd it-concept-map
-py -m pytest test/ -q
-$env:BACKEND_PROVIDER = "fake"
-py cli.py run --concept frontend-01-internet-web
+py -m pytest -q
+py cli.py check        # what is missing before a real run (free)
+py cli.py plan         # what would run, by phase (free)
+py cli.py run --concept "HTTP"
 ```
 
 ---

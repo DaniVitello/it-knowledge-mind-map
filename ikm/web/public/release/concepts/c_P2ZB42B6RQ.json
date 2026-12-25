@@ -1,12 +1,17 @@
 {
   "aliases": [
-    "Funnels"
+    "embudo",
+    "embudos",
+    "embudo de conversion",
+    "funnel",
+    "funnel de conversion"
   ],
   "area_uid": "product-management",
   "content_hash": "4aee3f0661d91088da4afb8898c06e700740ceffdfdef73e092e3a18a0dd7b3b",
   "numero": 18,
   "related_uids": [
     "c_2ZLVQ443PW",
+    "c_4NELIH6YTV",
     "c_FHDALEC2NY",
     "c_L5MHDZ22JR"
   ],

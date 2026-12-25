@@ -1,6 +1,7 @@
 {
   "aliases": [
-    "Modelado de datos"
+    "modelo de datos en backend",
+    "modelado de datos en backend"
   ],
   "area_uid": "backend",
   "content_hash": "1c8519c4e959c599cba08ad67c9167eb02f33420f48f5880741271983fd220c0",
@@ -10,7 +11,8 @@
     "c_3IEBYDYAQB",
     "c_6WHYRNWVHH",
     "c_BHKPT7WX3D",
-    "c_OX2ZGYHT7N"
+    "c_OX2ZGYHT7N",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Analizo los requisitos de negocio y extraigo las **entidades** (p. ej., Usuario, Pedido).  \r\n2. Determino las **relaciones** entre ellas y elijo el tipo adecuado.  \r\n3. Aplico **normalización** (hasta 3NF) para distribuir atributos en tablas sin duplicación.  \r\n4. Defino **constraints** y **claves** en cada tabla para garantizar integridad.  \r\n5. Genero el **esquema** en la base de datos y, si uso un ORM, creo las clases que lo representan.  \r\n6. El código de la API utiliza esas clases para leer/escribir datos; el motor de base de datos valida los constraints en cada operación.",

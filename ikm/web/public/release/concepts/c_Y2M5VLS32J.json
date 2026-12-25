@@ -1,12 +1,21 @@
 {
   "aliases": [
-    "Mensajería"
+    "colas de mensajes",
+    "cola de mensajes",
+    "message queue",
+    "message queues",
+    "message broker",
+    "kafka",
+    "rabbitmq"
   ],
   "area_uid": "backend",
   "content_hash": "df52ea5f9a795002205b5a61accf0656c251de1d9db5afc50efcc25dfbad038d",
   "numero": 21,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_GFXWIQR3NM",
+    "c_MBMF42FTPA",
+    "c_MFJRR5DWJK",
     "c_VXNPWGQTHB",
     "c_XGWNYRU3HQ"
   ],

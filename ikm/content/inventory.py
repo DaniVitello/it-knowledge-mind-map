@@ -10,7 +10,6 @@ Reporta: cobertura por origen; senales halladas; elementos sin clasificar.
 """
 from __future__ import annotations
 
-import os
 import re
 from collections import Counter
 from pathlib import Path

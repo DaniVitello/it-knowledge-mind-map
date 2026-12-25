@@ -1,22 +1,36 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Orquesta la consulta L0-L11 (L3, capa 19)."""
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+import logging
+from typing import Any, Dict, List, Optional, Tuple
 
 from ikm.contracts.config import Config
-from ikm.contracts.errors import AbortStage
 from ikm.api.chat.scope import clasificar_alcance
 from ikm.api.limits.quotas import QuotaManager
 from ikm.api.limits.budget import BudgetManager
 from ikm.api.limits.abuse import AbuseTracker
 from ikm.api.retrieval.bm25 import BM25Index
 from ikm.api.retrieval.entities import enlazar_entidades
-from ikm.api.retrieval.graph_expand import expandir_por_grafo
-from ikm.api.retrieval.journey_expand import expandir_al_journey
+from ikm.api.retrieval.hybrid import recuperar
 from ikm.api.verify.verifier import verificar
 from ikm.api.llm.adapter import LLMAdapter
-from ikm.api.llm.prompts import render_p1, PROMPT_VERSION
+from ikm.api.llm.prompts import render_p1
+
+log = logging.getLogger("ikm.chat")
+
+MAX_TURNOS_HISTORIAL = 6
+MAX_CHARS_TURNO = 600
+
+
+def _campo(obj: Any, nombre: str, default: Any = None) -> Any:
+    return obj.get(nombre, default) if isinstance(obj, dict) else getattr(obj, nombre, default)
+
+
+def _motivo(exc: Exception) -> str:
+    """Motivo publicable de un fallo: el codigo, nunca el texto del proveedor."""
+    causa = getattr(exc, "causa", None)
+    return {"rate_limit": "rate_limited"}.get(causa, causa) if causa else "provider_error"
 
 
 class ChatOrchestrator:
@@ -56,7 +70,8 @@ class ChatOrchestrator:
         return self._bm25_index
 
     def procesar_consulta(self, user_id: str, ip: str, message: str,
-                          release_id: str) -> Dict[str, Any]:
+                          release_id: str,
+                          historial: Optional[List[Any]] = None) -> Dict[str, Any]:
         """Pipeline L0-L11. Devuelve ChatResponse como dict."""
         # L0: Autenticacion (asumida por el caller)
         # L1: Validacion
@@ -70,7 +85,7 @@ class ChatOrchestrator:
         try:
             self.quota.verificar_limites_baratos(user_id, ip, message)
         except Exception as e:
-            return self._error_response(str(e), 429, retry_after=getattr(e, "detalle", {}).get("retry_after"))
+            return self._error_response(_motivo(e), 429, retry_after=getattr(e, "detalle", {}).get("retry_after"))
 
         # L3 en adelante: todo camino que salio de verificar_limites_baratos
         # ya adquirio un slot de concurrencia; el finally lo libera siempre.
@@ -86,51 +101,54 @@ class ChatOrchestrator:
                 return self._out_of_scope_response()
 
             # L4: Recuperacion
-            chunks_recuperados = [r["chunk"] if isinstance(r, dict) and "chunk" in r else r
-                                  for r in self._get_bm25_index().buscar(message, top_k=20)]
-            # Expansion por grafo
-            relaciones = self._get_relaciones()
-            chunks_expandidos = expandir_por_grafo(entidades, relaciones, self._chunks)
-            # (chunks_expandidos se fusionan en el contexto)
+            _, chunks, relaciones = recuperar(
+                message, self._get_conceptos(), self._get_relaciones(), self._chunks, self._get_bm25_index(),
+                max_chars=self.config.limites.max_tokens_contexto_recuperacion * 4)
+            conceptos = self._conceptos_relacionados(entidades, chunks)
 
-            # L5: Reserva de presupuesto
-            contexto_tokens = 2200
-            estimacion = self.budget.estimar_tokens(message, contexto_tokens)
+            if self.llm is None:
+                return self._degraded_response(chunks, conceptos, "no_llm")
+
+            # L5: Armado del prompt
+            uids = [c["uid"] for c in conceptos]
+            prompt = render_p1(self._armar_contexto(chunks, relaciones), uids,
+                               self._armar_historial(historial), message)
+
+            # L6: Reserva de presupuesto sobre el prompt real
+            estimacion = self.budget.estimar_tokens(prompt, 0)
             try:
                 reservation = self.budget.reservar_presupuesto(user_id, estimacion)
             except Exception as e:
-                return self._degraded_response(message, chunks_recuperados, str(e))
-
-            # L6: Armado del prompt
-            allowed_uids = entidades + [c.get("entity_uid") if isinstance(c, dict) else getattr(c, "entity_uid", "") for c in chunks_recuperados[:5]]
-            allowed_uids = list(set(u for u in allowed_uids if u))
-            contexto_str = self._armar_contexto(chunks_recuperados, chunks_expandidos)
-            prompt = render_p1(contexto_str, allowed_uids, "", message)
+                return self._degraded_response(chunks, conceptos, _motivo(e))
 
             # L7: Llamada al modelo
-            if self.llm is None:
-                return self._degraded_response(message, chunks_recuperados, "no_llm")
             try:
                 llm_response = self.llm.chat_json([{"role": "user", "content": prompt}])
             except Exception as e:
-                self.budget.liberar_reserva(reservation)
-                return self._degraded_response(message, chunks_recuperados, str(e))
+                log.warning("fallo del modelo: %s", _motivo(e))
+                return self._degraded_response(chunks, conceptos, _motivo(e))
 
-            # L8: Verificacion
-            verified = verificar(llm_response, chunks_recuperados, self.release)
+            # L8: Contabilidad. Va antes de verificar: los tokens ya se gastaron
+            # aunque la respuesta no sirva.
+            uso = llm_response.get("usage") if isinstance(llm_response, dict) else None
+            reales = uso.get("total_tokens") if isinstance(uso, dict) else None
+            self.budget.contabilizar_uso_real(
+                reservation, reales if isinstance(reales, int) and reales > 0 else estimacion)
 
-            # L9: Composicion
-            # (resolver fuentes, filtrar acciones/sugerencias - ya hecho en verificar)
+            # L9: Verificacion
+            try:
+                verified = verificar(llm_response, chunks, self.release)
+            except Exception:
+                log.exception("la verificacion fallo con una salida del modelo")
+                verified = None
+            if not isinstance(verified, dict) or not verified.get("blocks"):
+                return self._degraded_response(chunks, conceptos, "invalid_response")
 
-            # L10: Contabilidad
-            tokens_reales = llm_response.get("usage", {}).get("total_tokens", estimacion)
-            self.budget.contabilizar_uso_real(reservation, tokens_reales)
-
-            # L11: Respuesta
-            verified["conversation_id"] = "stub"
-            verified["message_id"] = "stub"
+            # L10: Respuesta
+            verified.pop("usage", None)
+            verified["concepts"] = conceptos
             verified["release_id"] = release_id
-            verified["limits"] = self.quota and {} or {}
+            verified["limits"] = {}
             verified["degraded"] = False
             return verified
         finally:
@@ -138,24 +156,16 @@ class ChatOrchestrator:
                 self.budget.liberar_reserva(reservation)
             self.quota.release_concurrency(user_id)
 
-    def _get_conceptos(self) -> List[Any]:
-        if self.release is None:
-            return []
-        try:
-            idx = self.release.load_json("concepts/index.json")
-            if idx:
-                return idx
-        except Exception:
-            pass
-        # El release no trae concepts/index.json: se arma desde graph.json.
-        try:
-            graph = self.release.load_json("graph.json")
-            nodes = graph.get("nodes", []) if isinstance(graph, dict) else []
-            return [{"uid": n.get("uid"), "title": n.get("title", ""),
-                     "aliases": n.get("aliases") or []}
-                    for n in nodes if n.get("uid")]
-        except Exception:
-            return []
+    def _get_conceptos(self) -> List[Dict[str, Any]]:
+        """Indice de conceptos: release.json (con slug y alias) o graph.json."""
+        for archivo, clave in (("release.json", "concepts"), ("graph.json", "nodes")):
+            try:
+                items = self.release.load_json(archivo).get(clave) or []
+            except Exception:
+                continue
+            if items:
+                return [c for c in items if c.get("uid")]
+        return []
 
     def _get_relaciones(self) -> List[Any]:
         if self.release is None:
@@ -168,14 +178,31 @@ class ChatOrchestrator:
         except Exception:
             return []
 
-    def _armar_contexto(self, chunks: List[Any], expandidos: List[Any]) -> str:
-        partes = []
-        for ch in list(chunks[:10]) + list(expandidos[:5]):
-            texto = getattr(ch, "text", None) or (ch.get("text") if isinstance(ch, dict) else "") or ""
-            cid = getattr(ch, "chunk_id", None) or (ch.get("chunk_id") if isinstance(ch, dict) else "") or ""
-            clase = getattr(ch, "source_class", None) or (ch.get("source_class") if isinstance(ch, dict) else "A") or "A"
-            partes.append(f'<doc id="{cid}" class="{clase}">{texto}</doc>')
+    def _conceptos_relacionados(self, entidades: List[str], chunks: List[Any]) -> List[Dict[str, str]]:
+        por_uid = {c["uid"]: c for c in self._get_conceptos()}
+        uids = dict.fromkeys(entidades + [_campo(ch, "entity_uid") for ch in chunks])
+        return [{"uid": u, "title": por_uid[u].get("title", ""), "slug": por_uid[u].get("slug") or ""}
+                for u in uids if u in por_uid][:6]
+
+    def _armar_contexto(self, chunks: List[Any], relaciones: List[Dict[str, Any]]) -> str:
+        partes = [f'<doc id="{_campo(ch, "chunk_id")}" class="{_campo(ch, "source_class") or "A"}">'
+                  f'{_campo(ch, "text")}</doc>' for ch in chunks]
+        titulos = {c["uid"]: c.get("title", "") for c in self._get_conceptos()}
+        lineas = [f'- {titulos.get(r["source_uid"], "")} -> {titulos.get(r["target_uid"], "")}'
+                  f' ({r["relation_type"]}): {r["explanation"][:300]}' for r in relaciones]
+        if lineas:
+            partes.append("RELACIONES DEL MAPA:\n" + "\n".join(lineas))
         return "\n".join(partes)
+
+    @staticmethod
+    def _armar_historial(historial: Optional[List[Any]]) -> str:
+        """Ultimos turnos, acotados. Solo roles user/assistant: lo manda el cliente."""
+        turnos: List[Tuple[str, str]] = []
+        for t in historial if isinstance(historial, list) else []:
+            if isinstance(t, dict) and t.get("role") in ("user", "assistant") \
+                    and isinstance(t.get("content"), str):
+                turnos.append((t["role"], t["content"][:MAX_CHARS_TURNO]))
+        return "\n".join(f"{rol}: {texto}" for rol, texto in turnos[-MAX_TURNOS_HISTORIAL:])
 
     def _error_response(self, reason: str, status: int, retry_after: Any = None) -> Dict[str, Any]:
         return {
@@ -199,20 +226,16 @@ class ChatOrchestrator:
             "degraded": False,
         }
 
-    def _degraded_response(self, message: str, chunks: List[Any], reason: str) -> Dict[str, Any]:
-        # Respuesta de recuperacion sin modelo
-        pasajes = []
-        for ch in chunks[:5]:
-            texto = getattr(ch, "text", None) or (ch.get("text") if isinstance(ch, dict) else "") or ""
-            pasajes.append(texto[:300])
+    def _degraded_response(self, chunks: List[Any], conceptos: List[Dict[str, str]],
+                           reason: str) -> Dict[str, Any]:
+        """Recuperacion sin modelo: pasajes del mapa, con su cita."""
+        blocks = [{"text": (_campo(ch, "text") or "")[:300], "basis": "documented",
+                   "sources": [_campo(ch, "chunk_id")]} for ch in chunks[:3]]
         return {
-            "blocks": [{"text": "\n".join(pasajes) if pasajes else "No hay documentacion disponible.", "basis": "documented", "sources": []}],
+            "blocks": blocks or [{"text": "No hay documentacion disponible.",
+                                  "basis": "general", "sources": []}],
+            "concepts": conceptos,
             "scope": {"class": "in_project", "offtopic_today": 0},
             "degraded": True,
             "degraded_reason": reason,
         }
-
-
-def procesar_consulta(payload: Any) -> Any:
-    """Funcion de conveniencia (stub)."""
-    return {"status": "not_implemented"}

@@ -1,12 +1,16 @@
 {
   "aliases": [
-    "Stack & Heap"
+    "stack y heap",
+    "heap",
+    "memoria dinamica",
+    "pila de llamadas"
   ],
   "area_uid": "os-linux",
   "content_hash": "901953edd10af78cf01dc0246654ef0c9ad02422cc648e0e2dee9d796ec03fac",
   "numero": 7,
   "related_uids": [
     "c_472Y6TAHCW",
+    "c_PPPZUFR2JG",
     "c_WYUWDZEETM"
   ],
   "sections": {

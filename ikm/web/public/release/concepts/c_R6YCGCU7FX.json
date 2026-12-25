@@ -1,11 +1,20 @@
 {
   "aliases": [
-    "I/O"
+    "entrada/salida",
+    "entrada y salida",
+    "operaciones de e/s",
+    "i/o asincrona"
   ],
   "area_uid": "os-linux",
   "content_hash": "f7c2c1434d0ac376b1c005903783b48606df0849fad10e00f722cc986a445731",
   "numero": 12,
-  "related_uids": [],
+  "related_uids": [
+    "c_472Y6TAHCW",
+    "c_5USWL4QXOA",
+    "c_NH4DBCJPVZ",
+    "c_PPPZUFR2JG",
+    "c_TXS5EDLI4R"
+  ],
   "sections": {
     "como_funciona": "1. El proceso llama a `open()` indicando el pathname y flags; el kernel asigna un file descriptor y crea una estructura interna que enlaza al dispositivo o archivo.  \r\n2. Cuando se invoca `read(fd, buf, n)`, el kernel copia hasta *n* bytes desde el buffer del dispositivo al buffer de usuario `buf`. Si no hay datos disponibles y el descriptor es bloqueante, el proceso se suspende.  \r\n3. Con `write(fd, buf, n)` ocurre lo inverso: los bytes del proceso se copian al buffer del dispositivo; el kernel gestiona la escritura física o la entrega a otro proceso.  \r\n4. Al cerrar con `close(fd)` el kernel libera el descriptor y cualquier recurso asociado.  \r\n5. En pipelines, la salida de un proceso (`stdout`) se redirige a la entrada (`stdin`) de otro mediante un pipe creado con `pipe()`, y ambos procesos comparten los extremos del pipe como descriptors.",
     "conexiones": "- **System Calls**: `read`, `write` y `open` son llamadas al kernel que implementan el mecanismo de I/O.  \r\n- **Processes IPC**: los pipes y sockets son streams de I/O que permiten la comunicación entre procesos.  \r\n- **Filesystem**: cada archivo del sistema se accede mediante I/O; la estructura de directorios y los metadatos se gestionan con las mismas llamadas.",

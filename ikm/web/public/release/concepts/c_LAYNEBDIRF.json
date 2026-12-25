@@ -1,14 +1,19 @@
 {
   "aliases": [
-    "Machine Learning Fundamentals"
+    "machine learning",
+    "aprendizaje automatico",
+    "aprendizaje supervisado"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "486876c639ae3bdda5ec761f0272d671a25e78afc7ff545f058dc077eac43ebc",
   "numero": 4,
   "related_uids": [
     "c_27KJZ2SSUT",
+    "c_36OGTOCIKG",
+    "c_AG5JLRF7W4",
     "c_CG3CPXKFLT",
     "c_J7TPLADZIN",
+    "c_OAPY46OJKC",
     "c_SNCAJUJCGH"
   ],
   "sections": {

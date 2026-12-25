@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Middleware"
+    "middlewares"
   ],
   "area_uid": "backend",
   "content_hash": "8d0b193b2ed0050b040f7c57d26f57283d2bdb8a19905e06e1c2cf34bb6100d0",
   "numero": 8,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_CLBL3KTWT4",
-    "c_D7P4FE3X2D"
+    "c_D7P4FE3X2D",
+    "c_NTNITJDH3Q",
+    "c_PAUDUA5YDA",
+    "c_THBEXYTI7F"
   ],
   "sections": {
     "como_funciona": "1. La petición llega al servidor y entra al primer middleware del pipeline.  \r\n2. Cada middleware ejecuta su lógica (p. ej., escribe un log) y llama a `next()` para pasar el control.  \r\n3. Si un middleware detecta una condición de error (auth fallida, validación incorrecta), puede responder inmediatamente o lanzar una excepción.  \r\n4. Las excepciones son atrapadas por el middleware de manejo de errores, que formatea la respuesta y finaliza el ciclo.  \r\n5. Cuando todos los middleware completan su trabajo, el controlador procesa la petición y devuelve la respuesta, que puede pasar por middleware de post‑processing antes de enviarse al cliente.",

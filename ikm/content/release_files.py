@@ -168,6 +168,7 @@ def construir_release_json(conceptos_release: List[Dict[str, Any]],
             "slug": c["slug"],
             "area_uid": c.get("area_uid"),
             "numero": c.get("numero"),
+            "aliases": c.get("aliases") or [],
             "marks_count": c.get("marks_count", 0),
             "sections_missing": c.get("sections_missing") or [],
         })

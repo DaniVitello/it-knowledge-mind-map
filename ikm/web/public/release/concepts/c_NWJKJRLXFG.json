@@ -1,14 +1,23 @@
 {
   "aliases": [
-    "CI/CD"
+    "integracion continua",
+    "entrega continua",
+    "despliegue continuo",
+    "continuous integration",
+    "continuous delivery",
+    "ci / cd",
+    "pipeline de ci"
   ],
   "area_uid": "software-engineering",
   "content_hash": "7f1df32bfafd52b0f3b9b7409d24d9bb7d63260db95baffae44cacd30dcecafa",
   "numero": 25,
   "related_uids": [
+    "c_FF2SVKAIK5",
     "c_FLXMOQWDJK",
+    "c_GQ3G6NABQ6",
     "c_J2J5LSR7ZQ",
     "c_K5E3UA3HBU",
+    "c_QSNPL7HRIY",
     "c_X4YMC3NLRL",
     "c_YVRZUYOANU"
   ],

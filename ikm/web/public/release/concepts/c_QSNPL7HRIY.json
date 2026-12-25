@@ -1,13 +1,31 @@
 {
   "aliases": [
-    "Testing"
+    "pruebas de software",
+    "pruebas unitarias",
+    "prueba unitaria",
+    "unit testing",
+    "tests unitarios",
+    "testing automatizado",
+    "pruebas automatizadas",
+    "tdd",
+    "quality assurance"
   ],
   "area_uid": "software-engineering",
   "content_hash": "6cb97e4efe49669051e0572df7d7a9114acd5cb1befcddcd2941b6d122c7c684",
   "numero": 17,
   "related_uids": [
+    "c_CIR4QHKD6Q",
     "c_FF2SVKAIK5",
-    "c_GQ3G6NABQ6"
+    "c_GQ3G6NABQ6",
+    "c_HAZD53NJ7A",
+    "c_KYPK4NZI43",
+    "c_KZQAC7GGYB",
+    "c_M4XCMAJ4Y5",
+    "c_MKC6PGQUM7",
+    "c_NWJKJRLXFG",
+    "c_QWAQTV7JRM",
+    "c_UTVABXNLDY",
+    "c_VA6ETRQ2HH"
   ],
   "sections": {
     "como_funciona": "1. Defino el objetivo de la prueba (unidad, componente, integración o E2E).  \r\n2. Escribo un caso de prueba que describe la entrada, la acción y el resultado esperado.  \r\n3. Ejecutó el runner de pruebas (por ejemplo Jest, Testing Library o Cypress) que crea un entorno controlado.  \r\n4. El runner evalúa el código bajo prueba y reporta si el resultado coincide con la expectativa.  \r\n5. En caso de falla, el proceso se detiene y el desarrollador corrige el error antes de continuar.",

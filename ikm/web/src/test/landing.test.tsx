@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -46,7 +47,9 @@ describe('Landing', () => {
         <Landing />
       </MemoryRouter>,
     );
-    expect(screen.getByText('472')).toBeInTheDocument();
+    const { counts } = JSON.parse(readFileSync('public/release/manifest.json', 'utf-8'));
+    expect(screen.getByText(String(counts.relations))).toBeInTheDocument();
+    expect(document.body.textContent).toContain(`${counts.concepts} conceptos · ${counts.relations} relaciones · ${counts.areas} áreas`);
     expect(screen.getByText('¿El chat inventa respuestas?')).toBeInTheDocument();
     expect(screen.getByText(/responde desde las notas/)).toBeInTheDocument();
   });

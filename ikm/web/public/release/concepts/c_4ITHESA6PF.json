@@ -1,11 +1,22 @@
 {
   "aliases": [
-    "MAC / Ethernet"
+    "mac",
+    "ethernet",
+    "direccion mac",
+    "direcciones mac",
+    "capa de enlace"
   ],
   "area_uid": "networking",
   "content_hash": "89743a86512f9c51ed4de3cb967644fbf6b20e43e3af973b0c49b6f27b509255",
   "numero": 9,
-  "related_uids": [],
+  "related_uids": [
+    "c_2JD2BRCXIP",
+    "c_2PTU533FKL",
+    "c_5HU37V2FFX",
+    "c_BYSBDXVLVP",
+    "c_KFUMZO44RS",
+    "c_U5JT2ERKLO"
+  ],
   "sections": {
     "como_funciona": "1. Un host genera un paquete IP y lo entrega a la capa 2.  \r\n2. La NIC encapsula el paquete en un marco Ethernet, insertando su propia MAC como **source** y la MAC del destino como **destination**.  \r\n3. Si la MAC de destino es desconocida, el host envía una petición ARP broadcast; el propietario de la IP responde con su MAC.  \r\n4. El switch recibe el marco, aprende la MAC‑source en el puerto de entrada y reenvía el marco solo por los puertos que tienen la MAC‑destino en su tabla de encaminamiento.  \r\n5. Cuando el host recibe un marco con su MAC‑destino, extrae el payload IP y lo pasa a la capa 3.",
     "conexiones": "- **DHCP**: El servidor DHCP registra la MAC del cliente para asignarle siempre la misma dirección IP mediante reservas.  \r\n- **ARP**: Es el protocolo que traduce la IP que necesita el host a la MAC que debe aparecer en el encabezado Ethernet.  \r\n- **VLAN**: Añade un identificador de VLAN al marco Ethernet manteniendo la MAC, lo que permite segmentar la LAN sin cambiar las direcciones físicas.",

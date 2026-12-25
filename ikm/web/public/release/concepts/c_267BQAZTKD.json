@@ -1,17 +1,38 @@
 {
   "aliases": [
-    "HTTP"
+    "protocolo http"
   ],
   "area_uid": "backend",
   "content_hash": "1a889023fe8d1d1e6664bd052ef445a2d5fed5f6cb8b50e915f5a24427013df4",
   "numero": 2,
   "related_uids": [
+    "c_2PTU533FKL",
     "c_3YET5TARBZ",
+    "c_56N6B2BTGY",
+    "c_BKADYY4BKV",
+    "c_BYSBDXVLVP",
+    "c_D2IZ67V6IU",
+    "c_D7P4FE3X2D",
+    "c_DHDG7TOBNK",
+    "c_DVLX2W7PQH",
+    "c_EDRNN4EAFB",
+    "c_ESB3I2EXYR",
+    "c_GQ3G6NABQ6",
+    "c_H7VQOVE2NF",
     "c_IRKTW3AVGM",
     "c_KMBVXYCQPO",
+    "c_KUZUIAJVV7",
+    "c_LIWOFAKHEO",
+    "c_MBMF42FTPA",
+    "c_MFJRR5DWJK",
+    "c_MSTGJ6MKWW",
+    "c_N3N6CTKPIA",
     "c_NYZQU435OZ",
+    "c_PAUDUA5YDA",
     "c_PJZHQDBJWY",
-    "c_XNSCZALME2"
+    "c_VXNPWGQTHB",
+    "c_XNSCZALME2",
+    "c_Y2M5VLS32J"
   ],
   "sections": {
     "como_funciona": "1. El cliente abre una conexión TCP al puerto 80 (o 443 para HTTPS).  \r\n2. Envía una línea de solicitud: `METHOD SP URI SP HTTP/1.1 CRLF`.  \r\n3. Añade los encabezados requeridos, finaliza con `CRLF`.  \r\n4. El servidor procesa la petición, genera una línea de estado: `HTTP/1.1 SP CODE SP REASON CRLF`.  \r\n5. Incluye encabezados de respuesta y, opcionalmente, un cuerpo.  \r\n6. La conexión puede cerrarse o mantenerse viva (keep‑alive) para más intercambios.",
@@ -27,15 +48,8 @@
   },
   "sections_missing": [],
   "slug": "http",
-  "sources": [
-    "http://example.com"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://example.com"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/backend"

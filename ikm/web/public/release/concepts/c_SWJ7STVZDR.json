@@ -1,13 +1,18 @@
 {
   "aliases": [
-    "Product Design"
+    "diseño de producto",
+    "diseño de productos"
   ],
   "area_uid": "ux-ui",
   "content_hash": "a823c4ad6928d5c8408498364381dc3af94708e4d5b9de62c4b9c24d34cf7a9a",
   "numero": 25,
   "related_uids": [
     "c_4ZEK2ZN5ZJ",
-    "c_CHBELWMYEO"
+    "c_5N3OJBWASE",
+    "c_BHLQEBT4GM",
+    "c_CHBELWMYEO",
+    "c_E2BEEPTCLY",
+    "c_OPRQ4KKLEV"
   ],
   "sections": {
     "como_funciona": "1. **Descubrimiento**: se recopilan insights de usuarios, métricas de negocio y restricciones técnicas.  \r\n2. **Definición de la propuesta de valor**: se sintetiza qué problema resuelve el producto y cómo se diferencia.  \r\n3. **Diseño de experiencia (UX)**: se crean flujos, mapas de viaje y wireframes que cumplan la propuesta.  \r\n4. **Diseño de interfaz (UI)**: se aplican patrones visuales y guías de estilo alineados a la marca y a la factibilidad técnica.  \r\n5. **Validación**: se testean prototipos con usuarios reales y se recogen datos para refinar.  \r\n6. **Entrega**: se entregan especificaciones claras al equipo de desarrollo, manteniendo la trazabilidad de decisiones.",

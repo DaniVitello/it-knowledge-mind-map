@@ -16,7 +16,7 @@ Componentes:
   Windows; ver docs/learnings.md).
 - ``run_research_phase``: integracion con state.py (transiciones
   researching -> researched / failed) y persistencia de fuentes y
-  respuestas en ``workdir/.pipeline/<concept_id>/`` (sources.json,
+  respuestas en ``workdir/concepts/<concept_id>/`` (sources.json,
   raw_research.json).
 - ``create_backend``: factory con precedencia parametro > env (BACKEND_PROVIDER)
   > config.yaml.
@@ -39,12 +39,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import os
 import shutil
 import time
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 from typing import Any, Callable, Mapping, Protocol, Sequence, runtime_checkable
 
 import state
@@ -89,6 +91,9 @@ class ResearchRequest:
     questions: list[ResearchQuestion] = field(default_factory=list)
     # Fuentes a subir al notebook (url / text / file).
     sources: list[Source] = field(default_factory=list)
+    # Dominios que el area considera autoridad: ordenan lo que se descubre.
+    preferred_domains: list[str] = field(default_factory=list)
+    key_ideas: list[str] = field(default_factory=list)
     # Contexto adicional del autor (manual_notes / hints), se anexa a cada
     # pregunta como orientacion. Nunca reemplaza fuentes.
     manual_notes: str = ""
@@ -113,6 +118,8 @@ class ResearchRequest:
             title=concept.title,
             area=concept.area,
             volatility=concept.volatility,
+            preferred_domains=list(concept.preferred_domains or []),
+            key_ideas=list(concept.key_ideas or []),
             manual_notes=manual,
         )
 
@@ -452,13 +459,13 @@ def pipeline_dir(
     workdir: str | Path | None = None,
     config: Any = None,
 ) -> Path:
-    """Directorio de artefactos de investigacion: ``workdir/.pipeline/<id>/``.
+    """Directorio de artefactos de investigacion: ``workdir/concepts/<id>/``.
 
     Sobre la misma disciplina del workdir que estado.json (state.py); los
     artefactos JAMAS se escriben en el vault.
     """
     wd = state.resolve_workdir(workdir, config)
-    return wd / ".pipeline" / concept_id
+    return wd / "concepts" / concept_id
 
 
 
@@ -591,6 +598,22 @@ def load_cached_research(
 
 
 
+# Documentacion oficial y organismos de estandares, para cualquier area.
+_TRUSTED = re.compile(r"(^|\.)(ietf|w3|whatwg|iso|ieee|acm|nist|owasp|rfc-editor|kernel|mozilla)\.(org|gov)$|"
+                      r"\.(gov|edu)(\.[a-z]{2})?$|^(docs?|developers?|learn|dev)\.")
+
+
+def classify_source(src: Source, preferred_domains: Sequence[str] = ()) -> Source:
+    """Completa dominio y nivel: 1 = preferido del area, 2 = oficial o estandar, 3 = el resto."""
+    host = (urlparse(src.url or "").hostname or "").removeprefix("www.")
+    src.domain = src.domain or host
+    if src.level is None:
+        propio = any(host == d or host.endswith("." + d) for d in preferred_domains)
+        src.is_preferred_domain = src.preferred = propio
+        src.level = 1 if propio else 2 if _TRUSTED.search(host) else 3
+    return src
+
+
 def load_cached_sources(
     concept_id: str,
     workdir: str | Path | None = None,
@@ -682,7 +705,7 @@ async def run_research_phase(
        anterior via researched -> failed (razon "forced") y el estado
        queda re-entrable por la via failed -> researching.
     3. ``backend.research(concept, request)`` + persistencia de artefactos
-       en ``.pipeline/<id>/``.
+       en ``concepts/<id>/``.
     4. Exito: ``researched`` con phase_data (coverage, paths, notebook_id).
        Fallo: ``failed`` (reintentable) con error y ``failed_phase``
        ("researching"). Errores de auth o circuit breaker se persisten con

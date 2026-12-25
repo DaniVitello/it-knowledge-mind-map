@@ -9,8 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from ikm.content.identity import asignar_uids, detectar_renombre
-from ikm.content.schemas import ParsedConcept, IdentifiedConcept
-from ikm.contracts.ids import nuevo_uid
+from ikm.content.schemas import ParsedConcept
 
 
 def _make_parsed(note_id, ruta, titulo, content_hash="abc123"):

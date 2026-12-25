@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../main'))
 from pathlib import Path
 from datetime import datetime
 
-workdir = Path(r"C:\Users\DGVit\Proyectos\IT Career\it-concept-map")
+workdir = Path(__file__).resolve().parents[1]
 progress_file = workdir / "progress.json"
 
 result = {"timestamp": datetime.now().isoformat(), "pipeline_running": False, "progress": None, "log_tail": [], "errors": []}

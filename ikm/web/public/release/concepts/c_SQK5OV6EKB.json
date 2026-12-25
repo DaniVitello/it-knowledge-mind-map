@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Threads"
+    "hilos",
+    "hilo de ejecucion",
+    "multithreading",
+    "hilos de ejecucion"
   ],
   "area_uid": "os-linux",
   "content_hash": "2151b2fc1892fa90a7349742cbfa8d42e7264a1d07c0c2e6d0bb1489fb984a73",
@@ -10,7 +13,8 @@
     "c_ESB3I2EXYR",
     "c_NTNITJDH3Q",
     "c_UNJ4CCPCKV",
-    "c_WYOKFAK6RE"
+    "c_WYOKFAK6RE",
+    "c_WYUWDZEETM"
   ],
   "sections": {
     "como_funciona": "1. El proceso llama a `pthread_create` (o a la API de su lenguaje) indicando la función que ejecutará el nuevo thread.  \r\n2. El kernel duplica el contexto de ejecución: crea una nueva estructura `task_struct`, asigna un TID y hereda el espacio de direcciones del proceso padre.  \r\n3. El scheduler coloca el thread en la runqueue de una CPU disponible según la política de scheduling y la afinidad establecida.  \r\n4. Mientras el thread corre, comparte variables globales con los demás threads; cualquier acceso concurrente debe protegerse con mutexes o atomics.  \r\n5. Al terminar, el thread llama a `pthread_exit` o retorna; el proceso puede recoger su estado con `pthread_join` o dejarlo “detached”.",

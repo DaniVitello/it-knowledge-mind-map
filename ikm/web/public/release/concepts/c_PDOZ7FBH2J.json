@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "Reliability"
+    "fiabilidad",
+    "confiabilidad",
+    "alta disponibilidad",
+    "site reliability engineering",
+    "sre",
+    "tolerancia a fallos"
   ],
   "area_uid": "software-engineering",
   "content_hash": "1c2e4ba26e0e29f376a2d2e8b49885030cde328c9d7da1d7705a8d19533bcd0c",
   "numero": 27,
   "related_uids": [
+    "c_CLBL3KTWT4",
     "c_GFXWIQR3NM",
+    "c_MSTGJ6MKWW",
     "c_SCSLG2OETM",
     "c_VXNPWGQTHB"
   ],

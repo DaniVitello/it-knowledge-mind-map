@@ -1,6 +1,8 @@
 {
   "aliases": [
-    "Design Trade-offs"
+    "trade-offs",
+    "trade-offs de diseño",
+    "compromisos de diseño"
   ],
   "area_uid": "software-engineering",
   "content_hash": "2da83c138b5f766492e361b07d52999dc5c81187d64ef62f6c8fd769e53029c4",
@@ -8,6 +10,7 @@
   "related_uids": [
     "c_A2ZXZTXBH5",
     "c_KZDA6HODJU",
+    "c_Q242GFM3KF",
     "c_TSM6OQKLAB"
   ],
   "sections": {

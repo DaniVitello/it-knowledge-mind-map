@@ -1,11 +1,13 @@
 {
   "aliases": [
-    "WebSockets"
+    "websocket",
+    "comunicacion en tiempo real"
   ],
   "area_uid": "networking",
   "content_hash": "4d2a16b21b53fc92cf439fa49497794e44f688ef534f6141c3259e628c5d1074",
   "numero": 22,
   "related_uids": [
+    "c_BYSBDXVLVP",
     "c_D2IZ67V6IU",
     "c_IRKTW3AVGM",
     "c_KMBVXYCQPO",

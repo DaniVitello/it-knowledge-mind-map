@@ -1,11 +1,16 @@
 {
   "aliases": [
-    "Stakeholder Management"
+    "gestion de stakeholders",
+    "gestion de interesados",
+    "gestion de partes interesadas"
   ],
   "area_uid": "project-management",
   "content_hash": "fe5e3489bc5876be9c9f4da969b803c9326aa26c9de3ea310e5a17033059cd4f",
   "numero": 21,
   "related_uids": [
+    "c_3TYHEZGHL5",
+    "c_BQNWLPZECX",
+    "c_DJDORY2E6F",
     "c_N6K5FPOTSK",
     "c_ODRXW7IAT4",
     "c_Q56AS5I5XQ",

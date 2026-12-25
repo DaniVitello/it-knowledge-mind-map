@@ -7,6 +7,7 @@ nace `private`; la publicacion se decide en C5/C7, no aca.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import List, Optional
 
@@ -39,7 +40,9 @@ ZONAS_PUBLICABLES_DEFAULT = ("bloque_ai", "relacionados", "que_abarca")
 class PublishConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    vault_root: str = r"C:/Users/DGVit/Proyectos/IT Career/IT-Mind-Map"
+    # El vault vive junto al repo (gitignored); IKM_VAULT_ROOT lo cambia.
+    vault_root: str = Field(default_factory=lambda: os.environ.get(
+        "IKM_VAULT_ROOT", str(Path(__file__).resolve().parents[2] / "IT-Mind-Map")))
     journey_raw_roots: List[str] = Field(default_factory=list)
     include: List[str] = Field(default_factory=lambda: ["**/*.md"])
     exclude: List[str] = Field(default_factory=lambda: [

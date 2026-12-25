@@ -1,16 +1,23 @@
 {
   "aliases": [
-    "Seguridad"
+    "seguridad web",
+    "seguridad en backend",
+    "seguridad backend",
+    "owasp"
   ],
   "area_uid": "backend",
   "content_hash": "3e1d56b6ad6b9ba42afe95da2b50bfff5763bce98b9965e7b97619e2d38e6077",
   "numero": 18,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_56N6B2BTGY",
     "c_CSHCCYYZWJ",
     "c_D2IZ67V6IU",
     "c_DHDG7TOBNK",
     "c_F4IWLYRXT4",
+    "c_GQXGQSF53L",
+    "c_MBMF42FTPA",
+    "c_NYZQU435OZ",
     "c_USKUN3IVRZ"
   ],
   "sections": {
@@ -27,15 +34,8 @@
   },
   "sections_missing": [],
   "slug": "seguridad",
-  "sources": [
-    "https://mi-frontend.com"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://mi-frontend.com"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/backend"

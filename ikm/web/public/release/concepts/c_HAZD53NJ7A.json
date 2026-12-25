@@ -1,14 +1,28 @@
 {
   "aliases": [
-    "Programming Fundamentals"
+    "fundamentos de programacion",
+    "programacion basica",
+    "conceptos basicos de programacion",
+    "logica de programacion",
+    "variables y funciones"
   ],
   "area_uid": "software-engineering",
   "content_hash": "4374e16ccaa0ad30a612fcceb4002e549b616c3a7a2906910f80382e22533ed3",
   "numero": 1,
   "related_uids": [
+    "c_3UAMR6JQWV",
+    "c_45PAYUACPS",
+    "c_DCMEIR6SK3",
+    "c_EC777UCG67",
     "c_EDRNN4EAFB",
     "c_GQXGQSF53L",
-    "c_THBEXYTI7F"
+    "c_KEMF6IFKTQ",
+    "c_Q242GFM3KF",
+    "c_QSNPL7HRIY",
+    "c_THBEXYTI7F",
+    "c_TSM6OQKLAB",
+    "c_USKUN3IVRZ",
+    "c_X4YMC3NLRL"
   ],
   "sections": {
     "como_funciona": "1. Declaro una **variable** con un **tipo** adecuado para representar el dato que necesito.  \r\n2. Encapsulo la lógica que opera sobre esas variables dentro de una **función**, definiendo sus parámetros y valor de retorno.  \r\n3. Utilizo **control flow** (if/else, for, while) dentro de la función para decidir qué caminos seguir según los valores de las variables.  \r\n4. Expongo la función mediante una **abstracción** (por ejemplo, una API o una clase) de modo que otros componentes la consuman sin conocer su implementación interna.  \r\n5. En tiempo de ejecución, el motor del lenguaje evalúa el **control flow**, manipula las **variables** y devuelve resultados a quien llamó la **función**.",

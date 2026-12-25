@@ -1,5 +1,5 @@
 /** Puente chat↔grafo (spec §8.7): enlaza entidades del mensaje del visitante
- * contra el release (conceptos por título, áreas por nombre) y deriva una
+ * contra el release (conceptos por título o alias, áreas por nombre) y deriva una
  * acción de grafo. Funciona aunque el backend sea stub: la intención se
  * resuelve en el cliente contra datos documentados, nunca se inventa.
  */
@@ -32,9 +32,14 @@ function phraseInText(normText: string, phrase: string): boolean {
 export function linkEntities(text: string, concepts: ConceptIndexEntry[], areas: AreaInfo[]): LinkedEntities {
   const norm = normalizeText(text);
   const matchedAreas = areas.filter((a) => phraseInText(norm, a.name) || phraseInText(norm, a.uid.replace(/-/g, ' ')));
+  // Largo del nombre con el que se lo mencionó: el más específico va primero.
+  const named = (c: ConceptIndexEntry) => Math.max(0, ...[c.title, ...(c.aliases ?? [])]
+    .filter((n) => phraseInText(norm, n)).map((n) => n.length));
   const matchedConcepts = concepts
-    .filter((c) => phraseInText(norm, c.title))
-    .sort((a, b) => b.title.length - a.title.length);
+    .map((c) => ({ c, largo: named(c) }))
+    .filter((x) => x.largo > 0)
+    .sort((a, b) => b.largo - a.largo)
+    .map((x) => x.c);
   // dedupe por uid
   const seen = new Set<string>();
   const conceptsUnique = matchedConcepts.filter((c) => (seen.has(c.uid) ? false : (seen.add(c.uid), true)));

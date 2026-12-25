@@ -1,13 +1,23 @@
 {
   "aliases": [
-    "Risk Management"
+    "gestion de riesgos",
+    "gestion del riesgo",
+    "analisis de riesgos"
   ],
   "area_uid": "project-management",
   "content_hash": "467018b834be20db1ae1925023e82e642af473c9c18ed399e63f47443c2bd800",
   "numero": 13,
   "related_uids": [
+    "c_3TYHEZGHL5",
+    "c_7HAIPW7HG2",
+    "c_CDAPU4W4IV",
     "c_CIR4QHKD6Q",
-    "c_FH3Q7KENJU"
+    "c_DJDORY2E6F",
+    "c_FH3Q7KENJU",
+    "c_O73WVZARSW",
+    "c_ODRXW7IAT4",
+    "c_TW757IOGRQ",
+    "c_WBXKNJ46YZ"
   ],
   "sections": {
     "como_funciona": "1. Durante la planificación, el equipo realiza una sesión de *risk identification* (brainstorming, check‑lists, lecciones aprendidas) y registra cada riesgo en un *risk register*.  \r\n2. Cada riesgo se evalúa asignando una probabilidad (p) y un impacto (i); el producto p × i genera un *risk score* que permite priorizar.  \r\n3. Para los riesgos con mayor score se diseñan planes de respuesta: mitigación (reducir p o i), transferencia (seguro, contrato), aceptación (monitorizar) o explotación (si es una oportunidad).  \r\n4. El *risk owner* se encarga de ejecutar la respuesta y de actualizar el registro en cada *risk review* (reuniones de control).  \r\n5. Los cambios en el registro se comunican a los stakeholders y se alinean con los procesos de Issue Management y Change Management.",

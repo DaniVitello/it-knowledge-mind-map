@@ -1,15 +1,29 @@
 {
   "aliases": [
-    "User Research"
+    "investigacion con usuarios",
+    "investigacion ux",
+    "ux research",
+    "entrevistas con usuarios",
+    "entrevistas a usuarios"
   ],
   "area_uid": "ux-ui",
   "content_hash": "8070f1c21ab1852d4de1a137727e8bb265c28446374ac3ba077b5b2d81a43e29",
   "numero": 2,
   "related_uids": [
+    "c_36FC2H5MMW",
+    "c_BFS5SFW7H2",
+    "c_E2BEEPTCLY",
+    "c_ECB42D4UZM",
+    "c_F45REZFNEG",
+    "c_FHDALEC2NY",
     "c_OPRQ4KKLEV",
     "c_P3UX76MNNO",
+    "c_Q3YN3JYKSD",
+    "c_QM2SFYU3HE",
     "c_WM2AMCYFR6",
     "c_YN4BSBEZRX",
+    "c_YTEYG3YOCU",
+    "c_ZBRCPB5GFK",
     "c_ZVUDKC7ITK"
   ],
   "sections": {
