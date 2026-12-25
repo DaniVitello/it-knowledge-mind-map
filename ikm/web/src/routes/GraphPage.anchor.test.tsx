@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 const NODES = [
   { uid: 'tcp', title: 'TCP', slug: 'tcp', area_uid: 'networking', grado: 1, x: 0, y: 0 },
@@ -48,11 +48,15 @@ vi.mock('../components/features/Graph3D', mockCanvasFactory);
 
 import GraphPage from './GraphPage';
 
-function renderGraph() {
+function Url() {
+  return <span data-testid="url">{useLocation().search}</span>;
+}
+
+function renderGraph(url = '/graph?view=2d') {
   return render(
-    <MemoryRouter initialEntries={['/graph?view=2d']}>
+    <MemoryRouter initialEntries={[url]}>
       <Routes>
-        <Route path="/graph" element={<GraphPage />} />
+        <Route path="/graph" element={<><GraphPage /><Url /></>} />
         <Route path="/graph/view/:uid" element={<GraphPage />} />
       </Routes>
     </MemoryRouter>,
@@ -89,5 +93,19 @@ describe('GraphPage: ancla persistente', () => {
     fireEvent.click(screen.getByLabelText('Quitar el ancla'));
     expect(screen.getByTestId('selected-uid')).toHaveTextContent('');
     expect(screen.queryByLabelText('Reabrir el detalle de TCP')).not.toBeInTheDocument();
+  });
+
+  it('quitar el ancla de un camino borra origen y destino de la URL', () => {
+    renderGraph('/graph?view=2d&from=tcp&to=ip');
+    fireEvent.click(screen.getByLabelText('Cerrar panel conservando el ancla'));
+    fireEvent.click(screen.getByLabelText('Quitar el ancla'));
+    expect(screen.getByTestId('url')).toHaveTextContent('?view=2d');
+    expect(screen.getByTestId('url').textContent).not.toMatch(/from|to=/);
+  });
+
+  it('apagar "Camino más corto" también limpia los dos extremos', () => {
+    renderGraph('/graph?view=2d&from=tcp&to=ip&path=1');
+    fireEvent.click(screen.getByRole('button', { name: /Camino más corto/ }));
+    expect(screen.getByTestId('url').textContent).not.toMatch(/from|to=/);
   });
 });

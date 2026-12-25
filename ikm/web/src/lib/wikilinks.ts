@@ -1,7 +1,7 @@
 /** Wikilinks de Obsidian: parseo, resolución contra el release y limpieza
  * de explicaciones quoted. Los links de navegación NO son relaciones.
  */
-import type { ConceptIndexEntry } from './types';
+import type { AreaInfo, ConceptIndexEntry } from './types';
 import { normalizeText } from './search';
 
 export interface WikiToken {
@@ -40,17 +40,29 @@ export function normalizeWikiTarget(target: string): string {
 
 export type TitleIndex = Map<string, ConceptIndexEntry>;
 
-export function buildTitleIndex(concepts: ConceptIndexEntry[]): TitleIndex {
+/** 'Networking / Internet' y '05 - Networking & Internet' -> 'networking internet'. */
+function areaKey(name: string): string {
+  return normalizeText(name).replace(/^\d+\s*-\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/** Indexa por título y por área + título: hay títulos repetidos entre áreas. */
+export function buildTitleIndex(concepts: ConceptIndexEntry[], areas: Pick<AreaInfo, 'uid' | 'name'>[] = []): TitleIndex {
   const map: TitleIndex = new Map();
+  const areaNames = new Map(areas.map((a) => [a.uid, areaKey(a.name)]));
   for (const c of concepts) {
     const key = normalizeText(c.title);
     if (!map.has(key)) map.set(key, c);
+    const area = c.area_uid && areaNames.get(c.area_uid);
+    if (area) map.set(`${area}/${key}`, c);
   }
   return map;
 }
 
 export function resolveWikiTarget(target: string, index: TitleIndex): ConceptIndexEntry | undefined {
-  return index.get(normalizeWikiTarget(target));
+  const title = normalizeWikiTarget(target);
+  const folders = target.split(/[#|]/)[0].replace(/\\/g, '/').split('/').slice(0, -1);
+  const folder = folders[folders.length - 1];
+  return (folder && index.get(`${areaKey(folder)}/${title}`)) || index.get(title);
 }
 
 /** Convierte [[dest|alias]] en links markdown con esquema ikm:// para el renderer. */

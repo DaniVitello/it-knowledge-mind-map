@@ -121,6 +121,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
   const dragNode = useRef<SimNode2 | null>(null);
   const downAt = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const pinch = useRef<{ dist: number; k: number } | null>(null);
+  /** El gesto en curso tuvo dos dedos: al soltarlos no cuenta como tap. */
+  const multiTouch = useRef(false);
   const reduced = useRef(false);
   const didFit = useRef(false);
   const workerSim = useRef<GraphWorkerSim | null>(null);
@@ -649,6 +651,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     pointers.current.set(e.pointerId, p);
     downAt.current = { x: p.x, y: p.y, moved: false };
     if (pointers.current.size === 1) {
+      multiTouch.current = false;
       const n = hitNode(p.x, p.y);
       if (n) {
         // Arrastrar nodo: fijarlo y recalentar la simulación (como Obsidian).
@@ -669,6 +672,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
         drag.current = { x: p.x, y: p.y, tx: cam.current.tx, ty: cam.current.ty, moved: false };
       }
     } else if (pointers.current.size === 2) {
+      multiTouch.current = true;
       const [a, b] = [...pointers.current.values()];
       pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), k: cam.current.k };
       drag.current = null;
@@ -753,7 +757,9 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       dragNode.current = null;
     }
     if (pointers.current.size === 0) {
-      if (clickedNode) {
+      if (multiTouch.current) {
+        multiTouch.current = false;
+      } else if (clickedNode) {
         onSelect?.(clickedNode.uid);
       } else if (!wasDrag && !wasNodeDrag) {
         const n = hitNode(p.x, p.y);

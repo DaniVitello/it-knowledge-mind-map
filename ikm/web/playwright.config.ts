@@ -9,14 +9,15 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: 'http://127.0.0.1:4317',
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run preview',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
+    command: 'npx vite preview --host 127.0.0.1 --port 4317 --strictPort',
+    url: 'http://127.0.0.1:4317',
+    // Otro proyecto puede ocupar el puerto: reutilizarlo probaría el sitio equivocado.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

@@ -4,20 +4,22 @@
  */
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useRelease } from '../../lib/release';
 import { buildTitleIndex, resolveWikiTarget, wikilinksToMarkdown } from '../../lib/wikilinks';
 
 export default function Markdown({ text }: { text: string }) {
-  const { bootstrap } = useRelease();
-  const titleIndex = useMemo(() => buildTitleIndex(bootstrap.concepts), [bootstrap]);
+  const { bootstrap, areas } = useRelease();
+  const titleIndex = useMemo(() => buildTitleIndex(bootstrap.concepts, areas), [bootstrap, areas]);
   const processed = useMemo(() => wikilinksToMarkdown(text || ''), [text]);
 
   return (
     <div className="prose-ikm">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
+        // ikm:// es interno y se resuelve abajo; el resto pasa por el filtro seguro.
+        urlTransform={(url) => (url.startsWith('ikm://') ? url : defaultUrlTransform(url))}
         components={{
           a: ({ href, children }) => {
             if (href?.startsWith('ikm://')) {

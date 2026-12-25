@@ -169,12 +169,16 @@ export default function GraphPage() {
     selectNode(uid);
   };
 
-  const setParam = (key: string, value: string | null) => {
+  // Un solo setParams por gesto: llamadas seguidas parten de los mismos params y se pisan.
+  const updateParams = (changes: Record<string, string | null>) => {
     const p = new URLSearchParams(params);
-    if (value) p.set(key, value);
-    else p.delete(key);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) p.set(key, value);
+      else p.delete(key);
+    }
     setParams(p, { replace: true });
   };
+  const setParam = (key: string, value: string | null) => updateParams({ [key]: value });
 
   useEffect(() => {
     if (contextUid) { setSelected(contextUid); setPanelVisible(true); }
@@ -195,8 +199,7 @@ export default function GraphPage() {
     setSelected(null);
     setSelectedEdge(null);
     setPanelVisible(false);
-    if (path) { setParam('from', null); setParam('to', null); }
-    if (!contextual) setParam('focus', null);
+    if (!contextual) updateParams({ from: null, to: null, focus: null });
   };
   const selectedEntry = selected ? byUid.get(selected) : undefined;
   const selectedNode = view.nodes.find((n) => n.uid === selected) ?? graph.nodes.find((n) => n.uid === selected);
@@ -242,7 +245,7 @@ export default function GraphPage() {
             className={`btn-ghost !py-1.5 !text-xs ${pathMode ? '!border-accent/50 !text-accent-ink' : ''}`}
             onClick={() => {
               setPathMode((m) => !m);
-              if (pathMode) { setParam('from', null); setParam('to', null); }
+              if (pathMode) updateParams({ from: null, to: null, path: null });
             }}
             aria-pressed={pathMode}
           >
