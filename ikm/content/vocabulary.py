@@ -70,7 +70,7 @@ class Vocabulario:
         candidatos = titulares or candidatos
         if len(candidatos) <= 1:
             return (candidatos[0] if candidatos else None), False
-        area = self.conceptos[origen].get("area_uid")
+        area = self.conceptos.get(origen, {}).get("area_uid")
         cerca = [u for u in candidatos if self.conceptos[u].get("area_uid") == area]
         if len(cerca) == 1:
             return cerca[0], False
@@ -82,7 +82,7 @@ class Vocabulario:
         """uids de los conceptos nombrados en un texto libre, sin el propio."""
         if self._regex is None:
             return []
-        area = self.conceptos[origen].get("area_uid")
+        area = self.conceptos.get(origen, {}).get("area_uid")
         halladas = []
         for m in self._regex.finditer(re.sub(r"\s*/\s*", "/", normalizar(texto))):
             uid = self.buscar(m.group(0), origen)[0]

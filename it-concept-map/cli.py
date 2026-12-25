@@ -8,7 +8,8 @@
     add       crea la nota de un concepto que falta, lista para completar
     status, list, validate, report, reset, dry-run, pilot
 
-Salida de run/retry: 0 todo bien, 1 hubo fallos, 2 en pausa (se puede retomar).
+Salida de run/retry: 0 todo bien, 1 hubo fallos, 2 en pausa (se puede retomar),
+3 hay notas editadas a mano que esperan aprobacion.
 """
 
 from __future__ import annotations
@@ -48,19 +49,24 @@ def _load_concepts(cfg):
         raise RuntimeError(f"No se pudo cargar el vault '{cfg.get('vault_path')}': {e}") from e
 
 
+def _area_key(name):
+    """'UX / UI' y 'UX & UI' son la misma area: la nota y la carpeta la escriben distinto."""
+    return re.sub(r"[\W_]+", "", name.casefold())
+
+
 def _select(args, concepts):
     wanted = getattr(args, "concept_flag", None) or getattr(args, "concept", None)
+    if getattr(args, "area", None):
+        areas = sorted({c.area for c in concepts})
+        concepts = [c for c in concepts if _area_key(c.area) == _area_key(args.area)]
+        if not concepts:
+            raise RuntimeError(f"Area sin conceptos: {args.area}. Areas: {', '.join(areas)}")
     if wanted:
         low = wanted.casefold()
         exact = [c for c in concepts if low in (c.id.casefold(), c.title.casefold())]
         concepts = exact or [c for c in concepts if low in c.id.casefold() or low in c.title.casefold()]
         if not concepts:
             raise RuntimeError(f"Concepto no encontrado: {wanted}")
-    elif getattr(args, "area", None):
-        areas = sorted({c.area for c in concepts})
-        concepts = [c for c in concepts if c.area.casefold() == args.area.casefold()]
-        if not concepts:
-            raise RuntimeError(f"Area sin conceptos: {args.area}. Areas: {', '.join(areas)}")
     return concepts
 
 
@@ -156,19 +162,19 @@ def _run(cfg, concepts, args, **options):
     if batch.paused_reason:
         print(f"En pausa: {batch.paused_reason}\nCuando se resuelva, volver a ejecutar el mismo comando: retoma donde quedo.")
         return 2
-    return 1 if batch.failed else 0
+    return 1 if batch.failed else 3 if batch.needs_review else 0
 
 
 def cmd_run(args):
     cfg = _load_cfg(args)
     concepts = _select(args, _load_concepts(cfg)) if Path(str(cfg.get("vault_path"))).is_dir() else []
-    stale = getattr(args, "stale", False)
+    refresh = "all" if getattr(args, "redo", False) else "stale" if getattr(args, "stale", False) else None
     if not args.force and not args.force_phase:
         # El limite cuenta trabajo real, no notas ya completas.
         runner = RN.Runner(cfg=cfg)
-        done = ("completed",) if stale else ("completed", "stale")
+        done = {"all": (), "stale": ("completed",), None: ("completed", "stale")}[refresh]
         concepts = [c for c in concepts if runner.plan(c)[0] not in done]
-    return _run(cfg, concepts[:args.limit], args, force=args.force, force_phase=args.force_phase, refresh_stale=stale)
+    return _run(cfg, concepts[:args.limit], args, force=args.force, force_phase=args.force_phase, refresh=refresh)
 
 
 def cmd_retry(args):
@@ -207,7 +213,7 @@ def cmd_add(args):
     if repeated:
         print(f"Ya existe: {repeated[0]}")
         return 1
-    same_area = [c for c in concepts if c.area.casefold() == args.area.casefold()]
+    same_area = [c for c in concepts if _area_key(c.area) == _area_key(args.area)]
     if not safe(title) or not same_area:
         print("Titulo vacio." if same_area else
               f"Area desconocida: {args.area}. Areas: {', '.join(sorted({c.area for c in concepts}))}")
@@ -379,6 +385,7 @@ def main(argv=None):
     p.add_argument("--force", action="store_true", help="Rehacer desde la investigacion, aunque este editado a mano")
     p.add_argument("--force-phase", choices=RN.PHASES, help="Rehacer desde una fase")
     p.add_argument("--stale", action="store_true", help="Incluir lo completado que ya vencio")
+    p.add_argument("--redo", action="store_true", help="Rehacer lo completado, salvo lo editado a mano")
     p.add_argument("--dry-run", action="store_true", help="No escribir en el vault; deja preview.diff")
     p = command("retry", cmd_retry, "Reintentar lo fallido desde la fase que fallo")
     p.add_argument("--failed-only", action="store_true", help="(siempre activo; se mantiene por compatibilidad)")

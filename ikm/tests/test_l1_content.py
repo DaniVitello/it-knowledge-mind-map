@@ -126,7 +126,7 @@ def test_c1_marcas_por_seccion(cfg):
 
 def test_c1_fuentes(cfg):
     gamma = C1_parseo([(FIX / "01 - Area A" / "03 - Gamma.md", "t6")], cfg)[0]
-    assert any("localhost" in s.url for s in gamma.sources)
+    assert gamma.sources == []  # solo cita un localhost: no es una fuente
 
 
 def test_c1_zonas_publicables_y_excluidas(cfg):

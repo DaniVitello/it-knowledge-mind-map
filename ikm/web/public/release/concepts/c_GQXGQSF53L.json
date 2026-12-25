@@ -44,15 +44,8 @@
   },
   "sections_missing": [],
   "slug": "python-programming",
-  "sources": [
-    "https://api.ejemplo.com/v1/predict"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://api.ejemplo.com/v1/predict"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/ai-engineering"

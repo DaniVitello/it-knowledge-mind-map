@@ -31,15 +31,8 @@
   },
   "sections_missing": [],
   "slug": "asincronia-concurrencia",
-  "sources": [
-    "https://jsonplaceholder.typicode.com/users/{user_id"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://jsonplaceholder.typicode.com/users/{user_id"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/backend"

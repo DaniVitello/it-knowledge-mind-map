@@ -1,0 +1,841 @@
+{
+  "by_area": [
+    {
+      "complete": 0,
+      "concepts": 30,
+      "uid": "software-engineering",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "frontend",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "backend",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "database",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "networking",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "os-linux",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "ai-engineering",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "ux-ui",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "product-management",
+      "with_sources": 0
+    },
+    {
+      "complete": 0,
+      "concepts": 25,
+      "uid": "project-management",
+      "with_sources": 0
+    }
+  ],
+  "gaps": {
+    "c_267BQAZTKD": [
+      "fuentes"
+    ],
+    "c_27KJZ2SSUT": [
+      "fuentes"
+    ],
+    "c_2JD2BRCXIP": [
+      "fuentes"
+    ],
+    "c_2PTU533FKL": [
+      "fuentes"
+    ],
+    "c_2SYCRXYECS": [
+      "fuentes"
+    ],
+    "c_2WZCMX2XER": [
+      "fuentes"
+    ],
+    "c_2ZLVQ443PW": [
+      "fuentes"
+    ],
+    "c_36FC2H5MMW": [
+      "fuentes"
+    ],
+    "c_36OGTOCIKG": [
+      "fuentes"
+    ],
+    "c_3G2O5BM4F2": [
+      "fuentes"
+    ],
+    "c_3GNOH5HEH5": [
+      "fuentes"
+    ],
+    "c_3IEBYDYAQB": [
+      "fuentes"
+    ],
+    "c_3OASTRUQ7K": [
+      "fuentes"
+    ],
+    "c_3P4PYNPIER": [
+      "fuentes"
+    ],
+    "c_3TYHEZGHL5": [
+      "fuentes"
+    ],
+    "c_3UAMR6JQWV": [
+      "fuentes"
+    ],
+    "c_3YET5TARBZ": [
+      "fuentes"
+    ],
+    "c_45PAYUACPS": [
+      "fuentes"
+    ],
+    "c_472Y6TAHCW": [
+      "fuentes"
+    ],
+    "c_4ITHESA6PF": [
+      "fuentes"
+    ],
+    "c_4NELIH6YTV": [
+      "fuentes"
+    ],
+    "c_4NFC4562JQ": [
+      "fuentes"
+    ],
+    "c_4OYZ6EPV64": [
+      "fuentes"
+    ],
+    "c_4Q26FRTYNL": [
+      "fuentes"
+    ],
+    "c_4VLGBOP6NP": [
+      "fuentes"
+    ],
+    "c_4ZDQZL6GC7": [
+      "fuentes"
+    ],
+    "c_4ZEK2ZN5ZJ": [
+      "fuentes"
+    ],
+    "c_53KOHLSCN5": [
+      "fuentes"
+    ],
+    "c_56N6B2BTGY": [
+      "fuentes"
+    ],
+    "c_5BZPAUGDCC": [
+      "fuentes"
+    ],
+    "c_5HU37V2FFX": [
+      "fuentes"
+    ],
+    "c_5N3OJBWASE": [
+      "fuentes"
+    ],
+    "c_5P4YM7PKKX": [
+      "fuentes"
+    ],
+    "c_5SYU65SFA4": [
+      "fuentes"
+    ],
+    "c_5USWL4QXOA": [
+      "fuentes"
+    ],
+    "c_5VSM4JTVVK": [
+      "fuentes"
+    ],
+    "c_64ZKUJ47VT": [
+      "fuentes"
+    ],
+    "c_6ETCQ4KE2I": [
+      "fuentes"
+    ],
+    "c_6QUR6EX2HV": [
+      "fuentes"
+    ],
+    "c_6WHYRNWVHH": [
+      "fuentes"
+    ],
+    "c_6XO5SGEQV5": [
+      "fuentes"
+    ],
+    "c_7FPNVGV76Q": [
+      "fuentes"
+    ],
+    "c_7HAIPW7HG2": [
+      "fuentes"
+    ],
+    "c_7HCWIHGY3Y": [
+      "fuentes"
+    ],
+    "c_A2ZXZTXBH5": [
+      "fuentes"
+    ],
+    "c_AEJ6QCIQ75": [
+      "fuentes"
+    ],
+    "c_AG5JLRF7W4": [
+      "fuentes"
+    ],
+    "c_APDCP5OPVF": [
+      "fuentes"
+    ],
+    "c_AW3CMP3J7S": [
+      "fuentes"
+    ],
+    "c_B32XQT5J5V": [
+      "fuentes"
+    ],
+    "c_BF7HN4NHO2": [
+      "fuentes"
+    ],
+    "c_BFS5SFW7H2": [
+      "sin_verificar",
+      "fuentes"
+    ],
+    "c_BGANTCDDFJ": [
+      "fuentes"
+    ],
+    "c_BHKPT7WX3D": [
+      "fuentes"
+    ],
+    "c_BHLQEBT4GM": [
+      "fuentes"
+    ],
+    "c_BKADYY4BKV": [
+      "fuentes"
+    ],
+    "c_BQ2OLMROJZ": [
+      "fuentes"
+    ],
+    "c_BQNWLPZECX": [
+      "fuentes"
+    ],
+    "c_BYSBDXVLVP": [
+      "fuentes"
+    ],
+    "c_CDAPU4W4IV": [
+      "fuentes"
+    ],
+    "c_CG3CPXKFLT": [
+      "fuentes"
+    ],
+    "c_CHBELWMYEO": [
+      "fuentes"
+    ],
+    "c_CIR4QHKD6Q": [
+      "fuentes"
+    ],
+    "c_CJT5ACWXAB": [
+      "fuentes"
+    ],
+    "c_CLBL3KTWT4": [
+      "fuentes"
+    ],
+    "c_CLVNVR43CK": [
+      "fuentes"
+    ],
+    "c_CQ3MBF4W7W": [
+      "fuentes"
+    ],
+    "c_CSHCCYYZWJ": [
+      "fuentes"
+    ],
+    "c_CXEBUKNZHV": [
+      "fuentes"
+    ],
+    "c_D2IZ67V6IU": [
+      "fuentes"
+    ],
+    "c_D7P4FE3X2D": [
+      "fuentes"
+    ],
+    "c_DCMEIR6SK3": [
+      "fuentes"
+    ],
+    "c_DCYZGXRVW2": [
+      "fuentes"
+    ],
+    "c_DHDG7TOBNK": [
+      "fuentes"
+    ],
+    "c_DJDORY2E6F": [
+      "fuentes"
+    ],
+    "c_DMG36WFAUY": [
+      "fuentes"
+    ],
+    "c_DVLX2W7PQH": [
+      "fuentes"
+    ],
+    "c_DWZHOC5BVU": [
+      "fuentes"
+    ],
+    "c_E2BEEPTCLY": [
+      "fuentes"
+    ],
+    "c_E6UZ37VTA5": [
+      "fuentes"
+    ],
+    "c_EC777UCG67": [
+      "fuentes"
+    ],
+    "c_ECB42D4UZM": [
+      "fuentes"
+    ],
+    "c_EDRNN4EAFB": [
+      "fuentes"
+    ],
+    "c_EIJI27LM76": [
+      "fuentes"
+    ],
+    "c_ESB3I2EXYR": [
+      "fuentes"
+    ],
+    "c_ETWVMQBZXQ": [
+      "fuentes"
+    ],
+    "c_F45REZFNEG": [
+      "fuentes"
+    ],
+    "c_F4IWLYRXT4": [
+      "fuentes"
+    ],
+    "c_FBWIOD73FI": [
+      "fuentes"
+    ],
+    "c_FEMWCHWWED": [
+      "fuentes"
+    ],
+    "c_FF2SVKAIK5": [
+      "fuentes"
+    ],
+    "c_FH3Q7KENJU": [
+      "fuentes"
+    ],
+    "c_FHDALEC2NY": [
+      "fuentes"
+    ],
+    "c_FIPB4YV5WK": [
+      "fuentes"
+    ],
+    "c_FJSN2KSLMV": [
+      "fuentes"
+    ],
+    "c_FLXMOQWDJK": [
+      "fuentes"
+    ],
+    "c_FTJALUGRAX": [
+      "sin_verificar",
+      "fuentes"
+    ],
+    "c_FYUNN3WTKX": [
+      "fuentes"
+    ],
+    "c_GFXWIQR3NM": [
+      "fuentes"
+    ],
+    "c_GQ3G6NABQ6": [
+      "fuentes"
+    ],
+    "c_GQXGQSF53L": [
+      "fuentes"
+    ],
+    "c_GYUCO2KNED": [
+      "fuentes"
+    ],
+    "c_H7VQOVE2NF": [
+      "fuentes"
+    ],
+    "c_HAZD53NJ7A": [
+      "fuentes"
+    ],
+    "c_HEPP5R7NCU": [
+      "fuentes"
+    ],
+    "c_HIO7YVG2DS": [
+      "fuentes"
+    ],
+    "c_HISOSDWX75": [
+      "fuentes"
+    ],
+    "c_HRF35BCROZ": [
+      "sin_verificar",
+      "fuentes"
+    ],
+    "c_HXX4IZHTB2": [
+      "fuentes"
+    ],
+    "c_I4SP5V3R2E": [
+      "fuentes"
+    ],
+    "c_IFH4CCKUM6": [
+      "fuentes"
+    ],
+    "c_IL3BOUYPJN": [
+      "fuentes"
+    ],
+    "c_IMFWIGRRUB": [
+      "fuentes"
+    ],
+    "c_IRKTW3AVGM": [
+      "fuentes"
+    ],
+    "c_J2J5LSR7ZQ": [
+      "fuentes"
+    ],
+    "c_J3Q7F3X33C": [
+      "fuentes"
+    ],
+    "c_J7K4IRROGC": [
+      "sin_verificar",
+      "fuentes"
+    ],
+    "c_J7TPLADZIN": [
+      "sin_verificar",
+      "fuentes"
+    ],
+    "c_JPHEZJIFHI": [
+      "fuentes"
+    ],
+    "c_JS77WZ6QYB": [
+      "fuentes"
+    ],
+    "c_JTW257OVQT": [
+      "fuentes"
+    ],
+    "c_JWMD5PBSD7": [
+      "fuentes"
+    ],
+    "c_K2J2R52QLA": [
+      "fuentes"
+    ],
+    "c_K2VG7SUBID": [
+      "fuentes"
+    ],
+    "c_K2XQL2MKUK": [
+      "fuentes"
+    ],
+    "c_K5E3UA3HBU": [
+      "fuentes"
+    ],
+    "c_KEMF6IFKTQ": [
+      "fuentes"
+    ],
+    "c_KFFEDHVX2D": [
+      "sin_verificar",
+      "fuentes"
+    ],
+    "c_KFUMZO44RS": [
+      "fuentes"
+    ],
+    "c_KKF3Z6FUAE": [
+      "fuentes"
+    ],
+    "c_KMBVXYCQPO": [
+      "fuentes"
+    ],
+    "c_KUZUIAJVV7": [
+      "fuentes"
+    ],
+    "c_KYPK4NZI43": [
+      "fuentes"
+    ],
+    "c_KZDA6HODJU": [
+      "fuentes"
+    ],
+    "c_KZHQNGA3LM": [
+      "fuentes"
+    ],
+    "c_KZQAC7GGYB": [
+      "fuentes"
+    ],
+    "c_L5MHDZ22JR": [
+      "fuentes"
+    ],
+    "c_LAYNEBDIRF": [
+      "fuentes"
+    ],
+    "c_LFYZZYAIJK": [
+      "fuentes"
+    ],
+    "c_LG2UZSQPXG": [
+      "fuentes"
+    ],
+    "c_LIWOFAKHEO": [
+      "fuentes"
+    ],
+    "c_LJXCYJ6ING": [
+      "fuentes"
+    ],
+    "c_LQGB44U4DC": [
+      "fuentes"
+    ],
+    "c_M4XCMAJ4Y5": [
+      "fuentes"
+    ],
+    "c_MBMF42FTPA": [
+      "fuentes"
+    ],
+    "c_MFJRR5DWJK": [
+      "fuentes"
+    ],
+    "c_MKC6PGQUM7": [
+      "fuentes"
+    ],
+    "c_MMPVIHXRHF": [
+      "fuentes"
+    ],
+    "c_MOYKN3IWS5": [
+      "fuentes"
+    ],
+    "c_MSTGJ6MKWW": [
+      "fuentes"
+    ],
+    "c_MZ7L6JLNSU": [
+      "fuentes"
+    ],
+    "c_N3N6CTKPIA": [
+      "fuentes"
+    ],
+    "c_N6K5FPOTSK": [
+      "fuentes"
+    ],
+    "c_NH4DBCJPVZ": [
+      "fuentes"
+    ],
+    "c_NNWQH47RM7": [
+      "fuentes"
+    ],
+    "c_NTNITJDH3Q": [
+      "fuentes"
+    ],
+    "c_NTZ6VGXWNA": [
+      "fuentes"
+    ],
+    "c_NWJKJRLXFG": [
+      "fuentes"
+    ],
+    "c_NYZQU435OZ": [
+      "fuentes"
+    ],
+    "c_O5H6HCDAXZ": [
+      "fuentes"
+    ],
+    "c_O73WVZARSW": [
+      "fuentes"
+    ],
+    "c_OAPY46OJKC": [
+      "fuentes"
+    ],
+    "c_OD7QLNQ7GN": [
+      "fuentes"
+    ],
+    "c_ODRXW7IAT4": [
+      "fuentes"
+    ],
+    "c_OE65ZR7OR4": [
+      "fuentes"
+    ],
+    "c_OJEU3FYCQW": [
+      "fuentes"
+    ],
+    "c_OO3XXXZMWY": [
+      "fuentes"
+    ],
+    "c_OPRQ4KKLEV": [
+      "fuentes"
+    ],
+    "c_ORX7MOBSU6": [
+      "sin_verificar",
+      "fuentes"
+    ],
+    "c_OX2ZGYHT7N": [
+      "fuentes"
+    ],
+    "c_OXV4OR4VYX": [
+      "fuentes"
+    ],
+    "c_OYXEXTPWLS": [
+      "fuentes"
+    ],
+    "c_P2ZB42B6RQ": [
+      "fuentes"
+    ],
+    "c_P3AM7QSPS6": [
+      "fuentes"
+    ],
+    "c_P3UX76MNNO": [
+      "fuentes"
+    ],
+    "c_PAUDUA5YDA": [
+      "fuentes"
+    ],
+    "c_PDOZ7FBH2J": [
+      "fuentes"
+    ],
+    "c_PJZHQDBJWY": [
+      "fuentes"
+    ],
+    "c_PLSS7K466J": [
+      "fuentes"
+    ],
+    "c_PPPZUFR2JG": [
+      "fuentes"
+    ],
+    "c_Q242GFM3KF": [
+      "fuentes"
+    ],
+    "c_Q3YN3JYKSD": [
+      "fuentes"
+    ],
+    "c_Q56AS5I5XQ": [
+      "fuentes"
+    ],
+    "c_Q62PGX2MP4": [
+      "fuentes"
+    ],
+    "c_QM2SFYU3HE": [
+      "fuentes"
+    ],
+    "c_QSNPL7HRIY": [
+      "fuentes"
+    ],
+    "c_QTK2SYOTSW": [
+      "fuentes"
+    ],
+    "c_QWAQTV7JRM": [
+      "fuentes"
+    ],
+    "c_QZTOO636ZO": [
+      "fuentes"
+    ],
+    "c_R42HL4B5YW": [
+      "fuentes"
+    ],
+    "c_R6PYD64O36": [
+      "fuentes"
+    ],
+    "c_R6YCGCU7FX": [
+      "fuentes"
+    ],
+    "c_R72555O3AV": [
+      "fuentes"
+    ],
+    "c_R73S6QTQFN": [
+      "fuentes"
+    ],
+    "c_RIRVA7AOPS": [
+      "fuentes"
+    ],
+    "c_RJE3D4II2X": [
+      "fuentes"
+    ],
+    "c_RPCIXH4YRU": [
+      "fuentes"
+    ],
+    "c_RQAR6DO3SU": [
+      "fuentes"
+    ],
+    "c_S37BPPLTVF": [
+      "fuentes"
+    ],
+    "c_SCSLG2OETM": [
+      "fuentes"
+    ],
+    "c_SNCAJUJCGH": [
+      "sin_verificar",
+      "fuentes"
+    ],
+    "c_SQK5OV6EKB": [
+      "fuentes"
+    ],
+    "c_SWJ7STVZDR": [
+      "fuentes"
+    ],
+    "c_THBEXYTI7F": [
+      "fuentes"
+    ],
+    "c_TSM6OQKLAB": [
+      "fuentes"
+    ],
+    "c_TW757IOGRQ": [
+      "fuentes"
+    ],
+    "c_TXS5EDLI4R": [
+      "fuentes"
+    ],
+    "c_U5JT2ERKLO": [
+      "fuentes"
+    ],
+    "c_UAIG2N6OVP": [
+      "fuentes"
+    ],
+    "c_UDNACO4RMV": [
+      "fuentes"
+    ],
+    "c_UNJ4CCPCKV": [
+      "fuentes"
+    ],
+    "c_UQ26LMCZYY": [
+      "fuentes"
+    ],
+    "c_UQ7BW2UQHQ": [
+      "fuentes"
+    ],
+    "c_US5R27XHAB": [
+      "fuentes"
+    ],
+    "c_USKUN3IVRZ": [
+      "fuentes"
+    ],
+    "c_UTVABXNLDY": [
+      "fuentes"
+    ],
+    "c_VA6ETRQ2HH": [
+      "fuentes"
+    ],
+    "c_VIGZHRVRFY": [
+      "fuentes"
+    ],
+    "c_VQIWAM3DJF": [
+      "fuentes"
+    ],
+    "c_VXHILN4GCI": [
+      "fuentes"
+    ],
+    "c_VXNPWGQTHB": [
+      "fuentes"
+    ],
+    "c_VZFUJQTAUP": [
+      "fuentes"
+    ],
+    "c_W4GRE7UMJ6": [
+      "fuentes"
+    ],
+    "c_W6OI2NX5NW": [
+      "fuentes"
+    ],
+    "c_WBXKNJ46YZ": [
+      "fuentes"
+    ],
+    "c_WI7XS25GM5": [
+      "fuentes"
+    ],
+    "c_WM2AMCYFR6": [
+      "fuentes"
+    ],
+    "c_WSNDQEO6MW": [
+      "fuentes"
+    ],
+    "c_WYOKFAK6RE": [
+      "fuentes"
+    ],
+    "c_WYUWDZEETM": [
+      "fuentes"
+    ],
+    "c_WYVLRHHAGA": [
+      "fuentes"
+    ],
+    "c_X4YMC3NLRL": [
+      "fuentes"
+    ],
+    "c_XGWNYRU3HQ": [
+      "fuentes"
+    ],
+    "c_XNSCZALME2": [
+      "fuentes"
+    ],
+    "c_XPKAEIKUDL": [
+      "fuentes"
+    ],
+    "c_XUZJWYTELS": [
+      "fuentes"
+    ],
+    "c_XXNA5W3TON": [
+      "fuentes"
+    ],
+    "c_Y2M5VLS32J": [
+      "fuentes"
+    ],
+    "c_YBQTBM72V5": [
+      "fuentes"
+    ],
+    "c_YFKRGNUXRH": [
+      "fuentes"
+    ],
+    "c_YLNAJABAUR": [
+      "fuentes"
+    ],
+    "c_YN4BSBEZRX": [
+      "fuentes"
+    ],
+    "c_YPMUNOMCWL": [
+      "fuentes"
+    ],
+    "c_YRDFIS7XCB": [
+      "fuentes"
+    ],
+    "c_YTEYG3YOCU": [
+      "fuentes"
+    ],
+    "c_YVRZUYOANU": [
+      "fuentes"
+    ],
+    "c_Z3T24W22GR": [
+      "fuentes"
+    ],
+    "c_ZBRCPB5GFK": [
+      "fuentes"
+    ],
+    "c_ZEMQLX7HXG": [
+      "fuentes"
+    ],
+    "c_ZIBCUCIHW3": [
+      "fuentes"
+    ],
+    "c_ZIFKUN562S": [
+      "fuentes"
+    ],
+    "c_ZUGE3YIJ5I": [
+      "fuentes"
+    ],
+    "c_ZVUDKC7ITK": [
+      "fuentes"
+    ],
+    "c_ZXNIK6IFVD": [
+      "fuentes"
+    ],
+    "c_ZZNQZABFF3": [
+      "fuentes"
+    ]
+  },
+  "missing": [],
+  "schema_version": 1
+}

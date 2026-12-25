@@ -13,6 +13,7 @@ const Concept = lazy(() => import('../routes/Concept'));
 const GraphPage = lazy(() => import('../routes/GraphPage'));
 const Chat = lazy(() => import('../routes/Chat'));
 const Learn = lazy(() => import('../routes/Learn'));
+const Status = lazy(() => import('../routes/Status'));
 const Tours = lazy(() => import('../routes/Tours'));
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="graph/view/:uid" element={<Suspense fallback={<PageSkeleton />}><GraphPage /></Suspense>} />
         <Route path="learn" element={<Suspense fallback={<PageSkeleton />}><Learn /></Suspense>} />
         <Route path="learn/:uid" element={<Suspense fallback={<PageSkeleton />}><Learn /></Suspense>} />
+        <Route path="status" element={<Suspense fallback={<PageSkeleton />}><Status /></Suspense>} />
         <Route path="tours/:id" element={<Suspense fallback={<PageSkeleton />}><Tours /></Suspense>} />
         <Route path="chat" element={<Suspense fallback={<PageSkeleton />}><Chat /></Suspense>} />
         <Route path="privacy" element={<Privacy />} />

@@ -33,15 +33,8 @@
   },
   "sections_missing": [],
   "slug": "http-status-codes",
-  "sources": [
-    "https://example.com/nonexistent"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://example.com/nonexistent"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

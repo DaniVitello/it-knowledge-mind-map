@@ -230,7 +230,7 @@ def test_lo_vencido_se_informa_y_solo_se_rehace_si_se_pide(env):
     assert env.runner().plan(c) == ("stale", "research")
     env.correr()
     assert len(env.prompts) == 1
-    assert env.correr(refresh_stale=True).completed == 1
+    assert env.correr(refresh="stale").completed == 1
     assert len(env.prompts) == 2
     assert env.runner().plan(c) == ("completed", None)
 
@@ -296,6 +296,16 @@ def test_cli_add_crea_la_nota_y_el_pipeline_la_completa(env, monkeypatch, capsys
     assert ejecutar(env, monkeypatch, "add", "vlan / segmentos", "--area", "Backend") == 1
     assert ejecutar(env, monkeypatch, "add", "Otra", "--area", "No Existe") == 1
     assert len(list(env.vault.rglob("*.md"))) == 2
+
+
+def test_cli_redo_rehace_lo_completado_pero_respeta_lo_editado_a_mano(env, monkeypatch, capsys):
+    assert ejecutar(env, monkeypatch, "run") == 0
+    assert ejecutar(env, monkeypatch, "run", "--concept", "cache", "--area", "Back-end", "--redo") == 0
+    assert len(env.prompts) == 2
+    p = next(env.vault.rglob("*.md"))
+    p.write_text(p.read_text(encoding="utf-8").replace("## Detalles\n", "## Detalles\nA mano. "), encoding="utf-8")
+    assert ejecutar(env, monkeypatch, "run", "--redo") == 3
+    assert len(env.prompts) == 2 and "A mano." in env.nota()
 
 
 def test_cli_plan_muestra_que_haria_sin_ejecutar_nada(env, monkeypatch, capsys):

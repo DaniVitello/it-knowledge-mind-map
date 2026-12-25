@@ -31,20 +31,8 @@
   },
   "sections_missing": [],
   "slug": "proxies-reverse-proxies",
-  "sources": [
-    "http://10.0.0.10:8080",
-    "http://proxy.example.com`"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://10.0.0.10:8080"
-    },
-    {
-      "title": null,
-      "url": "http://proxy.example.com`"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

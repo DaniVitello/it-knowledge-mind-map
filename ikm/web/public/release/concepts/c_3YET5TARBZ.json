@@ -32,15 +32,8 @@
   },
   "sections_missing": [],
   "slug": "request-response",
-  "sources": [
-    "http://example.com"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://example.com"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

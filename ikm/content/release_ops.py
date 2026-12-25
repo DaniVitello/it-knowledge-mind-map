@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
+from ikm.content.gaps import comparar_conocimiento
 from ikm.content.graph_health import comparar, medir
 from ikm.content.package import (
     HashMismatchError, calcular_release_id, empaquetar, escribir_archivos_release, guardar_manifest,
@@ -91,7 +92,7 @@ def diferencias(antes: Dict[str, Any], ahora: Dict[str, Any]) -> Dict[str, Any]:
         "relaciones_retipadas": sorted(nombre(p) for p in ra.keys() & rb.keys() if ra[p]["type"] != rb[p]["type"]),
         "salud_antes": salud(antes),
         "salud_ahora": salud(ahora),
-        "regresiones": comparar(salud(antes), salud(ahora)),
+        "regresiones": comparar(salud(antes), salud(ahora)) + comparar_conocimiento(antes, ahora),
     }
 
 
@@ -107,7 +108,7 @@ def publicar(origen: Path, destino: Path = PUBLICADO, permitir_regresion: bool =
         previos = [f["path"] for f in json.loads(
             (Path(destino) / "manifest.json").read_text(encoding="utf-8"))["files"]]
         try:
-            regresiones = comparar(salud(leer_release(destino)[1]), salud(nuevo))
+            regresiones = diferencias(leer_release(destino)[1], nuevo)["regresiones"]
         except AbortStage:
             regresiones = []  # lo publicado esta roto: reemplazarlo es la reparacion
         if regresiones and not permitir_regresion:

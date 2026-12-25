@@ -37,15 +37,8 @@
   },
   "sections_missing": [],
   "slug": "json-apis",
-  "sources": [
-    "https://api.ejemplo.com/todos"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://api.ejemplo.com/todos"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

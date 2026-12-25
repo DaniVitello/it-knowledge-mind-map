@@ -30,7 +30,7 @@ from ikm.api.retrieval.bm25 import BM25Index
 from ikm.api.retrieval.hybrid import recuperar
 from ikm.content.release_ops import PUBLICADO
 from ikm.eval.retrieval import medir_por_concepto
-from ikm.eval.run import cargar_casos, ejecutar_evaluacion, generar_reporte_markdown
+from ikm.eval.run import ejecutar_evaluacion, generar_reporte_markdown
 
 RAIZ_IKM = Path(__file__).resolve().parent.parent
 CASOS_PATH = Path(__file__).resolve().parent / "chat.yml"

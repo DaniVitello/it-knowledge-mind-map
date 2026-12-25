@@ -42,15 +42,8 @@
   },
   "sections_missing": [],
   "slug": "cdn-load-balancing",
-  "sources": [
-    "http://app_servers"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://app_servers"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

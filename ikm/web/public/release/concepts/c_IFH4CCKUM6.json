@@ -46,15 +46,8 @@
   },
   "sections_missing": [],
   "slug": "html",
-  "sources": [
-    "https://example.com/assets/images/header-banner-v2-final.png"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://example.com/assets/images/header-banner-v2-final.png"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

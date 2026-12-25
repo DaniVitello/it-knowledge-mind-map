@@ -12,7 +12,6 @@ from typing import Any, Dict, List
 
 from ikm.contracts.errors import AbortStage
 
-from .journey import JourneyError
 
 
 class LinksError(AbortStage):

@@ -17,9 +17,11 @@ from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, Tuple
 
 from ikm.content.derivados import calcular_posiciones_grafo
+from ikm.content.gaps import cargar_faltantes, construir_knowledge
 from ikm.content.graph_health import medir, tiene_explicacion
 from ikm.content.relations import TIPOS_VALIDOS, aplicar_explicaciones_curadas
 from ikm.content.release_files import agregar_vecinos, construir_graph_json
+from ikm.content.sources import es_real, fuentes_de
 from ikm.content.vocabulary import Vocabulario, clave_nombre, leer_yaml
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.ids import uid_relacion
@@ -114,7 +116,7 @@ def _minar(fichas: Dict[str, Dict[str, Any]], voc: Vocabulario, chunks: Any, inf
             nombre = m.group(1).strip(" :")
             otro, ambiguo = voc.buscar(nombre, uid)
             if otro is None:
-                (ambiguos if ambiguo else faltantes)[nombre].add(voc.titulo(uid))
+                (ambiguos if ambiguo else faltantes)[nombre].add(uid)
                 continue
             if otro == uid:
                 continue
@@ -141,8 +143,16 @@ def _minar(fichas: Dict[str, Dict[str, Any]], voc: Vocabulario, chunks: Any, inf
                                             f"Prerequisitos de {voc.titulo(uid)}: {m.group(1).strip()}", chunk))
             break
     informe["conceptos_faltantes"] = {k: sorted(v) for k, v in sorted(faltantes.items())}
-    informe["ambiguos"] = {k: sorted(v) for k, v in sorted(ambiguos.items())}
+    informe["ambiguos"] = {k: sorted(map(voc.titulo, v)) for k, v in sorted(ambiguos.items())}
     return evidencias
+
+
+def _limpiar_fuentes(ficha: Dict[str, Any]) -> None:
+    """Saca lo que un release viejo tomo por fuente y era un ejemplo de codigo."""
+    citadas = {f.url for f in fuentes_de("\n".join(t for t in (ficha.get("sections") or {}).values() if t))}
+    detalle = [f for f in ficha.get("sources_detail") or []
+               if es_real(f["url"]) and (f.get("title") or f["url"] in citadas)]
+    ficha["sources_detail"], ficha["sources"] = detalle, [f["url"] for f in detalle]
 
 
 def _reparar(rel: Dict[str, Any], voc: Vocabulario, por_carpeta: Dict[Tuple[str, str], str]) -> Tuple[str, str]:
@@ -244,12 +254,16 @@ def enriquecer(payloads: Dict[str, Any], curado_dir: Path = CURATED_DIR) -> Tupl
         c["aliases"] = voc.alias[c["uid"]]
         if c["uid"] in fichas:
             fichas[c["uid"]]["aliases"] = c["aliases"]
+            _limpiar_fuentes(fichas[c["uid"]])
     agregar_vecinos(fichas, relaciones)
     posiciones = calcular_posiciones_grafo(relaciones, indice)
     out["relations.json"] = [r.model_dump(mode="json") for r in relaciones]
     out["graph-positions.json"] = posiciones
     out["graph.json"] = construir_graph_json(posiciones, relaciones)
     out["release.json"]["counts"]["relations"] = len(relaciones)
+
+    out["knowledge.json"] = construir_knowledge(out, voc, informe["conceptos_faltantes"], cargar_faltantes(curado_dir))
+    informe["conceptos_faltantes"] = {k: sorted(map(voc.titulo, v)) for k, v in informe["conceptos_faltantes"].items()}
 
     informe["enlaces_reparados"] = reparados
     informe["prerequisitos_contradictorios"] = sorted(

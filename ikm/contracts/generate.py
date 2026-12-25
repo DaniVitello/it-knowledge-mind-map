@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Tuple, Type
+from typing import Any, Dict, List, Type
 
 from pydantic import BaseModel
 
@@ -156,7 +156,6 @@ def _ts_type(nodo: Dict[str, Any], mod: Dict[str, Any], modelos: Dict[str, Type[
 
 
 def _ts_enum(nombre: str, mod: Dict[str, Any]) -> str:
-    import enum
 
     obj = mod[nombre]
     valores = [json.dumps(e.value, ensure_ascii=False) for e in obj]

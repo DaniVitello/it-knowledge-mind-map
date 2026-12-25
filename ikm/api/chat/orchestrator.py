@@ -6,7 +6,6 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 
 from ikm.contracts.config import Config
-from ikm.contracts.errors import AbortStage
 from ikm.api.chat.scope import clasificar_alcance
 from ikm.api.limits.quotas import QuotaManager
 from ikm.api.limits.budget import BudgetManager

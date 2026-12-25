@@ -37,15 +37,8 @@
   },
   "sections_missing": [],
   "slug": "internet-web",
-  "sources": [
-    "https://api.example.com/users"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://api.example.com/users"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

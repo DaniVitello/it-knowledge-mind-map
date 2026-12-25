@@ -32,6 +32,14 @@ test.describe('sitio navegable sin backend', () => {
     await expect(page.locator('canvas')).toBeVisible();
   });
 
+  test('el estado del mapa lleva de un hueco a su nota, que avisa si no cita fuentes', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ikm-onboarding-v1', 'dismissed'));
+    await page.goto('/status');
+    await expect(page.getByText(/de 255 notas citan fuentes/)).toBeVisible();
+    await page.getByRole('list', { name: 'Notas por completar' }).getByRole('link').first().click();
+    await expect(page.getByText(/todavía no cita fuentes|^Fuentes$/)).toBeVisible();
+  });
+
   test('aprender: del objetivo a la ruta, y el progreso sobrevive a recargar', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('ikm-onboarding-v1', 'dismissed'));
     await page.goto('/learn');

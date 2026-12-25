@@ -31,15 +31,8 @@
   },
   "sections_missing": [],
   "slug": "web-apis",
-  "sources": [
-    "https://jsonplaceholder.typicode.com/todos/1"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://jsonplaceholder.typicode.com/todos/1"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

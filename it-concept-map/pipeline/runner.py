@@ -251,8 +251,12 @@ class Runner:
         return None
 
     async def run_concept(self, concept: ConceptMeta, force: bool = False, dry_run: bool = False,
-                          force_phase: str | None = None, refresh_stale: bool = False) -> RunReport:
-        """Lleva un concepto hasta donde se pueda. Lanza ServicePaused si un servicio no responde."""
+                          force_phase: str | None = None, refresh: str | None = None) -> RunReport:
+        """Lleva un concepto hasta donde se pueda. Lanza ServicePaused si un servicio no responde.
+
+        ``force`` pisa todo; ``refresh`` ("stale" | "all") rehace lo completado
+        pero respeta las notas editadas a mano.
+        """
         report = RunReport(concept_id=concept.id)
         started = time.monotonic()
         situation, phase = self.plan(concept)
@@ -262,8 +266,10 @@ class Runner:
                 raise ValueError(f"fase desconocida: {force_phase} (opciones: {', '.join(PHASES)})")
         elif force:
             phase = "research"
-        elif situation == "stale" and not refresh_stale:
+        elif situation == "stale" and refresh is None:
             phase = None
+        elif situation == "completed" and refresh == "all":
+            phase = "research"
 
         if phase is None:
             report.status = "completed" if situation in ("completed", "stale") else situation

@@ -91,7 +91,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="flex-1" />
 
-      <div className="px-4 py-3 border-t border-line/50 text-[11px] text-faint space-y-1">
+      <div className="px-4 py-3 border-t border-line/50 text-[11px] text-faint flex gap-4">
+        <NavLink to="/status" className="hover:text-muted underline-offset-2 hover:underline" onClick={onNavigate}>
+          Estado del mapa
+        </NavLink>
         <NavLink to="/privacy" className="hover:text-muted underline-offset-2 hover:underline" onClick={onNavigate}>
           Privacidad
         </NavLink>

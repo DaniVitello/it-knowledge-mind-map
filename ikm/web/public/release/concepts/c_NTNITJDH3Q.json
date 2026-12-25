@@ -36,15 +36,8 @@
   },
   "sections_missing": [],
   "slug": "asincronia",
-  "sources": [
-    "https://api.example.com/users/${id"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://api.example.com/users/${id"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

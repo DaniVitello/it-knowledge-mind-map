@@ -8,7 +8,6 @@ que el frontend usa para su paleta (DR-L10-01).
 from __future__ import annotations
 
 import re
-from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 # (nombre de directorio normalizado, slug/uid, nombre canonico) en orden 01-10.

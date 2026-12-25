@@ -10,8 +10,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from ikm.content.pipeline import ContentRunner, ejecutar_etapa, Etapa
 from ikm.contracts.config import Config
-from ikm.contracts.errors import AbortStage
-from ikm.contracts.utils import escribir_json_atomico, hash_arbol_vault
 
 
 def test_ejecutar_etapa_cache_hit():

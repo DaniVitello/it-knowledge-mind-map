@@ -31,15 +31,8 @@
   },
   "sections_missing": [],
   "slug": "ai-infrastructure",
-  "sources": [
-    "http://localhost:8080/predict"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://localhost:8080/predict"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/ai-engineering"

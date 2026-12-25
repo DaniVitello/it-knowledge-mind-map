@@ -38,15 +38,8 @@
   },
   "sections_missing": [],
   "slug": "https-tls",
-  "sources": [
-    "https://host`"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://host`"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/networking-internet"

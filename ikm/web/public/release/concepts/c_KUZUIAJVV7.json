@@ -34,15 +34,8 @@
   },
   "sections_missing": [],
   "slug": "seguridad",
-  "sources": [
-    "https://mi-frontend.com"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://mi-frontend.com"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/backend"

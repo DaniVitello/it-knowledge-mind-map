@@ -3,7 +3,7 @@
 
 Comandos: inventory (C0), parse (C1), identity (C2), graph (C3),
 package (C9), release (build|enrich|diff|health|publish), links
-(suggest|list|approve|reject).
+(suggest|list|approve|reject), knowledge (status|plan|add|reject|run).
 """
 from __future__ import annotations
 
@@ -21,11 +21,14 @@ from .inventory import C0_inventario
 from .parse import C1_parseo
 from .pipeline import ContentRunner, ejecutar_etapa
 from .enrich import CURATED_DIR, enriquecer
+from .gaps import cargar_faltantes, decidir_faltante, planear
 from .link_suggestions import cargar, guardar, revisar, sugerir
+from .orchestrate import completar, correr_v1
 from .release_build import WORKDIR, release_build
 from .release_ops import PUBLICADO, diferencias, escribir_release, leer_release, publicar, salud
 from .publish_config import PublishConfig
 from .schemas import IdentifiedConcept, Inventory, ParsedConcept
+from .vocabulary import Vocabulario, clave_nombre, leer_yaml
 
 CURATED_LINKS = CURATED_DIR / "links.yml"
 
@@ -252,7 +255,7 @@ def cmd_release(args: argparse.Namespace) -> int:
                 print(f"  {clave}: {len(valor)} ({muestra})")
         return 1 if d["regresiones"] else 0
     if sub == "publish":
-        manifest = publicar(_dir_release(args.id), permitir_regresion=args.allow_regression)
+        manifest = publicar(_dir_release(args.id), PUBLICADO, permitir_regresion=args.allow_regression)
         print(f"publicado en {PUBLICADO}: {manifest['release_id']} (falta commit y deploy)")
         return 0
     return 1
@@ -288,6 +291,65 @@ def cmd_links(args: argparse.Namespace) -> int:
                     args.type if aprobar else "untyped", args.text if aprobar else "")
         print(f"{e['status']}: {e['source']} -> {e['target']}")
     return 0
+
+
+def cmd_knowledge(args: argparse.Namespace) -> int:
+    """Que falta en el mapa, y completarlo."""
+    payloads, informe = enriquecer(leer_release(PUBLICADO)[1], CURATED_DIR)
+    k, sub = payloads["knowledge.json"], args.knowledge_cmd
+    areas = {a["uid"]: a["name"] for a in payloads["areas.json"]}
+    if getattr(args, "area", None) and args.area not in areas:
+        print(f"area desconocida: {args.area}. Opciones: {', '.join(areas)}", file=sys.stderr)
+        return 1
+
+    if sub == "status":
+        for a in k["by_area"]:
+            print(f"  {areas[a['uid']]}: {a['concepts']} notas | con fuentes {a['with_sources']} | completas {a['complete']}")
+        decididos = {clave_nombre(e["title"]) for e in cargar_faltantes(CURATED_DIR)}
+        nombrados = [n for n in informe["conceptos_faltantes"] if clave_nombre(n) not in decididos]
+        if nombrados:
+            print("Las notas mencionan conceptos que no existen (knowledge add | reject):")
+            for n in nombrados:
+                print(f"  {n}")
+        return 0
+
+    if sub in ("add", "reject"):
+        if sub == "add":
+            voc = Vocabulario(payloads["release.json"]["concepts"], leer_yaml(CURATED_DIR / "aliases.yml"))
+            if any(voc.buscar(args.title, "")):
+                print(f"ya existe: {args.title}", file=sys.stderr)
+                return 1
+        decidir_faltante(CURATED_DIR, args.title, "approved" if sub == "add" else "rejected",
+                         getattr(args, "area", ""), getattr(args, "idea", None))
+        print(f"{'en el plan' if sub == 'add' else 'rechazado'}: {args.title}")
+        return 0
+
+    todos = planear(payloads, args.area)
+    trabajos = todos[:args.limit]
+    for t in trabajos:
+        print(f"  {'crear    ' if t['action'] == 'create' else 'completar'} {t['title']} ({t['area']}): {', '.join(t['reasons'])}")
+    print(f"{len(trabajos)} de {len(todos)} trabajos pendientes")
+    if sub == "plan" or not trabajos:
+        return 0
+
+    vault = Path(PublishConfig.cargar().vault_root)
+    if not vault.is_dir():
+        print(f"no existe el vault: {vault}. Definir IKM_VAULT_ROOT.", file=sys.stderr)
+        return 1
+    r = completar(trabajos, correr_v1(vault))
+    print(f"completados {len(r['done'])} | fallidos {len(r['failed'])} | "
+          f"esperan revision {len(r['review'])} | pendientes {len(r['pending'])}")
+    if r["done"]:
+        release_id = release_build(workdir=WORKDIR)["release_id"]
+        if args.publish:
+            publicar(_dir_release(release_id), PUBLICADO)
+            print(f"publicado en {PUBLICADO}: {release_id} (falta commit y deploy)")
+        else:
+            print(f"release listo: {release_id}. Revisar con `release diff` y publicar con `release publish`.")
+    if r["paused"]:
+        print("En pausa: resolver lo indicado arriba y repetir el comando; retoma donde quedo.")
+        return 2
+    return 1 if r["failed"] else 0
 
 
 def cmd_release_build(args: argparse.Namespace) -> int:
@@ -329,6 +391,21 @@ def main(argv=None) -> int:
         if nombre == "approve":
             p.add_argument("--type", default="untyped")
             p.add_argument("--text", required=True, help="por que se conectan")
+    know = sub.add_parser("knowledge", help="Que falta en el mapa: status|plan|add|reject|run")
+    know_sub = know.add_subparsers(dest="knowledge_cmd", required=True)
+    know_sub.add_parser("status", help="Cobertura por area y conceptos mencionados que no existen")
+    p = know_sub.add_parser("add", help="Pedir un concepto nuevo")
+    p.add_argument("title")
+    p.add_argument("--area", required=True, help="uid del area, ej. networking")
+    p.add_argument("--idea", action="append", help="que abarca (repetible)")
+    know_sub.add_parser("reject", help="No volver a proponer un concepto").add_argument("title")
+    for nombre, ayuda in (("plan", "Que se completaria, en orden"),
+                          ("run", "Investiga, redacta y arma un release nuevo (usa cuota)")):
+        p = know_sub.add_parser(nombre, help=ayuda)
+        p.add_argument("--area", help="uid del area")
+        p.add_argument("--limit", type=int, default=5 if nombre == "run" else 20)
+        if nombre == "run":
+            p.add_argument("--publish", action="store_true", help="dejarlo en el sitio si no empeora el mapa")
     args = parser.parse_args(argv)
     try:
         if args.cmd == "inventory":
@@ -341,6 +418,8 @@ def main(argv=None) -> int:
             return cmd_graph(args)
         if args.cmd == "package":
             return cmd_package(args)
+        if args.cmd == "knowledge":
+            return cmd_knowledge(args)
         if args.cmd == "links":
             return cmd_links(args)
         if args.cmd == "release":

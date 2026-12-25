@@ -243,7 +243,7 @@ export default function Concept() {
             </div>
           </section>
 
-          {(ficha.sources_detail ?? ficha.sources ?? []).length > 0 && (
+          {(ficha.sources_detail ?? ficha.sources ?? []).length > 0 ? (
             <section aria-label="Fuentes" className="panel p-4">
               <h2 className="text-sm font-semibold mb-2.5">Fuentes</h2>
               <ul className="space-y-1.5">
@@ -261,6 +261,11 @@ export default function Concept() {
                 ))}
               </ul>
             </section>
+          ) : (
+            <p className="panel p-4 text-xs text-muted leading-relaxed">
+              Esta nota todavía no cita fuentes: sirve para orientarse, conviene contrastar lo importante.{' '}
+              <Link to="/status" className="text-accent-ink hover:underline">Estado del mapa</Link>
+            </p>
           )}
 
         </aside>

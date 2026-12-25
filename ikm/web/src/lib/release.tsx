@@ -4,6 +4,7 @@
  */
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Knowledge } from './knowledge';
 import type {
   Manifest, ReleaseBootstrap, AreaInfo, GraphData, Ficha, RelationRecord, ClientIndex,
 } from './types';
@@ -33,6 +34,7 @@ export const releaseKeys = {
   graph: ['release', 'graph'] as const,
   relations: ['release', 'relations'] as const,
   clientIndex: ['release', 'client-index'] as const,
+  knowledge: ['release', 'knowledge'] as const,
   concept: (uid: string) => ['release', 'concept', uid] as const,
 };
 
@@ -63,6 +65,9 @@ export function useClientIndex(enabled = true) {
     queryFn: () => fetchJson<ClientIndex>('client-index.json'),
     enabled,
   });
+}
+export function useKnowledge() {
+  return useQuery({ ...RELEASE_QUERY_OPTIONS, queryKey: releaseKeys.knowledge, queryFn: () => fetchJson<Knowledge>('knowledge.json') });
 }
 export function useConcept(uid: string | undefined) {
   return useQuery({

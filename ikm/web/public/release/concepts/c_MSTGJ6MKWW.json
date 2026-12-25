@@ -37,15 +37,8 @@
   },
   "sections_missing": [],
   "slug": "cliente-servidor",
-  "sources": [
-    "http://localhost:5000/saludo?nombre=Ana"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://localhost:5000/saludo?nombre=Ana"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/backend"

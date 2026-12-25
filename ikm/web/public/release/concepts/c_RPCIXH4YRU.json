@@ -32,20 +32,8 @@
   },
   "sections_missing": [],
   "slug": "rendering-moderno",
-  "sources": [
-    "https://esm.sh/react",
-    "https://esm.sh/react-dom/client"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "https://esm.sh/react"
-    },
-    {
-      "title": null,
-      "url": "https://esm.sh/react-dom/client"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/frontend"

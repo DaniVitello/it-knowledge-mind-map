@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import os
 import secrets
 from typing import Any, Dict
 from urllib.parse import urlencode

@@ -2,12 +2,10 @@
 """Carga y validacion del release en el backend (L2, capa 13)."""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
-from ikm.contracts.errors import AbortStage
 from ikm.contracts.utils import sha256_file
 
 

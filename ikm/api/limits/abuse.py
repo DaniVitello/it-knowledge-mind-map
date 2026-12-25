@@ -6,7 +6,6 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from ikm.contracts.config import LimitsConfig
-from ikm.contracts.errors import AbortStage
 
 
 class AbuseEventKind:

@@ -6,15 +6,13 @@ No modifica el vault ni escribe uid en las notas.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List
 
 import yaml
 
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.ids import nuevo_uid
-from ikm.contracts.utils import sha256_text
 
 from .schemas import IdentifiedConcept, ParsedConcept
 

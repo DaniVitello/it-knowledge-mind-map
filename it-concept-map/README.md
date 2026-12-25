@@ -24,11 +24,13 @@ fase que faltaba, sin volver a gastar lo ya hecho.
 | Agregar un concepto que falta | `py cli.py add "VLAN" --area "Networking / Internet" --idea "Segmentacion"` |
 | Conservar mi edicion a mano | `py cli.py approve "VLAN"` |
 | Descartarla y regenerar | `py cli.py run --concept "VLAN" --force` |
+| Rehacerla si no la edite a mano | `py cli.py run --concept "VLAN" --redo` |
 | Rehacer lo que ya vencio | `py cli.py run --stale` |
 | Ver el estado | `py cli.py status` |
 
 Codigos de salida de `run` y `retry`: `0` bien, `1` hubo fallos, `2` en pausa
-(cuota, credenciales o red; se retoma repitiendo el comando).
+(cuota, credenciales o red; se retoma repitiendo el comando), `3` hay notas
+editadas a mano que esperan aprobacion.
 
 ## Como decide que hacer
 

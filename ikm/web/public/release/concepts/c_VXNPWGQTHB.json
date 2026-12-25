@@ -32,15 +32,8 @@
   },
   "sections_missing": [],
   "slug": "sistemas-distribuidos",
-  "sources": [
-    "http://backend"
-  ],
-  "sources_detail": [
-    {
-      "title": null,
-      "url": "http://backend"
-    }
-  ],
+  "sources": [],
+  "sources_detail": [],
   "tags": [
     "concepto",
     "it/backend"
