@@ -1,5 +1,5 @@
-/** /learn — qué aprender: repasos pendientes, próximos pasos y avance por área.
- *  /learn/:uid — la ruta de prerrequisitos hasta un concepto. */
+/** /learn — what to learn: pending reviews, next steps and progress per area.
+ * /learn/:uid — the prerequisite path up to a concept. */
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, Network, Search } from 'lucide-react';

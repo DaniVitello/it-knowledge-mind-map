@@ -5,7 +5,7 @@ import JourneyRecord, { JourneyRecordView } from '../routes/JourneyRecord';
 import { journeyRecordFixture } from './fixtures/journey-record';
 
 describe('JourneyRecordView', () => {
-  it('muestra los campos del registro fixture', () => {
+  it('shows the fields of the fixture record', () => {
     render(
       <MemoryRouter>
         <JourneyRecordView record={journeyRecordFixture} />
@@ -20,21 +20,21 @@ describe('JourneyRecordView', () => {
     expect(screen.getByText('Decisión fixture uno')).toBeInTheDocument();
     expect(screen.getByText('Resultado fixture')).toBeInTheDocument();
     expect(screen.getByText('TypeScript')).toBeInTheDocument();
-    // Evidencia: placeholder con el uid, sin enlace inventado.
+    // Evidence: placeholder with the uid, without a made-up link.
     expect(screen.getByText('e_FIXTURE001')).toBeInTheDocument();
-    // Conceptos enlazados: link a la ficha (el slug se canonicaliza al abrir).
+    // Linked concepts: link to the page (the slug is canonicalized on open).
     expect(screen.getByRole('link', { name: /c_FIXTURE001/ })).toHaveAttribute(
       'href', '/kb/c/c_FIXTURE001/c_FIXTURE001',
     );
   });
 });
 
-describe('JourneyRecord (ruta)', () => {
+describe('JourneyRecord (route)', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('sin records.json (404) mantiene el estado vacío honesto', async () => {
+  it('without records.json (404) it keeps the honest empty state', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({
       ok: false, status: 404, json: async () => ({}),
     })));

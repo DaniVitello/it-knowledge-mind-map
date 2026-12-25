@@ -1,7 +1,7 @@
 /**
- * Slot del canvas generativo: lo monta perezosamente (IntersectionObserver
- * + import dinámico) solo si los gates lo permiten. Sin JS o en tier static
- * queda el fondo degradado del contenedor padre.
+ * Slot of the generative canvas: mounted lazily (IntersectionObserver + dynamic
+ * import) only if the gates allow it. Without JS or in the static tier, the
+ * parent container's gradient background remains.
  */
 import { useEffect, useRef } from 'react';
 import { canAnimate } from '../../lib/motion/gates';

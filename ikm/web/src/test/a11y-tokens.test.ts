@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-/** Contraste WCAG de los tokens de texto sobre los fondos de panel.
- * Regresión C6: --c-faint no cumplía AA (4.5:1) sobre --c-raised. */
+/** WCAG contrast of the text tokens over the panel backgrounds.
+ * C6 regression: --c-faint did not meet AA (4.5:1) over --c-raised. */
 function rgbTriples(css: string, blockStart: RegExp): Map<string, [number, number, number]> {
   const start = css.search(blockStart);
   const block = css.slice(start, css.indexOf('}', start));
@@ -29,11 +29,11 @@ function contrast(a: [number, number, number], b: [number, number, number]): num
 
 const css = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf-8');
 
-describe('tokens de texto (contraste AA sobre paneles)', () => {
+describe('text tokens (AA contrast over panels)', () => {
   it.each([
     ['claro', /:root\s*\{/],
     ['oscuro', /\.dark\s*\{/],
-  ])('tema %s: faint y muted ≥ 4.5:1 sobre raised/base/surface', (_name, blockStart) => {
+  ])('theme %s: faint and muted ≥ 4.5:1 over raised/base/surface', (_name, blockStart) => {
     const tokens = rgbTriples(css, blockStart as RegExp);
     for (const textToken of ['faint', 'muted']) {
       for (const bgToken of ['raised', 'base', 'surface']) {

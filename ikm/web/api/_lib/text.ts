@@ -1,5 +1,5 @@
-/** Normalización de texto compartida por el índice y la consulta. Las dos puntas
- * DEBEN usar la misma función: si no, las palabras con tilde nunca coinciden. */
+/** Text normalization shared by the index and the query. Both ends MUST use the
+ * same function: otherwise, accented words never match. */
 
 export function norm(s: string): string {
   return (s || '').replace(/[\u2010-\u2015]/g, '-').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -13,7 +13,7 @@ export function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** `phrase` aparece en `normText` como palabra o frase completa. */
+/** `phrase` appears in `normText` as a whole word or phrase. */
 export function phraseInText(normText: string, phrase: string): boolean {
   const p = norm(phrase);
   if (p.length < 2) return false;

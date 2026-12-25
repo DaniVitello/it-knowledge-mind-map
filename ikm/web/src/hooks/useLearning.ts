@@ -1,4 +1,4 @@
-/** Progreso + prerrequisitos del release, listos para las vistas. */
+/** Progress + prerequisites of the release, ready for the views. */
 import { useMemo, useSyncExternalStore } from 'react';
 import { buildPrereqs, type Prereqs } from '../lib/learning';
 import { useRelease } from '../lib/release';
@@ -21,7 +21,7 @@ export function useLearning() {
   const progress = useSyncExternalStore(subscribeProgress, loadProgress);
   const prereqs = prereqsOf(graph, byUid, areaByUid);
   return useMemo(() => {
-    // Un concepto que ya no está en el release se ignora, pero no se borra de lo guardado.
+    // A concept that is no longer in the release is ignored, but not deleted from what is saved.
     const inRelease = (u: string) => byUid.has(u);
     return {
       progress, prereqs,

@@ -1,4 +1,4 @@
-/** /tours/:id — recorridos guiados. Diferido: no hay tours en el release actual. */
+/** /tours/:id — guided tours. Deferred: there are no tours in the current release. */
 import { Link, useParams } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { EmptyState } from '../components/ui';

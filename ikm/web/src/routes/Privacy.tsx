@@ -1,4 +1,4 @@
-/** /privacy — política de privacidad del sitio estático. */
+/** /privacy — privacy policy of the static site. */
 import { Shield } from 'lucide-react';
 
 export default function Privacy() {

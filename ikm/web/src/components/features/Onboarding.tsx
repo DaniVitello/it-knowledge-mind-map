@@ -1,6 +1,6 @@
-/** Diálogo de onboarding (3 pasos, primera visita a una ruta de la app).
- * Esc o `Saltar` cierran; cualquier cierre persiste en localStorage.
- * El foco entra al diálogo al abrir y vuelve al elemento previo al cerrar. */
+/** Onboarding dialog (3 steps, first visit to an app route).
+ * Esc or `Saltar` close it; any closing persists in localStorage.
+ * Focus enters the dialog on open and returns to the previous element on close. */
 import { useEffect, useRef, useState } from 'react';
 import { FolderTree, MessageSquare, Network } from 'lucide-react';
 import { useOnboarding } from '../../hooks/useOnboarding';

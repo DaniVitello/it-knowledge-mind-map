@@ -11,7 +11,7 @@ const fetchMock = vi.fn(async () => ({
 }));
 
 function makeWrapper() {
-  // Sin defaults globales: el staleTime debe venir del propio hook.
+  // No global defaults: the staleTime must come from the hook itself.
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -29,7 +29,7 @@ describe('release queries', () => {
     vi.unstubAllGlobals();
   });
 
-  it('el release es inmutable: remontar no refetchea', async () => {
+  it('the release is immutable: remounting does not refetch', async () => {
     const wrapper = makeWrapper();
     const first = renderHook(() => useBootstrap(), { wrapper });
     await waitFor(() => expect(first.result.current.isSuccess).toBe(true));

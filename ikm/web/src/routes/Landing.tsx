@@ -1,54 +1,54 @@
-/** Landing pública en "/" — fuera del Shell y sin datos del release
- * (contenido estático).Estructura por cadena narrativa (skill
- * landing-page-principles): promesa → problema → mecanismo → prueba →
- * fit → FAQ → cierre, con la unidad de conversión repetida verbatim. */
+/** Public landing at "/" — outside the Shell and without release data (static
+ * content). Structured as a narrative chain (skill landing-page-principles):
+ * promise → problem → mechanism → proof → fit → FAQ → closing, with the
+ * conversion unit repeated verbatim. */
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, MessageSquare, Network } from 'lucide-react';
 import { useScrollMotion } from '../hooks/useScrollMotion';
 import GenerativeCanvas from '../components/features/GenerativeCanvas';
 import CompareSlider from '../components/features/CompareSlider';
 
-const MICROCOPIA = 'Gratis · Sin cuenta · Sin backend para navegar';
+const MICROCOPY = 'Gratis · Sin cuenta · Sin backend para navegar';
 
-const MECANISMO = [
+const MECHANISM = [
   {
     n: '01',
     icon: BookOpen,
     title: 'Explorá por área',
     text: 'Entrá por tu área en el árbol lateral y avanzá concepto a concepto.',
-    momento: 'El árbol muestra cuántos conceptos hay en cada área.',
+    moment: 'El árbol muestra cuántos conceptos hay en cada área.',
   },
   {
     n: '02',
     icon: Network,
     title: 'Seguí una conexión',
     text: 'Tocá una línea y leé por qué esos dos conceptos se relacionan, con la explicación citada del vault.',
-    momento: 'Podés seguir una conexión hasta llegar a otra área.',
+    moment: 'Podés seguir una conexión hasta llegar a otra área.',
   },
   {
     n: '03',
     icon: MessageSquare,
     title: 'Preguntá al chat',
     text: 'Escribí una pregunta y mirá cómo el grafo resalta los conceptos que nombrás. Cada respuesta muestra de dónde sale.',
-    momento: 'Con el backend apagado, el grafo del chat igual resalta esos conceptos.',
+    moment: 'Con el backend apagado, el grafo del chat igual resalta esos conceptos.',
   },
 ];
 
-const PRUEBAS = [
+const PROOFS = [
   {
     to: '/concepts',
-    nombre: 'Fichas completas',
-    detalle: '10 secciones por concepto. Cada una avisa si le faltan fuentes o algo por verificar.',
+    name: 'Fichas completas',
+    detail: '10 secciones por concepto. Cada una avisa si le faltan fuentes o algo por verificar.',
   },
   {
     to: '/graph',
-    nombre: 'El grafo',
-    detalle: '255 nodos y 1038 conexiones navegables en 2D y 3D, con camino más corto entre conceptos.',
+    name: 'El grafo',
+    detail: '255 nodos y 1038 conexiones navegables en 2D y 3D, con camino más corto entre conceptos.',
   },
   {
     to: '/chat',
-    nombre: 'Chat con procedencia',
-    detalle: 'Respuestas ancladas en las notas, cada una con su etiqueta de origen.',
+    name: 'Chat con procedencia',
+    detail: 'Respuestas ancladas en las notas, cada una con su etiqueta de origen.',
   },
 ];
 
@@ -82,16 +82,16 @@ function Eyebrow({ children }: { children: string }) {
 }
 
 export default function Landing() {
-  // Motion GSAP + Lenis gateado (skills motion-*): con reduced-motion o tier
-  // static el hook no toca nada y el contenido se ve completo. La escena del
-  // problema conserva su CSS por grupos bajo `.is-visible`.
+  // Gated GSAP + Lenis motion (motion-* skills): with reduced-motion or the
+  // static tier the hook touches nothing and the content is fully visible. The
+  // problem scene keeps its CSS by groups under `.is-visible`.
   const rootRef = useScrollMotion({ lenis: true });
 
   return (
     <div ref={rootRef} className="min-h-screen">
       <GenerativeCanvas className="fixed inset-0 z-0 h-full w-full pointer-events-none opacity-40 max-sm:opacity-60" />
       <div className="relative z-10">
-      {/* Nav: logo + anclas + CTA outline (el CTA lleno vive en la pagina) */}
+      {/* Nav: logo + anchors + outline CTA (the filled CTA lives in the page) */}
       <header className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex items-center gap-2.5">
         <span className="h-9 w-9 rounded-xl bg-gradient-to-br from-orange-600 to-amber-400 flex items-center justify-center shadow-glow shrink-0">
           <Network className="h-5 w-5 text-on-accent" aria-hidden />
@@ -111,7 +111,7 @@ export default function Landing() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6">
-        {/* Hero: promesa + unidad de conversion */}
+        {/* Hero: promise + conversion unit */}
         <section className="relative text-center pt-12 pb-16">
           <div
             aria-hidden
@@ -144,7 +144,7 @@ export default function Landing() {
             <Link data-magnetic to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
               Explorar el mapa
             </Link>
-            <p className="mt-3 text-xs text-faint">{MICROCOPIA}</p>
+            <p className="mt-3 text-xs text-faint">{MICROCOPY}</p>
             <p className="mt-2 text-sm">
               <Link to="/graph" className="text-accent-ink underline-offset-2 hover:underline">
                 o mirá el grafo <ArrowRight className="inline h-3.5 w-3.5" aria-hidden />
@@ -154,7 +154,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Problema: la escena enactua el fallo (notas isla -> conectadas) */}
+        {/* Problem: the scene enacts the failure (island notes -> connected) */}
         <section className="grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center pb-20" aria-labelledby="problema-titulo">
           <div data-reveal>
             <Eyebrow>El problema</Eyebrow>
@@ -176,7 +176,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Mecanismo: 3 pasos con el momento de aprobacion del lector */}
+        {/* Mechanism: 3 steps with the reader's moment of approval */}
         <section id="como-funciona" className="pb-20 scroll-mt-8" aria-labelledby="mecanismo-titulo">
           <div data-reveal>
             <Eyebrow>Tres pasos</Eyebrow>
@@ -185,7 +185,7 @@ export default function Landing() {
             </h2>
           </div>
           <div data-stagger-group className="grid gap-3 sm:grid-cols-3">
-            {MECANISMO.map(({ n, icon: Icon, title, text, momento }) => (
+            {MECHANISM.map(({ n, icon: Icon, title, text, moment: momento }) => (
               <article key={title} data-reveal className="panel p-5">
                 <div className="flex items-center justify-between mb-3">
                   <Icon className="h-5 w-5 text-accent-ink" aria-hidden />
@@ -199,7 +199,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Prueba: numeros falsables + superficies reales linkeadas */}
+        {/* Proof: falsifiable numbers + real linked surfaces */}
         <section id="prueba" className="pb-20 scroll-mt-8" aria-labelledby="prueba-titulo">
           <div data-reveal>
             <Eyebrow>Contenido</Eyebrow>
@@ -212,15 +212,15 @@ export default function Landing() {
               ['255', 'conceptos'],
               ['1038', 'relaciones'],
               ['10', 'áreas'],
-            ].map(([valor, etiqueta]) => (
-              <div key={etiqueta} className="panel px-3 py-4">
-                <dd className="text-2xl sm:text-3xl font-bold tabular-nums text-accent-ink">{valor}</dd>
-                <dt className="text-xs text-muted mt-1">{etiqueta}</dt>
+            ].map(([value, label]) => (
+              <div key={label} className="panel px-3 py-4">
+                <dd className="text-2xl sm:text-3xl font-bold tabular-nums text-accent-ink">{value}</dd>
+                <dt className="text-xs text-muted mt-1">{label}</dt>
               </div>
             ))}
           </dl>
           <div data-stagger-group className="grid gap-3 sm:grid-cols-3">
-            {PRUEBAS.map(({ to, nombre, detalle }) => (
+            {PROOFS.map(({ to, name: nombre, detail: detalle }) => (
               <Link key={to} to={to} data-reveal className="panel p-5 block hover:border-accent/40">
                 <span className="font-semibold text-sm block mb-1.5">
                   {nombre} <ArrowRight className="inline h-3.5 w-3.5 text-accent-ink" aria-hidden />
@@ -231,7 +231,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Fit: para quien si / para quien no */}
+        {/* Fit: who it is for / who it is not for */}
         <section className="pb-20" aria-labelledby="fit-titulo">
           <div data-reveal>
             <Eyebrow>El público</Eyebrow>
@@ -257,7 +257,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* FAQ: respuestas siempre visibles, sin acordeon */}
+        {/* FAQ: answers always visible, no accordion */}
         <section id="faq" className="pb-20 scroll-mt-8" aria-labelledby="faq-titulo">
           <div data-reveal>
             <Eyebrow>FAQ</Eyebrow>
@@ -275,7 +275,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Cierre: unidad de conversion repetida verbatim */}
+        {/* Closing: conversion unit repeated verbatim */}
         <section data-reveal className="text-center pb-16" aria-labelledby="cierre-titulo">
           <h2 id="cierre-titulo" data-split className="text-3xl sm:text-5xl font-bold tracking-tight mb-4">
             Empezá por un área
@@ -286,7 +286,7 @@ export default function Landing() {
           <Link data-magnetic to="/concepts" className="btn-primary !rounded-full !px-7 !py-3 text-base">
             Explorar el mapa
           </Link>
-          <p className="mt-3 text-xs text-faint">{MICROCOPIA}</p>
+          <p className="mt-3 text-xs text-faint">{MICROCOPY}</p>
         </section>
 
         <footer className="border-t border-line/50 py-6 pb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-faint">

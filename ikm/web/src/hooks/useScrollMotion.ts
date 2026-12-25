@@ -1,12 +1,12 @@
 /**
- * Monta el sistema de motion GSAP/Lenis de una página y lo desmonta limpio.
- * Equivalente React del par setup/teardown de gsap-context-lifecycle:
- * cleanup de efecto = antes del swap de ruta; revertir restaura el DOM.
+ * Mounts a page's GSAP/Lenis motion system and unmounts it cleanly.
+ * React equivalent of the setup/teardown pair of gsap-context-lifecycle:
+ * effect cleanup = before the route swap; reverting restores the DOM.
  *
- * - Agrega `js-motion` a <html> ANTES del import dinámico: el CSS solo oculta
- *   [data-reveal]/[data-split] bajo esa clase (sin JS, todo visible).
- * - Si el import falla o el usuario activa reduced-motion a mitad de sesión,
- *   se quita la clase y el contenido vuelve a su estado final visible.
+ * - Adds `js-motion` to <html> BEFORE the dynamic import: the CSS only hides
+ *   [data-reveal]/[data-split] under that class (without JS, everything is visible).
+ * - If the import fails or the user turns on reduced-motion mid-session, the class
+ *   is removed and the content returns to its final visible state.
  */
 import { useLayoutEffect, useRef } from 'react';
 import { canAnimate } from '../lib/motion/gates';

@@ -1,4 +1,4 @@
-/** /kb/:area — listado de conceptos de un área, en orden del vault. */
+/** /kb/:area — list of an area's concepts, in vault order. */
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Search } from 'lucide-react';

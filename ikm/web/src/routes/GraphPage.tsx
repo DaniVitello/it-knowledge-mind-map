@@ -1,7 +1,7 @@
-/** /graph y /graph/view/:uid — grafo completo y vista contextual.
- * Filtros por área, modo camino (BFS), panel de relaciones quoted,
- * lista de conceptos para navegación por teclado (§15.5).
- * Vistas simples codificadas en la URL: ?focus= &area= &from= &to= (§15.2).
+/** /graph and /graph/view/:uid — full graph and contextual view.
+ * Filters by area, path mode (BFS), quoted relations panel, list of concepts for
+ * keyboard navigation (§15.5).
+ * Simple views encoded in the URL: ?focus= &area= &from= &to= (§15.2).
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -70,27 +70,27 @@ export default function GraphPage() {
 
   const [selected, setSelected] = useState<string | null>(contextUid ?? focusParam);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
-  // El panel se puede cerrar sin perder el nodo ancla: `selected` sigue
-  // resaltado en el grafo y el chip de ancla permite reabrir o quitarlo.
+  // The panel can be closed without losing the anchor node: `selected` stays
+  // highlighted in the graph and the anchor chip allows reopening or removing it.
   const [panelVisible, setPanelVisible] = useState(true);
   const [pathMode, setPathMode] = useState(() => params.get('path') === '1' || Boolean(from && to));
   const [centerRequest, setCenterRequest] = useState<string | null>(null);
   const [fitSignal, setFitSignal] = useState(0);
   const [listFilter, setListFilter] = useState('');
   const [hintOpen, setHintOpen] = useState(true);
-  // La botonera del grafo arranca abierta en desktop y cerrada en mobile.
+  // The graph's button panel starts open on desktop and closed on mobile.
   const [navDefaultOpen] = useState(() => typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches);
   const { colors: obsColors, setMono, setRoot, setBoss, setArea, reset: resetColors } = useObsidianColors();
   const [colorEditorOpen, setColorEditorOpen] = useState(false);
   const obsidianGraph = useMemo(() => buildObsidianGraph(graph, areas), [graph, areas]);
 
-  // §5.1: sin modo mapa. Overview = grafo Obsidian; contextual = vecindad force.
+  // §5.1: no map mode. Overview = Obsidian graph; contextual = force neighborhood.
   const view = useMemo(
     () => (contextual ? subgraphAround(graph, adj, contextUid!, 1) : obsidianGraph),
     [obsidianGraph, contextual, contextUid, graph, adj],
   );
 
-  // §5.2: controles de navegacion del renderer activo (2D o 3D) via refs.
+  // §5.2: navigation controls of the active renderer (2D or 3D) through refs.
   const canvasNavRef = useRef<GraphNavControls | null>(null);
   const graph3DNavRef = useRef<GraphNavControls | null>(null);
   const activeNav = () => (viewMode === '3d' ? graph3DNavRef.current : canvasNavRef.current);
@@ -100,7 +100,7 @@ export default function GraphPage() {
     pan: (dx, dy) => activeNav()?.pan(dx, dy),
     fit: () => activeNav()?.fit(),
   };
-  // Adyacencia del grafo visible: en modo Obsidian incluye la jerarquía (raíz/áreas).
+  // Adjacency of the visible graph: in Obsidian mode it includes the hierarchy (root/areas).
   const viewAdj = useMemo(() => buildAdjacency(view), [view]);
 
   const path = useMemo(
@@ -111,7 +111,7 @@ export default function GraphPage() {
     () => (path ? new Set(edgesAlongPath(graph, path).map((e) => e.uid)) : null),
     [path, graph],
   );
-  // ?learn=uid resalta su ruta de prerrequisitos; ?known=1, lo ya sabido.
+  // ?learn=uid highlights its prerequisite path; ?known=1, what is already known.
   const { prereqs, known } = useLearning();
   const learnParam = params.get('learn');
   const knownParam = params.get('known') === '1';
@@ -154,7 +154,7 @@ export default function GraphPage() {
     label,
   );
 
-  // Sincronizar selección con la URL en modo completo.
+  // Synchronize the selection with the URL in full mode.
   const selectNode = (uid: string | null, center = false) => {
     setSelected(uid);
     setSelectedEdge(null);
@@ -168,17 +168,17 @@ export default function GraphPage() {
     }
   };
 
-  // Navegación por drill-down: en la vista de vecindad, tocar un vecino entra a SU vecindad.
-  const goVecindad = (uid: string) => navigate(`/graph/view/${uid}`);
+  // Drill-down navigation: in the neighborhood view, tapping a neighbor enters ITS neighborhood.
+  const goToNeighborhood = (uid: string) => navigate(`/graph/view/${uid}`);
   const onNodeSelect = (uid: string | null) => {
-    // Tocar el fondo (o terminar un paneo) cierra el panel pero NO pierde
-    // el ancla: el nodo sigue resaltado para retomar desde ahí.
+    // Tapping the background (or finishing a pan) closes the panel but does NOT
+    // lose the anchor: the node stays highlighted to resume from there.
     if (!uid) { setPanelVisible(false); return; }
-    if (contextual && uid !== contextUid) { goVecindad(uid); return; }
+    if (contextual && uid !== contextUid) { goToNeighborhood(uid); return; }
     selectNode(uid);
   };
 
-  // Un solo setParams por gesto: llamadas seguidas parten de los mismos params y se pisan.
+  // A single setParams per gesture: consecutive calls start from the same params and overwrite each other.
   const updateParams = (changes: Record<string, string | null>) => {
     const p = new URLSearchParams(params);
     for (const [key, value] of Object.entries(changes)) {
@@ -193,8 +193,8 @@ export default function GraphPage() {
     if (contextUid) { setSelected(contextUid); setPanelVisible(true); }
   }, [contextUid]);
 
-  // Vista anclada: el swipe/scroll es del grafo, no del navegador
-  // (sin pull-to-refresh ni rebote de página mientras se explora).
+  // Anchored view: the swipe/scroll belongs to the graph, not the browser
+  // (no pull-to-refresh or page bounce while exploring).
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -203,7 +203,7 @@ export default function GraphPage() {
 
   const panelOpen = panelVisible && Boolean(selected || selectedEdgeRecord || path);
 
-  // Quitar el ancla es explícito (chip flotante): no pasa por cerrar el panel.
+  // Removing the anchor is explicit (floating chip): it does not go through closing the panel.
   const clearAnchor = () => {
     setSelected(null);
     setSelectedEdge(null);
@@ -233,7 +233,7 @@ export default function GraphPage() {
           <h1 className="text-sm font-semibold inline-flex items-center gap-1.5">
             <Network className="h-4 w-4 text-accent-ink" aria-hidden />
             {path ? 'Camino más corto' : 'Grafo completo'}
-            {/* graph.* = conteo real del release; view suma la jerarquía Obsidian (992 aristas ≠ relaciones) */}
+            {/* graph.* = actual count of the release; view adds the Obsidian hierarchy (992 edges ≠ relations) */}
             <span className="text-faint font-normal hidden sm:inline">· {graph.nodes.length} conceptos · {graph.edges.length} relaciones</span>
           </h1>
         )}
@@ -286,7 +286,7 @@ export default function GraphPage() {
         </div>
       </div>
 
-      {/* Selector de camino */}
+      {/* Path selector */}
       {pathMode && !contextual && (
         <div className="flex items-center gap-2 px-3 py-2 border-b border-line/50 bg-raised/30 flex-wrap shrink-0">
           <ConceptSelect value={from} onChange={(v) => setParam('from', v || null)} concepts={bootstrap.concepts} areas={areas} label="Concepto origen" />
@@ -302,7 +302,7 @@ export default function GraphPage() {
       )}
 
       <div className="flex-1 flex min-h-0 relative overscroll-none">
-        {/* Grafo 3D (default) o 2D (toggle) */}
+        {/* 3D (default) or 2D graph (toggle) */}
         {viewMode === '3d' ? (
           <Suspense fallback={
             <div className="flex-1 bg-canvas flex items-center justify-center text-sm text-muted">
@@ -383,7 +383,7 @@ export default function GraphPage() {
           </div>
         ) : null)}
 
-        {/* Leyenda de áreas */}
+        {/* Area legend */}
         {contextual && (
           <div className={`absolute left-2 bottom-16 lg:bottom-3 lg:left-3 panel px-2.5 py-1.5 flex flex-wrap gap-x-2.5 gap-y-1 max-w-[calc(100%-1rem)] lg:max-w-[70%] text-[10px] lg:text-[11px] ${panelOpen ? 'max-lg:hidden' : ''}`}>
             {areas.map((a) => (
@@ -400,7 +400,7 @@ export default function GraphPage() {
           </div>
         )}
 
-        {/* Ancla con el panel cerrado: reabre el detalle o la quita, a propósito */}
+        {/* Anchor with the panel closed: reopens the detail or removes it, on purpose */}
         {!panelVisible && (selected || selectedEdgeRecord || path) && (
           <div className="absolute left-3 top-14 z-30 flex items-center gap-1 panel !rounded-full py-1 pl-3 pr-1">
             <button
@@ -418,7 +418,7 @@ export default function GraphPage() {
           </div>
         )}
 
-        {/* Panel lateral (desktop) / banda horizontal inferior (mobile) */}
+        {/* Side panel (desktop) / bottom horizontal band (mobile) */}
         {panelOpen && (
           <aside
             className="w-80 shrink-0 border-l border-line/50 bg-surface/95 backdrop-blur overflow-y-auto max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:top-auto max-lg:w-full max-lg:max-h-[42dvh] max-lg:border-l-0 max-lg:border-t max-lg:z-30 max-lg:shadow-panel"
@@ -493,7 +493,7 @@ export default function GraphPage() {
                           <button
                             key={nb.uid + nb.direction}
                             className="chip bg-raised/70 border border-line/50 text-muted hover:text-accent-ink hover:border-accent/40"
-                            onClick={() => goVecindad(nb.uid)}
+                            onClick={() => goToNeighborhood(nb.uid)}
                           >
                             {e.title}
                           </button>
@@ -579,7 +579,7 @@ export default function GraphPage() {
         )}
       </div>
 
-      {/* Lista accesible de conceptos (alternativa por teclado al canvas) */}
+      {/* Accessible list of concepts (keyboard alternative to the canvas) */}
       <details className="border-t border-line/50 bg-surface/60 shrink-0">
         <summary className="px-4 py-2 text-xs text-muted cursor-pointer select-none hover:text-ink">
           Lista de conceptos ({listConcepts.length}): navegación por teclado sin canvas

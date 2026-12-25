@@ -8,7 +8,7 @@ const edge = (source: string, target: string, type = 'prerequisite'): GraphEdge 
 const graph = (uids: string[], edges: GraphEdge[]): GraphData => ({ nodes: uids.map((u) => node(u)), edges });
 
 describe('learningPath', () => {
-  it('pone cada prerequisito antes de lo que habilita y el objetivo al final', () => {
+  it('puts each prerequisite before what it unlocks and the goal at the end', () => {
     const g = graph(['ip', 'tcp', 'http', 'tls', 'https', 'css'], [
       edge('ip', 'tcp'), edge('tcp', 'http'), edge('tcp', 'tls'), edge('http', 'https'), edge('tls', 'https'),
       edge('css', 'https', 'uses'),
@@ -20,8 +20,8 @@ describe('learningPath', () => {
       expect(path.indexOf(a)).toBeLessThan(path.indexOf(b));
     }
   });
-  it('en un ciclo manda el orden del temario, y nada queda bloqueado para siempre', () => {
-    // subredes -> rutas -> ip -> subredes; "z" cuelga del ciclo.
+  it('in a cycle the syllabus order decides, and nothing stays blocked forever', () => {
+    // subnets -> routes -> ip -> subnets; "z" hangs from the cycle.
     const g = graph(['subredes', 'rutas', 'ip', 'z'], [
       edge('subredes', 'rutas'), edge('rutas', 'ip'), edge('ip', 'subredes'), edge('rutas', 'z'),
     ]);
@@ -29,12 +29,12 @@ describe('learningPath', () => {
     expect(learningPath(p, 'z')).toEqual(['ip', 'subredes', 'rutas', 'z']);
     expect(nextSteps(p, new Set())).toEqual(['ip']);
   });
-  it('con profundidad limitada deja solo lo cercano al objetivo', () => {
+  it('with limited depth it only keeps what is close to the goal', () => {
     const p = buildPrereqs(graph(['a', 'b', 'c', 'd'], [edge('a', 'b'), edge('b', 'c'), edge('c', 'd')]));
     expect(learningPath(p, 'd', 2)).toEqual(['b', 'c', 'd']);
     expect(learningPath(p, 'd')).toEqual(['a', 'b', 'c', 'd']);
   });
-  it('un concepto sin prerequisitos es su propia ruta; uno desconocido, ninguna', () => {
+  it('a concept without prerequisites is its own path; an unknown one, none', () => {
     const p = buildPrereqs(graph(['a'], []));
     expect(learningPath(p, 'a')).toEqual(['a']);
     expect(learningPath(p, 'zz')).toEqual([]);
@@ -43,23 +43,23 @@ describe('learningPath', () => {
 
 describe('nextSteps', () => {
   const p = buildPrereqs(graph(['a', 'b', 'c', 'd', 'e'], [edge('a', 'b'), edge('a', 'c'), edge('b', 'd'), edge('c', 'd')]));
-  it('sin progreso sugiere bases: sin prerequisitos y que habilitan más', () => {
+  it('without progress it suggests basics: no prerequisites and unlocking the most', () => {
     expect(nextSteps(p, new Set())[0]).toBe('a');
     expect(nextSteps(p, new Set())).not.toContain('d');
   });
-  it('sugiere solo lo que ya tiene todos sus prerequisitos sabidos', () => {
+  it('only suggests what already has all its prerequisites known', () => {
     expect(nextSteps(p, new Set(['a'])).slice(0, 2)).toEqual(['b', 'c']);
     expect(nextSteps(p, new Set(['a', 'b']))).not.toContain('d');
     expect(nextSteps(p, new Set(['a', 'b', 'c']))[0]).toBe('d');
   });
 });
 
-describe('preguntas de repaso', () => {
-  it('separa la lista numerada y une las líneas que continúan', () => {
+describe('review questions', () => {
+  it('splits the numbered list and joins the lines that continue', () => {
     expect(parseQuestions('1. ¿Qué es A?  \r\n2) ¿Qué es B\r\n   en detalle?\r\n')).toEqual(['¿Qué es A?', '¿Qué es B en detalle?']);
     expect(parseQuestions('')).toEqual([]);
   });
-  it('busca el pasaje de la ficha más cercano, sin usar las preguntas ni las conexiones', () => {
+  it('finds the closest passage of the page, without using the questions or the connections', () => {
     const r = nearestPassage('¿Por qué el encabezado Host es obligatorio?', {
       objetivo: 'Transferir documentos.',
       detalles: 'Otra cosa.\n\nEl encabezado Host es obligatorio porque un servidor aloja varios sitios.',

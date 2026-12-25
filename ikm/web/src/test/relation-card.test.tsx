@@ -31,21 +31,21 @@ function relation(status: string): RelationRecord {
   } as unknown as RelationRecord;
 }
 
-describe('RelationCard: chips de procedencia (§4.5)', () => {
+describe('RelationCard: provenance chips (§4.5)', () => {
   afterEach(cleanup);
 
-  it('derived muestra el chip Borrador IA y el texto', () => {
+  it('derived shows the Borrador IA chip and the text', () => {
     render(<MemoryRouter><RelationCard relation={relation('derived')} /></MemoryRouter>);
     expect(screen.getByText('Borrador IA')).toBeInTheDocument();
     expect(screen.getByText('HTTP usa TCP para entregar en orden.')).toBeInTheDocument();
   });
 
-  it('stale muestra el chip Desactualizado', () => {
+  it('stale shows the Desactualizado chip', () => {
     render(<MemoryRouter><RelationCard relation={relation('stale')} /></MemoryRouter>);
     expect(screen.getByText('Desactualizado')).toBeInTheDocument();
   });
 
-  it('reviewed no muestra chip (confiable) y el texto sigue visible', () => {
+  it('reviewed shows no chip (trusted) and the text stays visible', () => {
     render(<MemoryRouter><RelationCard relation={relation('reviewed')} /></MemoryRouter>);
     expect(screen.queryByText('Borrador IA')).not.toBeInTheDocument();
     expect(screen.queryByText('Desactualizado')).not.toBeInTheDocument();

@@ -1,5 +1,5 @@
-/** Declaración de tipos para d3-force-3d (no ships types). Suficiente para el
- * uso en Graph3D/forceLayout; la simulación se tipa como any en los bordes.
+/** Type declaration for d3-force-3d (it ships no types). Enough for its use in
+ * Graph3D/forceLayout; the simulation is typed as any at the edges.
  */
 declare module 'd3-force-3d' {
   export function forceSimulation(nodes?: any[], numDimensions?: number): any;

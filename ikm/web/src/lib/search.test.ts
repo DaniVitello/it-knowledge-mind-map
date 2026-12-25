@@ -23,10 +23,10 @@ const clientIndex: ClientIndex = {
 };
 
 describe('normalizeText / tokenize', () => {
-  it('saca tildes y normaliza espacios', () => {
+  it('removes accents and normalizes spaces', () => {
     expect(normalizeText('  BÚSQUEDA   Binaria ')).toBe('busqueda binaria');
   });
-  it('tokeniza descartando cortos y símbolos', () => {
+  it('tokenizes, dropping short words and symbols', () => {
     expect(tokenize('HTTP/2 y DNS!')).toEqual(['http', 'dns']);
   });
 });
@@ -34,18 +34,18 @@ describe('normalizeText / tokenize', () => {
 describe('buildSearchIndex + search', () => {
   const index = buildSearchIndex(bootstrap, clientIndex);
 
-  it('encuentra por título sin tildes', () => {
+  it('finds by title without accents', () => {
     const r = search(index, 'busqueda');
     expect(r.length).toBeGreaterThan(0);
     expect(r[0].uid).toBe('c_AAAAAAAAAA');
   });
 
-  it('el título pesa más que el cuerpo', () => {
+  it('the title weighs more than the body', () => {
     const r = search(index, 'dns');
     expect(r[0].uid).toBe('c_CCCCCCCCCC');
   });
 
-  it('encuentra por contenido del cuerpo con snippet y sección', () => {
+  it('finds by body content with snippet and section', () => {
     const r = search(index, 'servidores');
     expect(r.some((x) => x.uid === 'c_CCCCCCCCCC')).toBe(true);
     const dns = r.find((x) => x.uid === 'c_CCCCCCCCCC')!;
@@ -53,33 +53,33 @@ describe('buildSearchIndex + search', () => {
     expect(dns.snippet.length).toBeGreaterThan(0);
   });
 
-  it('AND suave: todas las palabras deben aparecer', () => {
+  it('soft AND: every word must appear', () => {
     const r = search(index, 'http zzztermino');
     expect(r).toEqual([]);
   });
 
-  it('filtra por área', () => {
+  it('filters by area', () => {
     const r = search(index, 'ip', { area: 'networking' });
     expect(r.every((x) => x.areaUid === 'networking')).toBe(true);
   });
 
-  it('query vacía no devuelve resultados', () => {
+  it('an empty query returns no results', () => {
     expect(search(index, '   ')).toEqual([]);
   });
 
-  it('funciona sin client-index (solo títulos)', () => {
-    const soloTitulos = buildSearchIndex(bootstrap, null);
-    expect(search(soloTitulos, 'http')[0].uid).toBe('c_BBBBBBBBBB');
-    expect(search(soloTitulos, 'servidores')).toEqual([]);
+  it('works without client-index (titles only)', () => {
+    const titlesOnly = buildSearchIndex(bootstrap, null);
+    expect(search(titlesOnly, 'http')[0].uid).toBe('c_BBBBBBBBBB');
+    expect(search(titlesOnly, 'servidores')).toEqual([]);
   });
 
-  it('respeta el límite y ordena por score', () => {
+  it('respects the limit and sorts by score', () => {
     const r = search(index, 'e', { limit: 2 });
     expect(r.length).toBeLessThanOrEqual(2);
   });
 });
 
-describe('word-boundary + intención de área (§6.2, D9)', () => {
+describe('word boundary + area intent (§6.2, D9)', () => {
   const bootstrap2: ReleaseBootstrap = {
     schema_version: 1,
     counts: { concepts: 4 },
@@ -103,47 +103,47 @@ describe('word-boundary + intención de área (§6.2, D9)', () => {
   };
   const index2 = buildSearchIndex(bootstrap2, clientIndex2);
 
-  it('"go" no matchea dentro de "gano" ni de "golang" (word-boundary)', () => {
+  it('"go" does not match inside "gano" or "golang" (word boundary)', () => {
     expect(search(index2, 'go')).toEqual([]);
   });
 
-  it('"ux ui" pone primero el concepto del área UX y detecta la intención', () => {
+  it('"ux ui" puts the concept of the UX area first and detects the intent', () => {
     expect(areaIntentUid(index2, 'ux ui')).toBe('ux-ui');
     const r = search(index2, 'ux ui');
     expect(r.length).toBeGreaterThan(0);
     expect(r[0].uid).toBe('c_UXAAAAAAAA');
     expect(r[0].areaUid).toBe('ux-ui');
-    const otroIdx = r.findIndex((x) => x.uid === 'c_OTAAAAAAAA');
-    expect(otroIdx).toBeGreaterThan(0);
+    const otherIdx = r.findIndex((x) => x.uid === 'c_OTAAAAAAAA');
+    expect(otherIdx).toBeGreaterThan(0);
   });
 
-  it('getSearchIndex cachea por identidad de bootstrap (no reconstruye)', () => {
+  it('getSearchIndex caches by bootstrap identity (does not rebuild)', () => {
     const a = getSearchIndex(bootstrap2, clientIndex2);
     const b = getSearchIndex(bootstrap2, clientIndex2);
     expect(a).toBe(b);
   });
 });
 
-describe('alias en español', () => {
-  const conAlias: ReleaseBootstrap = {
+describe('aliases in Spanish', () => {
+  const withAlias: ReleaseBootstrap = {
     ...bootstrap,
     concepts: [
       { uid: 'c_OOOOOOOOOO', title: 'Object-Oriented Programming', slug: 'oop', area_uid: 'software-engineering', numero: 1, marks_count: 0, sections_missing: [], aliases: ['programación orientada a objetos', 'poo'] },
       { uid: 'c_FFFFFFFFFF', title: 'Functional Programming', slug: 'fp', area_uid: 'software-engineering', numero: 2, marks_count: 0, sections_missing: [], aliases: ['programacion funcional'] },
     ],
   };
-  const index = buildSearchIndex(conAlias, null);
+  const index = buildSearchIndex(withAlias, null);
 
-  it('encuentra el concepto por como lo nombra la persona', () => {
+  it('finds the concept by the name the person uses', () => {
     expect(search(index, 'poo').map((r) => r.title)).toEqual(['Object-Oriented Programming']);
     expect(search(index, 'programacion orientada a objetos')[0].title).toBe('Object-Oriented Programming');
     expect(search(index, 'programacion')).toHaveLength(2);
   });
-  it('el resultado dice por qué alias coincidió', () => {
+  it('the result says which alias matched', () => {
     expect(search(index, 'poo')[0].snippet).toBe('También: poo');
   });
-  it('matchesConcept filtra listados por título o alias', () => {
-    expect(conAlias.concepts.filter((c) => matchesConcept(c, 'Orientada')).map((c) => c.uid)).toEqual(['c_OOOOOOOOOO']);
-    expect(conAlias.concepts.filter((c) => matchesConcept(c, 'functional'))).toHaveLength(1);
+  it('matchesConcept filters lists by title or alias', () => {
+    expect(withAlias.concepts.filter((c) => matchesConcept(c, 'Orientada')).map((c) => c.uid)).toEqual(['c_OOOOOOOOOO']);
+    expect(withAlias.concepts.filter((c) => matchesConcept(c, 'functional'))).toHaveLength(1);
   });
 });

@@ -1,4 +1,4 @@
-/** Presentación (/concepts): hero, métricas del release, Áreas y cómo leer el mapa. */
+/** Presentation (/concepts): hero, release metrics, Areas and how to read the map. */
 import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, BookOpen, GraduationCap, MessageSquare, Network, Quote, Sparkles } from 'lucide-react';
@@ -9,7 +9,7 @@ import { useRecordView } from '../hooks/useExploration';
 import { useScrollMotion } from '../hooks/useScrollMotion';
 import { canAnimate } from '../lib/motion/gates';
 
-/** Cuenta desde 0 hasta el valor real al montar (respeta reduced-motion). */
+/** Counts from 0 to the actual value on mount (respects reduced-motion). */
 function CountUp({ to, format }: { to: number; format: (n: number) => string }) {
   const spanRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
@@ -86,7 +86,7 @@ export default function Concepts() {
         </div>
       </section>
 
-      {/* Cómo se usa */}
+      {/* How to use it */}
       <section aria-label="Cómo se usa" className="mb-12">
         <h2 className="text-xl font-semibold mb-4">Cómo se usa</h2>
         <div className="grid gap-3 md:grid-cols-3">
@@ -119,14 +119,14 @@ export default function Concepts() {
         </div>
       </section>
 
-      {/* Métricas */}
+      {/* Metrics */}
       <section aria-label="Métricas del release" data-stagger-group className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-12">
         <Stat value={counts.concepts} label="Conceptos" format={formatCount} />
         <Stat value={counts.relations} label="Relaciones" format={formatCount} />
         <Stat value={counts.areas} label="Áreas" format={formatCount} />
       </section>
 
-      {/* Áreas */}
+      {/* Areas */}
       <section aria-label="Áreas de conocimiento" className="mb-12">
         <div className="flex items-baseline justify-between mb-4">
           <h2 className="text-xl font-semibold">Áreas de conocimiento</h2>
@@ -137,7 +137,7 @@ export default function Concepts() {
         </div>
       </section>
 
-      {/* Cómo leer el mapa */}
+      {/* How to read the map */}
       <section aria-label="Cómo leer este mapa" className="mb-8">
         <h2 className="text-xl font-semibold mb-4">Cómo leer este mapa</h2>
         <div className="grid gap-3 md:grid-cols-3">

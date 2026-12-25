@@ -1,4 +1,4 @@
-/** Repaso de una ficha: una pregunta por vez, pista de la propia ficha y autoevaluación. */
+/** Review of a concept page: one question at a time, a hint from the page itself and self-assessment. */
 import { useState } from 'react';
 import type { ConceptSections } from '@contracts/index';
 import { SECTION_LABELS, type SectionKey } from '../../lib/format';

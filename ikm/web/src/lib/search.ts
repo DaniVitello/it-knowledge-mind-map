@@ -1,5 +1,5 @@
-/** Búsqueda cliente sobre el release: índice invertido liviano con scoring
- * título > cuerpo, tolerante a tildes. Determinista y testeable sin DOM.
+/** Client search over the release: lightweight inverted index with title > body
+ * scoring, accent-tolerant. Deterministic and testable without a DOM.
  */
 import type { ClientIndex, ConceptIndexEntry, ReleaseBootstrap } from './types';
 
@@ -13,14 +13,14 @@ export interface SearchDoc {
   titleNorm: string;
   aliases: { text: string; norm: string }[];
   bodyNorm: string;
-  /** section -> texto normalizado (para snippet contextual). */
+  /** section -> normalized text (for the contextual snippet). */
   sections: Map<string, string>;
 }
 
 export interface SearchIndex {
   docs: SearchDoc[];
   byUid: Map<string, SearchDoc>;
-  /** Areas del bootstrap con nombre normalizado (para intención de área, D9). */
+  /** Bootstrap areas with a normalized name (for area intent, D9). */
   areas: { uid: string; nameNorm: string }[];
 }
 
@@ -83,13 +83,13 @@ export function buildSearchIndex(bootstrap: ReleaseBootstrap, clientIndex: Clien
   return { docs, byUid: new Map(docs.map((d) => [d.uid, d])), areas };
 }
 
-/** ¿El término aparece como palabra completa (no dentro de una palabra más larga)? */
+/** Does the term appear as a whole word (not inside a longer word)? */
 export function containsWord(textNorm: string, term: string): boolean {
   if (!term) return false;
   return new RegExp(`(^|[^a-z0-9])${term}([^a-z0-9]|$)`).test(textNorm);
 }
 
-/** Filtro de listados: título o alias contienen lo escrito. */
+/** List filter: title or alias contain what was typed. */
 export function matchesConcept(c: Pick<ConceptIndexEntry, 'title' | 'aliases'>, query: string): boolean {
   const q = normalizeText(query);
   return [c.title, ...(c.aliases ?? [])].some((t) => normalizeText(t).includes(q));
@@ -99,8 +99,8 @@ function areaTokens(uid: string, nameNorm: string): string[] {
   return [...tokenize(nameNorm), ...tokenize(uid.replace(/-/g, ' '))];
 }
 
-/** Intención de área (D9): todas las palabras de la query nombran al área
- * (por nombre o por uid). Devuelve el uid del área o null. */
+/** Area intent (D9): every word of the query names the area (by name or by uid).
+ * Returns the area's uid or null. */
 export function areaIntentUid(index: SearchIndex, query: string): string | null {
   const terms = tokenize(query);
   if (terms.length === 0) return null;
@@ -111,8 +111,8 @@ export function areaIntentUid(index: SearchIndex, query: string): string | null 
   return null;
 }
 
-/** Índice cacheado por identidad de bootstrap+clientIndex (una sola
- * construcción por release, no en cada apertura de la paleta, §6.2). */
+/** Index cached by the identity of bootstrap+clientIndex (built once per release,
+ * not on every opening of the palette, §6.2). */
 let cacheBootstrap: ReleaseBootstrap | null = null;
 let cacheClientIndex: ClientIndex | null = null;
 let cacheIndex: SearchIndex | null = null;
@@ -159,8 +159,8 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
 
     for (const term of terms) {
       let termScore = 0;
-      // Word-boundary (D9): el término debe ser palabra completa, nunca un
-      // fragmento dentro de una palabra más larga ("go" ≠ "gano"/"golang").
+      // Word boundary (D9): the term must be a whole word, never a fragment
+      // inside a longer word ("go" ≠ "gano"/"golang").
       if (doc.titleNorm === term) termScore += 40;
       else if (containsWord(doc.titleNorm, term)) {
         const firstWord = doc.titleNorm.split(/[^a-z0-9]+/).filter(Boolean)[0];
@@ -185,16 +185,16 @@ export function search(index: SearchIndex, query: string, opts: SearchOptions = 
       score += termScore;
     }
 
-    // Todas las palabras deben aparecer en algún lado (AND suave).
+    // Every word must appear somewhere (soft AND).
     if (!matchedAll || score === 0) continue;
     if (terms.length > 1 && containsWord(doc.titleNorm, queryNorm)) score += 12;
-    // Nombrarlo por su alias exacto vale casi como escribir el título.
+    // Naming it by its exact alias is worth almost as much as typing the title.
     if (alias) score += alias.norm === queryNorm ? 30 : 8;
-    // Intención de área: los conceptos de esa área suben primero (D9).
+    // Area intent: the concepts of that area go up first (D9).
     if (intentArea && doc.areaUid === intentArea) score += 30;
 
-    const porAlias = alias && !terms.some((t) => containsWord(doc.titleNorm, t));
-    const snippet = porAlias ? `También: ${alias.text}` : bestSection
+    const byAlias = alias && !terms.some((t) => containsWord(doc.titleNorm, t));
+    const snippet = byAlias ? `También: ${alias.text}` : bestSection
       ? snippetAround(doc.sections.get(bestSection) ?? '', bestTerm)
       : doc.title;
     results.push({

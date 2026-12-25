@@ -1,6 +1,6 @@
-/** Cliente de la API de chat (Capa 20b). El sitio navegable funciona sin
- * backend; el chat informa su estado: disponible / degradado / no-disponible.
- * Nunca inventa respuestas: si el backend no está, se dice.
+/** Client of the chat API (Layer 20b). The navigable site works without a backend;
+ * the chat reports its state: available / degraded / unavailable.
+ * It never makes up answers: if the backend is missing, it says so.
  */
 
 export type ChatAvailability = 'disponible' | 'degradado' | 'no-disponible' | 'comprobando';
@@ -16,7 +16,7 @@ export interface ChatConcept { uid: string; title: string; slug: string }
 
 export interface ChatReply {
   text: string;
-  /** Fichas citadas o relacionadas, para abrirlas desde la respuesta. */
+  /** Cited or related concept pages, to open them from the answer. */
   concepts: ChatConcept[];
   provenance: Provenance[];
   degraded: boolean;
@@ -33,14 +33,14 @@ export interface ChatTurn {
 }
 
 const API_BASE = (import.meta.env.VITE_API_BASE ?? '') + '/api';
-// El backend expone /health en la raíz (sin prefijo /api) y /api/chat con prefijo.
+// The backend exposes /health at the root (without the /api prefix) and /api/chat with it.
 const HEALTH_URL = (import.meta.env.VITE_API_BASE ?? '') + '/health';
 const PROBE_TIMEOUT_MS = 2500;
 
 async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Promise<Response> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
-  // Cancelación externa (§6.3): si el caller pasa signal, abortar tambien cancela.
+  // External cancellation (§6.3): if the caller passes a signal, aborting also cancels.
   const onExternalAbort = () => ctrl.abort();
   if (init?.signal) {
     if (init.signal.aborted) ctrl.abort();
@@ -54,13 +54,13 @@ async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Pr
   }
 }
 
-/** Sondea /health. Distingue caído (no-disponible) de stub sin LLM (degradado). */
+/** Probes /health. Tells down (unavailable) apart from a stub without an LLM (degraded). */
 export async function probeChatAvailability(): Promise<ChatAvailability> {
   try {
     const res = await fetchWithTimeout(HEALTH_URL, PROBE_TIMEOUT_MS);
     if (!res.ok) return 'no-disponible';
     const data = (await res.json()) as Record<string, unknown>;
-    // El backend actual es un stub: /health responde pero el chat no tiene LLM real.
+    // The current backend is a stub: /health responds but the chat has no real LLM.
     const status = String(data.status ?? data.state ?? '').toLowerCase();
     if (status === 'degraded' || data.llm_disponible === false || data.llm === false || data.stub === true) return 'degradado';
     return 'disponible';
@@ -100,8 +100,8 @@ function basisToKind(basis: string): ProvenanceKind {
   return 'general';
 }
 
-/** Envía un mensaje al orquestador. Respuesta sin procedencia => general + aviso.
- * `signal` permite cancelar el envío desde la UI (§6.3). */
+/** Sends a message to the orchestrator. An answer without provenance => general + notice.
+ * `signal` allows cancelling the request from the UI (§6.3). */
 export async function sendChat(message: string, history: ChatTurn[], signal?: AbortSignal): Promise<ChatReply> {
   const res = await fetchWithTimeout(`${API_BASE}/chat`, 60000, {
     method: 'POST',
@@ -140,7 +140,7 @@ export async function sendChat(message: string, history: ChatTurn[], signal?: Ab
   let provenance: Provenance[];
 
   if (Array.isArray(data.blocks)) {
-    // Forma real del orquestador: bloques con text + basis + sources.
+    // Actual shape of the orchestrator: blocks with text + basis + sources.
     text = data.blocks.map((b) => b.text ?? '').filter(Boolean).join('\n\n');
     const kinds = new Set<ProvenanceKind>();
     const chunkIds: string[] = [];

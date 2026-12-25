@@ -1,19 +1,19 @@
-/** Rutas de aprendizaje sobre las relaciones `prerequisite` del release
- * (origen -> destino = "origen es prerrequisito de destino"). Puro y determinista. */
+/** Learning paths over the release's `prerequisite` relations
+ * (source -> target = "source is a prerequisite of target"). Pure and deterministic. */
 import type { ConceptSections } from '@contracts/index';
 import { tokenize } from './search';
 import type { GraphData } from './types';
 
 export interface Prereqs {
-  /** uid -> lo que conviene saber antes. */
+  /** uid -> what is worth knowing first. */
   before: Map<string, string[]>;
-  /** uid -> lo que habilita. */
+  /** uid -> what it unlocks. */
   after: Map<string, string[]>;
 }
 
-/** `rank` es el orden del temario (área y número del vault). Las fichas a veces
- * se citan en círculo ("ARP pide IPv4", "IPv4 pide MAC"...): dentro de un ciclo
- * queda solo lo que respeta ese orden, así el resultado nunca tiene ciclos. */
+/** `rank` is the syllabus order (area and vault number). Notes sometimes cite each
+ * other in a circle ("ARP needs IPv4", "IPv4 needs MAC"...): inside a cycle only
+ * what respects that order remains, so the result never has cycles. */
 export function buildPrereqs(graph: GraphData, rank: Map<string, number> = new Map()): Prereqs {
   const uids = graph.nodes.map((n) => n.uid);
   const order = new Map([...uids].sort((a, b) => (rank.get(a) ?? 0) - (rank.get(b) ?? 0) || a.localeCompare(b)).map((u, i) => [u, i]));
@@ -39,8 +39,8 @@ export function buildPrereqs(graph: GraphData, rank: Map<string, number> = new M
   return { before, after };
 }
 
-/** Lo previo a `target`, cada prerrequisito antes de lo que habilita, y `target`
- * al final. `depth` limita a cuántos niveles de distancia se mira. */
+/** What comes before `target`, each prerequisite before what it unlocks, and `target`
+ * at the end. `depth` limits how many levels away it looks. */
 export function learningPath(p: Prereqs, target: string, depth = Infinity): string[] {
   if (!p.before.has(target)) return [];
   const near = new Set([target]);
@@ -60,8 +60,8 @@ export function learningPath(p: Prereqs, target: string, depth = Infinity): stri
   return order;
 }
 
-/** Conceptos que ya se pueden encarar: todos sus prerrequisitos están sabidos.
- * Primero lo que continúa lo aprendido; después, lo que más habilita. */
+/** Concepts that can be tackled now: all their prerequisites are known.
+ * First what continues what was learned; then, what unlocks the most. */
 export function nextSteps(p: Prereqs, known: Set<string>, limit = 6): string[] {
   const unlocks = (uid: string) => (p.after.get(uid) ?? []).filter((u) => !known.has(u)).length;
   return [...p.before.keys()]
@@ -72,7 +72,7 @@ export function nextSteps(p: Prereqs, known: Set<string>, limit = 6): string[] {
     .map((x) => x.uid);
 }
 
-/** Preguntas de `preguntas_repaso`: lista numerada; una línea sin número continúa la anterior. */
+/** Questions of `preguntas_repaso`: numbered list; a line without a number continues the previous one. */
 export function parseQuestions(text: string): string[] {
   const out: string[] = [];
   for (const raw of (text || '').split(/\r?\n/)) {
@@ -84,21 +84,21 @@ export function parseQuestions(text: string): string[] {
   return out.filter(Boolean);
 }
 
-/** Niveles que muestra una ruta por defecto: lo que hace falta de verdad para el
- * objetivo, sin remontarse a los fundamentos de toda la carrera. */
+/** Levels a path shows by default: what the goal really needs, without going back
+ * to the foundations of the whole degree. */
 export const ESSENTIAL_DEPTH = 2;
 
-const VACIAS = new Set(('que qué como cual cuales cuando donde quien para por con sin una uno unos unas los las del '
+const STOPWORDS = new Set(('que qué como cual cuales cuando donde quien para por con sin una uno unos unas los las del '
   + 'entre sobre este esta esto ese esa son ser hay mas menos sus the and of').split(' '));
-const SIN_RESPUESTA = new Set(['preguntas_repaso', 'conexiones', 'ruta_estudio']);
+const NO_ANSWER = new Set(['preguntas_repaso', 'conexiones', 'ruta_estudio']);
 
-/** Pasaje de la ficha con más palabras de la pregunta. Es una pista, no una
- * respuesta verificada: la ficha no trae respuestas. */
+/** Passage of the page with the most words from the question. It is a hint, not a
+ * verified answer: the page has no answers. */
 export function nearestPassage(question: string, sections: ConceptSections): { section: string; text: string } | null {
-  const words = [...new Set(tokenize(question))].filter((w) => w.length > 2 && !VACIAS.has(w));
+  const words = [...new Set(tokenize(question))].filter((w) => w.length > 2 && !STOPWORDS.has(w));
   let best: { section: string; text: string; score: number } | null = null;
   for (const [section, body] of Object.entries(sections)) {
-    if (!body || SIN_RESPUESTA.has(section)) continue;
+    if (!body || NO_ANSWER.has(section)) continue;
     for (const text of body.split(/\r?\n\s*\r?\n/).map((t: string) => t.trim()).filter(Boolean)) {
       const present = new Set(tokenize(text));
       const score = words.filter((w) => present.has(w)).length;

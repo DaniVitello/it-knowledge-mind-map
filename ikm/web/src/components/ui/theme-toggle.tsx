@@ -1,5 +1,5 @@
-/** ThemeToggle estilo shadcn/ui adaptado a Vite: usa el hook useTheme del
- * proyecto (localStorage + clase `dark`), no next-themes ni "use client".
+/** shadcn/ui-style ThemeToggle adapted to Vite: uses the project's useTheme hook
+ * (localStorage + `dark` class), not next-themes or "use client".
  */
 import { Moon, Sun } from 'lucide-react';
 import { Button } from './button';

@@ -1,12 +1,12 @@
-/** Cliente del release estático + hooks (TanStack Query).
- * El sitio navegable NO depende del backend: todo sale de /release/*.json.
- * El release es inmutable -> staleTime Infinity, sin refetch.
+/** Client of the static release + hooks (TanStack Query).
+ * The navigable site does NOT depend on the backend: everything comes from /release/*.json.
+ * The release is immutable -> staleTime Infinity, no refetch.
  */
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Knowledge } from './knowledge';
 import type {
-  Manifest, ReleaseBootstrap, AreaInfo, GraphData, Ficha, RelationRecord, ClientIndex,
+  Manifest, ReleaseBootstrap, AreaInfo, GraphData, ConceptPage, RelationRecord, ClientIndex,
 } from './types';
 
 const BASE = `${import.meta.env.BASE_URL}release/`;
@@ -24,7 +24,7 @@ async function fetchJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** El release servido en un deploy es inmutable: nunca stale, nunca refetch. */
+/** The release served in a deployment is immutable: never stale, never refetched. */
 const RELEASE_QUERY_OPTIONS = { staleTime: Infinity, gcTime: Infinity } as const;
 
 export const releaseKeys = {
@@ -73,7 +73,7 @@ export function useConcept(uid: string | undefined) {
   return useQuery({
     ...RELEASE_QUERY_OPTIONS,
     queryKey: releaseKeys.concept(uid ?? ''),
-    queryFn: () => fetchJson<Ficha>(`concepts/${uid}.json`),
+    queryFn: () => fetchJson<ConceptPage>(`concepts/${uid}.json`),
     enabled: Boolean(uid),
   });
 }
@@ -90,7 +90,7 @@ export interface ReleaseCore {
 
 const ReleaseContext = createContext<ReleaseCore | null>(null);
 
-/** Carga los 4 archivos de arranque (§15.2) y los expone ya indexados. */
+/** Loads the 4 startup files (§15.2) and exposes them already indexed. */
 export function ReleaseProvider({ children }: { children: ReactNode }) {
   const manifest = useManifest();
   const bootstrap = useBootstrap();

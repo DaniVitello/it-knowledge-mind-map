@@ -1,4 +1,4 @@
-/** Tarjeta de área: color propio, conteo, framing y roles profesionales. */
+/** Area card: its own color, count, framing and professional roles. */
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { AreaInfo } from '../../lib/types';

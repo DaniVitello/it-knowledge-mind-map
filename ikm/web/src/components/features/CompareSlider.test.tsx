@@ -5,7 +5,7 @@ import CompareSlider from './CompareSlider';
 describe('CompareSlider', () => {
   afterEach(cleanup);
 
-  it('expone un slider accesible con valor inicial 50', () => {
+  it('exposes an accessible slider with an initial value of 50', () => {
     render(<CompareSlider />);
     const slider = screen.getByRole('slider', { name: /comparar un nodo aislado/i });
     expect(slider).toHaveAttribute('aria-valuemin', '0');
@@ -13,7 +13,7 @@ describe('CompareSlider', () => {
     expect(slider).toHaveAttribute('aria-valuenow', '50');
   });
 
-  it('antes: un solo nodo (TCP); los demás conceptos solo existen en la capa conectada', () => {
+  it('before: a single node (TCP); the other concepts only exist in the connected layer', () => {
     const { container } = render(<CompareSlider />);
     const layers = container.querySelectorAll('svg');
     expect(layers).toHaveLength(2);
@@ -28,7 +28,7 @@ describe('CompareSlider', () => {
     expect(connected).toContain('TLS');
   });
 
-  it('las flechas mueven --split y aria-valuenow en el mismo gesto', () => {
+  it('the arrow keys move --split and aria-valuenow in the same gesture', () => {
     const { container } = render(<CompareSlider />);
     const slider = screen.getByRole('slider');
     const root = container.querySelector('[data-compare]') as HTMLElement;

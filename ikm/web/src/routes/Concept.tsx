@@ -1,6 +1,6 @@
-/** /kb/c/:uid/:slug — ficha completa del concepto.
- * 10 secciones del contrato, marcas de integridad visibles, relaciones quoted,
- * fuentes, navegación prev/next y vista en el grafo.
+/** /kb/c/:uid/:slug — full concept page.
+ * The 10 contract sections, visible integrity marks, quoted relations, sources,
+ * prev/next navigation and view in the graph.
  */
 import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
@@ -20,22 +20,22 @@ import { useGsapEntrance } from '../hooks/useGsapEntrance';
 export default function Concept() {
   const { uid, slug } = useParams();
   const { byUid, byArea, areaByUid } = useRelease();
-  const { data: ficha, isLoading, isError } = useConcept(uid);
+  const { data: pageSections, isLoading, isError } = useConcept(uid);
   const { data: relations } = useRelations(Boolean(uid));
   const { prereqs, known } = useLearning();
 
   const entry = uid ? byUid.get(uid) : undefined;
-  useRecordView(ficha ? { type: 'concept', uid: ficha.uid, origin: 'manual' } : null, ficha?.title ?? '');
+  useRecordView(pageSections ? { type: 'concept', uid: pageSections.uid, origin: 'manual' } : null, pageSections?.title ?? '');
 
   const marksBySection = useMemo(() => {
     const map = new Map<string, string[]>();
-    for (const m of ficha?.verification_marks ?? []) {
+    for (const m of pageSections?.verification_marks ?? []) {
       const key = canonicalSectionKey(m.section) ?? m.section;
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(m.kind);
     }
     return map;
-  }, [ficha]);
+  }, [pageSections]);
 
   const conceptRelations = useMemo(() => {
     if (!relations || !uid) return [];
@@ -49,7 +49,7 @@ export default function Concept() {
     return { prev: i > 0 ? list[i - 1] : undefined, next: i >= 0 && i < list.length - 1 ? list[i + 1] : undefined };
   }, [entry, byArea, uid]);
 
-  const headerRef = useGsapEntrance<HTMLElement>([ficha?.uid], { y: 8, duration: 0.25, enabled: Boolean(ficha) });
+  const headerRef = useGsapEntrance<HTMLElement>([pageSections?.uid], { y: 8, duration: 0.25, enabled: Boolean(pageSections) });
 
   if (!uid || !entry) {
     return (
@@ -61,7 +61,7 @@ export default function Concept() {
     );
   }
   if (isLoading) return <PageSkeleton />;
-  if (isError || !ficha) {
+  if (isError || !pageSections) {
     return (
       <div className="p-8">
         <EmptyState title="No se pudo cargar la ficha">
@@ -70,15 +70,15 @@ export default function Concept() {
       </div>
     );
   }
-  // URL canónica: el slug correcto es el del release.
-  if (slug !== ficha.slug) {
-    return <Navigate to={`/kb/c/${ficha.uid}/${ficha.slug}`} replace />;
+  // Canonical URL: the correct slug is the one in the release.
+  if (slug !== pageSections.slug) {
+    return <Navigate to={`/kb/c/${pageSections.uid}/${pageSections.slug}`} replace />;
   }
 
-  const area = ficha.area_uid ? areaByUid.get(ficha.area_uid) : undefined;
-  const isKnown = known.has(ficha.uid);
-  const before = prereqs.before.get(ficha.uid) ?? [];
-  const questions = parseQuestions(ficha.sections?.preguntas_repaso ?? '');
+  const area = pageSections.area_uid ? areaByUid.get(pageSections.area_uid) : undefined;
+  const isKnown = known.has(pageSections.uid);
+  const before = prereqs.before.get(pageSections.uid) ?? [];
+  const questions = parseQuestions(pageSections.sections?.preguntas_repaso ?? '');
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -94,60 +94,60 @@ export default function Concept() {
             <span aria-hidden>/</span>
           </>
         )}
-        <span className="text-ink font-medium truncate">{ficha.title}</span>
+        <span className="text-ink font-medium truncate">{pageSections.title}</span>
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
         <article className="min-w-0">
-          {/* Encabezado */}
+          {/* Header */}
           <header ref={headerRef} className="mb-6">
             <div className="flex items-start gap-3 flex-wrap mb-2">
-              <h1 className="text-3xl font-bold tracking-tight">{ficha.title}</h1>
-              {ficha.numero != null && (
+              <h1 className="text-3xl font-bold tracking-tight">{pageSections.title}</h1>
+              {pageSections.numero != null && (
                 <span className="chip bg-raised/80 text-faint border border-line/50 mt-1.5">
-                  <Hash className="h-3 w-3" aria-hidden />{String(ficha.numero).padStart(2, '0')}
+                  <Hash className="h-3 w-3" aria-hidden />{String(pageSections.numero).padStart(2, '0')}
                 </span>
               )}
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <AreaBadge areaUid={ficha.area_uid} />
-              {(ficha.aliases ?? []).map((a) => (
+              <AreaBadge areaUid={pageSections.area_uid} />
+              {(pageSections.aliases ?? []).map((a) => (
                 <span key={a} className="chip bg-raised/70 text-muted border border-line/50">alias: {a}</span>
               ))}
-              {(ficha.verification_marks ?? []).length > 0 && (
+              {(pageSections.verification_marks ?? []).length > 0 && (
                 <span className="chip bg-amber-400/15 text-amber-500 dark:text-amber-300 border border-amber-400/30">
                   <AlertTriangle className="h-3 w-3" aria-hidden />
-                  {ficha.verification_marks!.length} marca(s) de integridad
+                  {pageSections.verification_marks!.length} marca(s) de integridad
                 </span>
               )}
             </div>
-            {(ficha.tags ?? []).length > 0 && (
-              <p className="mt-2 text-xs text-faint font-mono truncate">{ficha.tags!.join(' · ')}</p>
+            {(pageSections.tags ?? []).length > 0 && (
+              <p className="mt-2 text-xs text-faint font-mono truncate">{pageSections.tags!.join(' · ')}</p>
             )}
             <div className="flex flex-wrap gap-2 mt-4">
               <button
                 className={`btn-ghost !py-1.5 text-xs ${isKnown ? 'text-accent-ink' : ''}`}
                 aria-pressed={isKnown}
-                onClick={() => updateProgress((p) => setKnown(p, ficha.uid, !isKnown))}
+                onClick={() => updateProgress((p) => setKnown(p, pageSections.uid, !isKnown))}
               >
                 <Check className="h-3.5 w-3.5" aria-hidden /> {isKnown ? 'Sabido' : 'Ya lo sé'}
               </button>
-              <Link to={`/learn/${ficha.uid}`} className="btn-ghost !py-1.5 text-xs">
+              <Link to={`/learn/${pageSections.uid}`} className="btn-ghost !py-1.5 text-xs">
                 <GraduationCap className="h-3.5 w-3.5" aria-hidden /> Ruta para aprenderlo
               </Link>
-              <Link to={`/graph/view/${ficha.uid}`} className="btn-ghost !py-1.5 text-xs">
+              <Link to={`/graph/view/${pageSections.uid}`} className="btn-ghost !py-1.5 text-xs">
                 <Network className="h-3.5 w-3.5" aria-hidden /> Ver en el grafo
               </Link>
-              <Link to={`/graph?from=${ficha.uid}&path=1`} className="btn-ghost !py-1.5 text-xs">
+              <Link to={`/graph?from=${pageSections.uid}&path=1`} className="btn-ghost !py-1.5 text-xs">
                 ¿Cómo se conecta con…?
               </Link>
             </div>
           </header>
 
-          {/* Navegación de secciones */}
+          {/* Section navigation */}
           <nav aria-label="Secciones de la ficha" className="flex flex-wrap gap-1.5 pb-2 mb-6 sticky top-14 z-20 bg-canvas/90 backdrop-blur-sm -mx-1 px-1">
             {SECTION_ORDER.map((key) => {
-              const has = Boolean(ficha.sections?.[key]);
+              const has = Boolean(pageSections.sections?.[key]);
               return (
                 <a
                   key={key}
@@ -164,10 +164,10 @@ export default function Concept() {
             })}
           </nav>
 
-          {/* Secciones */}
+          {/* Sections */}
           <div className="space-y-8">
             {SECTION_ORDER.map((key: SectionKey) => {
-              const body = ficha.sections?.[key];
+              const body = pageSections.sections?.[key];
               const marks = marksBySection.get(key) ?? [];
               const isReview = key === 'preguntas_repaso';
               const sectionEl = (
@@ -180,7 +180,7 @@ export default function Concept() {
                   <p className="text-xs text-faint mb-2.5">{SECTION_HINTS[key]}</p>
                   {body ? (
                     isReview && questions.length > 0 ? (
-                      <Quiz key={ficha.uid} uid={ficha.uid} questions={questions} sections={ficha.sections ?? {}} />
+                      <Quiz key={pageSections.uid} uid={pageSections.uid} questions={questions} sections={pageSections.sections ?? {}} />
                     ) : (
                       <Markdown text={body} />
                     )
@@ -235,7 +235,7 @@ export default function Concept() {
             </h2>
             <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
               {conceptRelations.map((r) => (
-                <RelationCard key={r.uid} relation={r} perspectiveUid={ficha.uid} compact />
+                <RelationCard key={r.uid} relation={r} perspectiveUid={pageSections.uid} compact />
               ))}
               {conceptRelations.length === 0 && (
                 <p className="text-xs text-faint">Este concepto no tiene relaciones documentadas.</p>
@@ -243,18 +243,18 @@ export default function Concept() {
             </div>
           </section>
 
-          {(ficha.sources_detail ?? ficha.sources ?? []).length > 0 ? (
+          {(pageSections.sources_detail ?? pageSections.sources ?? []).length > 0 ? (
             <section aria-label="Fuentes" className="panel p-4">
               <h2 className="text-sm font-semibold mb-2.5">Fuentes</h2>
               <ul className="space-y-1.5">
-                {(ficha.sources_detail ?? []).map((s) => (
+                {(pageSections.sources_detail ?? []).map((s) => (
                   <li key={s.url}>
                     <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent-ink hover:underline inline-flex items-center gap-1 break-all">
                       <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />{s.title || s.url}
                     </a>
                   </li>
                 ))}
-                {(ficha.sources_detail ?? []).length === 0 && (ficha.sources ?? []).map((url) => (
+                {(pageSections.sources_detail ?? []).length === 0 && (pageSections.sources ?? []).map((url) => (
                   <li key={url}>
                     <a href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-accent-ink hover:underline break-all">{url}</a>
                   </li>

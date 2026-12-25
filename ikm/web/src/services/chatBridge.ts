@@ -1,7 +1,7 @@
-/** Puente chat↔grafo (spec §8.7): enlaza entidades del mensaje del visitante
- * contra el release (conceptos por título o alias, áreas por nombre) y deriva una
- * acción de grafo. Funciona aunque el backend sea stub: la intención se
- * resuelve en el cliente contra datos documentados, nunca se inventa.
+/** Chat↔graph bridge (spec §8.7): links entities in the visitor's message against the
+ * release (concepts by title or alias, areas by name) and derives a graph action.
+ * It works even if the backend is a stub: the intent is resolved on the client
+ * against documented data, never made up.
  */
 import type { ConceptIndexEntry, AreaInfo } from '../lib/types';
 import { normalizeText } from '../lib/search';
@@ -21,7 +21,7 @@ function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Match de frase completa con límites de palabra (tolerante a tildes/espacios). */
+/** Whole-phrase match with word boundaries (tolerant to accents/spaces). */
 function phraseInText(normText: string, phrase: string): boolean {
   const p = normalizeText(phrase);
   if (p.length < 2) return false;
@@ -32,15 +32,15 @@ function phraseInText(normText: string, phrase: string): boolean {
 export function linkEntities(text: string, concepts: ConceptIndexEntry[], areas: AreaInfo[]): LinkedEntities {
   const norm = normalizeText(text);
   const matchedAreas = areas.filter((a) => phraseInText(norm, a.name) || phraseInText(norm, a.uid.replace(/-/g, ' ')));
-  // Largo del nombre con el que se lo mencionó: el más específico va primero.
+  // Length of the name it was mentioned with: the most specific goes first.
   const named = (c: ConceptIndexEntry) => Math.max(0, ...[c.title, ...(c.aliases ?? [])]
     .filter((n) => phraseInText(norm, n)).map((n) => n.length));
   const matchedConcepts = concepts
-    .map((c) => ({ c, largo: named(c) }))
-    .filter((x) => x.largo > 0)
-    .sort((a, b) => b.largo - a.largo)
+    .map((c) => ({ c, length: named(c) }))
+    .filter((x) => x.length > 0)
+    .sort((a, b) => b.length - a.length)
     .map((x) => x.c);
-  // dedupe por uid
+  // dedupe by uid
   const seen = new Set<string>();
   const conceptsUnique = matchedConcepts.filter((c) => (seen.has(c.uid) ? false : (seen.add(c.uid), true)));
   return { concepts: conceptsUnique, areas: matchedAreas };
@@ -48,7 +48,7 @@ export function linkEntities(text: string, concepts: ConceptIndexEntry[], areas:
 
 const RELATIONAL = /relaci|conexi|conecta|v[ií]ncul|entre|compara|diferencia|\by\b|\band\b|->|↔/i;
 
-/** Deriva la acción de grafo desde las entidades enlazadas y la intención. */
+/** Derives the graph action from the linked entities and the intent. */
 export function deriveAction(_text: string, ent: LinkedEntities): GraphAction | null {
   const { concepts, areas } = ent;
   if (areas.length >= 2) {
@@ -77,7 +77,7 @@ export function actionToUrl(a: GraphAction): string {
   }
 }
 
-/** Frase de intención legible para la UI (qué se va a activar). */
+/** Readable intent phrase for the UI (what is about to be activated). */
 export function actionVerb(a: GraphAction): string {
   switch (a.kind) {
     case 'path': return 'Ver el camino entre';

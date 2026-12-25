@@ -1,5 +1,5 @@
-/** Operaciones de grafo puras: adyacencia, vecindad, camino más corto (BFS).
- * Deterministas: vecinos ordenados por uid; sin estado global.
+/** Pure graph operations: adjacency, neighborhood, shortest path (BFS).
+ * Deterministic: neighbors sorted by uid; no global state.
  */
 import type { GraphData, GraphEdge, GraphNode } from './types';
 
@@ -9,7 +9,7 @@ export interface Neighbor {
   type: string;
   crossArea: boolean;
   hasExplanation: boolean;
-  /** 'out' = este concepto -> vecino; 'in' = vecino -> este concepto. */
+  /** 'out' = this concept -> neighbor; 'in' = neighbor -> this concept. */
   direction: 'out' | 'in';
 }
 
@@ -38,7 +38,7 @@ export function neighborsOf(adj: Adjacency, uid: string): Neighbor[] {
   return adj.get(uid) ?? [];
 }
 
-/** Camino más corto no dirigido entre dos uids (BFS). null si no hay camino. */
+/** Undirected shortest path between two uids (BFS). null if there is no path. */
 export function shortestPath(adj: Adjacency, from: string, to: string): string[] | null {
   if (from === to) return [from];
   if (!adj.has(from) || !adj.has(to)) return null;
@@ -71,7 +71,7 @@ export interface Subgraph {
   edges: GraphEdge[];
 }
 
-/** Vecindad de profundidad N alrededor de un uid (para vista contextual). */
+/** Neighborhood of depth N around a uid (for the contextual view). */
 export function subgraphAround(graph: GraphData, adj: Adjacency, uid: string, depth = 1): Subgraph {
   const keep = new Set<string>([uid]);
   let frontier = [uid];
@@ -93,7 +93,7 @@ export function subgraphAround(graph: GraphData, adj: Adjacency, uid: string, de
   };
 }
 
-/** Nodos alcanzables desde un conjunto (para resaltar camino en el grafo). */
+/** Nodes reachable from a set (to highlight a path in the graph). */
 export function edgesAlongPath(graph: GraphData, path: string[]): GraphEdge[] {
   const pairs = new Set<string>();
   for (let i = 0; i + 1 < path.length; i++) {

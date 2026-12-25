@@ -1,5 +1,5 @@
-/** Relación entre conceptos con su explicación quoted (C4).
- * Perspectiva: desde qué concepto se mira. La explicación se cita, no se inventa.
+/** Relation between concepts with its quoted explanation (C4).
+ * Perspective: which concept it is seen from. The explanation is quoted, not made up.
  */
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';

@@ -1,8 +1,8 @@
 /**
- * Gates de capacidad para animación (skill motion-progressive-enhancement).
- * Nada de GSAP/Lenis/canvas se crea si el tier es static o hay reduced-motion.
- * El tier lo fija un script inline en index.html (`data-tier` en <html>);
- * si falta, se calcula acá con las mismas señales.
+ * Capability gates for animation (skill motion-progressive-enhancement).
+ * No GSAP/Lenis/canvas is created if the tier is static or reduced-motion is on.
+ * The tier is set by an inline script in index.html (`data-tier` on <html>);
+ * if it is missing, it is computed here from the same signals.
  */
 
 export function prefersReducedMotion(): boolean {
@@ -37,12 +37,12 @@ export function isStaticTier(): boolean {
   return prefersReducedMotion();
 }
 
-/** Animación decorativa permitida (reveals, splits, scrubs, canvas). */
+/** Decorative animation allowed (reveals, splits, scrubs, canvas). */
 export function canAnimate(): boolean {
   return !isStaticTier() && !prefersReducedMotion();
 }
 
-/** Extra: puntero fino con hover (magnético y Lenis). */
+/** Extra: fine pointer with hover (magnetic and Lenis). */
 export function canUsePointerMotion(): boolean {
   return canAnimate() && isFinePointer();
 }

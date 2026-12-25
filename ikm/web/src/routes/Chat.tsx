@@ -1,9 +1,9 @@
-/** /chat — cliente de chat (Capa 20b) + puente chat↔grafo (spec §8.7).
- * Estados explícitos: disponible / degradado / no-disponible. Procedencia visible.
- * Cada consulta enlaza entidades del release y activa el grafo en vivo:
- * "relación entre Frontend y Backend" resalta esas conexiones; "HTTP y DNS"
- * traza el camino; un concepto abre su vecindad. La intención se resuelve en el
- * cliente contra datos documentados (funciona aunque el backend sea stub).
+/** /chat — chat client (Layer 20b) + chat↔graph bridge (spec §8.7).
+ * Explicit states: available / degraded / unavailable. Visible provenance.
+ * Each query links entities of the release and activates the graph live:
+ * "relación entre Frontend y Backend" highlights those connections; "HTTP y DNS"
+ * traces the path; a concept opens its neighborhood. The intent is resolved on the
+ * client against documented data (it works even if the backend is a stub).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -124,25 +124,25 @@ export default function Chat() {
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
-  // Las burbujas persistidas al montar no animan (como el initial={false} anterior).
+  // Bubbles already persisted on mount do not animate (like the previous initial={false}).
   const initialTurnCountRef = useRef(turns.length);
   const actionBannerRef = useGsapEntrance<HTMLDivElement>([action], { y: 8, duration: 0.22, enabled: Boolean(action) });
 
-  // Persistir la conversacion en la sesion (§6.3): un reload la conserva.
+  // Persist the conversation in the session (§6.3): a reload keeps it.
   useEffect(() => {
     try {
       if (turns.length > 0) sessionStorage.setItem(CHAT_TURNS_KEY, JSON.stringify(turns));
       else sessionStorage.removeItem(CHAT_TURNS_KEY);
-    } catch { /* sin storage: conversacion solo en memoria */ }
+    } catch { /* no storage: conversation in memory only */ }
   }, [turns]);
 
   useRecordView(null, '');
 
   const adj = useMemo(() => buildAdjacency(graph), [graph]);
-  // §5.3: el panel del chat usa el grafo 2D Obsidian, sensible al contexto.
+  // §5.3: the chat panel uses the 2D Obsidian graph, sensitive to the context.
   const obsidianGraph = useMemo(() => buildObsidianGraph(graph, areas), [graph, areas]);
 
-  // Acción de grafo derivada de la última consulta (entidades documentadas).
+  // Graph action derived from the last query (documented entities).
   const graphView = useMemo(() => {
     if (!action) return { highlightUids: null as Set<string> | null, highlightEdgeUids: null as Set<string> | null, highlightAreas: null as Set<string> | null, focusUid: null as string | null };
     switch (action.kind) {
@@ -179,8 +179,8 @@ export default function Chat() {
   const submit = async (text: string) => {
     const message = text.trim();
     if (!message || sending) return;
-    // Puente chat↔grafo: enlazar entidades y activar el grafo (incluso si el
-    // backend no está, la exploración visual funciona con datos del release).
+    // Chat↔graph bridge: link entities and activate the graph (even if the
+    // backend is missing, visual exploration works with the release data).
     const ent = linkEntities(message, bootstrap.concepts, areas);
     const act = deriveAction(message, ent);
     if (act) { setAction(act); setShowGraph(true); }
@@ -207,7 +207,7 @@ export default function Chat() {
         setError('Envío cancelado.');
       } else {
         const base = e instanceof ChatApiError ? (e as ChatApiError).message : 'No se pudo contactar al backend de chat.';
-        // requiere-login: mensaje claro, sin callejón sin salida (§6.3).
+        // login required: a clear message, without a dead end (§6.3).
         const msg = e instanceof ChatApiError && (e as ChatApiError).code === 'requiere-login'
           ? `${base} Mientras tanto podés seguir explorando el mapa y el grafo.`
           : base;
@@ -253,7 +253,7 @@ export default function Chat() {
       </header>
 
       <div className="flex-1 flex min-h-0">
-        {/* Columna de chat */}
+        {/* Chat column */}
         <div className="flex flex-col min-h-0 w-full lg:w-[400px] lg:shrink-0 lg:border-r border-line/50">
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4" aria-live="polite" aria-label="Conversación">
             {turns.length === 0 && (
@@ -282,7 +282,7 @@ export default function Chat() {
             <div ref={bottomRef} />
           </div>
 
-          {/* Banner de acción de grafo */}
+          {/* Graph action banner */}
           {action && (
             <div
               ref={actionBannerRef}
@@ -344,7 +344,7 @@ export default function Chat() {
           </form>
         </div>
 
-        {/* Panel de grafo en vivo (desktop) */}
+        {/* Live graph panel (desktop) */}
         {showGraph && (
           <div className="hidden lg:flex flex-1 min-w-0 relative flex-col">
             <GraphCanvas

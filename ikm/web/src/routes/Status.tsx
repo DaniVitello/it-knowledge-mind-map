@@ -1,5 +1,5 @@
-/** /status — qué tan completo está el mapa y qué viene después.
- * Muestra lo mismo que usa el orquestador para decidir qué investigar. */
+/** /status — how complete the map is and what comes next.
+ * Shows the same thing the orchestrator uses to decide what to research. */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ClipboardCheck } from 'lucide-react';

@@ -1,23 +1,23 @@
-/** Protección del endpoint público: tamaños, origen y consumo por IP.
- * Con KV_REST_API_URL/KV_REST_API_TOKEN (Upstash / Vercel KV) el conteo es
- * compartido entre instancias. Sin eso, el límite es por instancia: frena el
- * abuso casual, no un ataque distribuido. */
-export const MAX_MENSAJE = 800;
-const MAX_TURNOS = 6;
-const MAX_TURNO = 600;
+/** Protection of the public endpoint: sizes, origin and usage per IP.
+ * With KV_REST_API_URL/KV_REST_API_TOKEN (Upstash / Vercel KV) the count is
+ * shared between instances. Without it, the limit is per instance: it stops
+ * casual abuse, not a distributed attack. */
+export const MAX_MESSAGE_CHARS = 800;
+const MAX_TURNS = 6;
+const MAX_TURN_CHARS = 600;
 
-const LIMITES = { porMinuto: 8, porDia: 60, globalPorDia: 1000 };
+const LIMITS = { perMinute: 8, perDay: 60, globalPerDay: 1000 };
 
 type Headers = Record<string, string | string[] | undefined>;
 const header = (h: Headers, k: string) => String((Array.isArray(h[k]) ? h[k]![0] : h[k]) ?? '').trim();
 
-export function ipCliente(h: Headers): string {
-  // Vercel fija x-real-ip en el borde; X-Forwarded-For lo puede inventar el cliente.
+export function clientIp(h: Headers): string {
+  // Vercel sets x-real-ip at the edge; the client can forge X-Forwarded-For.
   return header(h, 'x-real-ip') || 'desconocida';
 }
 
-/** Origen permitido o null. Sin header Origin no hay navegador ajeno que frenar. */
-export function origenPermitido(h: Headers): { ok: boolean; origin: string } {
+/** Allowed origin or null. Without an Origin header there is no foreign browser to stop. */
+export function allowedOrigin(h: Headers): { ok: boolean; origin: string } {
   const origin = header(h, 'origin');
   if (!origin) return { ok: true, origin: '' };
   const extra = (process.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -30,29 +30,29 @@ export function origenPermitido(h: Headers): { ok: boolean; origin: string } {
   }
 }
 
-export function limpiarHistorial(raw: unknown): string {
+export function cleanHistory(raw: unknown): string {
   if (!Array.isArray(raw)) return '';
   return raw
     .filter((t) => t && (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string')
-    .slice(-MAX_TURNOS)
-    .map((t) => `${t.role}: ${t.content.slice(0, MAX_TURNO)}`)
+    .slice(-MAX_TURNS)
+    .map((t) => `${t.role}: ${t.content.slice(0, MAX_TURN_CHARS)}`)
     .join('\n');
 }
 
-const memoria = new Map<string, { n: number; vence: number }>();
+const memoryCounters = new Map<string, { n: number; expiresAt: number }>();
 
-function contarEnMemoria(clave: string, segundos: number): number {
-  const ahora = Date.now();
-  if (memoria.size > 5000) for (const [k, v] of memoria) if (v.vence <= ahora) memoria.delete(k);
-  const actual = memoria.get(clave);
-  if (!actual || actual.vence <= ahora) {
-    memoria.set(clave, { n: 1, vence: ahora + segundos * 1000 });
+function countInMemory(key: string, seconds: number): number {
+  const now = Date.now();
+  if (memoryCounters.size > 5000) for (const [k, v] of memoryCounters) if (v.expiresAt <= now) memoryCounters.delete(k);
+  const current = memoryCounters.get(key);
+  if (!current || current.expiresAt <= now) {
+    memoryCounters.set(key, { n: 1, expiresAt: now + seconds * 1000 });
     return 1;
   }
-  return ++actual.n;
+  return ++current.n;
 }
 
-async function contar(claves: Array<[string, number]>): Promise<number[]> {
+async function count(keys: Array<[string, number]>): Promise<number[]> {
   const url = process.env.KV_REST_API_URL;
   const token = process.env.KV_REST_API_TOKEN;
   if (url && token) {
@@ -60,27 +60,27 @@ async function contar(claves: Array<[string, number]>): Promise<number[]> {
       const res = await fetch(`${url}/pipeline`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(claves.flatMap(([k, s]) => [['INCR', k], ['EXPIRE', k, String(s)]])),
+        body: JSON.stringify(keys.flatMap(([k, s]) => [['INCR', k], ['EXPIRE', k, String(s)]])),
         signal: AbortSignal.timeout(1500),
       });
       const out = (await res.json()) as Array<{ result?: number }>;
-      const conteos = claves.map((_, i) => Number(out[i * 2]?.result));
-      if (res.ok && conteos.every(Number.isFinite)) return conteos;
-    } catch { /* almacén caído: sigue el conteo local */ }
+      const counts = keys.map((_, i) => Number(out[i * 2]?.result));
+      if (res.ok && counts.every(Number.isFinite)) return counts;
+    } catch { /* store is down: the local count takes over */ }
   }
-  return claves.map(([k, s]) => contarEnMemoria(k, s));
+  return keys.map(([k, s]) => countInMemory(k, s));
 }
 
-/** Segundos a esperar si la IP (o el sitio entero) superó su cupo; 0 si puede seguir. */
-export async function verificarCupo(ip: string): Promise<number> {
-  const ahora = Math.floor(Date.now() / 1000);
-  const minuto = Math.floor(ahora / 60);
-  const dia = Math.floor(ahora / 86400);
-  const finDelDia = 86400 - (ahora % 86400);
-  const [m, d] = await contar([[`ikm:m:${ip}:${minuto}`, 60], [`ikm:d:${ip}:${dia}`, 86400]]);
-  if (d > LIMITES.porDia) return finDelDia;
-  if (m > LIMITES.porMinuto) return 60 - (ahora % 60) || 1;
-  // Lo rechazado por IP no gasta el cupo de todos: si no, una sola IP apagaría el chat.
-  const [g] = await contar([[`ikm:g:${dia}`, 86400]]);
-  return g > LIMITES.globalPorDia ? finDelDia : 0;
+/** Seconds to wait if the IP (or the whole site) exceeded its quota; 0 if it may proceed. */
+export async function secondsUntilAllowed(ip: string): Promise<number> {
+  const now = Math.floor(Date.now() / 1000);
+  const minute = Math.floor(now / 60);
+  const day = Math.floor(now / 86400);
+  const secondsLeftInDay = 86400 - (now % 86400);
+  const [m, d] = await count([[`ikm:m:${ip}:${minute}`, 60], [`ikm:d:${ip}:${day}`, 86400]]);
+  if (d > LIMITS.perDay) return secondsLeftInDay;
+  if (m > LIMITS.perMinute) return 60 - (now % 60) || 1;
+  // What is rejected per IP does not spend everyone's quota: otherwise a single IP would shut the chat down.
+  const [g] = await count([[`ikm:g:${day}`, 86400]]);
+  return g > LIMITS.globalPerDay ? secondsLeftInDay : 0;
 }

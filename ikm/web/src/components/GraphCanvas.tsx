@@ -1,13 +1,13 @@
-/** Grafo 2D en canvas, layout de fuerzas en vivo estilo Obsidian (DR-L10c).
- * - Simulación d3-force 2D en el cliente: los nodos se asientan animados y la
- *   proximidad refleja las conexiones (no posiciones decorativas fijas).
- * - Jerarquía por grado: el radio crece con la cantidad de conexiones (los hubs
- *   se ven claramente mayores), además de la agrupación por área.
- * - Nodos arrastrables (fijá un nodo y la simulación se recalienta), foco al
- *   hover (vecinos iluminados, resto atenuado), labels que aparecen con el zoom.
- * - Pan con drag en vacío, zoom con rueda/pinch, click en nodo o arista.
- * - prefers-reduced-motion: layout resuelto sin animación continua.
- * - Colores resueltos desde los tokens CSS (canvas no lee variables).
+/** 2D graph on canvas, live Obsidian-style force layout (DR-L10c).
+ * - Client-side 2D d3-force simulation: nodes settle with animation and proximity
+ *   reflects the connections (not fixed decorative positions).
+ * - Hierarchy by degree: the radius grows with the number of connections (hubs
+ *   look clearly larger), on top of the grouping by area.
+ * - Draggable nodes (pin a node and the simulation reheats), focus on hover
+ *   (neighbors lit, the rest dimmed), labels that appear with zoom.
+ * - Pan by dragging empty space, zoom with wheel/pinch, click on a node or edge.
+ * - prefers-reduced-motion: layout solved without continuous animation.
+ * - Colors resolved from the CSS tokens (canvas cannot read variables).
  */
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from 'react';
 import { forceSimulation, forceLink, forceManyBody, forceCollide, forceX, forceY } from 'd3-force-3d';
@@ -26,19 +26,19 @@ export interface GraphCanvasProps {
   highlightAreas?: Set<string> | null;
   focusUid?: string | null;
   areaFilter?: string | null;
-  /** Incrementar para pedir un re-encuadre animado desde afuera. */
+  /** Increment to request an animated re-fit from outside. */
   fitSignal?: number;
   onSelect?: (uid: string | null) => void;
   onEdgeSelect?: (edgeUid: string) => void;
   onHover?: (uid: string | null) => void;
   className?: string;
-  /** Modo Obsidian: mind-map jerárquico (raíz+áreas+conceptos), colores por jerarquía editables. */
+  /** Obsidian mode: hierarchical mind map (root+areas+concepts), editable colors per hierarchy level. */
   obsidian?: boolean;
   monoColor?: string;
   areaColors?: Record<string, string>;
-  /** Color del nodo central (raíz) en modo Obsidian; si falta, usa monoColor. */
+  /** Color of the central node (root) in Obsidian mode; if missing, uses monoColor. */
   rootColor?: string;
-  /** Color de los jefes de área en modo Obsidian; si falta, usa el color del área o monoColor. */
+  /** Color of the area heads in Obsidian mode; if missing, uses the area's color or monoColor. */
   bossColor?: string;
 }
 
@@ -53,13 +53,13 @@ interface SimNode2 {
   headRef?: SimNode2 | null;
 }
 
-/** Resultado del layout: simulación d3 (modo áreas) o worker de Obsidian (modo Obsidian). */
+/** Layout result: d3 simulation (areas mode) or Obsidian worker (Obsidian mode). */
 interface SimData {
   sim: ReturnType<typeof forceSimulation> | null;
   simNodes: SimNode2[];
   byUid: Map<string, SimNode2>;
   heads: ReturnType<typeof computeHeads>;
-  /** true = física en el worker sim.js de Obsidian; false = d3-force en el hilo principal. */
+  /** true = physics in Obsidian's sim.js worker; false = d3-force on the main thread. */
   worker: boolean;
 }
 
@@ -67,16 +67,16 @@ const MIN_K = 0.12;
 const MAX_K = 9;
 const GOLDEN = 2.399963229728653;
 
-/** Jerarquía visual: radio por grado (hubs notablemente mayores); cabezas realzadas. */
+/** Visual hierarchy: radius by degree (hubs noticeably larger); heads highlighted. */
 const nodeR = (grado: number, isHead = false) => Math.min(3 + Math.sqrt(grado) * 2.8 + (isHead ? 8 : 0), 34);
-/** Modo Obsidian: tamaño exacto del renderer real — `getSize() =
- * max(8, min(sqrt(weight + 1) * 3, 30))` (fNodeSizeMult = 1 por defecto).
- * La raíz (grado ~275) topa en 30; una hoja típica (grado ~4) queda en 8. */
+/** Obsidian mode: exact size of the real renderer — `getSize() =
+ * max(8, min(sqrt(weight + 1) * 3, 30))` (fNodeSizeMult = 1 by default).
+ * The root (degree ~275) caps at 30; a typical leaf (degree ~4) stays at 8. */
 const obsR = (grado: number) => Math.max(8, Math.min(Math.sqrt(grado + 1) * 3, 30));
 
-/** Radio en pantalla. En modo Obsidian el nodo se dibuja en unidades de mundo con
- * `nodeScale = 1/sqrt(scale)` (como el renderer de Obsidian), así que en pantalla
- * crece con sqrt(k), no linealmente: hacer zoom no infla los nodos. */
+/** Radius on screen. In Obsidian mode the node is drawn in world units with
+ * `nodeScale = 1/sqrt(scale)` (like Obsidian's renderer), so on screen it grows
+ * with sqrt(k), not linearly: zooming does not inflate the nodes. */
 function screenRadius(grado: number, isHead: boolean, k: number, obsidian: boolean): number {
   const base = obsidian ? obsR(grado) : nodeR(grado, isHead);
   return Math.max(obsidian ? base * Math.sqrt(k) : base * k, 1.6);
@@ -93,7 +93,7 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-/** Centroides de área en un círculo (semilla para que agrupen orgánico). */
+/** Area centroids on a circle (seed so that they cluster organically). */
 function areaSeeds(areaUids: string[], radius = 340): Map<string, { x: number; y: number }> {
   const m = new Map<string, { x: number; y: number }>();
   const n = Math.max(areaUids.length, 1);
@@ -121,7 +121,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
   const dragNode = useRef<SimNode2 | null>(null);
   const downAt = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const pinch = useRef<{ dist: number; k: number } | null>(null);
-  /** El gesto en curso tuvo dos dedos: al soltarlos no cuenta como tap. */
+  /** The current gesture had two fingers: releasing them does not count as a tap. */
   const multiTouch = useRef(false);
   const reduced = useRef(false);
   const didFit = useRef(false);
@@ -138,18 +138,18 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     return map;
   }, [nodes, edges]);
 
-  // Simulación de fuerzas 2D (Obsidian): link + repulsión + colisión + gravedad
-  // suave por área. Se detiene el timer interno de d3 y se tick-ea en el rAF.
+  // 2D force simulation (Obsidian): link + repulsion + collision + soft gravity
+  // per area. d3's internal timer is stopped and it is ticked in the rAF.
   const simData = useMemo<SimData>(() => {
     const isReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (obsidian) {
-      // Mind-map jerárquico con la física real de Obsidian (worker sim.js):
-      // el worker corre su kernel WASM de simulación y devuelve posiciones.
-      // Semillas a escala de Obsidian (linkDistance 250, colisión 60): raíz en
-      // el centro, áreas en un anillo y cada concepto junto a su área — como
-      // el `setData` real, que siembra cada nodo cerca de sus relacionados.
-      // Una espiral chica inicial explotaba en el primer tick y dejaba el
-      // layout librado al azar del choque.
+      // Hierarchical mind map with Obsidian's real physics (sim.js worker):
+      // the worker runs its WASM simulation kernel and returns positions.
+      // Seeds at Obsidian's scale (linkDistance 250, collision 60): root at the
+      // center, areas on a ring and each concept next to its area — like the real
+      // `setData`, which seeds each node close to its related ones.
+      // A small initial spiral exploded on the first tick and left the layout
+      // at the mercy of the collision.
       const obsAreaUids = [...new Set(nodes.map((n) => n.area_uid).filter(Boolean))] as string[];
       const obsAreaR = 46 * Math.sqrt(Math.max(nodes.length, 1));
       const obsSeeds = areaSeeds(obsAreaUids, obsAreaR);
@@ -172,7 +172,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       return { sim: null, simNodes, byUid, heads: computeHeads(nodes), worker: true };
     }
     const areaUids = [...new Set(nodes.map((n) => n.area_uid).filter(Boolean))] as string[];
-    // Radio proporcional al tamaño: el mapa completo usa 340, una vecindad (recorte) queda compacta.
+    // Radius proportional to the size: the full map uses 340, a neighborhood (subset) stays compact.
     const seedR = Math.max(70, Math.min(340, 40 * Math.sqrt(nodes.length)));
     const seeds = areaSeeds(areaUids, seedR);
     const heads = computeHeads(nodes);
@@ -197,13 +197,13 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       .force('y', forceY((d: any) => d.isHead ? (d.anchor?.y ?? 0) : (d.headRef?.y ?? 0)).strength((d: any) => d.isHead ? 0.5 : 0.25))
       .alpha(1).alphaDecay(0.028).velocityDecay(0.4).alphaMin(0.003)
       .stop();
-    // Pre-tick: con reduced-motion se resuelve ya; si no, parcial y sigue animando.
+    // Pre-tick: with reduced-motion it is solved now; otherwise, partially, and it keeps animating.
     const pre = isReduced ? 300 : 14;
     for (let i = 0; i < pre; i++) sim.tick();
     return { sim, simNodes, byUid, heads, worker: false };
   }, [nodes, edges, obsidian]);
 
-  // Paleta resuelta desde tokens CSS (se recalcula si cambia el tema).
+  // Palette resolved from the CSS tokens (recomputed if the theme changes).
   const palette = useRef({ areas: new Map<string, string>(), ink: '#e5e7eb', line: '#334155', accent: '#60a5fa', bg: '#0a0f1e' });
   const refreshPalette = useCallback(() => {
     const cs = getComputedStyle(document.documentElement);
@@ -265,7 +265,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     const n = simData.byUid.get(uid);
     const { w, h } = size.current;
     if (!n || !w) return;
-    // Solo panea: mantener el zoom actual conserva visible la vecindad.
+    // Pan only: keeping the current zoom keeps the neighborhood visible.
     const k = cam.current.k;
     const to = { k, tx: w / 2 - n.x * k, ty: h / 2 - n.y * k };
     if (animate && !reduced.current && !document.hidden) {
@@ -277,8 +277,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     dirty.current = true;
   }, [simData]);
 
-  // Física en worker (modo Obsidian): mismo sim.js que usa Obsidian 1.15.1.
-  // Corre en su propio hilo y devuelve posiciones por tick; el canvas solo dibuja.
+  // Physics in a worker (Obsidian mode): the same sim.js that Obsidian 1.15.1 uses.
+  // It runs in its own thread and returns positions per tick; the canvas only draws.
   useEffect(() => {
     if (!simData.worker) return;
     const ws = new GraphWorkerSim();
@@ -287,10 +287,10 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       simData.simNodes.map((n) => ({ id: n.uid, x: n.x, y: n.y })),
       edges.map((e) => [e.source, e.target] as [string, string]),
     );
-    // Sin setForces: el worker arranca con los defaults de Obsidian
-    // (centro 0.1, link 1/250, repulsión 1000, colisión 60), que son los que
-    // producen el layout real de Obsidian. Pisarlos con valores de d3 rompía
-    // el equilibrio (la colisión fija de 60 dominaba y colapsaba todo).
+    // Without setForces: the worker starts with Obsidian's defaults
+    // (center 0.1, link 1/250, repulsion 1000, collision 60), which are the ones
+    // that produce Obsidian's real layout. Overriding them with d3 values broke
+    // the balance (the fixed collision of 60 dominated and collapsed everything).
     ws.reheat(1);
     let ticks = 0;
     const off = ws.onPositions((positions) => {
@@ -299,7 +299,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
         if (p) { n.x = p.x; n.y = p.y; }
       }
       dirty.current = true;
-      // El layout se expande al asentarse: re-encuadrar una vez (~1 s).
+      // The layout expands as it settles: re-fit once (~1 s).
       if (++ticks === 60) fitView(true);
     });
     return () => {
@@ -309,7 +309,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     };
   }, [simData, edges, fitView]);
 
-  // Resize + fit inicial
+  // Initial resize + fit
   useEffect(() => {
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
@@ -333,8 +333,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
   }, [nodes, fitView]);
 
   useEffect(() => {
-    // Cuando cambian los nodos (vista completa <-> contextual), re-encuadrar.
-    // Antes solo marcaba didFit=false, pero el layout-effect corria antes y no lo aplicaba.
+    // When the nodes change (full view <-> contextual), re-fit.
+    // It used to only set didFit=false, but the layout effect ran earlier and did not apply it.
     didFit.current = false;
     dirty.current = true;
     fitView(false);
@@ -359,7 +359,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     return () => clearTimeout(timer);
   }, [focusUid, centerOn]);
 
-  // Dibujo
+  // Drawing
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -392,7 +392,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       return 1;
     };
 
-    // Aristas (tenues por defecto, como Obsidian; brillantes al resaltar)
+    // Edges (faint by default, like Obsidian; bright when highlighted)
     for (const e of edges) {
       const a = P.get(e.source);
       const b = P.get(e.target);
@@ -401,8 +401,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       const nb = nodeByUid.get(e.target);
       if (obsidian) {
         const isHl = highlightEdgeUids?.has(e.uid) || (anchor && (e.source === anchor || e.target === anchor));
-        // Aristas tenues pero visibles (color del renderer de Obsidian sobre
-        // fondo oscuro/claro): la tinta del tema al 20%, no el color de borde.
+        // Faint but visible edges (color of Obsidian's renderer over a dark/light
+        // background): the theme's ink at 20%, not the border color.
         const al = isHl ? 0.85 : 0.2;
         const col = isHl ? pal.accent : pal.ink;
         ctx.beginPath();
@@ -444,15 +444,15 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       ctx.stroke();
     }
 
-    // Nodos (radio por grado = jerarquía; color por área; cabezas con anillo)
+    // Nodes (radius by degree = hierarchy; color by area; heads with a ring)
     for (const n of nodes) {
       const p = P.get(n.uid);
       if (!p) continue;
       const alpha = nodeAlpha(n);
       const r = screenRadius(n.grado, p.isHead ?? false, k, obsidian);
-      // Modo Obsidian: color por jerarquía (centro > jefe de área > conceptos
-      // del área > mono). El jefe usa bossColor si está definido, no el color
-      // de su área: así los tres niveles se pueden colorear distinto.
+      // Obsidian mode: color by hierarchy (center > area head > area concepts
+      // > mono). The head uses bossColor if it is defined, not its area's color:
+      // that way the three levels can be colored differently.
       const kind = nodeKind(n.uid);
       const areaCol = areaColors[n.area_uid ?? ''];
       const color = obsidian
@@ -473,7 +473,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       ctx.fillStyle = color.replace('rgb(', 'rgba(').replace(')', ` / ${alpha})`);
       ctx.fill();
       if (!obsidian && p.isHead) {
-        // Anillo de cabeza: la cabeza global va en accent, las demás en su área.
+        // Head ring: the global head uses accent, the others their area's color.
         ctx.beginPath();
         ctx.arc(x, y, r + 3, 0, Math.PI * 2);
         ctx.lineWidth = 2;
@@ -488,8 +488,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       }
     }
 
-    // Labels: por defecto solo los títulos estructurales (cabezas de área en
-    // mapa; áreas + raíz en Obsidian). El resto aparece al hover/selección/camino.
+    // Labels: by default only the structural titles (area heads in the map;
+    // areas + root in Obsidian). The rest appear on hover/selection/path.
     ctx.textBaseline = 'middle';
     for (const n of nodes) {
       const p = P.get(n.uid);
@@ -507,7 +507,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       ctx.font = isStructural ? '600 10px system-ui, sans-serif' : '9px system-ui, sans-serif';
       const text = n.title;
       const tw = ctx.measureText(text).width;
-      // Si la etiqueta no entra a la derecha (borde en pantallas chicas), va a la izquierda del nodo.
+      // If the label does not fit on the right (edge on small screens), it goes to the left of the node.
       const lx = x + r + 5 + tw + 6 > w ? x - r - 5 - tw : x + r + 5;
       const ly = y;
       const a = isRevealed ? 1 : 0.95;
@@ -521,8 +521,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     }
   }, [nodes, edges, nodeByUid, neighbors, simData, selectedUid, highlightUids, highlightEdgeUids, highlightAreas, areaFilter, obsidian, monoColor, areaColors, rootColor, bossColor]);
 
-  // Primer paint síncrono: no depender de rAF (pestañas en background lo
-  // throttlean; el grafo debe verse igual al montar). Mide, encuadra y dibuja.
+  // Synchronous first paint: do not depend on rAF (background tabs throttle
+  // it; the graph must look the same on mount). Measures, fits and draws.
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
@@ -544,7 +544,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     draw();
   }, [nodes, draw, fitView, refreshPalette]);
 
-  // Loop rAF: tick-ea la simulación mientras se asienta y dibuja con cambios.
+  // rAF loop: ticks the simulation while it settles and draws when something changes.
   useEffect(() => {
     let raf = 0;
     const tick = (now: number) => {
@@ -566,8 +566,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
           }
         }
       }
-      // Simulación en vivo (salvo reduced-motion): los nodos se asientan animados.
-      // En modo Obsidian tickea el worker (sim.js); acá solo se redibuja.
+      // Live simulation (except reduced-motion): nodes settle with animation.
+      // In Obsidian mode the worker (sim.js) ticks; here it is only redrawn.
       const d3sim = simData.sim;
       if (!simData.worker && !reduced.current && d3sim && d3sim.alpha() > d3sim.alphaMin()) {
         d3sim.tick();
@@ -597,7 +597,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
 
   useEffect(() => { dirty.current = true; }, [selectedUid, highlightUids, highlightEdgeUids, highlightAreas, areaFilter, draw]);
 
-  // Hit testing (sobre posiciones vivas de la simulación)
+  // Hit testing (over the simulation's live positions)
   const hitNode = useCallback((px: number, py: number): SimNode2 | null => {
     const { tx, ty, k } = cam.current;
     const wx = (px - tx) / k;
@@ -606,8 +606,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     let bestD = Infinity;
     for (const n of simData.simNodes) {
       const d = Math.hypot(n.x - wx, n.y - wy);
-      // Radio en unidades de mundo: el de pantalla dividido por k (en Obsidian
-      // es getSize() * nodeScale), más 6px de pantalla de margen.
+      // Radius in world units: the on-screen one divided by k (in Obsidian it is
+      // getSize() * nodeScale), plus a 6px on-screen margin.
       const r = screenRadius(n.grado, n.isHead ?? false, k, obsidian) / k + 6 / k;
       if (d < Math.max(r, 8 / k) && d < bestD) { best = n; bestD = d; }
     }
@@ -654,7 +654,7 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
       multiTouch.current = false;
       const n = hitNode(p.x, p.y);
       if (n) {
-        // Arrastrar nodo: fijarlo y recalentar la simulación (como Obsidian).
+        // Drag a node: pin it and reheat the simulation (like Obsidian).
         dragNode.current = n;
         drag.current = null;
         canvasRef.current!.style.cursor = 'grabbing';
@@ -788,8 +788,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     dirty.current = true;
   };
 
-  // Teclado sobre el canvas: pan, zoom, fit. La navegación por conceptos
-  // tiene lista paralela en GraphPage (criterio de accesibilidad §15.5).
+  // Keyboard over the canvas: pan, zoom, fit. Navigation by concept has a
+  // parallel list in GraphPage (accessibility criterion §15.5).
   const onKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
     const step = 48;
     const c = cam.current;
@@ -812,9 +812,9 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     }
   };
 
-  // Zoom a nivel app, no del navegador: rueda no-pasiva + se bloquea el
-  // gesto táctil del navegador (touchmove/gesturestart) sobre el canvas,
-  // para que el pinch mueva la cámara y no escale la página (que pixela).
+  // App-level zoom, not the browser's: non-passive wheel + the browser's touch
+  // gesture (touchmove/gesturestart) is blocked over the canvas, so the pinch
+  // moves the camera and does not scale the page (which pixelates).
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -829,8 +829,8 @@ const GraphCanvas = forwardRef<GraphNavControls, GraphCanvasProps>(function Grap
     };
   }, []);
 
-  // Controles para GraphNav (§5.2): zoom centrado, paneo directo (sin tween,
-  // por eso respeta prefers-reduced-motion) y encuadre con la via existente.
+  // Controls for GraphNav (§5.2): centered zoom, direct pan (no tween, so it
+  // respects prefers-reduced-motion) and fit through the existing path.
   useImperativeHandle(ref, () => {
     const zoomBy = (factor: number) => {
       const { w, h } = size.current;

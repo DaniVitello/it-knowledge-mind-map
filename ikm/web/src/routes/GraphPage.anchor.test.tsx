@@ -1,7 +1,7 @@
 /**
- * Regresión UX mobile: cerrar el panel (✕, fondo o volver) NO debe perder
- * el nodo ancla. El renderer sigue recibiendo selectedUid y el chip de
- * ancla permite reabrir el detalle o quitarlo explícitamente.
+ * Mobile UX regression: closing the panel (✕, background or back) must NOT lose the
+ * anchor node. The renderer keeps receiving selectedUid and the anchor chip allows
+ * reopening the detail or removing it explicitly.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -63,10 +63,10 @@ function renderGraph(url = '/graph?view=2d') {
   );
 }
 
-describe('GraphPage: ancla persistente', () => {
+describe('GraphPage: persistent anchor', () => {
   afterEach(cleanup);
 
-  it('cerrar el panel conserva el ancla en el renderer y el chip permite reabrir o quitarla', () => {
+  it('closing the panel keeps the anchor in the renderer and the chip allows reopening or removing it', () => {
     renderGraph();
     expect(screen.queryByLabelText('Detalle de la selección')).not.toBeInTheDocument();
 
@@ -74,28 +74,28 @@ describe('GraphPage: ancla persistente', () => {
     expect(screen.getByLabelText('Detalle de la selección')).toBeInTheDocument();
     expect(screen.getByTestId('selected-uid')).toHaveTextContent('tcp');
 
-    // Cerrar con ✕: el panel se va, el ancla queda.
+    // Close with ✕: the panel goes away, the anchor stays.
     fireEvent.click(screen.getByLabelText('Cerrar panel conservando el ancla'));
     expect(screen.queryByLabelText('Detalle de la selección')).not.toBeInTheDocument();
     expect(screen.getByTestId('selected-uid')).toHaveTextContent('tcp');
     expect(screen.getByLabelText('Reabrir el detalle de TCP')).toBeInTheDocument();
 
-    // Reabrir desde el chip.
+    // Reopen from the chip.
     fireEvent.click(screen.getByLabelText('Reabrir el detalle de TCP'));
     expect(screen.getByLabelText('Detalle de la selección')).toBeInTheDocument();
 
-    // Tocar el fondo cierra sin perder el ancla.
+    // Tapping the background closes without losing the anchor.
     fireEvent.click(screen.getByText('tocar-fondo'));
     expect(screen.queryByLabelText('Detalle de la selección')).not.toBeInTheDocument();
     expect(screen.getByTestId('selected-uid')).toHaveTextContent('tcp');
 
-    // Quitar el ancla es explícito.
+    // Removing the anchor is explicit.
     fireEvent.click(screen.getByLabelText('Quitar el ancla'));
     expect(screen.getByTestId('selected-uid')).toHaveTextContent('');
     expect(screen.queryByLabelText('Reabrir el detalle de TCP')).not.toBeInTheDocument();
   });
 
-  it('quitar el ancla de un camino borra origen y destino de la URL', () => {
+  it('removing the anchor of a path clears source and target from the URL', () => {
     renderGraph('/graph?view=2d&from=tcp&to=ip');
     fireEvent.click(screen.getByLabelText('Cerrar panel conservando el ancla'));
     fireEvent.click(screen.getByLabelText('Quitar el ancla'));
@@ -103,7 +103,7 @@ describe('GraphPage: ancla persistente', () => {
     expect(screen.getByTestId('url').textContent).not.toMatch(/from|to=/);
   });
 
-  it('apagar "Camino más corto" también limpia los dos extremos', () => {
+  it('turning off "Camino más corto" also clears both ends', () => {
     renderGraph('/graph?view=2d&from=tcp&to=ip&path=1');
     fireEvent.click(screen.getByRole('button', { name: /Camino más corto/ }));
     expect(screen.getByTestId('url').textContent).not.toMatch(/from|to=/);

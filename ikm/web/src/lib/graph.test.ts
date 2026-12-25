@@ -16,7 +16,7 @@ const graph: GraphData = {
 };
 
 describe('buildAdjacency', () => {
-  it('registra ambas direcciones', () => {
+  it('records both directions', () => {
     const adj = buildAdjacency(graph);
     const a = neighborsOf(adj, 'c_A');
     expect(a).toHaveLength(1);
@@ -26,7 +26,7 @@ describe('buildAdjacency', () => {
     expect(b.map((n) => n.uid).sort()).toEqual(['c_A', 'c_C']);
     expect(b.find((n) => n.uid === 'c_A')!.direction).toBe('in');
   });
-  it('nodo aislado devuelve lista vacía', () => {
+  it('an isolated node returns an empty list', () => {
     const adj = buildAdjacency(graph);
     expect(neighborsOf(adj, 'c_D')).toEqual([]);
     expect(neighborsOf(adj, 'c_INEXISTENTE')).toEqual([]);
@@ -35,28 +35,28 @@ describe('buildAdjacency', () => {
 
 describe('shortestPath', () => {
   const adj = buildAdjacency(graph);
-  it('encuentra el camino más corto', () => {
+  it('finds the shortest path', () => {
     expect(shortestPath(adj, 'c_A', 'c_C')).toEqual(['c_A', 'c_B', 'c_C']);
   });
-  it('mismo nodo -> camino trivial', () => {
+  it('same node -> trivial path', () => {
     expect(shortestPath(adj, 'c_A', 'c_A')).toEqual(['c_A']);
   });
-  it('sin camino -> null', () => {
+  it('no path -> null', () => {
     expect(shortestPath(adj, 'c_A', 'c_D')).toBeNull();
   });
-  it('uid desconocido -> null', () => {
+  it('unknown uid -> null', () => {
     expect(shortestPath(adj, 'c_A', 'c_ZZZ')).toBeNull();
   });
 });
 
 describe('subgraphAround', () => {
   const adj = buildAdjacency(graph);
-  it('profundidad 1 incluye vecinos y sus aristas', () => {
+  it('depth 1 includes neighbors and their edges', () => {
     const sub = subgraphAround(graph, adj, 'c_B', 1);
     expect(sub.nodes.map((n) => n.uid).sort()).toEqual(['c_A', 'c_B', 'c_C']);
     expect(sub.edges).toHaveLength(2);
   });
-  it('profundidad 0 es solo el nodo', () => {
+  it('depth 0 is only the node', () => {
     const sub = subgraphAround(graph, adj, 'c_B', 0);
     expect(sub.nodes.map((n) => n.uid)).toEqual(['c_B']);
     expect(sub.edges).toHaveLength(0);
@@ -64,7 +64,7 @@ describe('subgraphAround', () => {
 });
 
 describe('edgesAlongPath', () => {
-  it('devuelve las aristas del camino en cualquier dirección', () => {
+  it('returns the edges of the path in either direction', () => {
     const edges = edgesAlongPath(graph, ['c_C', 'c_B', 'c_A']);
     expect(edges.map((e) => e.uid).sort()).toEqual(['r_AB', 'r_BC']);
   });

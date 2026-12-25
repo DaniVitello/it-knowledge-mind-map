@@ -1,7 +1,7 @@
-/** Glosario ES -> EN de términos del mapa: muchos títulos están en inglés y el
- * visitante pregunta en español. Se busca por palabra completa y AGREGA el
- * término en inglés; nunca reemplaza lo que escribió la persona. */
-export const GLOSARIO: Array<[string, string]> = [
+/** ES -> EN glossary of map terms: many titles are in English and visitors ask in
+ * Spanish. It matches whole words and ADDS the English term; it never replaces
+ * what the person wrote. */
+export const GLOSSARY: Array<[string, string]> = [
   ["sistema operativo", "operating system"],
   ["nucleo", "kernel"],
   ["procesos", "processes"],

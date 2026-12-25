@@ -1,5 +1,5 @@
-/** Shell de la app: sidebar de áreas, topbar con búsqueda global (Ctrl+K),
- * transiciones por ruta y navegación móvil. Accesible por teclado.
+/** App shell: areas sidebar, topbar with global search (Ctrl+K), transitions per
+ * route and mobile navigation. Keyboard accessible.
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -28,7 +28,7 @@ function navClass({ isActive }: { isActive: boolean }): string {
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { areas } = useRelease();
-  // §6.1: KB como item colapsable con las areas adentro; persiste en localStorage.
+  // §6.1: KB as a collapsible item with the areas inside; persists in localStorage.
   const [kbOpen, setKbOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem(KB_TREE_KEY) === 'open';
@@ -41,7 +41,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       const next = !o;
       try {
         localStorage.setItem(KB_TREE_KEY, next ? 'open' : 'closed');
-      } catch { /* sin storage: solo memoria */ }
+      } catch { /* no storage: memory only */ }
       return next;
     });
   return (
@@ -104,7 +104,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function MobileTabBar() {
-  // §6.1: en móvil la solapa KB abre /concepts (la pagina /kb ya no existe).
+  // §6.1: on mobile the KB tab opens /concepts (the /kb page no longer exists).
   const tabs = [
     { to: '/graph', label: 'Grafo', icon: Network },
     { to: '/concepts', label: 'KB', icon: BookOpen },

@@ -1,6 +1,6 @@
-/** /journey/r/:uid/:slug — registro individual del Journey.
- * Los registros viajan en `journey/records.json` del release (solo aprobados).
- * Sin archivo o sin uid: estado honesto, nunca contenido inventado.
+/** /journey/r/:uid/:slug — individual Journey record.
+ * Records travel in the release's `journey/records.json` (approved only).
+ * Without the file or the uid: an honest state, never made-up content.
  */
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -23,7 +23,7 @@ const BASIS_LABELS: Record<PeriodBasis, string> = {
   confirmed_from_metadata: 'confirmado desde metadatos',
 };
 
-/** Records aprobados del release; [] si el archivo no existe o falla la carga. */
+/** Approved records of the release; [] if the file does not exist or loading fails. */
 export async function fetchJourneyRecords(): Promise<JourneyRecordData[]> {
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}release/journey/records.json`, {

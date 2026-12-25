@@ -1,4 +1,4 @@
-/** Health del chat (probe del frontend) en Vercel. */
+/** Chat health check (frontend probe) on Vercel. */
 import { groqKeys } from './_lib/groq.js';
 
 export default function handler(_req: any, res: any) {

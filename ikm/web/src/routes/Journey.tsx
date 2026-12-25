@@ -1,4 +1,4 @@
-/** /journey — tres recorridos interactivos sobre cómo se construyó el mapa. */
+/** /journey — three interactive journeys about how the map was built. */
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Network, Route as RouteIcon, Sparkles } from 'lucide-react';

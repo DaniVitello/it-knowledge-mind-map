@@ -1,4 +1,4 @@
-/** Un pinch no es un tap: al soltar los dedos la selección no cambia. */
+/** A pinch is not a tap: releasing the fingers does not change the selection. */
 import { fireEvent, render } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import GraphCanvas from '../components/GraphCanvas';
@@ -7,7 +7,7 @@ beforeAll(() => {
   const ctx: any = new Proxy({}, { get: (_t, k) => (k === 'measureText' ? () => ({ width: 10 }) : k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
   HTMLCanvasElement.prototype.getContext = (() => ctx) as any;
   HTMLCanvasElement.prototype.setPointerCapture = () => {};
-  // jsdom no trae PointerEvent: sin pointerId los dos dedos parecerían uno.
+  // jsdom has no PointerEvent: without pointerId the two fingers would look like one.
   class FakePointerEvent extends MouseEvent {
     pointerId: number;
     constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerId = init.pointerId ?? 0; }
@@ -17,8 +17,8 @@ beforeAll(() => {
 const nodes = [{ uid: 'c_1', title: 'TCP', slug: 'tcp', area_uid: 'networking', grado: 0, x: 0, y: 0 }];
 const at = (pointerId: number, x: number, y: number) => ({ pointerId, clientX: x, clientY: y });
 
-describe('GraphCanvas: gestos', () => {
-  it('soltar un pinch no selecciona ni deselecciona; un tap sí', () => {
+describe('GraphCanvas: gestures', () => {
+  it('releasing a pinch neither selects nor deselects; a tap does', () => {
     const onSelect = vi.fn();
     const { container } = render(<GraphCanvas nodes={nodes} edges={[]} onSelect={onSelect} />);
     const c = container.querySelector('canvas')!;

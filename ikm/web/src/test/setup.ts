@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-// jsdom no trae matchMedia ni ResizeObserver: stubs para componentes.
+// jsdom has no matchMedia or ResizeObserver: stubs for components.
 if (!window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,

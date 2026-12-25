@@ -2,21 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { appendView, emptyState, pruneUnknown, HISTORY_CAP } from '../state/exploration';
 
 describe('appendView', () => {
-  it('agrega una vista al historial', () => {
+  it('adds a view to the history', () => {
     const s1 = appendView(emptyState(), { type: 'concept', uid: 'c_A', origin: 'manual' }, 'A');
     expect(s1.history).toHaveLength(1);
     expect(s1.history[0].label).toBe('A');
     expect(s1.version).toBe(1);
   });
 
-  it('dedupe vistas consecutivas idénticas', () => {
+  it('dedupes identical consecutive views', () => {
     const view = { type: 'graph' as const, origin: 'manual' as const };
     const s1 = appendView(emptyState(), view, 'Grafo');
     const s2 = appendView(s1, view, 'Grafo');
     expect(s2).toBe(s1);
   });
 
-  it('respeta el cap de historial', () => {
+  it('respects the history cap', () => {
     let s = emptyState();
     for (let i = 0; i < HISTORY_CAP + 10; i++) {
       s = appendView(s, { type: 'concept', uid: `c_${i}`, origin: 'manual' }, `C${i}`);
@@ -25,14 +25,14 @@ describe('appendView', () => {
     expect(s.history[s.history.length - 1].label).toBe(`C${HISTORY_CAP + 9}`);
   });
 
-  it('conserva origin chat', () => {
+  it('keeps the chat origin', () => {
     const s = appendView(emptyState(), { type: 'graph', uid: 'c_A', origin: 'chat' }, 'Desde chat');
     expect(s.history[0].view.origin).toBe('chat');
   });
 });
 
 describe('pruneUnknown', () => {
-  it('descarta uids y áreas que ya no existen', () => {
+  it('discards uids and areas that no longer exist', () => {
     let s = emptyState();
     s = appendView(s, { type: 'concept', uid: 'c_VIVE', origin: 'manual' }, 'Vive');
     s = appendView(s, { type: 'concept', uid: 'c_MURIO', origin: 'manual' }, 'Murió');
@@ -43,7 +43,7 @@ describe('pruneUnknown', () => {
     expect(state.history).toHaveLength(2);
   });
 
-  it('sin cambios no reporta removed', () => {
+  it('without changes it reports nothing removed', () => {
     const s = appendView(emptyState(), { type: 'graph', origin: 'manual' }, 'Grafo');
     const { removed } = pruneUnknown(s, new Set(), new Set());
     expect(removed).toBe(0);

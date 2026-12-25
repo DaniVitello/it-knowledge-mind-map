@@ -1,6 +1,6 @@
-/** Onboarding de primera visita (§3.2): visible solo si la clave
- * `ikm-onboarding-v1` no está en localStorage; al cerrar se escribe
- * `dismissed` y no vuelve a aparecer. */
+/** First-visit onboarding (§3.2): visible only if the key `ikm-onboarding-v1` is
+ * not in localStorage; on close `dismissed` is written and it does not appear
+ * again. */
 import { useCallback, useState } from 'react';
 
 export const ONBOARDING_KEY = 'ikm-onboarding-v1';
@@ -18,7 +18,7 @@ export function useOnboarding() {
     try {
       localStorage.setItem(ONBOARDING_KEY, 'dismissed');
     } catch {
-      // Sin storage escribible: igual se cierra en esta sesión.
+      // Without writable storage: it still closes for this session.
     }
     setVisible(false);
   }, []);

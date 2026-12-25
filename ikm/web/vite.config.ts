@@ -16,12 +16,12 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      // Chat (Capa 20b): el backend FastAPI corre en laptop 1:8000.
+      // Chat (Layer 20b): the FastAPI backend runs on laptop 1:8000.
       '/api': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
-      // Health del backend (sin prefijo /api).
+      // Backend health (without the /api prefix).
       '/health': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,

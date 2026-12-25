@@ -1,11 +1,11 @@
 /**
- * Comparador antes/después con el estado en UNA variable CSS (skill
- * css-var-as-component-state): JS escribe --split, el CSS renderiza
- * (clip-path + posición del handle) y ARIA espeja el mismo valor.
+ * Before/after comparator with its state in ONE CSS variable (skill
+ * css-var-as-component-state): JS writes --split, CSS renders
+ * (clip-path + handle position) and ARIA mirrors the same value.
  *
- * Adaptación ikm: antes = UN solo nodo (TCP) aislado; después = ese nodo
- * conectado con HTTP, DNS, IP y TLS. Al arrastrar, el clip revela los
- * nodos y las líneas a medida que la conexión "llega" a cada uno.
+ * ikm adaptation: before = ONE isolated node (TCP); after = that node connected
+ * to HTTP, DNS, IP and TLS. While dragging, the clip reveals the nodes and lines
+ * as the connection "reaches" each one.
  */
 import { useCallback, useRef } from 'react';
 
@@ -20,8 +20,8 @@ const LINKS: Array<[number, number]> = [[0, 1], [1, 2], [1, 3], [1, 4], [0, 3]];
 
 type NodeDef = (typeof NODES)[number];
 
-/** Puntos borde a borde: la línea nace y muere en el perímetro del nodo
- * (con un puerto visible), nunca cruza el interior, la etiqueta ni el punto. */
+/** Edge-to-edge points: the line starts and ends on the node's perimeter (with a
+ * visible port), it never crosses the inside, the label or the dot. */
 function edgePoints(a: NodeDef, b: NodeDef) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -85,7 +85,7 @@ export default function CompareSlider() {
     const root = rootRef.current;
     const handle = handleRef.current;
     if (!root || !handle) return;
-    const clamped = Math.max(0, Math.min(100, pct)); // clamp en el único sitio de escritura
+    const clamped = Math.max(0, Math.min(100, pct)); // clamp at the only place that writes
     root.style.setProperty('--split', `${clamped}%`);
     handle.setAttribute('aria-valuenow', String(Math.round(clamped)));
     handle.setAttribute('aria-valuetext', `${Math.round(clamped)}% conectado`);
@@ -126,9 +126,9 @@ export default function CompareSlider() {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
       >
-        {/* Antes: un solo nodo aislado */}
+        {/* Before: a single isolated node */}
         <div className="absolute inset-0 p-4 text-muted"><Scene mode="single" /></div>
-        {/* Después: conectado — recortado por --split, revela nodo a nodo */}
+        {/* After: connected — clipped by --split, revealed node by node */}
         <div className="compare-after absolute inset-0 p-4 text-ink"><Scene mode="connected" /></div>
         <span aria-hidden className="absolute left-3 top-3 text-[11px] font-bold uppercase tracking-wider text-faint">Un nodo solo</span>
         <span aria-hidden className="absolute right-3 top-3 text-[11px] font-bold uppercase tracking-wider text-accent-ink">Conectado a 4</span>

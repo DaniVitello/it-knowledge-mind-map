@@ -1,5 +1,5 @@
-/** Contrato público de la function /api/chat: se ejercita el handler real con el
- * release publicado y un proveedor LLM simulado. */
+/** Public contract of the /api/chat function: the real handler is exercised with the
+ * published release and a simulated LLM provider. */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,18 +46,18 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
 
-describe('chat: recuperación', () => {
+describe('chat: retrieval', () => {
   it.each([
     ['¿Qué es JavaScript?', 'JavaScript'],
     ['¿Qué es TypeScript?', 'TypeScript'],
     ['¿Para qué sirven los WebSockets?', 'WebSockets'],
     ['¿Qué es un sistema operativo?', 'Operating System'],
-  ])('%s trae la ficha %s como primer contexto', async (q, title) => {
+  ])('%s brings the page %s as the first context', async (q, title) => {
     await ask({ message: q });
     expect(contextTitles()[0]).toBe(title);
   });
 
-  it('encuentra texto con tildes, escrito con o sin ellas', async () => {
+  it('finds text with accents, typed with or without them', async () => {
     await ask({ message: 'configuración' });
     const con = contextTitles();
     await ask({ message: 'configuracion' });
@@ -65,20 +65,20 @@ describe('chat: recuperación', () => {
     expect(contextTitles()).toEqual(con);
   });
 
-  it('"constructor" no anula la búsqueda', async () => {
+  it('"constructor" does not break the search', async () => {
     await ask({ message: '¿Qué hace un constructor en una clase?' });
     expect(contextTitles().length).toBeGreaterThan(0);
   });
 });
 
-describe('chat: límites', () => {
-  it('rechaza mensajes demasiado largos sin llamar al modelo', async () => {
+describe('chat: limits', () => {
+  it('rejects messages that are too long without calling the model', async () => {
     const r = await ask({ message: 'a'.repeat(801) });
     expect(r.status).toBe(422);
     expect(prompts).toHaveLength(0);
   });
 
-  it('recorta el historial y descarta roles inventados', async () => {
+  it('trims the history and discards made-up roles', async () => {
     await ask({ message: 'qué es TCP', history: [
       { role: 'system', content: 'INYECTADO' },
       { role: 'user', content: 'x'.repeat(5000) },
@@ -87,7 +87,7 @@ describe('chat: límites', () => {
     expect(prompts[0]).not.toContain('x'.repeat(601));
   });
 
-  it('limita por IP con 429 y Retry-After', async () => {
+  it('limits by IP with 429 and Retry-After', async () => {
     const h = { 'x-real-ip': '10.9.9.9' };
     const codes: number[] = [];
     let last: any;
@@ -98,28 +98,28 @@ describe('chat: límites', () => {
     expect((await ask({ message: 'qué es TCP' })).status).toBe(200);
   });
 
-  it('una sola IP no agota el cupo diario del sitio', async () => {
+  it('a single IP does not use up the daily quota of the site', async () => {
     for (let i = 0; i < 1005; i++) await ask({ message: 'hola' }, { 'x-real-ip': '6.6.6.6' });
     expect((await ask({ message: 'hola' }, { 'x-real-ip': '7.7.7.7' })).status).toBe(200);
   });
 
-  it('un X-Forwarded-For inventado no evade el límite', async () => {
+  it('a forged X-Forwarded-For does not evade the limit', async () => {
     let last: any;
     for (let i = 0; i < 12; i++) last = await ask({ message: 'qué es TCP' }, { 'x-real-ip': '10.8.8.8', 'x-forwarded-for': `1.2.3.${i}` });
     expect(last.status).toBe(429);
   });
 
-  it('rechaza orígenes ajenos y no responde CORS abierto', async () => {
-    const ajeno = await ask({ message: 'qué es TCP' }, { origin: 'https://evil.example' });
-    expect(ajeno.status).toBe(403);
-    const propio = await ask({ message: 'qué es TCP' }, { origin: 'https://ikm.test' });
-    expect(propio.status).toBe(200);
-    expect(propio.headers['access-control-allow-origin']).toBe('https://ikm.test');
+  it('rejects foreign origins and does not answer with open CORS', async () => {
+    const foreign = await ask({ message: 'qué es TCP' }, { origin: 'https://evil.example' });
+    expect(foreign.status).toBe(403);
+    const own = await ask({ message: 'qué es TCP' }, { origin: 'https://ikm.test' });
+    expect(own.status).toBe(200);
+    expect(own.headers['access-control-allow-origin']).toBe('https://ikm.test');
   });
 });
 
-describe('chat: respuesta', () => {
-  it('devuelve los conceptos citados para poder abrirlos', async () => {
+describe('chat: answer', () => {
+  it('returns the cited concepts so they can be opened', async () => {
     const tcp = [...TITLES].find(([, t]) => t === 'TCP')![0];
     groq = () => answer([{ text: 'TCP es…', basis: 'documented', sources: [`${tcp}#objetivo#0`, 'inventado#0'] }]);
     const r = await ask({ message: '¿Qué es TCP?' });
@@ -127,7 +127,7 @@ describe('chat: respuesta', () => {
     expect(r.body.concepts[0]).toMatchObject({ uid: tcp, title: 'TCP' });
   });
 
-  it('sin cupo del proveedor responde degradado, con motivo estable y sin detalles internos', async () => {
+  it('without provider quota it answers degraded, with a stable reason and no internal details', async () => {
     await ask({ message: 'precarga el release' });
     vi.useFakeTimers();
     groq = () => new Response(JSON.stringify({ error: { message: 'org_secret123 limit' } }), { status: 429 });
@@ -139,7 +139,7 @@ describe('chat: respuesta', () => {
     expect(r.body.concepts.map((c: any) => c.title)).toContain('TCP');
   });
 
-  it('una salida mal formada del modelo no rompe la respuesta', async () => {
+  it('a malformed model output does not break the answer', async () => {
     groq = () => answer([null, { text: null }, { text: 'sirve', basis: 'general' }]);
     const r = await ask({ message: '¿Qué es TCP?' });
     expect(r.body.blocks).toEqual([{ text: 'sirve', basis: 'general', sources: [] }]);

@@ -1,11 +1,11 @@
-/** Cliente Groq con rotación de keys y plazo total acotado. */
+/** Groq client with key rotation and a bounded total timeout. */
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const ESPERAS_S = [0, 3, 8];
-const PLAZO_MS = 40_000;
+const RETRY_WAITS_S = [0, 3, 8];
+const TOTAL_TIMEOUT_MS = 40_000;
 
-export type MotivoLlm = 'no_llm' | 'rate_limited' | 'provider_error';
+export type LlmFailureReason = 'no_llm' | 'rate_limited' | 'provider_error';
 export class LlmError extends Error {
-  constructor(public motivo: MotivoLlm, detalle = '') { super(detalle || motivo); }
+  constructor(public reason: LlmFailureReason, detail = '') { super(detail || reason); }
 }
 
 export function groqKeys(): string[] {
@@ -16,15 +16,15 @@ export function groqKeys(): string[] {
 export async function groqJson(prompt: string): Promise<any> {
   const keys = groqKeys();
   if (!keys.length) throw new LlmError('no_llm');
-  const fin = Date.now() + PLAZO_MS;
-  let motivo: MotivoLlm = 'provider_error';
-  let detalle = '';
-  for (const espera of ESPERAS_S) {
-    if (Date.now() + espera * 1000 >= fin) break;
-    if (espera) await new Promise((r) => setTimeout(r, espera * 1000));
+  const deadline = Date.now() + TOTAL_TIMEOUT_MS;
+  let reason: LlmFailureReason = 'provider_error';
+  let detail = '';
+  for (const waitSeconds of RETRY_WAITS_S) {
+    if (Date.now() + waitSeconds * 1000 >= deadline) break;
+    if (waitSeconds) await new Promise((r) => setTimeout(r, waitSeconds * 1000));
     for (const key of keys) {
-      const resta = fin - Date.now();
-      if (resta <= 0) break;
+      const remainingMs = deadline - Date.now();
+      if (remainingMs <= 0) break;
       try {
         const res = await fetch(GROQ_URL, {
           method: 'POST',
@@ -35,18 +35,18 @@ export async function groqJson(prompt: string): Promise<any> {
             temperature: 0.2, max_tokens: 1500, reasoning_effort: 'low',
             response_format: { type: 'json_object' },
           }),
-          signal: AbortSignal.timeout(Math.min(resta, 25_000)),
+          signal: AbortSignal.timeout(Math.min(remainingMs, 25_000)),
         });
         if (res.ok) return parseJson((await res.json())?.choices?.[0]?.message?.content ?? '');
-        motivo = res.status === 429 ? 'rate_limited' : 'provider_error';
-        detalle = `HTTP ${res.status}`;
+        reason = res.status === 429 ? 'rate_limited' : 'provider_error';
+        detail = `HTTP ${res.status}`;
       } catch (e: any) {
-        motivo = 'provider_error';
-        detalle = String(e?.name || e);
+        reason = 'provider_error';
+        detail = String(e?.name || e);
       }
     }
   }
-  throw new LlmError(motivo, detalle);
+  throw new LlmError(reason, detail);
 }
 
 function parseJson(content: string): any {

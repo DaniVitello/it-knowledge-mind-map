@@ -1,23 +1,23 @@
-/** Layout por fuerza (client-side, d3-force-3d) con jerarquía por área.
- * Funciones puras testeables: cabeza de cada área (mayor grado), centroides en
- * esfera Fibonacci / círculo, y radio de nodo por grado + realce de cabeza.
- * La simulación vive en Graph3D / GraphCanvas.
+/** Force layout (client-side, d3-force-3d) with hierarchy by area.
+ * Testable pure functions: head of each area (highest degree), centroids on a
+ * Fibonacci sphere / circle, and node radius by degree + head highlight.
+ * The simulation lives in Graph3D / GraphCanvas.
  */
 import type { GraphNode } from './types';
 
 export interface Vec3 { x: number; y: number; z: number }
 
 export interface HeadInfo {
-  /** area_uid -> uid de su cabeza (concepto más conectado del área). */
+  /** area_uid -> uid of its head (the area's most connected concept). */
   heads: Map<string, string>;
-  /** uids de todas las cabezas de área. */
+  /** uids of all the area heads. */
   headSet: Set<string>;
-  /** uid del nodo más conectado de todo el mapa (cabeza de cabezas). */
+  /** uid of the most connected node of the whole map (head of heads). */
   globalHead: string | null;
   globalHeadArea: string | null;
 }
 
-/** Cabeza de cada área = mayor grado (desempate alfabético por título, determinista). */
+/** Head of each area = highest degree (ties broken alphabetically by title, deterministic). */
 export function computeHeads(nodes: GraphNode[]): HeadInfo {
   const byArea = new Map<string, GraphNode[]>();
   for (const n of nodes) {
@@ -40,7 +40,7 @@ export function computeHeads(nodes: GraphNode[]): HeadInfo {
   return { heads, headSet, globalHead, globalHeadArea };
 }
 
-/** Centroides de área distribuidos en una esfera (espiral Fibonacci). */
+/** Area centroids distributed on a sphere (Fibonacci spiral). */
 export function areaCentroids(areaUids: string[], radius = 460): Map<string, Vec3> {
   const uids = [...areaUids].sort();
   const n = Math.max(uids.length, 1);
@@ -59,7 +59,7 @@ export function areaCentroids(areaUids: string[], radius = 460): Map<string, Vec
   return out;
 }
 
-/** Radio de nodo en unidades de mundo, según grado; las cabezas van realzadas. */
+/** Node radius in world units, according to degree; heads are highlighted. */
 export function nodeRadius(grado: number, isHead = false): number {
   const base = 5 + Math.sqrt(Math.max(grado, 0)) * 1.6;
   return isHead ? base * 2.1 + 10 : base;
@@ -71,21 +71,21 @@ export interface SimNode extends GraphNode {
   index?: number;
   radius: number;
   isHead?: boolean;
-  /** Ancla fija de la cabeza (centroide de su área). */
+  /** Fixed anchor of the head (centroid of its area). */
   anchor?: Vec3;
-  /** Referencia viva a la cabeza del área (para que los miembros la orbiten). */
+  /** Live reference to the area's head (so that the members orbit it). */
   headRef?: SimNode | null;
 }
 
 export interface SimLink { source: string | SimNode; target: string | SimNode; uid: string }
 
-/** Posiciones iniciales: las cabezas en el centroide de su área, los miembros
- * dispersos alrededor (semilla determinista, sin Math.random). */
+/** Initial positions: heads at the centroid of their area, members scattered
+ * around it (deterministic seed, no Math.random). */
 export function initialPositions(nodes: GraphNode[], centroids: Map<string, Vec3>, jitter = 90, headSet?: Set<string>): SimNode[] {
   return nodes.map((n, i) => {
     const c = centroids.get(n.area_uid ?? '') ?? { x: 0, y: 0, z: 0 };
     const isHead = headSet?.has(n.uid) ?? false;
-    const a = i * 2.399963; // ángulo áureo
+    const a = i * 2.399963; // golden angle
     const rr = isHead ? 4 : jitter * Math.sqrt((i % 30) / 30 + 0.1);
     return {
       ...n,

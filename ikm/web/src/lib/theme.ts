@@ -1,4 +1,4 @@
-/** Tema dark/light persistido (localStorage), aplicado antes del paint en index.html. */
+/** Persisted dark/light theme (localStorage), applied before paint in index.html. */
 import { useCallback, useEffect, useState } from 'react';
 
 export type Theme = 'dark' | 'light';
@@ -16,7 +16,7 @@ export function useTheme() {
     try {
       localStorage.setItem(KEY, theme);
     } catch {
-      // almacenamiento no disponible: el tema sigue en memoria
+      // storage unavailable: the theme stays in memory
     }
   }, [theme]);
 

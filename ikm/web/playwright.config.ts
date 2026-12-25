@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** E2E minimo del sitio navegable: build real servido por `vite preview`,
- * sin backend. Verifica routing SPA, carga del release estatico y render. */
+/** Minimal E2E of the navigable site: real build served by `vite preview`,
+ * without a backend. Checks SPA routing, static release loading and rendering. */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -16,7 +16,7 @@ export default defineConfig({
   webServer: {
     command: 'npx vite preview --host 127.0.0.1 --port 4317 --strictPort',
     url: 'http://127.0.0.1:4317',
-    // Otro proyecto puede ocupar el puerto: reutilizarlo probaría el sitio equivocado.
+    // Another project may be using the port: reusing it would test the wrong site.
     reuseExistingServer: false,
     timeout: 120_000,
   },

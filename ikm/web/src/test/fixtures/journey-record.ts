@@ -1,6 +1,6 @@
 import type { JourneyRecordData } from '../../lib/types';
 
-/** Registro ficticio SOLO para tests de renderizado. No es un registro curado. */
+/** Fictional record ONLY for rendering tests. It is not a curated record. */
 export const journeyRecordFixture: JourneyRecordData = {
   uid: 'j_FIXTURE001',
   slug: 'registro-fixture',

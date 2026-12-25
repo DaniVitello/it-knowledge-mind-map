@@ -14,15 +14,15 @@ const show = (text: string) => render(<MemoryRouter><Markdown text={text} /></Me
 
 describe('Markdown', () => {
   afterEach(cleanup);
-  it('un wikilink abre el concepto del área que nombra, aunque el título se repita', () => {
+  it('a wikilink opens the concept of the area it names, even if the title repeats', () => {
     show('[[10 - Project Management/12 - Requirements|Requisitos]]');
     expect(screen.getByRole('link', { name: 'Requisitos' })).toHaveAttribute('href', '/kb/c/c_pj/requirements');
   });
-  it('un wikilink sin destino no parece un link', () => {
+  it('a wikilink without a target does not look like a link', () => {
     show('[[No Existe]]');
     expect(screen.queryByRole('link')).toBeNull();
   });
-  it('sigue descartando esquemas peligrosos y conserva los links normales', () => {
+  it('still discards dangerous schemes and keeps normal links', () => {
     show('[malo](javascript:alert(1)) [bueno](https://example.com)');
     expect(screen.getByText('malo').getAttribute('href')).toBeFalsy();
     expect(screen.getByRole('link', { name: 'bueno' })).toHaveAttribute('href', 'https://example.com');

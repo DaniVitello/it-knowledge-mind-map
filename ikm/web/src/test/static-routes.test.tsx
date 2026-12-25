@@ -5,20 +5,20 @@ import Privacy from '../routes/Privacy';
 import NotFound from '../routes/NotFound';
 import JourneyRecord from '../routes/JourneyRecord';
 
-describe('vistas estáticas sin contexto de release', () => {
-  it('Privacy renderiza las secciones clave', () => {
+describe('static views without the release context', () => {
+  it('Privacy renders the key sections', () => {
     render(<MemoryRouter><Privacy /></MemoryRouter>);
     expect(screen.getByText('Sin cuentas, sin tracking')).toBeInTheDocument();
     expect(screen.getByText(/IndexedDB/)).toBeInTheDocument();
   });
 
-  it('NotFound ofrece volver al inicio', () => {
+  it('NotFound offers going back home', () => {
     render(<MemoryRouter><NotFound /></MemoryRouter>);
     expect(screen.getByText('Esta ruta no existe')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/');
   });
 
-  it('JourneyRecord no inventa contenido para un uid inexistente', () => {
+  it('JourneyRecord does not make up content for a nonexistent uid', () => {
     render(
       <MemoryRouter initialEntries={['/journey/r/j_x/nope']}>
         <JourneyRecord />

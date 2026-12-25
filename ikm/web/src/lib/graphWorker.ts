@@ -1,16 +1,16 @@
-/** Envoltorio tipado del worker de fuerzas de Obsidian (`public/sim.js`,
- * extraído del asar de Obsidian 1.15.1 con REA).
+/** Typed wrapper of Obsidian's force worker (`public/sim.js`, extracted from the
+ * Obsidian 1.15.1 asar with REA).
  *
- * Protocolo (lado Obsidian):
- * - Entrada: `{ nodes: { [id]: [x, y] }, links: [[source, target]],
+ * Protocol (Obsidian side):
+ * - Input: `{ nodes: { [id]: [x, y] }, links: [[source, target]],
  *   forces?: { centerStrength, linkStrength, linkDistance, repelStrength },
  *   forceNode?: { id, x, y }, alpha?, alphaTarget?, run? }`.
- * - Salida por tick: `{ id: string[], buffer, v }`, donde `buffer` es un
- *   `Float32Array` de pares x,y en el orden de `id`. Con SharedArrayBuffer el
- *   último `uint32` es un contador de versión y hay que descartar ticks viejos.
+ * - Output per tick: `{ id: string[], buffer, v }`, where `buffer` is a
+ *   `Float32Array` of x,y pairs in the order of `id`. With SharedArrayBuffer the
+ *   last `uint32` is a version counter and old ticks must be discarded.
  *
- * El worker trae el kernel WASM de simulación de Obsidian y un fallback
- * d3-force en JS. Es 2D: Graph3D (three.js) no puede usarlo.
+ * The worker carries Obsidian's WASM simulation kernel and a d3-force JS
+ * fallback. It is 2D: Graph3D (three.js) cannot use it.
  */
 
 export interface GraphWorkerForces {
@@ -31,25 +31,25 @@ export interface GraphWorkerPosition {
   y: number;
 }
 
-/** Tick de posiciones: ids en el orden del buffer y pares Float32 x,y. */
+/** Position tick: ids in buffer order and Float32 x,y pairs. */
 export interface GraphWorkerTick {
   ids: string[];
   buffer: ArrayBufferLike;
 }
 
 /**
- * Mensaje tal como lo manda `sim.js`: el campo de ids se llama `id` (singular).
- * Ojo: acá nació el bug que dejó el grafo congelado en las semillas — el
- * handler leía `msg.ids` (undefined) y `decodeTick` explotaba en cada tick.
+ * Message exactly as `sim.js` sends it: the ids field is called `id` (singular).
+ * Careful: this is where the bug that froze the graph on the seeds came from — the
+ * handler read `msg.ids` (undefined) and `decodeTick` blew up on every tick.
  */
 export type GraphWorkerMessage =
   | { ignore: true; shared?: SharedArrayBuffer }
   | { ignore?: false; id: string[]; buffer: ArrayBufferLike; v?: number };
 
 /**
- * Decodifica el tick CRUDO del worker (`{ id, buffer }` de sim.js) a un Map.
- * Si el mensaje no trae `id`/`buffer` válidos devuelve el Map intacto (sin
- * lanzar): un tick malformado no debe romper el loop de mensajes.
+ * Decodes the worker's RAW tick (`{ id, buffer }` from sim.js) into a Map.
+ * If the message has no valid `id`/`buffer`, it returns the Map untouched (without
+ * throwing): a malformed tick must not break the message loop.
  */
 export function decodeRawTick(
   msg: { id?: unknown; buffer?: unknown; v?: unknown },
@@ -62,7 +62,7 @@ export function decodeRawTick(
   return decodeTick({ ids: msg.id as string[], buffer: buf as ArrayBufferLike }, into);
 }
 
-/** Decodifica un tick a un Map id -> posición, reusando el Map previo. */
+/** Decodes a tick into an id -> position Map, reusing the previous Map. */
 export function decodeTick(
   tick: GraphWorkerTick,
   into: Map<string, GraphWorkerPosition> = new Map(),
@@ -74,7 +74,7 @@ export function decodeTick(
   return into;
 }
 
-/** Cliente del worker de Obsidian: datos, fuerzas, pin de arrastre y posiciones. */
+/** Client of Obsidian's worker: data, forces, drag pin and positions. */
 export class GraphWorkerSim {
   private readonly worker: Worker;
   private readonly listeners = new Set<(positions: Map<string, GraphWorkerPosition>) => void>();
@@ -85,8 +85,8 @@ export class GraphWorkerSim {
     this.worker.onmessage = (event: MessageEvent<GraphWorkerMessage>) => {
       const msg = event.data;
       if (!msg || msg.ignore) return;
-      // ArrayBuffer se transfiere en cada tick; SharedArrayBuffer se reusa y
-      // trae un contador de versión al final.
+      // ArrayBuffer is transferred on every tick; SharedArrayBuffer is reused and
+      // carries a version counter at the end.
       if (msg.buffer instanceof ArrayBuffer) {
         this.apply(msg);
         return;
@@ -103,13 +103,13 @@ export class GraphWorkerSim {
     for (const listener of this.listeners) listener(this.positions);
   }
 
-  /** Suscripción a cada tick simulado. Devuelve el unsubscribe. */
+  /** Subscribes to every simulated tick. Returns the unsubscribe function. */
   onPositions(listener: (positions: Map<string, GraphWorkerPosition>) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
-  /** Carga (o actualiza) nodos con su posición inicial y las aristas. */
+  /** Loads (or updates) nodes with their initial position and the edges. */
   setData(nodes: GraphWorkerNodeSeed[], links: Array<[string, string]>): void {
     const payload: Record<string, [number, number]> = {};
     for (const n of nodes) payload[n.id] = [n.x, n.y];
@@ -120,21 +120,21 @@ export class GraphWorkerSim {
     this.worker.postMessage({ forces, alpha: 0.3, run: true });
   }
 
-  /** Fija un nodo mientras se arrastra (como Obsidian). */
+  /** Pins a node while it is being dragged (like Obsidian). */
   pinNode(id: string, x: number, y: number): void {
     this.worker.postMessage({ alpha: 0.3, alphaTarget: 0.3, run: true, forceNode: { id, x, y } });
   }
 
-  /** Suelta el nodo fijado y deja enfriar la simulación. */
+  /** Releases the pinned node and lets the simulation cool down. */
   releaseNode(id: string): void {
     this.worker.postMessage({ alphaTarget: 0, forceNode: { id, x: null, y: null } });
   }
 
   /**
-   * Recalienta la simulación y la deja enfriar (alphaTarget 0, como el
-   * `setData` de Obsidian). OJO: alphaTarget 0.3 es solo para arrastrar
-   * (pinNode); dejarlo fijo hace que `alpha` nunca baje del mínimo y el
-   * worker tickee para siempre a energía alta.
+   * Reheats the simulation and lets it cool down (alphaTarget 0, like Obsidian's
+   * `setData`). CAREFUL: alphaTarget 0.3 is only for dragging (pinNode); leaving it
+   * set means `alpha` never drops below the minimum and the worker ticks forever at
+   * high energy.
    */
   reheat(alpha = 0.3): void {
     this.worker.postMessage({ alpha, alphaTarget: 0, run: true });

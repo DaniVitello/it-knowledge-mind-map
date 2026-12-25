@@ -1,6 +1,6 @@
-/** Markdown seguro de las fichas: react-markdown (sin HTML crudo) + GFM.
- * Los wikilinks [[...]] se resuelven contra el release; los rotos se muestran
- * tachados, nunca como links falsos.
+/** Safe Markdown for concept pages: react-markdown (no raw HTML) + GFM.
+ * [[...]] wikilinks are resolved against the release; broken ones are shown
+ * struck through, never as fake links.
  */
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
@@ -18,7 +18,7 @@ export default function Markdown({ text }: { text: string }) {
     <div className="prose-ikm">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        // ikm:// es interno y se resuelve abajo; el resto pasa por el filtro seguro.
+        // ikm:// is internal and resolved below; the rest goes through the safe filter.
         urlTransform={(url) => (url.startsWith('ikm://') ? url : defaultUrlTransform(url))}
         components={{
           a: ({ href, children }) => {

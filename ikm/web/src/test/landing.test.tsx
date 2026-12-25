@@ -7,7 +7,7 @@ import Landing from '../routes/Landing';
 describe('Landing', () => {
   afterEach(cleanup);
 
-  it('renderiza sin contexto de release (contenido estático)', () => {
+  it('renders without the release context (static content)', () => {
     render(
       <MemoryRouter>
         <Landing />
@@ -16,7 +16,7 @@ describe('Landing', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'IT Knowledge Map' })).toBeInTheDocument();
   });
 
-  it('ofrece los CTAs a /concepts y /graph', () => {
+  it('offers the CTAs to /concepts and /graph', () => {
     render(
       <MemoryRouter>
         <Landing />
@@ -28,7 +28,7 @@ describe('Landing', () => {
     }
   });
 
-  it('auditoría de conversión: CTA primaria repetida con misma etiqueta y destino', () => {
+  it('conversion audit: primary CTA repeated with the same label and target', () => {
     render(
       <MemoryRouter>
         <Landing />
@@ -37,11 +37,11 @@ describe('Landing', () => {
     const primarios = screen.getAllByRole('link', { name: 'Explorar el mapa' });
     expect(primarios.length).toBeGreaterThanOrEqual(2);
     for (const a of primarios) expect(a).toHaveAttribute('href', '/concepts');
-    // Microcopy de la unidad de conversión, repetida verbatim (hero + cierre).
+    // Microcopy of the conversion unit, repeated verbatim (hero + closing).
     expect(screen.getAllByText('Gratis · Sin cuenta · Sin backend para navegar').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('prueba con números reales y FAQ visible sin JS', () => {
+  it('proof with real numbers and FAQ visible without JS', () => {
     render(
       <MemoryRouter>
         <Landing />

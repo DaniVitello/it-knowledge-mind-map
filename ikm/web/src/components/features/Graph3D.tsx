@@ -1,10 +1,10 @@
-/** Grafo 3D (Three.js + d3-force-3d, layout client-side). Estética tech neón
- * con bloom. Misma interfaz que GraphCanvas para alternar 2D/3D.
- * - Nodos instanciados (un InstancedMesh), aristas con glow aditivo.
- * - Layout por fuerza con clustering por área (centroides en esfera).
- * - Labels CSS2D solo en hover/selección/vecinos (criterio §15.3).
- * - Cámara orbital, raycasting de nodos y aristas, animaciones fluidas.
- * - prefers-reduced-motion: sin tween de cámara ni pulso.
+/** 3D graph (Three.js + d3-force-3d, client-side layout). Neon tech look with
+ * bloom. Same interface as GraphCanvas to switch between 2D and 3D.
+ * - Instanced nodes (a single InstancedMesh), edges with additive glow.
+ * - Force layout with clustering by area (centroids on a sphere).
+ * - CSS2D labels only on hover/selection/neighbors (criterion §15.3).
+ * - Orbital camera, raycasting of nodes and edges, smooth animations.
+ * - prefers-reduced-motion: no camera tween and no pulse.
  */
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import * as THREE from 'three';
@@ -21,7 +21,7 @@ import { areaCentroids, initialPositions, computeHeads, type SimNode, type HeadI
 import { nodeKind, ROOT_UID } from '../../lib/obsidianGraph';
 import type { GraphNavControls } from '../GraphNav';
 
-/** Modo Obsidian 3D: la raíz (grado ~265) debe verse mucho mayor; tope alto. */
+/** 3D Obsidian mode: the root (degree ~265) must look much larger; high cap. */
 const obsR3D = (grado: number) => Math.min(4 + Math.sqrt(grado) * 2.2, 80);
 
 export interface Graph3DProps {
@@ -95,7 +95,7 @@ function resolvePalette(nodes: GraphNode[]) {
   return { areas, bg: cssColor('--c-base', '#0a0f1e'), accent: cssColor('--c-accent', '#60a5fa') };
 }
 
-/** Color y visibilidad por nodo/arista/label según foco, filtro y camino. */
+/** Color and visibility per node/edge/label according to focus, filter and path. */
 function applyHighlight(s: State, p: Graph3DProps) {
   const anchor = s.hoverUid ?? p.selectedUid ?? null;
   const neighborSet = new Set<string>();
@@ -132,7 +132,7 @@ function applyHighlight(s: State, p: Graph3DProps) {
   }
   if (s.nodesMesh.instanceColor) s.nodesMesh.instanceColor.needsUpdate = true;
 
-  // aristas
+  // edges
   const posAttr = s.edgesGeom.getAttribute('color') as THREE.BufferAttribute;
   const ec = new THREE.Color();
   for (let i = 0; i < s.edgeUids.length; i++) {
@@ -163,7 +163,7 @@ function applyHighlight(s: State, p: Graph3DProps) {
   }
   posAttr.needsUpdate = true;
 
-  // labels: hover, selección, vecinos, camino + cabezas de área siempre visibles
+  // labels: hover, selection, neighbors, path + area heads always visible
   const show = new Set<string>(neighborSet);
   for (const h of s.heads.headSet) show.add(h);
   if (p.obsidian) for (const sn of s.simNodes) if (nodeKind(sn.uid) !== 'concept') show.add(sn.uid);
@@ -202,7 +202,7 @@ function syncPositions(s: State, p: Graph3DProps, now: number) {
 }
 
 function fitCamera(s: State) {
-  // encuadrar toda la nube: cámara alejada según extensión
+  // fit the whole cloud: camera distance according to its extent
   let maxR = 1;
   for (const n of s.simNodes) maxR = Math.max(maxR, Math.hypot(n.x, n.y, n.z));
   const dist = maxR * 2.4 + 200;
@@ -279,12 +279,12 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     const camera = new THREE.PerspectiveCamera(60, width / height, 1, 8000);
     camera.position.set(0, 260, 1250);
 
-    // Sin antialias nativo: el compositor ya resuelve MSAA sobre su target (doble AA = desperdicio).
+    // No native antialias: the composer already resolves MSAA on its target (double AA = waste).
     const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    // El pinch lo maneja OrbitControls (app), nunca el navegador.
+    // OrbitControls (app) handles the pinch, never the browser.
     renderer.domElement.style.touchAction = 'none';
     mount.appendChild(renderer.domElement);
 
@@ -297,7 +297,7 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     labelRenderer.domElement.style.zIndex = '5';
     mount.appendChild(labelRenderer.domElement);
 
-    // Render target con MSAA + HDR: bordes limpios a través del bloom y glow de calidad.
+    // Render target with MSAA + HDR: clean edges through the bloom and quality glow.
     const rt = new THREE.WebGLRenderTarget(width, height, { samples: 2, type: THREE.HalfFloatType });
     const composer = new EffectComposer(renderer, rt);
     composer.addPass(new RenderPass(scene, camera));
@@ -312,14 +312,14 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     controls.maxDistance = 3200;
     controls.autoRotateSpeed = 0.45;
 
-    // nodos instanciados
+    // instanced nodes
     const sphere = new THREE.SphereGeometry(1, 14, 14);
     const nodeMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     const nodesMesh = new THREE.InstancedMesh(sphere, nodeMat, props.nodes.length);
     nodesMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(nodesMesh);
 
-    // aristas
+    // edges
     const edgesGeom = new THREE.BufferGeometry();
     const ePos = new Float32Array(props.edges.length * 6);
     const eCol = new Float32Array(props.edges.length * 6);
@@ -329,8 +329,8 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     const edgesLine = new THREE.LineSegments(edgesGeom, edgeMat);
     scene.add(edgesLine);
 
-    // simulación: modo Obsidian (mind-map jerárquico, fuerza pura, raíz al
-    // centro) o modo mapa (cabezas de área fijadas, miembros orbitando).
+    // simulation: Obsidian mode (hierarchical mind map, pure force, root at the
+    // center) or map mode (area heads pinned, members orbiting).
     const areaUids = [...new Set(props.nodes.map((n) => n.area_uid).filter(Boolean))] as string[];
     const heads = computeHeads(props.nodes);
     const simLinks = props.edges.map((e) => ({ source: e.source, target: e.target, uid: e.uid }));
@@ -354,7 +354,7 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
         .force('z', forceZ(0).strength(0.02))
         .alpha(1).alphaDecay(0.022).velocityDecay(0.35);
     } else {
-      // Radio proporcional al tamaño: el mapa completo usa 460, una vecindad (recorte) queda compacta.
+      // Radius proportional to the size: the full map uses 460, a neighborhood (subset) stays compact.
       const centroidR = Math.max(90, Math.min(460, 45 * Math.sqrt(props.nodes.length)));
       const centroids = areaCentroids(areaUids, centroidR);
       simNodes = initialPositions(props.nodes, centroids, 90, heads.headSet);
@@ -428,7 +428,7 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     };
     s.raf = requestAnimationFrame(animate);
 
-    // interacción
+    // interaction
     const setPointer = (e: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
       s.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -458,7 +458,7 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     };
     const onDown = (e: PointerEvent) => { s.downX = e.clientX; s.downY = e.clientY; s.lastPointer = performance.now(); };
     const onUp = (e: PointerEvent) => {
-      if (Math.hypot(e.clientX - s.downX, e.clientY - s.downY) > 6) return; // fue drag
+      if (Math.hypot(e.clientX - s.downX, e.clientY - s.downY) > 6) return; // it was a drag
       setPointer(e);
       const uid = pickNode();
       if (uid) { propsRef.current.onSelect?.(uid); return; }
@@ -471,7 +471,7 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     renderer.domElement.addEventListener('pointerup', onUp);
     const onWheel = () => { s.lastPointer = performance.now(); };
     renderer.domElement.addEventListener('wheel', onWheel, { passive: true });
-    // Safari/iOS: sin esto, gesturestart/touchmove hacen zoom de página y pixelan.
+    // Safari/iOS: without this, gesturestart/touchmove zoom the page and pixelate it.
     const preventGesture = (e: Event) => e.preventDefault();
     renderer.domElement.addEventListener('touchmove', preventGesture, { passive: false });
     renderer.domElement.addEventListener('gesturestart', preventGesture);
@@ -489,7 +489,7 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     });
     ro.observe(mount);
 
-    // tema
+    // theme
     const refreshTheme = () => {
       const pal = resolvePalette(propsRef.current.nodes);
       s.palette = pal.areas; s.bg = pal.bg; s.accent = pal.accent;
@@ -536,7 +536,7 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     if (st.current && props.fitSignal) fitCamera(st.current);
   }, [props.fitSignal]);
 
-  // Modo camino: encuadrar los nodos de la ruta para que la cadena se vea.
+  // Path mode: fit the nodes of the route so the chain is visible.
   useEffect(() => {
     if (st.current && props.highlightUids && props.highlightUids.size > 0) {
       const uids = [...props.highlightUids];
@@ -545,9 +545,9 @@ const Graph3D = forwardRef<GraphNavControls, Graph3DProps>(function Graph3D(prop
     }
   }, [props.highlightUids]);
 
-  // Controles para GraphNav (§5.2): zoom por distancia a la camara, paneo en
-  // el plano de pantalla (camara y target se mueven juntos, directo sin tween:
-  // respeta prefers-reduced-motion) y encuadre con la via existente.
+  // Controls for GraphNav (§5.2): zoom by distance to the camera, pan on the
+  // screen plane (camera and target move together, directly without a tween:
+  // respects prefers-reduced-motion) and fit through the existing path.
   useImperativeHandle(ref, () => {
     const zoomBy = (factor: number) => {
       const s = st.current;

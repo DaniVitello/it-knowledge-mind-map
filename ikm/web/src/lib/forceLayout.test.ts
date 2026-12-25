@@ -8,46 +8,46 @@ const gn = (uid: string, title: string, area_uid: string, grado: number): GraphN
 
 const NODES = [
   gn('a1', 'Zebra', 'area-a', 3),
-  gn('a2', 'Alpha', 'area-a', 8),   // cabeza de area-a (mayor grado)
+  gn('a2', 'Alpha', 'area-a', 8),   // head of area-a (highest degree)
   gn('a3', 'Mid', 'area-a', 5),
   gn('b1', 'Beta', 'area-b', 6),
-  gn('b2', 'Gamma', 'area-b', 6),   // empate 6 → gana alfabético "Gamma"? no: Beta < Gamma → Beta
+  gn('b2', 'Gamma', 'area-b', 6),   // tie at 6 → does "Gamma" win alphabetically? no: Beta < Gamma → Beta
   gn('b3', 'Low', 'area-b', 1),
 ];
 
-describe('computeHeads: jerarquía por área', () => {
-  it('elige el mayor grado de cada área como cabeza', () => {
+describe('computeHeads: hierarchy by area', () => {
+  it('picks the highest degree of each area as its head', () => {
     const h = computeHeads(NODES);
     expect(h.heads.get('area-a')).toBe('a2');
     expect(h.headSet.has('a2')).toBe(true);
     expect(h.headSet.size).toBe(2);
   });
 
-  it('desempata por título alfabético (determinista)', () => {
+  it('breaks ties by alphabetical title (deterministic)', () => {
     const h = computeHeads(NODES);
-    // area-b: Beta y Gamma empatan en 6 → "Beta" < "Gamma"
+    // area-b: Beta and Gamma tie at 6 → "Beta" < "Gamma"
     expect(h.heads.get('area-b')).toBe('b1');
   });
 
-  it('cabeza global = nodo más conectado del mapa', () => {
+  it('global head = most connected node of the map', () => {
     const h = computeHeads(NODES);
-    expect(h.globalHead).toBe('a2'); // grado 8
+    expect(h.globalHead).toBe('a2'); // degree 8
     expect(h.globalHeadArea).toBe('area-a');
   });
 
-  it('área de un solo nodo: ese nodo es su cabeza', () => {
+  it('single-node area: that node is its head', () => {
     const h = computeHeads([gn('x', 'Solo', 'area-x', 0)]);
     expect(h.heads.get('area-x')).toBe('x');
     expect(h.globalHead).toBe('x');
   });
 });
 
-describe('nodeRadius + initialPositions: realce de cabeza', () => {
-  it('la cabeza tiene radio mayor que un miembro del mismo grado', () => {
+describe('nodeRadius + initialPositions: head highlight', () => {
+  it('the head has a larger radius than a member of the same degree', () => {
     expect(nodeRadius(8, true)).toBeGreaterThan(nodeRadius(8, false));
   });
 
-  it('las cabezas se siembran en el centroide de su área, los miembros alrededor', () => {
+  it('heads are seeded at the centroid of their area, members around it', () => {
     const centroids = areaCentroids(['area-a', 'area-b']);
     const heads = computeHeads(NODES);
     const sim = initialPositions(NODES, centroids, 90, heads.headSet);

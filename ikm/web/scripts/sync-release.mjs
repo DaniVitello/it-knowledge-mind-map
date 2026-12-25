@@ -1,6 +1,6 @@
-// Publica en public/release/ el último release de workdir (o el id indicado).
-// Delega en el CLI de contenido para pasar siempre por la compuerta de salud.
-// Uso: npm run sync:release -- [release-id] [--allow-regression]
+// Publishes the latest workdir release (or the given id) into public/release/.
+// Delegates to the content CLI so it always goes through the health gate.
+// Usage: npm run sync:release -- [release-id] [--allow-regression]
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -1,4 +1,4 @@
-/** Una vista registrada antes de que termine la carga no debe pisar el historial guardado. */
+/** A view recorded before loading finishes must not overwrite the saved history. */
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExplorationState } from '../state/exploration';
@@ -21,24 +21,24 @@ function Page() {
   const { state, clear } = useExploration();
   return <button onClick={clear}>{state.history.map((h) => h.label).join(',')}</button>;
 }
-const guardado: ExplorationState = { version: 1, history: [{ id: 'e1', view: { type: 'area', area: 'frontend', origin: 'manual' }, label: 'Frontend', at: 1 }] };
+const saved: ExplorationState = { version: 1, history: [{ id: 'e1', view: { type: 'area', area: 'frontend', origin: 'manual' }, label: 'Frontend', at: 1 }] };
 
 describe('ExplorationProvider', () => {
   afterEach(cleanup);
   beforeEach(() => { io.saved.length = 0; });
 
-  it('al recargar conserva lo guardado y suma la vista actual', async () => {
+  it('on reload it keeps what is saved and adds the current view', async () => {
     render(<ExplorationProvider><Page /></ExplorationProvider>);
     expect(io.saved).toHaveLength(0);
-    await act(async () => { io.load(guardado); });
+    await act(async () => { io.load(saved); });
     expect(screen.getByRole('button')).toHaveTextContent('Frontend,Backend');
     expect(io.saved[io.saved.length - 1].history.map((h: any) => h.label)).toEqual(['Frontend', 'Backend']);
   });
 
-  it('borrar antes de que termine la carga no resucita el historial', async () => {
+  it('clearing before loading finishes does not bring the history back', async () => {
     render(<ExplorationProvider><Page /></ExplorationProvider>);
     await act(async () => { screen.getByRole('button').click(); });
-    await act(async () => { io.load(guardado); });
+    await act(async () => { io.load(saved); });
     expect(screen.getByRole('button')).toHaveTextContent('');
   });
 });

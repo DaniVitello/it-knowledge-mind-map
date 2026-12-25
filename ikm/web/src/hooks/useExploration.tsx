@@ -1,5 +1,5 @@
-/** Contexto de exploración: historial versionado en IndexedDB (§15.4).
- * record() es idempotente para vistas consecutivas idénticas.
+/** Exploration context: versioned history in IndexedDB (§15.4).
+ * record() is idempotent for identical consecutive views.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -24,7 +24,7 @@ export function ExplorationProvider({ children }: { children: ReactNode }) {
   const [prunedNotice, setPrunedNotice] = useState(0);
   const loaded = useRef(false);
   const current = useRef(state);
-  // Vistas registradas antes de leer IndexedDB: se suman a lo guardado, no lo pisan.
+  // Views recorded before IndexedDB is read: they are added to what is saved, they do not overwrite it.
   const pending = useRef<Array<{ view: ExplorationView; label: string; at: number }>>([]);
 
   const commit = useCallback((next: ExplorationState, persist = true) => {
@@ -82,7 +82,7 @@ export function useExploration(): ExplorationCtx {
   return ctx;
 }
 
-/** Registra una vista al montar/cambiar el foco (una vez por combinación). */
+/** Records a view on mount or focus change (once per combination). */
 export function useRecordView(view: ExplorationView | null, label: string) {
   const { record } = useExploration();
   const key = view ? JSON.stringify(view) : '';

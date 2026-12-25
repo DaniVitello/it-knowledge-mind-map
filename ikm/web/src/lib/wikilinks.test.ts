@@ -11,26 +11,26 @@ const concepts: ConceptIndexEntry[] = [
 ];
 
 describe('parseWikilinks', () => {
-  it('separa texto y links con alias', () => {
+  it('separates text and links with an alias', () => {
     const tokens = parseWikilinks('Uso [[05 - Networking/02 - IP|IP]] a diario');
     expect(tokens).toHaveLength(3);
     expect(tokens[1]).toMatchObject({ kind: 'link', target: '05 - Networking/02 - IP', alias: 'IP', text: 'IP' });
   });
-  it('link sin alias usa el destino como texto', () => {
+  it('a link without an alias uses the target as text', () => {
     const tokens = parseWikilinks('[[DNS]]');
     expect(tokens[0]).toMatchObject({ kind: 'link', text: 'DNS', target: 'DNS' });
   });
-  it('texto sin links queda intacto', () => {
+  it('text without links stays intact', () => {
     expect(parseWikilinks('hola mundo')).toEqual([{ kind: 'text', text: 'hola mundo' }]);
   });
 });
 
-describe('normalizeWikiTarget + resolución', () => {
-  it('saca prefijo de área, numeración y extensión', () => {
+describe('normalizeWikiTarget + resolution', () => {
+  it('removes area prefix, numbering and extension', () => {
     expect(normalizeWikiTarget('05 - Networking & Internet/02 - IP.md')).toBe('ip');
     expect(normalizeWikiTarget('03 - Backend/04 - Lenguaje Backend#seccion')).toBe('lenguaje backend');
   });
-  it('resuelve contra el índice de títulos', () => {
+  it('resolves against the title index', () => {
     const idx = buildTitleIndex(concepts);
     expect(resolveWikiTarget('05 - Networking & Internet/02 - IP', idx)?.uid).toBe('c_IP');
     expect(resolveWikiTarget('Lenguaje Backend', idx)?.uid).toBe('c_LB');
@@ -39,7 +39,7 @@ describe('normalizeWikiTarget + resolución', () => {
 });
 
 describe('wikilinksToMarkdown', () => {
-  it('convierte a links ikm:// con el destino codificado', () => {
+  it('converts to ikm:// links with the encoded target', () => {
     const md = wikilinksToMarkdown('Mirá [[03 - Backend/04 - Lenguaje Backend|el lenguaje]]');
     expect(md).toContain('[el lenguaje](ikm://');
     expect(md).toContain(encodeURIComponent('03 - Backend/04 - Lenguaje Backend'));
@@ -47,11 +47,11 @@ describe('wikilinksToMarkdown', () => {
 });
 
 describe('cleanExplanationText', () => {
-  it('limpia el prefijo Relacionados y muestra el alias', () => {
+  it('cleans the Relacionados prefix and shows the alias', () => {
     const raw = '[Relacionados] - [[03 - Backend/04 - Lenguaje Backend|Lenguaje Backend]] · *Backend*';
     expect(cleanExplanationText(raw)).toBe('Lenguaje Backend · Backend');
   });
-  it('sin alias usa el nombre de la nota sin numeración', () => {
+  it('without an alias it uses the note name without numbering', () => {
     expect(cleanExplanationText('[[05 - Networking & Internet/02 - IP]]')).toBe('IP');
   });
 });

@@ -1,5 +1,5 @@
-/** Button estilo shadcn/ui, adaptado a los tokens de IKM (sin Next).
- * Variantes: default, secondary, outline, ghost, destructive, link.
+/** shadcn/ui-style Button, adapted to the IKM tokens (without Next).
+ * Variants: default, secondary, outline, ghost, destructive, link.
  */
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';

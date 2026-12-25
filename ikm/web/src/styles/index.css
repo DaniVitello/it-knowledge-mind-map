@@ -18,7 +18,7 @@
   :focus-visible {
     @apply outline-none ring-2 ring-accent/70 ring-offset-2 ring-offset-canvas;
   }
-  /* Scrollbar discreta */
+  /* Discreet scrollbar */
   * {
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--c-line)) transparent;
@@ -67,7 +67,7 @@
   }
 }
 
-/* Markdown de las fichas */
+/* Markdown of the concept pages */
 .prose-ikm {
   @apply text-[15px] leading-relaxed text-ink/90;
 }
@@ -96,7 +96,7 @@
 .prose-ikm th { @apply bg-raised/70 font-semibold; }
 .prose-ikm hr { @apply border-line/50 my-5; }
 
-/* Accesibilidad: movimiento reducido (criterio 15.5) */
+/* Accessibility: reduced motion (criterion 15.5) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -106,7 +106,7 @@
   }
 }
 
-/* Labels del grafo 3D (CSS2DRenderer) */
+/* Labels of the 3D graph (CSS2DRenderer) */
 .graph3d-label {
   font: 500 9px/1.2 system-ui, sans-serif;
   color: rgb(var(--c-ink));
@@ -126,7 +126,7 @@
   box-shadow: 0 0 12px rgb(var(--c-accent) / 0.25);
 }
 
-/* Aurora sutil del hero: deriva lenta, solo transform/opacity (GPU). */
+/* Subtle hero aurora: slow drift, transform/opacity only (GPU). */
 @keyframes aurora-drift {
   0%, 100% { transform: translate3d(-3%, 0, 0) scale(1); opacity: 0.75; }
   50% { transform: translate3d(3%, 2%, 0) scale(1.07); opacity: 1; }
@@ -136,7 +136,7 @@
   .hero-aurora { animation: none; }
 }
 
-/* Hint de uso sobre el grafo: aclara vecindad y conexiones. */
+/* Usage hint over the graph: explains neighborhood and connections. */
 .graph-hint {
   position: absolute; left: 50%; transform: translateX(-50%);
   top: 0.6rem; z-index: 15; max-width: calc(100% - 1.5rem);
@@ -151,10 +151,10 @@
 }
 @keyframes hint-in { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
-/* Sistema GSAP/Lenis (skills motion-*): el contenido se oculta SOLO bajo
- * html.js-motion, clase que el hook agrega cuando los gates pasan y el
- * import dinámico confirmó que puede correr. Sin JS o con tier static,
- * todo el contenido es visible desde el primer paint. */
+/* GSAP/Lenis system (motion-* skills): content is hidden ONLY under
+ * html.js-motion, a class the hook adds when the gates pass and the dynamic
+ * import confirmed that it can run. Without JS or with the static tier, all the
+ * content is visible from the first paint. */
 html.js-motion [data-reveal],
 html.js-motion [data-stagger-group] > *,
 html.js-motion [data-split] { opacity: 0; }
@@ -166,19 +166,19 @@ html.js-motion [data-split].is-visible { opacity: 1; transform: none; }
   html.js-motion [data-stagger-group] > *,
   html.js-motion [data-split] { opacity: 1; transform: none; }
 }
-/* Tier static: sin canvas decorativo (queda el degradado del padre). */
+/* Static tier: no decorative canvas (the parent's gradient remains). */
 [data-tier="static"] canvas[data-generative] { display: none; }
-/* Glass con fallback opaco (skill surface-elevation-glass). */
+/* Glass with an opaque fallback (skill surface-elevation-glass). */
 @media (prefers-reduced-transparency: reduce) {
   .panel { backdrop-filter: none; background: rgb(var(--c-surface)); }
   .shell-glass { backdrop-filter: none; background: rgb(var(--c-base)); }
 }
 
-/* Comparador con estado en variable CSS (skill css-var-as-component-state):
- * JS escribe --split; el CSS renderiza clip y handle. */
+/* Comparator with its state in a CSS variable (skill css-var-as-component-state):
+ * JS writes --split; CSS renders the clip and the handle. */
 @property --split {
   syntax: '<percentage>';
-  inherits: true; /* las capas hijas (clip y handle) leen el valor del contenedor */
+  inherits: true; /* the child layers (clip and handle) read the container's value */
   initial-value: 50%;
 }
 [data-compare] { --split: 50%; }

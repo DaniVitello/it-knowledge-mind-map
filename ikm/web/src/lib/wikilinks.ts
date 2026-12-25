@@ -1,5 +1,5 @@
-/** Wikilinks de Obsidian: parseo, resolución contra el release y limpieza
- * de explicaciones quoted. Los links de navegación NO son relaciones.
+/** Obsidian wikilinks: parsing, resolution against the release and cleanup of
+ * quoted explanations. Navigation links are NOT relations.
  */
 import type { AreaInfo, ConceptIndexEntry } from './types';
 import { normalizeText } from './search';
@@ -28,7 +28,7 @@ export function parseWikilinks(text: string): WikiToken[] {
   return tokens;
 }
 
-/** Normaliza un destino textual: '05 - Networking & Internet/02 - IP' -> 'ip'. */
+/** Normalizes a textual target: '05 - Networking & Internet/02 - IP' -> 'ip'. */
 export function normalizeWikiTarget(target: string): string {
   let t = (target || '').split('#')[0].split('|')[0].trim();
   t = t.replace(/\\/g, '/');
@@ -40,12 +40,12 @@ export function normalizeWikiTarget(target: string): string {
 
 export type TitleIndex = Map<string, ConceptIndexEntry>;
 
-/** 'Networking / Internet' y '05 - Networking & Internet' -> 'networking internet'. */
+/** 'Networking / Internet' and '05 - Networking & Internet' -> 'networking internet'. */
 function areaKey(name: string): string {
   return normalizeText(name).replace(/^\d+\s*-\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-/** Indexa por título y por área + título: hay títulos repetidos entre áreas. */
+/** Indexes by title and by area + title: some titles repeat across areas. */
 export function buildTitleIndex(concepts: ConceptIndexEntry[], areas: Pick<AreaInfo, 'uid' | 'name'>[] = []): TitleIndex {
   const map: TitleIndex = new Map();
   const areaNames = new Map(areas.map((a) => [a.uid, areaKey(a.name)]));
@@ -65,7 +65,7 @@ export function resolveWikiTarget(target: string, index: TitleIndex): ConceptInd
   return (folder && index.get(`${areaKey(folder)}/${title}`)) || index.get(title);
 }
 
-/** Convierte [[dest|alias]] en links markdown con esquema ikm:// para el renderer. */
+/** Converts [[dest|alias]] into markdown links with the ikm:// scheme for the renderer. */
 export function wikilinksToMarkdown(text: string): string {
   return (text || '').replace(WIKI_RE, (_all, target: string, alias?: string) => {
     const label = (alias || target).trim();
@@ -74,9 +74,9 @@ export function wikilinksToMarkdown(text: string): string {
   });
 }
 
-/** Limpia una explicación quoted para mostrarla como texto legible:
+/** Cleans a quoted explanation to show it as readable text:
  * '[Relacionados] - [[03 - Backend/04 - Lenguaje Backend|Lenguaje Backend]] · *Backend*'
- * -> 'Lenguaje Backend · Backend' (los links se resuelven en el componente).
+ * -> 'Lenguaje Backend · Backend' (the component resolves the links).
  */
 export function cleanExplanationText(text: string): string {
   let t = (text || '').trim();

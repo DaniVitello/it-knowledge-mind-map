@@ -5,8 +5,8 @@ import Journey from '../routes/Journey';
 
 vi.mock('../hooks/useExploration', () => ({ useRecordView: () => {} }));
 
-describe('Journey interactivo', () => {
-  it('muestra tres journeys y navega el paso a paso', async () => {
+describe('Interactive Journey', () => {
+  it('shows three journeys and navigates step by step', async () => {
     render(
       <MemoryRouter>
         <Journey />

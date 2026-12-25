@@ -27,11 +27,11 @@ const open = (url: string) => render(
   </MemoryRouter>,
 );
 
-describe('Aprender', () => {
+describe('Learn', () => {
   beforeEach(() => localStorage.clear());
   afterEach(cleanup);
 
-  it('busca un objetivo por su alias y lleva a su ruta', () => {
+  it('finds a goal by its alias and leads to its path', () => {
     open('/learn');
     fireEvent.change(screen.getByLabelText('¿Qué hay que aprender?'), { target: { value: 'la web' } });
     fireEvent.click(within(screen.getByRole('list', { name: 'Objetivos posibles' })).getByRole('link', { name: /HTTP/ }));
@@ -41,7 +41,7 @@ describe('Aprender', () => {
     ]);
   });
 
-  it('marcar un paso avanza el siguiente y queda guardado', () => {
+  it('marking a step advances the next one and is saved', () => {
     open('/learn/c_http');
     fireEvent.click(screen.getByRole('button', { name: 'Ya sé IP' }));
     expect(screen.getByText('Siguiente paso').closest('li')).toHaveTextContent('TCP');
@@ -49,7 +49,7 @@ describe('Aprender', () => {
     expect(loadProgress().concepts.c_ip.status).toBe('known');
   });
 
-  it('los próximos pasos dependen de lo sabido', () => {
+  it('the next steps depend on what is known', () => {
     localStorage.setItem('ikm-progress', JSON.stringify({ version: 1, concepts: { c_ip: { status: 'known', box: 1, due: Date.now() + 1e9, at: 1 } } }));
     open('/learn');
     const region = screen.getByRole('region', { name: 'Próximos pasos' });
@@ -63,7 +63,7 @@ describe('Quiz', () => {
   beforeEach(() => localStorage.clear());
   afterEach(cleanup);
 
-  it('muestra la pista de la ficha y guarda el resultado al terminar', () => {
+  it('shows the hint from the page and saves the result at the end', () => {
     render(<MemoryRouter><Quiz uid="c_tcp" questions={['¿Qué ordena TCP?', '¿Qué es un puerto?']} sections={{ detalles: 'TCP ordena los segmentos.' }} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Ver pista en la ficha' }));
     expect(screen.getByText('TCP ordena los segmentos.')).toBeInTheDocument();

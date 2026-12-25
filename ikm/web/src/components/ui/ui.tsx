@@ -1,4 +1,4 @@
-/** UI compartida: badges, estados vacíos, skeletons, error boundary. */
+/** Shared UI: badges, empty states, skeletons, error boundary. */
 import { Component, type ReactNode } from 'react';
 import { AlertTriangle, Info, RefreshCw } from 'lucide-react';
 import { useRelease } from '../../lib/release';
@@ -65,7 +65,7 @@ export function AreaBadge({ areaUid, showName = true }: { areaUid: string | null
   );
 }
 
-/** Las marcas de verificación son señales de integridad: siempre visibles. */
+/** Verification marks are integrity signals: always visible. */
 export function MarkBadge({ kind, section }: { kind: string; section?: string }) {
   return (
     <span

@@ -8,7 +8,7 @@ import KbArea from '../routes/KbArea';
 import Privacy from '../routes/Privacy';
 import NotFound from '../routes/NotFound';
 
-// Carga diferida: grafo (canvas), ficha (markdown) y chat no pesan en el arranque (§15.5).
+// Lazy loading: graph (canvas), concept page (markdown) and chat do not weigh on startup (§15.5).
 const Concept = lazy(() => import('../routes/Concept'));
 const GraphPage = lazy(() => import('../routes/GraphPage'));
 const Chat = lazy(() => import('../routes/Chat'));

@@ -10,7 +10,7 @@ import '../styles/index.css';
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // El release es inmutable: no refetch, sin reintentos agresivos.
+      // The release is immutable: no refetch, no aggressive retries.
       staleTime: Infinity,
       gcTime: 1000 * 60 * 30,
       retry: 1,

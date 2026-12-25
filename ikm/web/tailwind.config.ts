@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-/** Tokens de diseño IKM (DR-L10-03): dark-first, paleta por área. */
+/** IKM design tokens (DR-L10-03): dark-first, palette per area. */
 export default {
   darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],

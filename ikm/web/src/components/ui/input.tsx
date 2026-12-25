@@ -1,4 +1,4 @@
-/** Input estilo shadcn/ui, adaptado a los tokens de IKM (sin Next). */
+/** shadcn/ui-style Input, adapted to the IKM tokens (without Next). */
 import * as React from 'react';
 import { cn } from '../../lib/utils';
 

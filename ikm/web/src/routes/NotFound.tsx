@@ -1,4 +1,4 @@
-/** 404 — ruta no encontrada. */
+/** 404 — route not found. */
 import { Link } from 'react-router-dom';
 import { Compass } from 'lucide-react';
 import { EmptyState } from '../components/ui/ui';

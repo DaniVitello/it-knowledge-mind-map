@@ -1,10 +1,10 @@
-/** Controlador de navegación del grafo (§5.2): overlay inferior derecho con
- * zoom +/- , paneo direccional (hold-to-repeat) y encuadre.
- * Ambos renderers (2D y 3D) exponen la misma interfaz vía forwardRef.
+/** Graph navigation control (§5.2): bottom-right overlay with zoom +/-,
+ * directional pan (hold-to-repeat) and fit.
+ * Both renderers (2D and 3D) expose the same interface through forwardRef.
  *
- * Semántica de `pan(dx, dy)`: traslada el contenido dx/dy px en pantalla
- * (igual que arrastrar el fondo), consistente con el teclado de GraphCanvas:
- * "hacia arriba" = pan(0, +paso) — la cámara sube y el contenido baja.
+ * Semantics of `pan(dx, dy)`: moves the content dx/dy px on screen (same as
+ * dragging the background), consistent with GraphCanvas' keyboard:
+ * "up" = pan(0, +step) — the camera goes up and the content goes down.
  */
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Maximize, Minus, Plus, SlidersHorizontal, X } from 'lucide-react';
@@ -36,8 +36,8 @@ const PAN_BUTTONS: PanButtonDef[] = [
 ];
 
 export default function GraphNav({ controls, className = '', defaultOpen = true }: { controls: GraphNavControls | null; className?: string; defaultOpen?: boolean }) {
-  // Colapsable: en mobile arranca cerrada (GraphPage pasa defaultOpen=false)
-  // para no tapar el grafo; el botón «Abrir botonera» la despliega.
+  // Collapsible: on mobile it starts closed (GraphPage passes defaultOpen=false)
+  // so it does not cover the graph; the «Abrir botonera» button expands it.
   const [open, setOpen] = useState(defaultOpen);
   const holdTimer = useRef<number | null>(null);
   const repeatTimer = useRef<number | null>(null);

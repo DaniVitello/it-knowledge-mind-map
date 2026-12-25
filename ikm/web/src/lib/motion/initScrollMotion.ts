@@ -1,23 +1,23 @@
 /**
- * Sistema de motion por scroll con GSAP + Lenis, adaptado a React Router.
+ * Scroll motion system with GSAP + Lenis, adapted to React Router.
  *
- * Invariantes (skills gsap-context-lifecycle / motion-progressive-enhancement):
- * - Todo tween/listener/Lenis vive en UN gsap.context con scope en la raíz de
- *   la página; el cleanup (`ctx.revert()` + destroy) corre al desmontar la
- *   ruta — equivalente React de `astro:before-swap`.
- * - Si los gates fallan o falta IntersectionObserver, no se toca nada: el
- *   contenido queda visible tal cual (fallback CSS/estático).
- * - GSAP, ScrollTrigger, SplitText y Lenis se importan dinámicamente: el
- *   chunk no entra al bundle inicial y solo carga en páginas con motion.
+ * Invariants (skills gsap-context-lifecycle / motion-progressive-enhancement):
+ * - Every tween/listener/Lenis lives in ONE gsap.context scoped to the page root;
+ *   the cleanup (`ctx.revert()` + destroy) runs when the route unmounts — the React
+ *   equivalent of `astro:before-swap`.
+ * - If the gates fail or IntersectionObserver is missing, nothing is touched: the
+ *   content stays visible as is (CSS/static fallback).
+ * - GSAP, ScrollTrigger, SplitText and Lenis are imported dynamically: the chunk
+ *   does not enter the initial bundle and only loads on pages with motion.
  *
- * Knobs re-derivados para ikm (no copiados de PagX): tempo de producto
- * (entradas .7s / y24, stagger .08), scrub sutil en hero, magnético con
- * clamp de 12px solo en CTAs primarias.
+ * Knobs re-derived for ikm (not copied from PagX): product tempo (entrances
+ * .7s / y24, stagger .08), subtle scrub in the hero, magnetic with a 12px clamp
+ * only on primary CTAs.
  */
 import { canAnimate, canUsePointerMotion } from './gates';
 
 export interface ScrollMotionOptions {
-  /** Lenis solo en páginas de scroll único (Landing / ejemplo); nunca en el Shell. */
+  /** Lenis only on single-scroll pages (Landing / example); never in the Shell. */
   lenis?: boolean;
 }
 
@@ -39,7 +39,7 @@ export async function initScrollMotion(
   const gsap = gsapMod.default;
   const { ScrollTrigger } = stMod;
   gsap.registerPlugin(ScrollTrigger);
-  // Menos recálculos al mostrar/ocultar la barra del navegador móvil.
+  // Fewer recalculations when the mobile browser bar shows/hides.
   ScrollTrigger.config({ ignoreMobileResize: true });
 
   let lenisCleanup: (() => void) | undefined;
@@ -47,7 +47,7 @@ export async function initScrollMotion(
   const splitCleanups: Array<() => void> = [];
 
   try {
-    // Lenis: un solo driver de scroll, sincronizado con el ticker de GSAP.
+    // Lenis: a single scroll driver, synchronized with GSAP's ticker.
     if (opts.lenis && canUsePointerMotion()) {
       const { default: Lenis } = await import('lenis');
       if (signal?.cancelled) return noop;
@@ -63,7 +63,7 @@ export async function initScrollMotion(
         anchorHandlers.forEach(([a, h]) => a.removeEventListener('click', h));
         lenis.destroy();
       };
-      // Anclas internas con la misma inercia (offset: header/scroll-margin).
+      // Internal anchors with the same inertia (offset: header/scroll-margin).
       root.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
         const onClick = (e: Event) => {
           const hash = a.getAttribute('href');
@@ -83,7 +83,7 @@ export async function initScrollMotion(
       return noop;
     }
 
-    // SplitText (incluido en GSAP ≥3.13): esperar fuentes para medir líneas.
+    // SplitText (included in GSAP ≥3.13): wait for the fonts to measure lines.
     let SplitTextCtor: (typeof import('gsap/SplitText'))['SplitText'] | undefined;
     try {
       const splitMod = await import('gsap/SplitText');
@@ -104,14 +104,14 @@ export async function initScrollMotion(
         return noop;
       }
     } catch {
-      SplitTextCtor = undefined; // sin split: el resto del sistema sigue
+      SplitTextCtor = undefined; // without split: the rest of the system continues
     }
 
     const ctx = gsap.context(() => {
-      // Reveals individuales: entran una vez, y el estado final queda en CSS
-      // (.is-visible) con clearProps para devolver el control al layout.
+      // Individual reveals: they enter once, and the final state stays in CSS
+      // (.is-visible) with clearProps to hand control back to the layout.
       root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
-        if (el.parentElement?.hasAttribute('data-stagger-group')) return; // lo anima su grupo
+        if (el.parentElement?.hasAttribute('data-stagger-group')) return; // its group animates it
         gsap.fromTo(el, { y: 24, autoAlpha: 0 }, {
           y: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', clearProps: 'transform,opacity,visibility',
           scrollTrigger: { trigger: el, start: 'top 88%', once: true },
@@ -119,7 +119,7 @@ export async function initScrollMotion(
         });
       });
 
-      // Grupos con stagger.
+      // Groups with stagger.
       root.querySelectorAll<HTMLElement>('[data-stagger-group]').forEach((group) => {
         const items = group.querySelectorAll<HTMLElement>(':scope > *');
         if (!items.length) return;
@@ -131,9 +131,9 @@ export async function initScrollMotion(
         });
       });
 
-      // Headings: líneas enmascaradas que suben (yPercent 100 → 0).
-      // Re-split al cambiar el viewport (las líneas se recalculan); si el
-      // heading ya se reveló, no se repite la animación.
+      // Headings: masked lines that rise (yPercent 100 → 0).
+      // Re-split when the viewport changes (lines are recomputed); if the
+      // heading was already revealed, the animation is not repeated.
       const buildSplits = () => {
         if (!SplitTextCtor) return;
         root.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
@@ -166,7 +166,7 @@ export async function initScrollMotion(
         clearTimeout(splitResizeTimer);
       });
 
-      // Parallax por scroll: la posición ES el easing (ease 'none', scrub true).
+      // Scroll parallax: the position IS the easing (ease 'none', scrub true).
       root.querySelectorAll<HTMLElement>('[data-float]').forEach((el) => {
         gsap.fromTo(el, { yPercent: 10 }, {
           yPercent: -10, ease: 'none',
@@ -180,9 +180,9 @@ export async function initScrollMotion(
         });
       });
 
-      // Magnético en CTAs primarias (solo puntero fino, clamp 12px).
-      // El rect se cachea en pointerenter: cero lecturas de layout por move,
-      // y el centro de reposo (sin transform) evita feedback con el propio desplazamiento.
+      // Magnetic on primary CTAs (fine pointer only, 12px clamp).
+      // The rect is cached on pointerenter: zero layout reads per move, and the
+      // resting center (without transform) avoids feedback with its own movement.
       if (canUsePointerMotion()) {
         root.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
           const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });

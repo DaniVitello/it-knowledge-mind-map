@@ -1,5 +1,5 @@
-/** Paleta de comandos (Ctrl+K): búsqueda global de conceptos + áreas +
- * acciones + exploración reciente. Teclado primero: ↑↓ Enter Esc.
+/** Command palette (Ctrl+K): global search of concepts + areas + actions +
+ * recent exploration. Keyboard first: ↑↓ Enter Esc.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -58,10 +58,10 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   const panelRef = useGsapEntrance<HTMLDivElement>([open], { y: -6, scale: 0.97, autoAlpha: 0, duration: 0.14, enabled: open });
 
   const { data: clientIndex } = useClientIndex(open);
-  // Índice construido una vez por release (cache por identidad), no por apertura.
+  // Index built once per release (cached by identity), not on every opening.
   const index = useMemo(() => getSearchIndex(bootstrap, clientIndex ?? null), [bootstrap, clientIndex]);
 
-  // Debounce de 80 ms sobre la query (§6.2).
+  // 80 ms debounce on the query (§6.2).
   const [dq, setDq] = useState('');
   useEffect(() => {
     const t = setTimeout(() => setDq(q), 80);
@@ -84,8 +84,8 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       .filter((a) => a.name.toLowerCase().includes(lower) || a.uid.includes(lower))
       .slice(0, 3)
       .map((a) => ({ key: `area-${a.uid}`, kind: 'area', title: a.name, subtitle: `${a.count} conceptos`, areaUid: a.uid, to: `/kb/${a.uid}` }));
-    // Intención de área (D9): el área nombrada va primera (aunque el filtro
-    // textual de arriba no la haya incluido, p. ej. query "ux ui" vs "UX / UI").
+    // Area intent (D9): the named area goes first (even if the text filter
+    // above did not include it, e.g. query "ux ui" vs "UX / UI").
     const intentUid = areaIntentUid(index, dq);
     let areaItems = allAreaItems;
     if (intentUid) {

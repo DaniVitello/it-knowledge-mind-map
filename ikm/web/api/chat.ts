@@ -1,34 +1,34 @@
-/** Function de Vercel: chat del IT Knowledge Map.
- * Orquesta guard -> recuperación -> modelo -> verificación. Las piezas viven en
- * _lib/ (Vercel no publica como endpoint los archivos con guion bajo).
- * Contrato: {blocks, concepts, degraded, degraded_reason?}. Consume src/services/api.ts. */
+/** Vercel function: chat of the IT Knowledge Map.
+ * Orchestrates guard -> retrieval -> model -> verification. The pieces live in
+ * _lib/ (Vercel does not publish files starting with an underscore as endpoints).
+ * Contract: {blocks, concepts, degraded, degraded_reason?}. Consumed by src/services/api.ts. */
 import { groqJson, LlmError } from './_lib/groq.js';
-import { ipCliente, limpiarHistorial, MAX_MENSAJE, origenPermitido, verificarCupo } from './_lib/guard.js';
-import { BM25, recuperar, type ReleaseData, type Retrieved } from './_lib/retrieval.js';
+import { clientIp, cleanHistory, MAX_MESSAGE_CHARS, allowedOrigin, secondsUntilAllowed } from './_lib/guard.js';
+import { BM25, retrieve, type ReleaseData, type Retrieved } from './_lib/retrieval.js';
 
 export const config = { maxDuration: 60 };
 
-const LIMITE_CONTEXTO = 9000;
+const MAX_CONTEXT_CHARS = 9000;
 let cache: Promise<ReleaseData> | null = null;
 
-async function cargarRelease(host: string): Promise<ReleaseData> {
+async function loadRelease(host: string): Promise<ReleaseData> {
   const base = process.env.SITE_URL || `https://${host || process.env.VERCEL_URL}`;
-  const leer = async (archivo: string) => {
-    const res = await fetch(`${base}/release/${archivo}`, { headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error(`release ${archivo}: HTTP ${res.status}`);
+  const readJson = async (file: string) => {
+    const res = await fetch(`${base}/release/${file}`, { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`release ${file}: HTTP ${res.status}`);
     return res.json();
   };
   const [manifest, chunksRaw, bootstrap, relRaw, areas] = await Promise.all(
-    ['manifest.json', 'chunks.json', 'release.json', 'relations.json', 'areas.json'].map(leer));
+    ['manifest.json', 'chunks.json', 'release.json', 'relations.json', 'areas.json'].map(readJson));
   const chunks = Array.isArray(chunksRaw) ? chunksRaw : chunksRaw.chunks ?? [];
   const relations = (Array.isArray(relRaw) ? relRaw : relRaw.relations ?? []).map((r: any) => ({
     source_uid: r.source_uid, target_uid: r.target_uid, type: r.type,
-    // Una línea de enlace cruda ("[Relacionados] - [[...]]") no explica nada.
+    // A raw link line ("[Relacionados] - [[...]]") explains nothing.
     text: /\[\[/.test(r.explanation?.text ?? '') ? '' : r.explanation?.text ?? '',
   }));
   const adj = new Map<string, Set<string>>();
-  const unir = (a: string, b: string) => { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a)!.add(b); };
-  for (const r of relations) { unir(r.source_uid, r.target_uid); unir(r.target_uid, r.source_uid); }
+  const connect = (a: string, b: string) => { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a)!.add(b); };
+  for (const r of relations) { connect(r.source_uid, r.target_uid); connect(r.target_uid, r.source_uid); }
   return {
     releaseId: manifest.release_id, chunks, relations, adj, index: new BM25(chunks),
     areas: areas.map((a: any) => ({ uid: a.uid, name: a.name })),
@@ -38,31 +38,31 @@ async function cargarRelease(host: string): Promise<ReleaseData> {
   };
 }
 
-function obtenerRelease(host: string): Promise<ReleaseData> {
-  // Se cachea la promesa; si falla, el próximo pedido vuelve a intentar.
-  cache ??= cargarRelease(host).catch((e) => { cache = null; throw e; });
+function getRelease(host: string): Promise<ReleaseData> {
+  // The promise is cached; if it fails, the next request tries again.
+  cache ??= loadRelease(host).catch((e) => { cache = null; throw e; });
   return cache;
 }
 
-/** Corta por documento entero: un <doc> a medias pierde su cierre y su id. */
-function armarContexto(r: Retrieved): { texto: string; ids: Set<string> } {
+/** Cuts at whole documents: half a <doc> loses its closing tag and its id. */
+function buildContext(r: Retrieved): { text: string; ids: Set<string> } {
   const ids = new Set<string>();
-  const partes: string[] = [];
-  let largo = 0;
+  const parts: string[] = [];
+  let length = 0;
   for (const ch of r.chunks) {
     const doc = `<doc id="${ch.chunk_id}" class="${ch.source_class || 'A'}">${ch.text.slice(0, 1200)}</doc>`;
-    if (largo + doc.length > LIMITE_CONTEXTO) continue;
-    partes.push(doc);
-    largo += doc.length;
+    if (length + doc.length > MAX_CONTEXT_CHARS) continue;
+    parts.push(doc);
+    length += doc.length;
     ids.add(ch.chunk_id);
   }
-  return { texto: partes.join('\n'), ids };
+  return { text: parts.join('\n'), ids };
 }
 
-function armarPrompt(data: ReleaseData, r: Retrieved, contexto: string, historial: string, pregunta: string): string {
-  const titulo = new Map(data.concepts.map((c) => [c.uid, c.title]));
-  const relaciones = r.relations.map((x) =>
-    `- ${titulo.get(x.source_uid)} [${x.type}] ${titulo.get(x.target_uid)}${x.text ? `: ${x.text}` : ''}`).join('\n');
+function buildPrompt(data: ReleaseData, r: Retrieved, context: string, history: string, question: string): string {
+  const titleByUid = new Map(data.concepts.map((c) => [c.uid, c.title]));
+  const relationLines = r.relations.map((x) =>
+    `- ${titleByUid.get(x.source_uid)} [${x.type}] ${titleByUid.get(x.target_uid)}${x.text ? `: ${x.text}` : ''}`).join('\n');
   return `ROL: Asistente de IT Knowledge Map (ingenieria de software).
 RELEASE: ${data.releaseId}
 
@@ -82,21 +82,21 @@ FORMATO: responde UNICAMENTE un objeto JSON, sin texto fuera del JSON:
 Maximo 4 blocks, texto claro y breve.
 
 CONTEXTO:
-${contexto || '(sin contexto)'}
+${context || '(sin contexto)'}
 RELACIONES:
-${relaciones || '(ninguna)'}
+${relationLines || '(ninguna)'}
 HISTORIAL:
-${historial || '(sin historial)'}
-PREGUNTA: ${pregunta}
+${history || '(sin historial)'}
+PREGUNTA: ${question}
 `;
 }
 
-interface Bloque { text: string; basis: 'documented' | 'general' | 'inferred'; sources: string[] }
+interface Block { text: string; basis: 'documented' | 'general' | 'inferred'; sources: string[] }
 
-/** `documented` exige una cita que se haya enviado de verdad; si no, baja a general. */
-function verificarBloques(raw: unknown, ids: Set<string>): Bloque[] {
+/** `documented` requires a citation that was actually sent; otherwise it is downgraded to general. */
+function verifyBlocks(raw: unknown, ids: Set<string>): Block[] {
   if (!Array.isArray(raw)) return [];
-  return raw.flatMap((b): Bloque[] => {
+  return raw.flatMap((b): Block[] => {
     if (!b || typeof b.text !== 'string' || !b.text.trim()) return [];
     const sources = Array.isArray(b.sources) ? b.sources.filter((s: unknown): s is string => typeof s === 'string' && ids.has(s)) : [];
     if (b.basis === 'documented' && sources.length) return [{ text: b.text, basis: 'documented', sources }];
@@ -105,7 +105,7 @@ function verificarBloques(raw: unknown, ids: Set<string>): Bloque[] {
 }
 
 export default async function handler(req: any, res: any) {
-  const { ok, origin } = origenPermitido(req.headers ?? {});
+  const { ok, origin } = allowedOrigin(req.headers ?? {});
   res.setHeader('Vary', 'Origin');
   if (ok && origin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
@@ -118,38 +118,38 @@ export default async function handler(req: any, res: any) {
 
   const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
   if (!message) return res.status(422).json({ error: 'message_required' });
-  if (message.length > MAX_MENSAJE) return res.status(422).json({ error: 'message_too_long', max: MAX_MENSAJE });
+  if (message.length > MAX_MESSAGE_CHARS) return res.status(422).json({ error: 'message_too_long', max: MAX_MESSAGE_CHARS });
 
-  const espera = await verificarCupo(ipCliente(req.headers ?? {}));
-  if (espera) {
-    res.setHeader('Retry-After', String(espera));
-    return res.status(429).json({ error: 'rate_limited', retry_after: espera });
+  const waitSeconds = await secondsUntilAllowed(clientIp(req.headers ?? {}));
+  if (waitSeconds) {
+    res.setHeader('Retry-After', String(waitSeconds));
+    return res.status(429).json({ error: 'rate_limited', retry_after: waitSeconds });
   }
 
   let concepts: Array<{ uid: string; title: string; slug: string }> = [];
   try {
-    const data = await obtenerRelease(String(req.headers?.host ?? ''));
-    const porUid = new Map(data.concepts.map((c) => [c.uid, c]));
-    const aFichas = (uids: string[]) => [...new Set(uids)].flatMap((u) => {
-      const c = porUid.get(u);
+    const data = await getRelease(String(req.headers?.host ?? ''));
+    const byUid = new Map(data.concepts.map((c) => [c.uid, c]));
+    const toConceptLinks = (uids: string[]) => [...new Set(uids)].flatMap((u) => {
+      const c = byUid.get(u);
       return c ? [{ uid: c.uid, title: c.title, slug: c.slug }] : [];
     }).slice(0, 5);
 
-    const r = recuperar(message, data);
-    // Aun sin modelo, la persona recibe a dónde ir en el mapa.
-    concepts = aFichas([...r.entities, ...r.chunks.slice(0, 5).map((c) => c.entity_uid)]);
-    const { texto, ids } = armarContexto(r);
-    const salida = await groqJson(armarPrompt(data, r, texto, limpiarHistorial(req.body.history), message));
-    const blocks = verificarBloques(salida?.blocks, ids);
+    const r = retrieve(message, data);
+    // Even without a model, the person learns where to go in the map.
+    concepts = toConceptLinks([...r.entities, ...r.chunks.slice(0, 5).map((c) => c.entity_uid)]);
+    const { text: texto, ids } = buildContext(r);
+    const output = await groqJson(buildPrompt(data, r, texto, cleanHistory(req.body.history), message));
+    const blocks = verifyBlocks(output?.blocks, ids);
     if (!blocks.length) throw new LlmError('provider_error', 'sin bloques validos');
-    const citados = blocks.flatMap((b) => b.sources.map((s) => s.split('#')[0]));
-    return res.status(200).json({ blocks, concepts: citados.length ? aFichas(citados) : concepts, degraded: false });
+    const citedUids = blocks.flatMap((b) => b.sources.map((s) => s.split('#')[0]));
+    return res.status(200).json({ blocks, concepts: citedUids.length ? toConceptLinks(citedUids) : concepts, degraded: false });
   } catch (e: any) {
-    // El detalle va al log del servidor; al cliente, solo un motivo estable.
+    // The detail goes to the server log; the client only gets a stable reason.
     console.error('chat_degraded', e?.message ?? e);
     return res.status(200).json({
       blocks: [], concepts, degraded: true,
-      degraded_reason: e instanceof LlmError ? e.motivo : 'internal_error',
+      degraded_reason: e instanceof LlmError ? e.reason : 'internal_error',
     });
   }
 }

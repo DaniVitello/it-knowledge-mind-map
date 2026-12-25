@@ -1,25 +1,25 @@
-/** Colores del modo Obsidian por jerarquía: el nodo central (raíz) tiene su
- * color, los jefes de área otro, y los conceptos chicos el general (mono),
- * con override opcional por área para los conceptos de esa área (como los
- * grupos de Obsidian). Persiste en localStorage; la carga migra estados
- * guardados viejos (sin root/boss) rellenando los defaults de jerarquía. */
+/** Obsidian mode colors by hierarchy: the central node (root) has its color, the
+ * area heads another, and the small concepts the general one (mono), with an
+ * optional override per area for that area's concepts (like Obsidian's groups).
+ * Persists in localStorage; loading migrates old saved states (without root/boss)
+ * by filling in the hierarchy defaults. */
 import { useCallback, useEffect, useState } from 'react';
 
 const KEY = 'ikm-obsidian-colors-v2';
 
 export interface ObsidianColors {
-  /** Conceptos (los nodos chicos), salvo override por área. */
+  /** Concepts (the small nodes), unless overridden per area. */
   mono: string;
-  /** Nodo central gigante (Mercado IT). */
+  /** Giant central node (Mercado IT). */
   root: string;
-  /** Jefes de área (nodos intermedios). */
+  /** Area heads (intermediate nodes). */
   boss: string;
   areas: Record<string, string>;
 }
 
 const DEFAULT: ObsidianColors = { mono: '#94a3b8', root: '#f97316', boss: '#38bdf8', areas: {} };
 
-/** Normaliza un valor crudo (localStorage viejo o corrupto) a colores válidos. */
+/** Normalizes a raw value (old or corrupt localStorage) into valid colors. */
 export function normalizeObsidianColors(p: unknown): ObsidianColors {
   const o = (p && typeof p === 'object' ? p : {}) as Record<string, unknown>;
   return {

@@ -1,4 +1,4 @@
-/** Tipos del release estático. Los contratos base vienen de ikm/contracts (L0). */
+/** Types of the static release. The base contracts come from ikm/contracts (L0). */
 import type { Concept, JourneyRecord, Relation } from '@contracts/index';
 
 export interface Manifest {
@@ -33,7 +33,7 @@ export interface ConceptIndexEntry {
   slug: string;
   area_uid: string | null;
   numero: number | null;
-  /** Otras formas de nombrarlo (español, siglas); curadas en ikm/content/curated/aliases.yml. */
+  /** Other ways to name it (Spanish, acronyms); curated in ikm/content/curated/aliases.yml. */
   aliases?: string[];
   marks_count: number;
   sections_missing: string[];
@@ -70,8 +70,8 @@ export interface GraphData {
   edges: GraphEdge[];
 }
 
-/** Ficha completa: contrato Concept + meta de navegación del release. */
-export interface Ficha extends Concept {
+/** Full concept page: Concept contract + navigation metadata of the release. */
+export interface ConceptPage extends Concept {
   numero?: number | null;
   tags?: string[];
   sections_missing?: string[];
@@ -81,7 +81,7 @@ export interface Ficha extends Concept {
 
 export type RelationRecord = Relation;
 
-/** Registro curado del Journey (contrato L0), tal como viaja en journey/records.json. */
+/** Curated Journey record (L0 contract), exactly as it travels in journey/records.json. */
 export type JourneyRecordData = JourneyRecord;
 
 export interface ClientIndexChunk {

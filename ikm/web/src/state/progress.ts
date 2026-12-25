@@ -1,11 +1,11 @@
-/** Progreso de aprendizaje: vive en localStorage de este navegador, sin cuenta.
- * Repaso espaciado estilo Leitner: cada acierto aleja el próximo repaso. */
+/** Learning progress: lives in this browser's localStorage, without an account.
+ * Leitner-style spaced repetition: each success pushes the next review further away. */
 
 export interface ConceptProgress {
   status: 'learning' | 'known';
-  /** Nivel de repaso: índice en INTERVALS. */
+  /** Review level: index in INTERVALS. */
   box: number;
-  /** Cuándo conviene repasarlo (epoch ms). */
+  /** When it is worth reviewing it (epoch ms). */
   due: number;
   at: number;
 }
@@ -25,7 +25,7 @@ export const emptyProgress = (): ProgressState => ({ version: 1, concepts: {} })
 const withConcept = (p: ProgressState, uid: string, c: ConceptProgress): ProgressState =>
   ({ version: 1, concepts: { ...p.concepts, [uid]: c } });
 
-/** `score` 0..1 es la autoevaluación promedio del repaso. */
+/** `score` 0..1 is the average self-assessment of the review. */
 export function applyReview(p: ProgressState, uid: string, score: number, now = Date.now()): ProgressState {
   const pass = score >= PASS;
   const box = pass ? Math.min((p.concepts[uid]?.box ?? 0) + 1, INTERVALS.length - 1) : 0;
@@ -54,13 +54,13 @@ function isConcept(c: unknown): c is ConceptProgress {
     && [x!.box, x!.due, x!.at].every(Number.isFinite);
 }
 
-// --- Persistencia: una copia en memoria que comparten todos los componentes ---
+// --- Persistence: one in-memory copy shared by every component ---
 
 let memory: ProgressState | null = null;
 let raw: string | null = null;
 const listeners = new Set<() => void>();
 
-/** Devuelve la misma referencia mientras no cambie lo guardado (useSyncExternalStore). */
+/** Returns the same reference while what is saved does not change (useSyncExternalStore). */
 export function loadProgress(): ProgressState {
   let stored: string | null;
   try {
@@ -87,7 +87,7 @@ export function updateProgress(change: (p: ProgressState) => ProgressState): voi
   try {
     localStorage.setItem(KEY, text);
     raw = text;
-  } catch { /* sin storage: el progreso dura lo que la pestaña */ }
+  } catch { /* no storage: progress lasts as long as the tab */ }
   memory = next;
   listeners.forEach((l) => l());
 }

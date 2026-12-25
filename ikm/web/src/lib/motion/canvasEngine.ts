@@ -1,11 +1,11 @@
 /**
- * Canvas generativo del hero (skill canvas-generative-hero): una red de
- * nodos/conexiones a la deriva, en el espíritu del grafo de ikm.
- * - Los colores se leen de los tokens CSS (--c-accent / --c-ink) en runtime:
- *   cambiar el tema repinta solo, vía MutationObserver sobre la clase `dark`.
- * - DPR con cap 2, cantidad de nodos según el área del slot.
- * - Pausa fuera de pantalla (IntersectionObserver) y con la pestaña oculta.
- * - Devuelve el cleanup completo (rAF, observers, listeners).
+ * Generative canvas of the hero (skill canvas-generative-hero): a drifting network
+ * of nodes/connections, in the spirit of ikm's graph.
+ * - Colors are read from the CSS tokens (--c-accent / --c-ink) at runtime:
+ *   changing the theme repaints on its own, via MutationObserver on the `dark` class.
+ * - DPR capped at 2, number of nodes according to the slot's area.
+ * - Pauses off screen (IntersectionObserver) and with the tab hidden.
+ * - Returns the complete cleanup (rAF, observers, listeners).
  */
 
 interface Pt { x: number; y: number; vx: number; vy: number }
@@ -37,8 +37,8 @@ export function mountGenerativeCanvas(canvas: HTMLCanvasElement): () => void {
   let tabVisible = !document.hidden;
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
-  // Densidad y alcance de enlace relativos al slot: en pantallas altas y
-  // angostas (mobile) el divisor fijo dejaba ~16 puntos casi sin hilos.
+  // Density and link reach relative to the slot: on tall, narrow screens
+  // (mobile) the fixed divisor left ~16 points with almost no threads.
   let linkDist = 130;
 
   function seed() {

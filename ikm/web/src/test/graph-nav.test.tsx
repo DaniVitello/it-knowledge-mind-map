@@ -17,7 +17,7 @@ describe('GraphNav (§5.2)', () => {
     vi.useRealTimers();
   });
 
-  it('cada botón llama a su callback', () => {
+  it('each button calls its callback', () => {
     const controls = makeControls();
     render(<GraphNav controls={controls} />);
 
@@ -34,7 +34,7 @@ describe('GraphNav (§5.2)', () => {
     expect(controls.pan).toHaveBeenCalledWith(0, PAN_STEP);
   });
 
-  it('mantener presionado el paneo repite tras ~250 ms y para al soltar', () => {
+  it('holding the pan button repeats after ~250 ms and stops on release', () => {
     vi.useFakeTimers();
     const controls = makeControls();
     render(<GraphNav controls={controls} />);
@@ -54,7 +54,7 @@ describe('GraphNav (§5.2)', () => {
     expect(vi.mocked(controls.pan).mock.calls.length).toBe(during);
   });
 
-  it('con defaultOpen=false arranca cerrada: «Abrir botonera» la despliega y «Cerrar botonera» la vuelve a cerrar', () => {
+  it('with defaultOpen=false it starts closed: «Abrir botonera» expands it and «Cerrar botonera» closes it again', () => {
     render(<GraphNav controls={makeControls()} defaultOpen={false} />);
     expect(screen.queryByRole('button', { name: 'Acercar' })).not.toBeInTheDocument();
 
@@ -66,7 +66,7 @@ describe('GraphNav (§5.2)', () => {
     expect(screen.getByRole('button', { name: 'Abrir botonera' })).toBeInTheDocument();
   });
 
-  it('sin controles, los botones quedan deshabilitados', () => {
+  it('without controls, the buttons are disabled', () => {
     render(<GraphNav controls={null} />);
     expect(screen.getByRole('button', { name: 'Acercar' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Desplazar vista hacia arriba' })).toBeDisabled();

@@ -30,10 +30,10 @@ const DATA: Knowledge = {
 };
 const open = () => render(<MemoryRouter><Status /></MemoryRouter>);
 
-describe('Estado del mapa', () => {
+describe('Map status', () => {
   afterEach(cleanup);
 
-  it('dice cuántas notas citan fuentes, qué viene y qué es urgente', () => {
+  it('says how many notes cite sources, what comes next and what is urgent', () => {
     state.query = { data: DATA };
     open();
     expect(screen.getByText(/1 de 3 notas citan fuentes/)).toBeInTheDocument();
@@ -44,13 +44,13 @@ describe('Estado del mapa', () => {
     expect(lista()).toEqual(['HTTPsin fuentes']);
   });
 
-  it('no inventa un estado si el release no trae la medición', () => {
+  it('does not make up a status if the release lacks the measurement', () => {
     state.query = { isError: true };
     open();
     expect(screen.getByText('Estado no disponible')).toBeInTheDocument();
   });
 
-  it('el release publicado cubre todas las notas y solo usa huecos con nombre', () => {
+  it('the published release covers every note and only uses named gaps', () => {
     const read = (f: string) => JSON.parse(readFileSync(`public/release/${f}`, 'utf-8'));
     const k = read('knowledge.json') as Knowledge;
     expect(k.by_area.reduce((n, a) => n + a.concepts, 0)).toBe(read('release.json').concepts.length);

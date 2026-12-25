@@ -18,39 +18,39 @@ const CONCEPTS = [
 ];
 
 describe('chatBridge: entity linking', () => {
-  it('dos áreas nombradas → áreas, sin conceptos parciales', () => {
+  it('two named areas → areas, without partial concepts', () => {
     const ent = linkEntities('¿Cómo se relacionan Frontend y Backend?', CONCEPTS, AREAS);
     expect(ent.areas.map((a) => a.uid).sort()).toEqual(['backend', 'frontend']);
     expect(ent.concepts).toHaveLength(0);
   });
 
-  it('dos conceptos → path', () => {
+  it('two concepts → path', () => {
     const ent = linkEntities('Camino entre HTTP y DNS', CONCEPTS, AREAS);
     expect(ent.concepts.map((c) => c.uid).sort()).toEqual(['c_dns', 'c_http']);
     const act = deriveAction('Camino entre HTTP y DNS', ent);
     expect(act?.kind).toBe('path');
   });
 
-  it('un concepto → vecindad', () => {
+  it('one concept → neighborhood', () => {
     const ent = linkEntities('Explorá AI / ML Fundamentals', CONCEPTS, AREAS);
     const act = deriveAction('Explorá AI / ML Fundamentals', ent);
     expect(act?.kind).toBe('neighborhood');
     if (act?.kind === 'neighborhood') expect(act.uid).toBe('c_aiml');
   });
 
-  it('límite de palabra: IP no matchea dentro de equipment', () => {
+  it('word boundary: IP does not match inside equipment', () => {
     const ent = linkEntities('hablamos de equipment', CONCEPTS, AREAS);
     expect(ent.concepts).toHaveLength(0);
   });
 
-  it('sin entidades → acción nula', () => {
+  it('no entities → null action', () => {
     const ent = linkEntities('hola qué tal', CONCEPTS, AREAS);
     expect(deriveAction('hola qué tal', ent)).toBeNull();
   });
 });
 
 describe('chatBridge: deriveAction + URLs', () => {
-  it('áreas → resaltar relaciones entre áreas', () => {
+  it('areas → highlight relations between areas', () => {
     const ent = linkEntities('relación entre frontend y backend', CONCEPTS, AREAS);
     const act = deriveAction('relación entre frontend y backend', ent);
     expect(act?.kind).toBe('areas');
@@ -63,12 +63,12 @@ describe('chatBridge: deriveAction + URLs', () => {
     expect(actionToUrl(act!)).toMatch(/^\/graph\?from=c_(http|dns)&to=c_(http|dns)$/);
   });
 
-  it('vecindad → URL /graph/view/:uid', () => {
+  it('neighborhood → URL /graph/view/:uid', () => {
     const act = deriveAction('DNS', linkEntities('DNS', CONCEPTS, AREAS));
     expect(actionToUrl(act!)).toBe('/graph/view/c_dns');
   });
 
-  it('un área → URL ?area=', () => {
+  it('one area → URL ?area=', () => {
     const act = deriveAction('mostrame backend', linkEntities('mostrame backend', CONCEPTS, AREAS));
     expect(act?.kind).toBe('area');
     expect(actionToUrl(act!)).toBe('/graph?area=backend');

@@ -1,4 +1,4 @@
-/** Presentación: etiquetas de secciones, colores por área, marcas de integridad. */
+/** Presentation: section labels, colors per area, integrity marks. */
 import type { ConceptSections, RelationType } from '@contracts/index';
 
 export type SectionKey = keyof ConceptSections;
@@ -36,7 +36,7 @@ export const SECTION_HINTS: Record<SectionKey, string> = {
 
 const AREA_FALLBACK = '148 163 184';
 
-/** Color CSS del área (variable de tokens.css). */
+/** CSS color of the area (variable from tokens.css). */
 export function areaColor(areaUid: string | null | undefined): string {
   if (!areaUid) return `rgb(${AREA_FALLBACK})`;
   return `rgb(var(--area-${areaUid}, ${AREA_FALLBACK}))`;
@@ -53,9 +53,9 @@ export function markLabel(kind: string): string {
   return kind;
 }
 
-/** Normaliza un heading de sección del vault a su clave canónica del contrato.
- * Las marcas de verificación guardan el heading humano ("Estado actual");
- * las secciones usan snake_case ("estado_actual"). Sin tildes ni sufijos.
+/** Normalizes a vault section heading to its canonical contract key.
+ * Verification marks store the human heading ("Estado actual"); sections use
+ * snake_case ("estado_actual"). No accents or suffixes.
  */
 export function canonicalSectionKey(raw: string): SectionKey | null {
   const norm = (raw || '')
@@ -80,7 +80,7 @@ const RELATION_TYPE_LABELS: Record<RelationType, string> = {
   untyped: 'Relación',
 };
 
-/** Lectura inversa: cómo se nombra la relación desde el concepto destino. */
+/** Inverse reading: how the relation is named from the target concept. */
 const INVERSE_LABELS: Partial<Record<RelationType, string>> = {
   depends_on: 'Es requerido por',
   uses: 'Usado por',
@@ -89,8 +89,8 @@ const INVERSE_LABELS: Partial<Record<RelationType, string>> = {
   applied_in: 'Aplica',
 };
 
-/** Con `direction`, la etiqueta se lee desde el concepto que se mira:
- * 'out' = es el origen de la relación; 'in' = es el destino. */
+/** With `direction`, the label is read from the concept being viewed:
+ * 'out' = it is the source of the relation; 'in' = it is the target. */
 export function relationTypeLabel(type: RelationType, direction?: 'out' | 'in'): string {
   if (type === 'prerequisite' && direction === 'out') return 'Es prerrequisito de';
   if (direction === 'in' && INVERSE_LABELS[type]) return INVERSE_LABELS[type]!;

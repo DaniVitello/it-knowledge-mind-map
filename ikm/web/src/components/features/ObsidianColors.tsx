@@ -1,6 +1,6 @@
-/** Editor de color del modo Obsidian: colores por jerarquía (centro, jefes de
- * área, conceptos) + override opcional por área para sus conceptos (como los
- * grupos de Obsidian). Los cambios se aplican en vivo al grafo. */
+/** Color editor of Obsidian mode: colors per hierarchy level (center, area heads,
+ * concepts) + optional override per area for its concepts (like Obsidian's
+ * groups). Changes are applied to the graph live. */
 import { RotateCcw } from 'lucide-react';
 import type { ObsidianColors } from '../../lib/obsidianColors';
 

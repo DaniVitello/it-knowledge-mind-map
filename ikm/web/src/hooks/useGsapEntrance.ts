@@ -1,17 +1,18 @@
 /**
- * Entrada por elemento con GSAP (equivalente a un `motion.*` inicial de la libreria anterior, solo enter): fromTo gateado por `canAnimate()` con cleanup
- * `ctx.revert()` scopeado al elemento.
+ * Per-element entrance with GSAP (equivalent to an initial `motion.*` of the previous
+ * library, enter only): fromTo gated by `canAnimate()` with `ctx.revert()` cleanup
+ * scoped to the element.
  *
- * - GSAP se importa dinámicamente; si el elemento se desmonta antes de que
- *   cargue el chunk, la guarda `cancelled` + la comprobación de identidad del
- *   nodo evitan animar un elemento muerto (patrón de useScrollMotion).
- * - Sin animación posible (reduced-motion / tier static) no se toca nada:
- *   el contenido queda visible sin JS extra y sin estilos inline permanentes.
- * - `deps` re-identifica el contenido (paso, pathname, apertura): al cambiar,
- *   la entrada se repite solo sobre el elemento actual.
- * - `autoAlpha` por defecto acompaña a y/x/scale (0 a 1); pasá
- *   `autoAlpha: false` para un desplazamiento sin fade, u `opacity` para un
- *   fade que no toque `visibility`.
+ * - GSAP is imported dynamically; if the element unmounts before the chunk loads,
+ *   the `cancelled` guard + the node identity check avoid animating a dead element
+ *   (the useScrollMotion pattern).
+ * - When no animation is possible (reduced-motion / static tier) nothing is touched:
+ *   the content stays visible without extra JS and without permanent inline styles.
+ * - `deps` re-identifies the content (step, pathname, opening): when it changes, the
+ *   entrance repeats only on the current element.
+ * - `autoAlpha` accompanies y/x/scale by default (0 to 1); pass `autoAlpha: false`
+ *   for a movement without fade, or `opacity` for a fade that does not touch
+ *   `visibility`.
  */
 import { useLayoutEffect, useRef, type DependencyList, type RefObject } from 'react';
 import { canAnimate } from '../lib/motion/gates';
@@ -25,7 +26,7 @@ export interface GsapEntranceVars {
   duration?: number;
   ease?: string;
   delay?: number;
-  /** false = no animar (p. ej. mensajes persistidos que ya estaban al montar). */
+  /** false = do not animate (e.g. persisted messages that were already there on mount). */
   enabled?: boolean;
 }
 
@@ -63,7 +64,7 @@ export function useGsapEntrance<T extends HTMLElement = HTMLElement>(
       if (opacity !== undefined) {
         from.opacity = opacity; to.opacity = 1;
       } else if (autoAlpha === false) {
-        // desplazamiento sin fade (p. ej. drawer: solo x)
+        // movement without fade (e.g. drawer: x only)
       } else if (typeof autoAlpha === 'number') {
         from.autoAlpha = autoAlpha; to.autoAlpha = 1;
       } else if (x !== undefined || y !== undefined || scale !== undefined) {
@@ -73,13 +74,13 @@ export function useGsapEntrance<T extends HTMLElement = HTMLElement>(
       ctx = gsap.context(() => {
         gsap.fromTo(el, from as never, to as never);
       }, el);
-    })().catch(() => { /* sin GSAP: el contenido ya es visible */ });
+    })().catch(() => { /* without GSAP: the content is already visible */ });
 
     return () => {
       cancelled = true;
       ctx?.revert();
     };
-    // vars son primitivos: se listan explicitos para re-correr si cambian.
+    // vars are primitives: they are listed explicitly to re-run if they change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, y, x, scale, opacity, autoAlpha, duration, ease, delay, ...deps]);
 
