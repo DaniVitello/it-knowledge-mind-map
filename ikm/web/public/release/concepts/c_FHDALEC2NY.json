@@ -1,17 +1,29 @@
 {
   "aliases": [
-    "Product Metrics"
+    "metricas de producto",
+    "metricas del producto",
+    "north star metric"
   ],
   "area_uid": "product-management",
   "content_hash": "1121cceea485c737ed2f83c9a7bfdb2b4ed19916ba205e05e9a8ff63c25c9e76",
   "numero": 17,
   "related_uids": [
     "c_2ZLVQ443PW",
+    "c_4NELIH6YTV",
+    "c_4Q26FRTYNL",
+    "c_5BZPAUGDCC",
+    "c_5SYU65SFA4",
+    "c_7FPNVGV76Q",
     "c_E2BEEPTCLY",
+    "c_F45REZFNEG",
     "c_K2XQL2MKUK",
     "c_L5MHDZ22JR",
+    "c_MZ7L6JLNSU",
+    "c_OPRQ4KKLEV",
     "c_P2ZB42B6RQ",
-    "c_VZFUJQTAUP"
+    "c_QM2SFYU3HE",
+    "c_VZFUJQTAUP",
+    "c_YLNAJABAUR"
   ],
   "sections": {
     "como_funciona": "1. **Identifico el objetivo** (crecer usuarios activos, reducir churn, aumentar conversiones).  \r\n2. **Selecciono la métrica** que mejor lo represente (DAU, churn rate, conversion funnel).  \r\n3. **Configuro la herramienta** (Mixpanel, Amplitude, Google Analytics) para registrar los eventos necesarios.  \r\n4. **Recojo datos en tiempo real** y los visualizo en dashboards.  \r\n5. **Comparo con los umbrales** definidos en la fase de planificación.  \r\n6. **Decido**: si la métrica está bajo, propongo experimentos; si está sobre, escalo la solución.  \r\n7. **Reporto** los hallazgos y actualizo la hoja de ruta.",

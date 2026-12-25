@@ -1,17 +1,25 @@
 {
   "aliases": [
-    "Statistics"
+    "estadistica",
+    "estadistica descriptiva",
+    "estadistica basica",
+    "estadisticas",
+    "estadistica inferencial"
   ],
   "area_uid": "database",
   "content_hash": "c5a341c6b6e77062690c19f7992ffb0c5817f461a40bf422b6febdb1ae2fe457",
   "numero": 21,
   "related_uids": [
+    "c_27KJZ2SSUT",
+    "c_4Q26FRTYNL",
+    "c_5VSM4JTVVK",
     "c_DMG36WFAUY",
     "c_E2BEEPTCLY",
     "c_J7TPLADZIN",
     "c_LAYNEBDIRF",
     "c_OO3XXXZMWY",
-    "c_VIGZHRVRFY"
+    "c_VIGZHRVRFY",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. **Recolección**: extraigo la columna de interés mediante una consulta (`SELECT columna FROM tabla`).  \r\n2. **Cálculo de la media**: sumo todos los valores y los divido por el conteo (`AVG(columna)`).  \r\n3. **Cálculo de la mediana**: ordeno los valores y tomo el elemento central (`PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY columna)`).  \r\n4. **Evaluación de la distribución**: genero histogramas o calculo percentiles para observar la forma (p.ej., `WIDTH_BUCKET`).  \r\n5. **Cálculo de varianza y desviación estándar**: uso funciones `VAR_SAMP` y `STDDEV_SAMP` para cuantificar la dispersión.  \r\n6. **Aplicación de probabilidad**: con la media y la desviación estándar, aplico la regla empírica (68‑95‑99.7) o calculo p‑values en pruebas de hipótesis.",

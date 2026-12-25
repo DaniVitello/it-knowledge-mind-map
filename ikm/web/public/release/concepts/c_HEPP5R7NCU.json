@@ -1,13 +1,23 @@
 {
   "aliases": [
-    "Daemons / Services"
+    "daemons",
+    "daemon",
+    "systemd",
+    "demonios",
+    "servicios del sistema"
   ],
   "area_uid": "os-linux",
   "content_hash": "660581c2fcc76cc1207abb90a629d1bada4536e2b3d1caecd4b39a56adffba22",
   "numero": 20,
   "related_uids": [
     "c_472Y6TAHCW",
-    "c_DCMEIR6SK3"
+    "c_4NFC4562JQ",
+    "c_DCMEIR6SK3",
+    "c_K5E3UA3HBU",
+    "c_NH4DBCJPVZ",
+    "c_TXS5EDLI4R",
+    "c_XUZJWYTELS",
+    "c_YBQTBM72V5"
   ],
   "sections": {
     "como_funciona": "1. Durante el arranque, el gestor de init lee la configuración del daemon (unit file o script).  \r\n2. El gestor crea un proceso hijo, le asigna un *PID* y lo desacopla de la sesión (fork + setsid).  \r\n3. Se ajusta el entorno: se cambia a `/`, se redefine `umask`, se cierran descriptors de terminal.  \r\n4. El daemon abre los recursos que necesita (sockets, archivos) y entra en su bucle principal, esperando peticiones o ejecutando tareas programadas.  \r\n5. El gestor de init monitoriza el proceso; si muere, puede reiniciarlo según la política definida.",

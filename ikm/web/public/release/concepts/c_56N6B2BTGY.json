@@ -1,11 +1,15 @@
 {
   "aliases": [
-    "Autorización"
+    "authorization",
+    "control de acceso",
+    "rbac"
   ],
   "area_uid": "backend",
   "content_hash": "ed0e7ebfbcaff9a322f36a5c94d4fcc34665cba26a8d2b8486df713648e872cb",
   "numero": 17,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_CSHCCYYZWJ",
     "c_DHDG7TOBNK",
     "c_KUZUIAJVV7",
     "c_NNWQH47RM7",

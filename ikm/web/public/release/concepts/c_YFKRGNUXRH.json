@@ -1,15 +1,19 @@
 {
   "aliases": [
-    "Embeddings"
+    "embedding",
+    "vectores semanticos",
+    "representaciones vectoriales"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "5599147b3ae23427e6befea308f6eceae84c786a5c13d7cd28da440533600763",
   "numero": 9,
   "related_uids": [
+    "c_4ZDQZL6GC7",
     "c_AG5JLRF7W4",
     "c_APDCP5OPVF",
     "c_CG3CPXKFLT",
     "c_DCYZGXRVW2",
+    "c_GQXGQSF53L",
     "c_JS77WZ6QYB",
     "c_QTK2SYOTSW",
     "c_R42HL4B5YW",

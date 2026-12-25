@@ -1,6 +1,6 @@
 {
   "aliases": [
-    "DHCP"
+    "asignacion dinamica de ip"
   ],
   "area_uid": "networking",
   "content_hash": "50687ced393b368cffadfdf127f3774ca8c5e5754bdd71b1668bbb89660bc88b",
@@ -8,6 +8,7 @@
   "related_uids": [
     "c_2JD2BRCXIP",
     "c_2PTU533FKL",
+    "c_4ITHESA6PF",
     "c_5HU37V2FFX",
     "c_KFUMZO44RS"
   ],

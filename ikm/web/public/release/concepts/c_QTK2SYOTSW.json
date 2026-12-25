@@ -1,15 +1,21 @@
 {
   "aliases": [
-    "NoSQL"
+    "bases de datos nosql",
+    "bases nosql",
+    "mongodb",
+    "bases de datos no relacionales"
   ],
   "area_uid": "database",
   "content_hash": "3cc00746b157d98bad3f96ab0aa164c9b67f7b75518d9b2845fb8eb04c565842",
   "numero": 13,
   "related_uids": [
+    "c_3GNOH5HEH5",
     "c_3IEBYDYAQB",
     "c_DCYZGXRVW2",
+    "c_GQXGQSF53L",
     "c_JWMD5PBSD7",
     "c_LIWOFAKHEO",
+    "c_W4GRE7UMJ6",
     "c_YFKRGNUXRH"
   ],
   "sections": {

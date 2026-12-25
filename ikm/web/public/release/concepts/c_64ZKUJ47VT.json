@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "AI Workflows"
+    "flujos de ia",
+    "workflows de ia",
+    "orquestacion de llms",
+    "ai workflow"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "ed33cae7ad682ad78e627d3ad0001d32a78ff8e99c6f71f132c6968d9961f03c",
@@ -9,6 +12,8 @@
     "c_4ZDQZL6GC7",
     "c_EC777UCG67",
     "c_EIJI27LM76",
+    "c_GQXGQSF53L",
+    "c_MBMF42FTPA",
     "c_NTZ6VGXWNA",
     "c_R73S6QTQFN"
   ],

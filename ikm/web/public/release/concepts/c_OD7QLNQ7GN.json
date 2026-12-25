@@ -1,16 +1,27 @@
 {
   "aliases": [
-    "JSON & APIs"
+    "json",
+    "consumo de apis"
   ],
   "area_uid": "frontend",
   "content_hash": "45015b37f1b1298aa2e1ee940ed4f8c7727458a27116f6007ac97ab3813bebcb",
   "numero": 11,
   "related_uids": [
     "c_3OASTRUQ7K",
+    "c_3P4PYNPIER",
+    "c_D7P4FE3X2D",
     "c_KFFEDHVX2D",
+    "c_KMBVXYCQPO",
+    "c_KZQAC7GGYB",
     "c_LG2UZSQPXG",
+    "c_LQGB44U4DC",
     "c_MBMF42FTPA",
-    "c_WYVLRHHAGA"
+    "c_MSTGJ6MKWW",
+    "c_NTNITJDH3Q",
+    "c_QWAQTV7JRM",
+    "c_R73S6QTQFN",
+    "c_WYVLRHHAGA",
+    "c_XNSCZALME2"
   ],
   "sections": {
     "como_funciona": "1. El componente dispara una petición `fetch` (u otra librería) a la URL de la API.  \r\n2. El navegador recibe la respuesta y, si el código HTTP indica éxito, llama a `response.json()` para deserializar.  \r\n3. El objeto resultante se valida contra el contrato esperado (por ejemplo, con TypeScript o una librería de esquemas).  \r\n4. Los datos validados se insertan en el estado de la UI o se usan directamente para renderizar.  \r\n5. Si la operación requiere enviar datos, el objeto JavaScript se serializa con `JSON.stringify` y se envía en el cuerpo de la petición POST/PUT.  \r\n6. En cualquier paso, los errores se capturan y se propagan a la UI para mostrar feedback al usuario.",

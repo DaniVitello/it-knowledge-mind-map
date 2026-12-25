@@ -1,14 +1,23 @@
 {
   "aliases": [
-    "Data Warehouses"
+    "data warehouse",
+    "data warehousing",
+    "almacen de datos",
+    "almacenes de datos"
   ],
   "area_uid": "database",
   "content_hash": "2cef6548baa1d63d853bca49625869f0c7f555164c66261573487c3a9ddbc91d",
   "numero": 14,
   "related_uids": [
     "c_EIJI27LM76",
+    "c_J3Q7F3X33C",
+    "c_JTW257OVQT",
+    "c_LIWOFAKHEO",
     "c_NTZ6VGXWNA",
-    "c_UQ7BW2UQHQ"
+    "c_R72555O3AV",
+    "c_UQ7BW2UQHQ",
+    "c_W4GRE7UMJ6",
+    "c_XGWNYRU3HQ"
   ],
   "sections": {
     "como_funciona": "1. **Extracción**: los sistemas OLTP exportan datos (p. ej., tablas de ventas).  \r\n2. **Transformación**: se limpian, se unen y se convierten a formatos dimensionales (creación de claves surrogate, normalización de atributos).  \r\n3. **Carga**: los datos transformados se insertan en tablas de hechos y dimensiones del warehouse.  \r\n4. **Indexación y agregación**: se crean índices column‑store y vistas materializadas según los patrones de consulta.  \r\n5. **Consulta**: los analistas ejecutan consultas OLAP que aprovechan la estructura dimensional y los índices para obtener resultados en segundos.",

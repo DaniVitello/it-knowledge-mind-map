@@ -1,11 +1,21 @@
 {
   "aliases": [
-    "Human-Centered Design"
+    "diseño centrado en el usuario",
+    "diseño centrado en las personas",
+    "diseño centrado en el ser humano",
+    "user-centered design",
+    "design thinking",
+    "hcd"
   ],
   "area_uid": "ux-ui",
   "content_hash": "c1578042d34e9626ee36cbb686cbde97bb89b0aa54c80edf47d9cbdc43676ff0",
   "numero": 1,
-  "related_uids": [],
+  "related_uids": [
+    "c_7FPNVGV76Q",
+    "c_Q3YN3JYKSD",
+    "c_YTEYG3YOCU",
+    "c_ZIFKUN562S"
+  ],
   "sections": {
     "como_funciona": "1. **Recopilación de datos** (Empatizar) → entrevistas, observación de campo, análisis de tareas.  \r\n2. **Síntesis** (Definir) → creación de personas y mapas de experiencia que resaltan frustraciones y deseos.  \r\n3. **Co‑creación** (Idear) → sesiones de brainstorming donde cada idea se evalúa contra capacidades motoras, carga cognitiva y contexto de uso.  \r\n4. **Construcción de prototipos** (Prototipar) → mockups de baja fidelidad que permiten pruebas rápidas en el entorno real del usuario.  \r\n5. **Pruebas de usabilidad** (Testear) → métricas como tiempo de tarea, errores y satisfacción guían la siguiente iteración.  \r\n6. **Ciclo de mejora** (Iterar) → se repite el proceso hasta que la solución satisface los criterios humanos definidos al inicio.",
     "conexiones": "- **User Research** – provee los datos de empatía y definición; sin investigación no hay base para HCD.  \r\n- **Design Thinking** – comparte el proceso iterativo, pero HCD enfatiza el contexto humano en cada paso.  \r\n- **Usability Testing** – es la fase de testeo donde se verifica que la solución sigue alineada con las necesidades humanas.  \r\n- **Accessibility** – amplía HCD al considerar capacidades físicas y sensoriales diversas.",

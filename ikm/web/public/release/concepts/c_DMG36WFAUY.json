@@ -1,17 +1,24 @@
 {
   "aliases": [
-    "Data Analysis"
+    "analisis de datos",
+    "data analytics",
+    "analisis exploratorio"
   ],
   "area_uid": "database",
   "content_hash": "b9a90007f99684235cbd51acb49c0d09915b37d1c75dc3b2ab5afe5bbc10e326",
   "numero": 20,
   "related_uids": [
     "c_36OGTOCIKG",
+    "c_4NELIH6YTV",
+    "c_4Q26FRTYNL",
     "c_E2BEEPTCLY",
+    "c_JTW257OVQT",
     "c_OAPY46OJKC",
     "c_OO3XXXZMWY",
     "c_SNCAJUJCGH",
-    "c_VIGZHRVRFY"
+    "c_VIGZHRVRFY",
+    "c_W4GRE7UMJ6",
+    "c_YN4BSBEZRX"
   ],
   "sections": {
     "como_funciona": "1. **Carga y muestreo** de los datos desde la base (p. ej., `SELECT * FROM ventas LIMIT 1000`).  \r\n2. **Exploración** mediante estadísticas descriptivas (`COUNT`, `AVG`, `STDDEV`) y visualizaciones rápidas.  \r\n3. **Detección de patrones** usando agrupaciones (`GROUP BY`) o funciones de ventana para observar repeticiones.  \r\n4. **Análisis de tendencias** aplicando series temporales (`DATE_TRUNC`, `LAG`) y comparando periodos.  \r\n5. **Cálculo de correlaciones** con funciones como `CORR(col1, col2)` para medir la fuerza de la relación.  \r\n6. **Interpretación** de los resultados y generación de insights que alimentan métricas de negocio.",

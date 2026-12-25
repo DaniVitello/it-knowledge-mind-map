@@ -1,12 +1,18 @@
 {
   "aliases": [
-    "Arquitectura de aplicaciones"
+    "arquitectura de backend",
+    "arquitectura en capas",
+    "application architecture"
   ],
   "area_uid": "backend",
   "content_hash": "c2656b70a7743b5fa1287c9c4a78ab37ec163ef973a78af0b7f47a031a157f1d",
   "numero": 10,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_3IEBYDYAQB",
     "c_KZDA6HODJU",
+    "c_KZQAC7GGYB",
+    "c_QWAQTV7JRM",
     "c_UAIG2N6OVP",
     "c_WSNDQEO6MW"
   ],

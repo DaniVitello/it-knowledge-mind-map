@@ -1,17 +1,25 @@
 {
   "aliases": [
-    "Sockets"
+    "socket",
+    "unix sockets",
+    "sockets de red"
   ],
   "area_uid": "os-linux",
   "content_hash": "75dd2421883fd37da834c0f5030008c0333880145490a3135cf787fb02a44753",
   "numero": 14,
   "related_uids": [
+    "c_2PTU533FKL",
     "c_2SYCRXYECS",
+    "c_472Y6TAHCW",
     "c_5USWL4QXOA",
     "c_BKADYY4BKV",
+    "c_BYSBDXVLVP",
     "c_CXEBUKNZHV",
+    "c_JWMD5PBSD7",
     "c_MFJRR5DWJK",
-    "c_R6PYD64O36"
+    "c_R6PYD64O36",
+    "c_XUZJWYTELS",
+    "c_XXNA5W3TON"
   ],
   "sections": {
     "como_funciona": "1. El proceso llama a `socket()` indicando familia (AF_INET o AF_UNIX) y tipo (SOCK_STREAM para TCP).  \r\n2. El servidor ejecuta `bind()` para reservar un puerto y `listen()` para aceptar peticiones.  \r\n3. Cada cliente ejecuta `connect()`; el kernel realiza el handshake TCP (SYN‑SYN/ACK‑ACK) y crea una tabla de sockets vinculada al proceso.  \r\n4. Cuando el servidor llama a `accept()`, el kernel devuelve un nuevo descriptor que representa la conexión establecida.  \r\n5. Ambos extremos usan `send()`/`recv()` (o `write()`/`read()`) para mover datos; el kernel gestiona buffers y notifica disponibilidad mediante `select()`/`poll()`.  \r\n6. Al terminar, cualquiera de los procesos llama a `close()`, lo que envía FIN y libera recursos.",

@@ -1,6 +1,8 @@
 {
   "aliases": [
-    "Tokenization"
+    "tokenizacion",
+    "tokenizador",
+    "tokenizer"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "b03573d8850f7a95d058cf1b1966c44633b27abb81cfef09506724d7d3df9130",
@@ -8,6 +10,7 @@
   "related_uids": [
     "c_AG5JLRF7W4",
     "c_CG3CPXKFLT",
+    "c_GQXGQSF53L",
     "c_R42HL4B5YW",
     "c_YFKRGNUXRH"
   ],

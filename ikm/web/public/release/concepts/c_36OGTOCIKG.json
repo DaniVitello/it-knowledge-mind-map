@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Data Quality"
+    "calidad de datos",
+    "calidad de los datos"
   ],
   "area_uid": "database",
   "content_hash": "5b0319040df378190e2d181887171854283bbbce63c528713a6d7e40fea19211",
   "numero": 18,
   "related_uids": [
     "c_DMG36WFAUY",
-    "c_OAPY46OJKC"
+    "c_LAYNEBDIRF",
+    "c_OAPY46OJKC",
+    "c_W4GRE7UMJ6",
+    "c_XGWNYRU3HQ"
   ],
   "sections": {
     "como_funciona": "1. **Perfilado**: se escanean tablas o streams para cuantificar ausentes, duplicados e inconsistencias.  \r\n2. **Definición de reglas**: se establecen criterios de validación (p. ej., `NOT NULL`, rangos aceptables, claves únicas).  \r\n3. **Detección**: mediante consultas o herramientas de profiling se marcan los registros que violan las reglas.  \r\n4. **Corrección**: se aplican estrategias – imputación, eliminación de duplicados o normalización – según la gravedad y el coste.  \r\n5. **Monitoreo continuo**: se programan métricas de calidad (porcentaje de nulos, tasa de duplicados) en dashboards de Data Ops.",

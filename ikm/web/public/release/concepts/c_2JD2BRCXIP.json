@@ -1,14 +1,21 @@
 {
   "aliases": [
-    "IPv4 / IPv6"
+    "ipv4",
+    "ipv6",
+    "ipv4/ipv6"
   ],
   "area_uid": "networking",
   "content_hash": "b5a72853570b95716ef7fac75ce30db2fbb158e0a1c9b5400604d82a4c8926bc",
   "numero": 3,
   "related_uids": [
     "c_2PTU533FKL",
+    "c_4ITHESA6PF",
+    "c_4OYZ6EPV64",
     "c_5HU37V2FFX",
+    "c_BYSBDXVLVP",
+    "c_DWZHOC5BVU",
     "c_KFUMZO44RS",
+    "c_MFJRR5DWJK",
     "c_U5JT2ERKLO"
   ],
   "sections": {

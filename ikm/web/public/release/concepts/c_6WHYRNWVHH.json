@@ -1,6 +1,13 @@
 {
   "aliases": [
-    "Keys & Constraints"
+    "claves primarias",
+    "clave primaria",
+    "claves foraneas",
+    "clave foranea",
+    "primary key",
+    "foreign key",
+    "restricciones de integridad",
+    "claves y restricciones"
   ],
   "area_uid": "database",
   "content_hash": "5b7c56484fbb495f4657fcd388720b6e31829b12d1c17519c279b1c469411987",
@@ -9,7 +16,14 @@
     "c_3GNOH5HEH5",
     "c_3IEBYDYAQB",
     "c_6QUR6EX2HV",
-    "c_OX2ZGYHT7N"
+    "c_HIO7YVG2DS",
+    "c_J3Q7F3X33C",
+    "c_O5H6HCDAXZ",
+    "c_OAPY46OJKC",
+    "c_OJEU3FYCQW",
+    "c_OX2ZGYHT7N",
+    "c_R72555O3AV",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Al crear una tabla, se declara la **primary key**; el motor crea un índice único que impide filas con el mismo valor.  \r\n2. Cuando se define una **foreign key**, el motor verifica en tiempo de inserción o actualización que el valor exista en la tabla referenciada; si no, rechaza la operación.  \r\n3. Las **unique constraints** generan índices adicionales que bloquean inserciones duplicadas en las columnas especificadas.  \r\n4. Cada **check constraint** se evalúa para cada fila modificada; si la expresión es falsa, la transacción falla.  \r\n5. La **not‑null** se comprueba antes de aceptar la fila, garantizando que la columna nunca quede vacía.",

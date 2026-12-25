@@ -1,18 +1,40 @@
 {
   "aliases": [
-    "Processes"
+    "proceso del sistema",
+    "procesos del sistema",
+    "procesos",
+    "process management",
+    "gestion de procesos"
   ],
   "area_uid": "os-linux",
   "content_hash": "e64fcba382461893afb55fef2df5b6183d236a319beeef5cb99cbc590eaefac5",
   "numero": 3,
   "related_uids": [
+    "c_5USWL4QXOA",
+    "c_BQ2OLMROJZ",
+    "c_CXEBUKNZHV",
     "c_DCMEIR6SK3",
     "c_HEPP5R7NCU",
+    "c_J2J5LSR7ZQ",
+    "c_J7K4IRROGC",
+    "c_K5E3UA3HBU",
+    "c_KKF3Z6FUAE",
+    "c_MOYKN3IWS5",
+    "c_NH4DBCJPVZ",
+    "c_OE65ZR7OR4",
+    "c_ORX7MOBSU6",
+    "c_PPPZUFR2JG",
+    "c_R6PYD64O36",
+    "c_R6YCGCU7FX",
     "c_SQK5OV6EKB",
+    "c_THBEXYTI7F",
+    "c_TXS5EDLI4R",
     "c_UDNACO4RMV",
     "c_UNJ4CCPCKV",
     "c_WYOKFAK6RE",
-    "c_WYUWDZEETM"
+    "c_WYUWDZEETM",
+    "c_YBQTBM72V5",
+    "c_ZXNIK6IFVD"
   ],
   "sections": {
     "como_funciona": "1. Un programa solicitado por el usuario o por otro proceso invoca `fork()`.  \r\n2. El kernel duplica la tabla de procesos, creando un **PID** único y una copia del espacio de direcciones.  \r\n3. El proceso hijo puede ejecutar `execve()` para cargar un nuevo binario, cambiando su imagen de memoria.  \r\n4. El scheduler coloca al proceso en la cola de runnable; cuando le corresponde, el CPU ejecuta sus instrucciones.  \r\n5. Durante la ejecución, el proceso puede bloquearse (sleep) esperando I/O, recibir señales o terminar, pasando a estado zombie hasta que el padre lo recoja con `wait()`.",

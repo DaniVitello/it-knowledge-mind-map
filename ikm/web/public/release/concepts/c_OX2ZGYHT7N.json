@@ -1,6 +1,8 @@
 {
   "aliases": [
-    "Normalization"
+    "normalizacion",
+    "formas normales",
+    "normalizacion de bases de datos"
   ],
   "area_uid": "database",
   "content_hash": "15749dd27f6f2a91a768d80b3e4e287339b52a2e887df2ea6111add18150430e",
@@ -9,7 +11,9 @@
     "c_3GNOH5HEH5",
     "c_3IEBYDYAQB",
     "c_6QUR6EX2HV",
-    "c_6WHYRNWVHH"
+    "c_6WHYRNWVHH",
+    "c_UQ7BW2UQHQ",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. **Identifico atributos repetidos** en la tabla origen y los separo en una tabla nueva.  \r\n2. **Asigno una primary key** a la tabla original y a la tabla nueva.  \r\n3. **Establezco foreign keys** que enlazan los registros mediante la clave primaria recién creada.  \r\n4. **Verifico que cada tabla cumpla 1NF** (valores atómicos) y, si es necesario, continúo a 2NF y 3NF para eliminar dependencias parciales y transitivas.  \r\n5. **Ejecutó pruebas de inserción/actualización/borrado** para confirmar que las anomalías han desaparecido.",

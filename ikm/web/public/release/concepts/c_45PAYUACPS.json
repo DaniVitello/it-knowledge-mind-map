@@ -1,13 +1,25 @@
 {
   "aliases": [
-    "Data Structures"
+    "estructuras de datos",
+    "estructura de datos",
+    "arrays",
+    "listas enlazadas",
+    "tablas hash"
   ],
   "area_uid": "software-engineering",
   "content_hash": "188cc67f47d3cdab9fd4135c9ae04c8b563893be97ba5e80e1b289e1585b9828",
   "numero": 2,
   "related_uids": [
+    "c_EDRNN4EAFB",
+    "c_HAZD53NJ7A",
+    "c_I4SP5V3R2E",
     "c_KEMF6IFKTQ",
-    "c_Q242GFM3KF"
+    "c_LG2UZSQPXG",
+    "c_LIWOFAKHEO",
+    "c_M4XCMAJ4Y5",
+    "c_Q242GFM3KF",
+    "c_WYUWDZEETM",
+    "c_ZUGE3YIJ5I"
   ],
   "sections": {
     "como_funciona": "1. Identifico el tipo de operación dominante (acceso aleatorio, inserción frecuente, búsqueda ordenada, etc.).  \r\n2. Elijo la estructura que minimiza el coste de esa operación según el esqueleto anterior.  \r\n3. Creo la instancia de la estructura (p. ej., un array de tamaño fijo o una lista enlazada vacía).  \r\n4. Inserto, busco o elimino datos siguiendo los algoritmos propios de la estructura elegida.  \r\n5. Evalúo el rendimiento observando la complejidad esperada y, si es necesario, sustituyo la estructura por una más adecuada.",

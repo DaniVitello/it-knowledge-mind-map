@@ -1,6 +1,8 @@
 {
   "aliases": [
-    "Autenticación en Frontend"
+    "autenticacion frontend",
+    "login en frontend",
+    "seguridad en frontend"
   ],
   "area_uid": "frontend",
   "content_hash": "b18b700d25f9c79c2a3265f6ef65aeef32f6d4baa91ed4743a7fdc86633d8251",
@@ -9,6 +11,10 @@
     "c_56N6B2BTGY",
     "c_DHDG7TOBNK",
     "c_FYUNN3WTKX",
+    "c_IFH4CCKUM6",
+    "c_IRKTW3AVGM",
+    "c_KMBVXYCQPO",
+    "c_QWAQTV7JRM",
     "c_YPMUNOMCWL"
   ],
   "sections": {

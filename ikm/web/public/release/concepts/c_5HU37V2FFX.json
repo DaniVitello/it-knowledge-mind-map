@@ -1,6 +1,7 @@
 {
   "aliases": [
-    "ARP"
+    "address resolution protocol",
+    "protocolo arp"
   ],
   "area_uid": "networking",
   "content_hash": "0be025b1c3f96c079a0aafb4239eb587ed2eaa3ebc8103fe87c51e7c7270166e",
@@ -8,6 +9,8 @@
   "related_uids": [
     "c_2JD2BRCXIP",
     "c_2PTU533FKL",
+    "c_4ITHESA6PF",
+    "c_BYSBDXVLVP",
     "c_KFUMZO44RS",
     "c_U5JT2ERKLO"
   ],

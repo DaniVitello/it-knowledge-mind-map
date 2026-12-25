@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Prototyping"
+    "prototipado",
+    "prototipos",
+    "prototipo",
+    "figma"
   ],
   "area_uid": "ux-ui",
   "content_hash": "78ebbcd6e40d5fc3723b5aa05cf7d371dc767bfc80e7709ba216e5376ec5a979",
   "numero": 11,
   "related_uids": [
     "c_36FC2H5MMW",
-    "c_P3AM7QSPS6"
+    "c_6ETCQ4KE2I",
+    "c_BHLQEBT4GM",
+    "c_P3AM7QSPS6",
+    "c_YTEYG3YOCU"
   ],
   "sections": {
     "como_funciona": "1. Defino el objetivo de la prueba y el nivel de fidelidad necesario.  \r\n2. Creo los artefactos iniciales (sketches o wireframes) que sirven de base.  \r\n3. Uso una herramienta de prototyping (Figma, Axure, etc.) para añadir interactividad a los elementos.  \r\n4. Realizo una sesión de prueba con usuarios reales o con el equipo interno.  \r\n5. Recopilo observaciones, ajusto el flujo y repito el proceso hasta alcanzar la confianza requerida.",

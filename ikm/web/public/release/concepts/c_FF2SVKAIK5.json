@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "Testing"
+    "testing de frontend",
+    "testing frontend",
+    "pruebas de frontend",
+    "pruebas de componentes"
   ],
   "area_uid": "frontend",
   "content_hash": "29cc0481ce85ef036d65d2f58e89ec0525397d10eb6482cea225b7820f5737a8",
   "numero": 22,
   "related_uids": [
     "c_GQ3G6NABQ6",
-    "c_QSNPL7HRIY"
+    "c_HXX4IZHTB2",
+    "c_KZQAC7GGYB",
+    "c_MKC6PGQUM7",
+    "c_NWJKJRLXFG",
+    "c_QSNPL7HRIY",
+    "c_QWAQTV7JRM",
+    "c_UTVABXNLDY"
   ],
   "sections": {
     "como_funciona": "1. Defino el objetivo de la prueba (unidad, componente, integración o E2E).  \r\n2. Escribo un caso de prueba que describe la entrada, la acción y el resultado esperado.  \r\n3. Ejecutó el runner de pruebas (por ejemplo Jest, Testing Library o Cypress) que crea un entorno controlado.  \r\n4. El runner evalúa el código bajo prueba y reporta si el resultado coincide con la expectativa.  \r\n5. En caso de falla, el proceso se detiene y el desarrollador corrige el error antes de continuar.",

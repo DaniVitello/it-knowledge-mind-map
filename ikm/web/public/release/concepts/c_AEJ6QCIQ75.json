@@ -1,12 +1,15 @@
 {
   "aliases": [
-    "Spacing & Layout"
+    "espaciado",
+    "espaciado y layout",
+    "reticula"
   ],
   "area_uid": "ux-ui",
   "content_hash": "63928a8fcf315603b8d153d79f3549d3819e451a344bb6697d6f11ffffc963b8",
   "numero": 15,
   "related_uids": [
     "c_CLVNVR43CK",
+    "c_HRF35BCROZ",
     "c_OYXEXTPWLS",
     "c_WI7XS25GM5"
   ],

@@ -1,14 +1,22 @@
 {
   "aliases": [
-    "Agile"
+    "agil",
+    "metodologias agiles",
+    "metodologia agil",
+    "agilidad",
+    "manifiesto agil"
   ],
   "area_uid": "project-management",
   "content_hash": "31d9c836f7bcbab65e748f5c2a67a3b91f08c58becae9af70567315a76ce60ad",
   "numero": 16,
   "related_uids": [
     "c_5P4YM7PKKX",
+    "c_7HCWIHGY3Y",
+    "c_BF7HN4NHO2",
+    "c_ETWVMQBZXQ",
     "c_FBWIOD73FI",
-    "c_QZTOO636ZO"
+    "c_QZTOO636ZO",
+    "c_YRDFIS7XCB"
   ],
   "sections": {
     "como_funciona": "1. **Planificación del sprint**: se seleccionan del backlog los ítems que el equipo considera completables en la iteración.  \r\n2. **Desarrollo y daily stand‑up**: durante la iteración el equipo trabaja los ítems y se reúne cada día para compartir avances y bloquear obstáculos.  \r\n3. **Revisión del sprint**: al cierre del ciclo se muestra el incremento a los stakeholders y se recoge su feedback.  \r\n4. **Retrospectiva**: el equipo reflexiona sobre el proceso, identifica mejoras y las incorpora al siguiente sprint.  \r\n5. **Re‑priorización**: el product owner actualiza el backlog con la nueva información y se repite el ciclo.",

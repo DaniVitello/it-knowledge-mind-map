@@ -1,6 +1,10 @@
 {
   "aliases": [
-    "Scheduling"
+    "cronograma",
+    "cronogramas",
+    "diagrama de gantt",
+    "gantt",
+    "programacion de tareas"
   ],
   "area_uid": "project-management",
   "content_hash": "507c37d063d74489dcf4e2b05a31c3a39a37f02ddd8ffce67f63832a6c2f6a07",
@@ -9,8 +13,11 @@
     "c_5N3OJBWASE",
     "c_CDAPU4W4IV",
     "c_CQ3MBF4W7W",
+    "c_DJDORY2E6F",
     "c_FJSN2KSLMV",
     "c_GYUCO2KNED",
+    "c_K2VG7SUBID",
+    "c_N6K5FPOTSK",
     "c_OXV4OR4VYX",
     "c_S37BPPLTVF"
   ],

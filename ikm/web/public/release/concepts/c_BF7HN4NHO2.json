@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "Project Fundamentals"
+    "fundamentos de proyectos",
+    "fundamentos de gestion de proyectos",
+    "gestion de proyectos",
+    "project management"
   ],
   "area_uid": "project-management",
   "content_hash": "953d3f64918c7a0f2db9545ce09484315115276c6dec2c2a820f9dd7e03ca12e",
   "numero": 1,
   "related_uids": [
     "c_7HCWIHGY3Y",
+    "c_FBWIOD73FI",
+    "c_K2VG7SUBID",
+    "c_N6K5FPOTSK",
+    "c_QZTOO636ZO",
     "c_RIRVA7AOPS",
     "c_ZZNQZABFF3"
   ],

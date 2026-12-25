@@ -1,14 +1,19 @@
 {
   "aliases": [
-    "UI Components"
+    "componentes de interfaz",
+    "ui component",
+    "biblioteca de componentes"
   ],
   "area_uid": "ux-ui",
   "content_hash": "84fd15eb9932fb4630cf44056d1c8668c7b8361e31712a16b83f3e8bf67eaf6d",
   "numero": 17,
   "related_uids": [
+    "c_IFH4CCKUM6",
     "c_JPHEZJIFHI",
+    "c_RQAR6DO3SU",
     "c_UAIG2N6OVP",
-    "c_ZBRCPB5GFK"
+    "c_ZBRCPB5GFK",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. Identifico la necesidad de interacción (p. ej., “el usuario debe confirmar una compra”).  \r\n2. Selecciono el componente adecuado del inventario (botón primario).  \r\n3. Configuro sus propiedades (texto, estado disabled, icono).  \r\n4. Lo inserto en la jerarquía de la pantalla, respetando la guía de espaciado y tipografía.  \r\n5. Si el componente necesita datos externos (tabla), lo conecto a la fuente y defino comportamientos (paginación).  \r\n6. Valido con usuarios y desarrollo, ajustando estilos o estados según el feedback.",

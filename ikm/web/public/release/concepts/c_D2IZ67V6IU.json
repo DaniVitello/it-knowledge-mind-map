@@ -1,12 +1,22 @@
 {
   "aliases": [
-    "HTTPS / TLS"
+    "https",
+    "tls",
+    "ssl",
+    "tls/ssl",
+    "https/tls",
+    "certificados digitales",
+    "certificados tls"
   ],
   "area_uid": "networking",
   "content_hash": "d7103741dc363c30bb056ad5070a808579052873719045b272521505a63fcfd4",
   "numero": 17,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_2SYCRXYECS",
+    "c_2WZCMX2XER",
+    "c_3P4PYNPIER",
+    "c_BYSBDXVLVP",
     "c_CSHCCYYZWJ",
     "c_F4IWLYRXT4",
     "c_IRKTW3AVGM",

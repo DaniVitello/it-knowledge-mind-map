@@ -1,12 +1,16 @@
 {
   "aliases": [
-    "Modularity"
+    "modularidad",
+    "cohesion y acoplamiento",
+    "acoplamiento y cohesion",
+    "bajo acoplamiento"
   ],
   "area_uid": "software-engineering",
   "content_hash": "054c0da5ee3d3f2361b2c37619f12126603e3e6eb5a521288d1eb84bd0cbcdf9",
   "numero": 8,
   "related_uids": [
     "c_HISOSDWX75",
+    "c_K2J2R52QLA",
     "c_KZDA6HODJU",
     "c_TSM6OQKLAB"
   ],

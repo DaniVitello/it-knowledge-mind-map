@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "Asincronía & Concurrencia"
+    "asincronia en backend",
+    "concurrencia en backend",
+    "procesamiento asincrono"
   ],
   "area_uid": "backend",
   "content_hash": "c4aa41d9c90ec0ef1ed7c8f3684256aca35d3866eede73c29b19b57af088db61",
   "numero": 20,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_EDRNN4EAFB",
+    "c_LIWOFAKHEO",
+    "c_MKC6PGQUM7",
     "c_NTNITJDH3Q",
+    "c_PAUDUA5YDA",
     "c_SQK5OV6EKB",
     "c_WYOKFAK6RE"
   ],

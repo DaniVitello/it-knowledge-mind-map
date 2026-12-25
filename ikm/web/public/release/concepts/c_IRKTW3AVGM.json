@@ -1,6 +1,10 @@
 {
   "aliases": [
-    "Headers / Cookies"
+    "cabeceras http",
+    "headers http",
+    "cookies",
+    "http headers",
+    "encabezados http"
   ],
   "area_uid": "networking",
   "content_hash": "a128303383ed37f10d3e3fcda4e1dfdc00a588ac315f8d004d47f6abc4b97f05",
@@ -9,8 +13,10 @@
     "c_267BQAZTKD",
     "c_2SYCRXYECS",
     "c_3YET5TARBZ",
+    "c_BYSBDXVLVP",
     "c_D2IZ67V6IU",
     "c_KMBVXYCQPO",
+    "c_NNWQH47RM7",
     "c_NYZQU435OZ",
     "c_PJZHQDBJWY",
     "c_XNSCZALME2"

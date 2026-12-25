@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Dependencies"
+    "dependencias",
+    "dependencias entre tareas",
+    "ruta critica",
+    "critical path"
   ],
   "area_uid": "project-management",
   "content_hash": "0931e97aaab6774689b6917276ecf6897aa08e60da117a067136d5320f2d5e60",
@@ -10,6 +13,8 @@
     "c_CQ3MBF4W7W",
     "c_OXV4OR4VYX",
     "c_S37BPPLTVF",
+    "c_TW757IOGRQ",
+    "c_WBXKNJ46YZ",
     "c_YRDFIS7XCB"
   ],
   "sections": {

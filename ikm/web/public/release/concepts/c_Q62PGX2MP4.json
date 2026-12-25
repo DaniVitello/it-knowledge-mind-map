@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Navigation"
+    "navegacion",
+    "navegacion web",
+    "patrones de navegacion"
   ],
   "area_uid": "ux-ui",
   "content_hash": "dc9c41c4e6f1195a6a0210ef53a2779b9fa4281af30c59755f999feaf5e058f0",
   "numero": 7,
   "related_uids": [
+    "c_6ETCQ4KE2I",
     "c_BHLQEBT4GM",
-    "c_Q3YN3JYKSD"
+    "c_Q3YN3JYKSD",
+    "c_RQAR6DO3SU"
   ],
   "sections": {
     "como_funciona": "1. Analizo la arquitectura de la información para identificar niveles de contenido.  \r\n2. Diseño un menú global que refleje los top‑level items de la jerarquía.  \r\n3. Dentro de cada sección, añado navegación local (sub‑menús o tabs) que siga la jerarquía interna.  \r\n4. Inserto breadcrumbs en páginas profundas para que el usuario vea su posición y pueda volver a niveles superiores.  \r\n5. Valido la estructura con pruebas de usabilidad, observando si los usuarios encuentran lo que buscan sin errores de ruta.",

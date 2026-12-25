@@ -1,20 +1,34 @@
 {
   "aliases": [
-    "IP"
+    "direcciones ip",
+    "direccion ip",
+    "protocolo ip",
+    "internet protocol",
+    "direccionamiento ip"
   ],
   "area_uid": "networking",
   "content_hash": "d062301480310f226c189b8cd1fa080f5e9d48fa0ba7eb8ac8fdc453d26123fe",
   "numero": 2,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_2JD2BRCXIP",
+    "c_4ITHESA6PF",
     "c_5HU37V2FFX",
+    "c_BKADYY4BKV",
     "c_BYSBDXVLVP",
+    "c_CJT5ACWXAB",
+    "c_DWZHOC5BVU",
     "c_E6UZ37VTA5",
+    "c_F4IWLYRXT4",
     "c_KFUMZO44RS",
     "c_KMBVXYCQPO",
     "c_LJXCYJ6ING",
     "c_MFJRR5DWJK",
-    "c_U5JT2ERKLO"
+    "c_NYZQU435OZ",
+    "c_ORX7MOBSU6",
+    "c_U5JT2ERKLO",
+    "c_US5R27XHAB",
+    "c_XXNA5W3TON"
   ],
   "sections": {
     "como_funciona": "1. Un dispositivo solicita una IP a través de DHCP (o usa una estática).  \r\n2. DHCP responde con una dirección y la máscara de subred (CIDR).  \r\n3. El host configura su interfaz con la IP y la máscara, y envía una petición ARP para obtener la MAC del gateway.  \r\n4. Cuando el host envía un paquete, el stack IP encapsula los datos y coloca la IP de destino.  \r\n5. El router recibe el paquete, consulta su tabla de rutas y reenvía el paquete al siguiente salto cuyo prefijo coincide con la IP de destino.  \r\n6. El proceso se repite hasta que el paquete llega al host final, que lo entrega a la capa superior (TCP/UDP, HTTP, etc.).",

@@ -1,14 +1,18 @@
 {
   "aliases": [
-    "Typography"
+    "tipografia",
+    "tipografias"
   ],
   "area_uid": "ux-ui",
   "content_hash": "5c5c698d04578dbdcde277673e07269b59f9bc36e424f9b3e9503064d09df939",
   "numero": 13,
   "related_uids": [
+    "c_6ETCQ4KE2I",
     "c_AEJ6QCIQ75",
     "c_OYXEXTPWLS",
-    "c_WI7XS25GM5"
+    "c_RQAR6DO3SU",
+    "c_WI7XS25GM5",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. **Analizo el contenido** y determino cuántos niveles de información (título, subtítulo, cuerpo, microcopy) necesita la pantalla.  \r\n2. **Establezco una escala** asignando un tamaño base y calculando múltiplos (por ejemplo, 1 rem, 1.25 rem, 1.5 rem).  \r\n3. **Aplico estilos de peso y estilo** (regular, bold, italic) para diferenciar cada nivel y reforzar la jerarquía.  \r\n4. **Ajusto interlineado y tracking** para maximizar la legibilidad según el ancho del contenedor.  \r\n5. **Valido en diferentes dispositivos** asegurándome de que la escala sea responsiva y mantenga la claridad.",

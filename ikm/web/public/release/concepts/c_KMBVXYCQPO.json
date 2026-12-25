@@ -1,6 +1,8 @@
 {
   "aliases": [
-    "HTTP"
+    "protocolo http",
+    "http/2",
+    "http/3"
   ],
   "area_uid": "networking",
   "content_hash": "003fa967bfea109f83c0f42424c69fc38218b04daa48b7f86e8c9dc2dc050221",
@@ -9,13 +11,24 @@
     "c_267BQAZTKD",
     "c_2PTU533FKL",
     "c_2SYCRXYECS",
+    "c_2WZCMX2XER",
+    "c_3P4PYNPIER",
     "c_3YET5TARBZ",
+    "c_BKADYY4BKV",
     "c_BYSBDXVLVP",
     "c_D2IZ67V6IU",
+    "c_GQXGQSF53L",
+    "c_IFH4CCKUM6",
     "c_IRKTW3AVGM",
+    "c_LG2UZSQPXG",
+    "c_LJXCYJ6ING",
     "c_MFJRR5DWJK",
+    "c_NNWQH47RM7",
     "c_NYZQU435OZ",
+    "c_OD7QLNQ7GN",
     "c_PJZHQDBJWY",
+    "c_RPCIXH4YRU",
+    "c_SCSLG2OETM",
     "c_XNSCZALME2"
   ],
   "sections": {

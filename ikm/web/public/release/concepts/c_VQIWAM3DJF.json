@@ -1,12 +1,14 @@
 {
   "aliases": [
-    "Stakeholder Management"
+    "gestion de stakeholders de producto"
   ],
   "area_uid": "product-management",
   "content_hash": "1cd308e3e224e4c7aa7d1afe289409ea349e7ef6ab2530694a9b2519c2237abf",
   "numero": 23,
   "related_uids": [
     "c_7HAIPW7HG2",
+    "c_N6K5FPOTSK",
+    "c_ODRXW7IAT4",
     "c_Q56AS5I5XQ"
   ],
   "sections": {

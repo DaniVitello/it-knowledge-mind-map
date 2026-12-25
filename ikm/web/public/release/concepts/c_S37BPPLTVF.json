@@ -1,12 +1,15 @@
 {
   "aliases": [
-    "Task Management"
+    "gestion de tareas",
+    "administracion de tareas"
   ],
   "area_uid": "project-management",
   "content_hash": "749bc983dd3e6abb2528263d48401515aaa56c01d0ef15415c4ab1378256ebf3",
   "numero": 6,
   "related_uids": [
+    "c_7HCWIHGY3Y",
     "c_CDAPU4W4IV",
+    "c_CIR4QHKD6Q",
     "c_CQ3MBF4W7W",
     "c_GYUCO2KNED",
     "c_OXV4OR4VYX",

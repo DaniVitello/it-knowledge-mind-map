@@ -1,15 +1,23 @@
 {
   "aliases": [
-    "Database Architecture"
+    "arquitectura de bases de datos",
+    "replicacion",
+    "sharding",
+    "particionamiento",
+    "query optimizer",
+    "optimizador de consultas"
   ],
   "area_uid": "database",
   "content_hash": "39b7258dada31b9294bc4cef42eb20fbfa32a475aeaed4c310c82a94d2f4ad3d",
   "numero": 12,
   "related_uids": [
     "c_3IEBYDYAQB",
+    "c_J7K4IRROGC",
     "c_LIWOFAKHEO",
     "c_O5H6HCDAXZ",
-    "c_QTK2SYOTSW"
+    "c_ORX7MOBSU6",
+    "c_QTK2SYOTSW",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Un cliente abre una **connection** y se autentica.  \r\n2. La **query engine** recibe la sentencia, la analiza y elige un plan óptimo usando metadatos y **indexes**.  \r\n3. El plan se envía al **storage engine**, que localiza los bloques de datos en disco o en memoria y aplica los algoritmos de acceso (B‑Tree, LSM, etc.).  \r\n4. Los resultados se devuelven a través de la **connection** al cliente.  \r\n5. Cada capa puede estar distribuida: el storage engine en nodos de almacenamiento, el query engine en servidores de cómputo y el gestor de connections en un proxy o load balancer.",

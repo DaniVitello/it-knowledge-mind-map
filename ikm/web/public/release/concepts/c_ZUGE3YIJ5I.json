@@ -1,16 +1,19 @@
 {
   "aliases": [
-    "Clean Code"
+    "codigo limpio"
   ],
   "area_uid": "software-engineering",
   "content_hash": "4bf0d343f62d95128469ce95256a9a0dbb88219958bc55e7660c5893e67e4e04",
   "numero": 14,
   "related_uids": [
     "c_3UAMR6JQWV",
+    "c_45PAYUACPS",
     "c_53KOHLSCN5",
     "c_IMFWIGRRUB",
     "c_K2J2R52QLA",
-    "c_VA6ETRQ2HH"
+    "c_KYPK4NZI43",
+    "c_VA6ETRQ2HH",
+    "c_X4YMC3NLRL"
   ],
   "sections": {
     "como_funciona": "1. Analizo el dominio del problema y elijo nombres claros para variables, funciones y clases.  \r\n2. Divido la lógica en funciones pequeñas, asegurándome de que cada una tenga una única responsabilidad.  \r\n3. Agrupo esas funciones en módulos con alta cohesión, de modo que cada módulo represente un concepto del dominio.  \r\n4. Reviso las dependencias y refactorizo para reducir el acoplamiento, introduciendo interfaces o inyección de dependencias cuando sea necesario.  \r\n5. Realizo revisiones de código para validar que los criterios anteriores se mantengan a lo largo del ciclo de vida del proyecto.",

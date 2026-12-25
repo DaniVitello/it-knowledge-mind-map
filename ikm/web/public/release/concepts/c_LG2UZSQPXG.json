@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "API Design"
+    "diseño de apis",
+    "diseño de api",
+    "openapi",
+    "graphql"
   ],
   "area_uid": "software-engineering",
   "content_hash": "20d4fed813be92b0e17ba564ff438d4e1ede568a426e526ace7bc414cea41352",
@@ -8,6 +11,9 @@
   "related_uids": [
     "c_3OASTRUQ7K",
     "c_3P4PYNPIER",
+    "c_45PAYUACPS",
+    "c_DCMEIR6SK3",
+    "c_KMBVXYCQPO",
     "c_MBMF42FTPA",
     "c_OD7QLNQ7GN"
   ],

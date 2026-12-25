@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "Observabilidad"
+    "logging",
+    "tracing",
+    "trazas distribuidas",
+    "logging estructurado"
   ],
   "area_uid": "backend",
   "content_hash": "b4c8c1ad4e8a168def1538c6f21844094e9abbbb7f3703431fce5f1eb1c13b41",
   "numero": 22,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_BQ2OLMROJZ",
+    "c_D7P4FE3X2D",
+    "c_K5E3UA3HBU",
+    "c_MBMF42FTPA",
     "c_MKC6PGQUM7",
     "c_MMPVIHXRHF"
   ],

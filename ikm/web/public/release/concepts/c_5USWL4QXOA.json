@@ -1,13 +1,20 @@
 {
   "aliases": [
-    "Processes IPC"
+    "ipc",
+    "comunicacion entre procesos",
+    "inter-process communication",
+    "memoria compartida",
+    "shared memory",
+    "pipes"
   ],
   "area_uid": "os-linux",
   "content_hash": "c2280d4d7b7f40782cc450bfca0c165d627af2a22d4276135ce918e4f499dae0",
   "numero": 13,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_ORX7MOBSU6",
-    "c_R6PYD64O36"
+    "c_R6PYD64O36",
+    "c_R6YCGCU7FX"
   ],
   "sections": {
     "como_funciona": "1. Un proceso crea un canal IPC (p. ej., `pipe()` o `socketpair()`).  \r\n2. El kernel asigna descriptores de archivo y los asocia a los procesos involucrados.  \r\n3. El proceso escritor escribe bytes en su descriptor; el kernel copia los datos al buffer interno del canal.  \r\n4. El proceso lector lee del descriptor correspondiente; si el buffer está vacío, el kernel lo bloquea o devuelve `EAGAIN` según el modo.  \r\n5. Opcionalmente, el escritor envía una señal (`kill(pid, SIGUSR1)`) para notificar que hay datos disponibles, evitando esperas activas.",

@@ -1,14 +1,29 @@
 {
   "aliases": [
-    "CSS"
+    "css3",
+    "hojas de estilo"
   ],
   "area_uid": "frontend",
   "content_hash": "1d3b7b803f4c12e34a8809d3f6caaff55b0540b5fad66f07f319fc03d57e6a55",
   "numero": 3,
   "related_uids": [
+    "c_CLVNVR43CK",
+    "c_FEMWCHWWED",
+    "c_FIPB4YV5WK",
+    "c_FYUNN3WTKX",
     "c_HRF35BCROZ",
     "c_IFH4CCKUM6",
-    "c_UTVABXNLDY"
+    "c_JPHEZJIFHI",
+    "c_KFFEDHVX2D",
+    "c_QWAQTV7JRM",
+    "c_RPCIXH4YRU",
+    "c_UAIG2N6OVP",
+    "c_UTVABXNLDY",
+    "c_VXHILN4GCI",
+    "c_WYVLRHHAGA",
+    "c_ZBRCPB5GFK",
+    "c_ZEMQLX7HXG",
+    "c_ZIFKUN562S"
   ],
   "sections": {
     "como_funciona": "1. Escribo una regla CSS con un selector y un bloque de declaraciones.  \r\n2. El navegador determina el origen de la regla (usuario, autor, navegador) y la coloca en la cadena de cascade.  \r\n3. Calcula la especificidad del selector; si hay conflicto, la regla con mayor especificidad prevalece.  \r\n4. Aplica las propiedades al box model del elemento, ajustando dimensiones y posición según padding, border y margin.  \r\n5. El renderizado final muestra el elemento con los estilos resultantes.",

@@ -1,14 +1,22 @@
 {
   "aliases": [
-    "Scrum"
+    "sprint",
+    "sprints",
+    "scrum master",
+    "marco scrum"
   ],
   "area_uid": "project-management",
   "content_hash": "838b5a5ef161ff4a5cf7b2324fe6044100138295aa84e48cf5b4a6a8bed3eac3",
   "numero": 17,
   "related_uids": [
     "c_5P4YM7PKKX",
+    "c_BF7HN4NHO2",
+    "c_ETWVMQBZXQ",
     "c_FBWIOD73FI",
-    "c_K2VG7SUBID"
+    "c_FJSN2KSLMV",
+    "c_K2VG7SUBID",
+    "c_O73WVZARSW",
+    "c_VZFUJQTAUP"
   ],
   "sections": {
     "como_funciona": "1. **Planificación del Sprint**: el equipo selecciona del Product Backlog los ítems que pueden completar en el próximo Sprint, creando el Sprint Backlog.  \r\n2. **Daily Scrum**: cada día, 15 min de sincronización para inspeccionar el progreso y ajustar el plan.  \r\n3. **Desarrollo**: el Development Team trabaja los ítems, respetando la Definition of Done.  \r\n4. **Sprint Review**: al final del Sprint se muestra el incremento al cliente y se recoge feedback, que alimenta el Product Backlog.  \r\n5. **Sprint Retrospective**: el equipo reflexiona sobre el proceso y define mejoras para el siguiente Sprint.",

@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Error Handling"
+    "manejo de errores",
+    "gestion de errores",
+    "excepciones",
+    "manejo de excepciones",
+    "circuit breaker"
   ],
   "area_uid": "software-engineering",
   "content_hash": "bd03890af9544779b79e9f241c776218e5977570a6844ed3a9445df92cc8e947",
   "numero": 10,
   "related_uids": [
+    "c_B32XQT5J5V",
     "c_D7P4FE3X2D",
-    "c_N3N6CTKPIA"
+    "c_N3N6CTKPIA",
+    "c_PDOZ7FBH2J"
   ],
   "sections": {
     "como_funciona": "1. El código detecta una condición anómala y lanza una **excepción**.  \r\n2. El runtime busca el bloque `catch`/`except` más cercano que coincida con el **tipo de error** lanzado.  \r\n3. Dentro del manejador se ejecuta la **recuperación** elegida: reintento, uso de valores por defecto o registro del incidente.  \r\n4. Si la recuperación no es posible, el flujo sigue el **modo de falla** definido (por ejemplo, abortar la transacción).",

@@ -1,14 +1,25 @@
 {
   "aliases": [
-    "Containers"
+    "contenedores",
+    "docker",
+    "contenedor",
+    "kubernetes",
+    "container"
   ],
   "area_uid": "os-linux",
   "content_hash": "16f36e1a4e011e879582c4c12f7a8593e2db92587e04026c2623054bce18b242",
   "numero": 24,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_FLXMOQWDJK",
+    "c_H7VQOVE2NF",
+    "c_HEPP5R7NCU",
     "c_J2J5LSR7ZQ",
+    "c_NH4DBCJPVZ",
     "c_NWJKJRLXFG",
+    "c_VXNPWGQTHB",
+    "c_WSNDQEO6MW",
+    "c_X4YMC3NLRL",
     "c_YVRZUYOANU"
   ],
   "sections": {

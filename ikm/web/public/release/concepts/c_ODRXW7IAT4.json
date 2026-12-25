@@ -1,13 +1,20 @@
 {
   "aliases": [
-    "Status & Reporting"
+    "reportes de estado",
+    "informe de estado",
+    "status report",
+    "reporte de estado"
   ],
   "area_uid": "project-management",
   "content_hash": "fee3a2e81bd73b103529503e6da1dcf708d3dfab655f4ed749db4220199643bc",
   "numero": 20,
   "related_uids": [
     "c_7HAIPW7HG2",
-    "c_N6K5FPOTSK"
+    "c_BQNWLPZECX",
+    "c_CDAPU4W4IV",
+    "c_N6K5FPOTSK",
+    "c_RIRVA7AOPS",
+    "c_VQIWAM3DJF"
   ],
   "sections": {
     "como_funciona": "1. Defino los indicadores de estado y progreso que el equipo usará (p. ej., “% completado” y “Riesgo”).  \r\n2. Cada día o sprint, el equipo actualiza su tabla de status con el valor actual y describe cualquier bloqueo.  \r\n3. Compilo esas actualizaciones en un reporte estándar (dashboard, email o documento).  \r\n4. Distribuyo el reporte a los stakeholders y lo discuto en la reunión de seguimiento.  \r\n5. En base a la información, tomo decisiones: reasigno recursos, ajusto el alcance o escalo el bloqueo.",

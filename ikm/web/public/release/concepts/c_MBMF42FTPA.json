@@ -1,15 +1,37 @@
 {
   "aliases": [
-    "APIs"
+    "api",
+    "api rest",
+    "apis rest",
+    "rest api",
+    "rest apis",
+    "rest",
+    "interfaces de programacion"
   ],
   "area_uid": "backend",
   "content_hash": "9ad1f713264c9f523cf43b0de4fe9712aa7202d68e330aa7cc8847c82c1ef6ad",
   "numero": 7,
   "related_uids": [
+    "c_267BQAZTKD",
     "c_3OASTRUQ7K",
     "c_3P4PYNPIER",
+    "c_64ZKUJ47VT",
+    "c_DCMEIR6SK3",
+    "c_DCYZGXRVW2",
+    "c_EC777UCG67",
+    "c_EDRNN4EAFB",
+    "c_H7VQOVE2NF",
+    "c_KUZUIAJVV7",
     "c_LG2UZSQPXG",
-    "c_OD7QLNQ7GN"
+    "c_LIWOFAKHEO",
+    "c_MKC6PGQUM7",
+    "c_MMPVIHXRHF",
+    "c_MSTGJ6MKWW",
+    "c_NYZQU435OZ",
+    "c_OD7QLNQ7GN",
+    "c_R73S6QTQFN",
+    "c_WSNDQEO6MW",
+    "c_Y2M5VLS32J"
   ],
   "sections": {
     "como_funciona": "1. Defino el **contrato** de la API (esquema OpenAPI, archivo .proto, etc.).  \r\n2. Implemento los **endpoints** en el servidor backend siguiendo el contrato.  \r\n3. El cliente construye la solicitud HTTP o el mensaje RPC según el contrato.  \r\n4. El servidor procesa la petición, accede a la lógica de negocio y devuelve la respuesta en el formato acordado (JSON, protobuf, etc.).  \r\n5. En caso de GraphQL, el cliente envía una única petición con la consulta; el servidor resuelve los campos solicitados y devuelve un objeto JSON con la forma exacta requerida.",

@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "Memory Management"
+    "gestion de memoria",
+    "administracion de memoria",
+    "memoria virtual",
+    "virtual memory",
+    "paginacion de memoria"
   ],
   "area_uid": "os-linux",
   "content_hash": "1736315c0f8bf87e7ce4f6b7b8253ff278ece57c94c43cc750780308f9299da5",
   "numero": 6,
   "related_uids": [
+    "c_45PAYUACPS",
     "c_472Y6TAHCW",
+    "c_SQK5OV6EKB",
+    "c_TXS5EDLI4R",
     "c_UDNACO4RMV"
   ],
   "sections": {

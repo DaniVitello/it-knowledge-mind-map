@@ -1,14 +1,21 @@
 {
   "aliases": [
-    "Linear Algebra & Probability"
+    "algebra lineal",
+    "probabilidad",
+    "linear algebra",
+    "probability",
+    "calculo diferencial"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "029d448dfc6bdd37749eca97270c4eb540bc71d04c73dc372cee789f3744dbc0",
   "numero": 3,
   "related_uids": [
     "c_CG3CPXKFLT",
+    "c_GQXGQSF53L",
     "c_J7TPLADZIN",
-    "c_LAYNEBDIRF"
+    "c_LAYNEBDIRF",
+    "c_R42HL4B5YW",
+    "c_SNCAJUJCGH"
   ],
   "sections": {
     "como_funciona": "1. **Ingesta de datos** → se convierten en vectores o matrices (features × ejemplos).  \r\n2. **Pre‑procesamiento** → se aplican transformaciones lineales (normalización, proyección).  \r\n3. **Modelado** → los parámetros del modelo son matrices; la inferencia usa productos matriciales.  \r\n4. **Cálculo de pérdida** → se modela como una función probabilística (p. ej., entropía cruzada).  \r\n5. **Optimización** → se calculan gradientes (derivadas de funciones lineales) y se actualizan los pesos.  \r\n6. **Evaluación** → se estima la probabilidad de clases o intervalos de confianza a partir de la distribución resultante.",

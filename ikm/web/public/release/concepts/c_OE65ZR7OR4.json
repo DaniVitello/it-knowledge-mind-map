@@ -1,11 +1,19 @@
 {
   "aliases": [
-    "Users & Groups"
+    "usuarios y grupos",
+    "uid/gid",
+    "sudo",
+    "gestion de usuarios",
+    "permisos de usuario"
   ],
   "area_uid": "os-linux",
   "content_hash": "7068e8cc874fe456e2fc6c6383c6544ed5cb36a73b7ee7bbed433d101f3641f3",
   "numero": 10,
   "related_uids": [
+    "c_472Y6TAHCW",
+    "c_4NFC4562JQ",
+    "c_CXEBUKNZHV",
+    "c_NH4DBCJPVZ",
     "c_TXS5EDLI4R",
     "c_XUZJWYTELS"
   ],

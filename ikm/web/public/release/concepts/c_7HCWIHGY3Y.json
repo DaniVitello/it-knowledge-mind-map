@@ -1,13 +1,24 @@
 {
   "aliases": [
-    "Scope"
+    "alcance",
+    "alcance del proyecto",
+    "scope management",
+    "gestion del alcance",
+    "scope creep"
   ],
   "area_uid": "project-management",
   "content_hash": "88848ef038c0ce10aae22f03f942c67239f4756e7424ee320e6a0eb767f5268c",
   "numero": 2,
   "related_uids": [
+    "c_4VLGBOP6NP",
     "c_BF7HN4NHO2",
+    "c_CDAPU4W4IV",
+    "c_CQ3MBF4W7W",
+    "c_FH3Q7KENJU",
+    "c_K2VG7SUBID",
+    "c_OXV4OR4VYX",
     "c_RIRVA7AOPS",
+    "c_S37BPPLTVF",
     "c_ZZNQZABFF3"
   ],
   "sections": {

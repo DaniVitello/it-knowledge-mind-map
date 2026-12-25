@@ -1,13 +1,16 @@
 {
   "aliases": [
-    "Technical Leadership"
+    "liderazgo tecnico",
+    "tech lead"
   ],
   "area_uid": "software-engineering",
   "content_hash": "efba16bb89b4a725debafedc50ad0d2c77e9a36e1f39722e9127837ea342aace",
   "numero": 29,
   "related_uids": [
+    "c_3UAMR6JQWV",
     "c_7HAIPW7HG2",
     "c_FBWIOD73FI",
+    "c_KZDA6HODJU",
     "c_N6K5FPOTSK",
     "c_VQIWAM3DJF"
   ],

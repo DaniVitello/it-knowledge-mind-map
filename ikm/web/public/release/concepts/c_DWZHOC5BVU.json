@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "Routing"
+    "enrutamiento",
+    "enrutamiento ip",
+    "ruteo",
+    "tablas de enrutamiento",
+    "tabla de enrutamiento",
+    "bgp"
   ],
   "area_uid": "networking",
   "content_hash": "0fd0d29d319287616c1d5d33946d549e9aa1c8ed51d6894486cbe846aa3d134b",
   "numero": 11,
   "related_uids": [
+    "c_2JD2BRCXIP",
+    "c_2PTU533FKL",
     "c_4OYZ6EPV64",
+    "c_BYSBDXVLVP",
     "c_CJT5ACWXAB",
+    "c_F4IWLYRXT4",
     "c_KFUMZO44RS",
     "c_US5R27XHAB",
     "c_Z3T24W22GR"

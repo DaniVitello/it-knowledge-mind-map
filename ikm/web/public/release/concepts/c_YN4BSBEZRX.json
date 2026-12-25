@@ -1,12 +1,15 @@
 {
   "aliases": [
-    "Personas & User Models"
+    "personas y modelos de usuario",
+    "modelos de usuario",
+    "mapa de empatia"
   ],
   "area_uid": "ux-ui",
   "content_hash": "0d295598c5a790a66df2b7b080608e46fa2ad8fa539ecb975fc2024a2c92955c",
   "numero": 4,
   "related_uids": [
     "c_7FPNVGV76Q",
+    "c_DMG36WFAUY",
     "c_OPRQ4KKLEV",
     "c_P3UX76MNNO",
     "c_WM2AMCYFR6",

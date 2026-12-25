@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Evaluation"
+    "evaluacion de modelos",
+    "evaluacion de llms",
+    "model evaluation",
+    "metricas de evaluacion"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "939e4d0ad7e3594ea6df97a9fcb992b3950be7bac475be62cb8991c51f3731d8",
   "numero": 20,
   "related_uids": [
     "c_CSHCCYYZWJ",
-    "c_MMPVIHXRHF"
+    "c_MKC6PGQUM7",
+    "c_MMPVIHXRHF",
+    "c_RJE3D4II2X",
+    "c_SNCAJUJCGH"
   ],
   "sections": {
     "como_funciona": "1. Defino los criterios de éxito (accuracy, relevance, groundedness) según la tarea.  \r\n2. Construyo un conjunto de datos de referencia con respuestas esperadas y fuentes de verdad.  \r\n3. Ejecuto el modelo sobre ese conjunto y recojo sus salidas.  \r\n4. Aplico métricas genéricas (exact match, BLEU) y métricas específicas del dominio.  \r\n5. Analizo los resultados para decidir si el modelo pasa el umbral o necesita ajuste.",

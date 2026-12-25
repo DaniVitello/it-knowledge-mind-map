@@ -1,16 +1,27 @@
 {
   "aliases": [
-    "Architecture"
+    "arquitectura de software",
+    "software architecture",
+    "domain-driven design",
+    "clean architecture",
+    "arquitectura hexagonal"
   ],
   "area_uid": "software-engineering",
   "content_hash": "73b1d6a89667330997226f0704736f6e16d18ecdbb88ba0657a4e24ca7bcae64",
   "numero": 22,
   "related_uids": [
+    "c_3UAMR6JQWV",
     "c_A2ZXZTXBH5",
     "c_DVLX2W7PQH",
+    "c_FBWIOD73FI",
+    "c_GQ3G6NABQ6",
     "c_HISOSDWX75",
+    "c_KYPK4NZI43",
+    "c_KZHQNGA3LM",
+    "c_Q56AS5I5XQ",
     "c_TSM6OQKLAB",
     "c_UAIG2N6OVP",
+    "c_VA6ETRQ2HH",
     "c_WSNDQEO6MW"
   ],
   "sections": {

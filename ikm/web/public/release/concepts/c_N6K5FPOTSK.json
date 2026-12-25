@@ -1,15 +1,22 @@
 {
   "aliases": [
-    "Team Coordination"
+    "coordinacion de equipos",
+    "coordinacion del equipo",
+    "coordinacion de equipo"
   ],
   "area_uid": "project-management",
   "content_hash": "00e4d6cb0e3f46c4c80201b7bbee67cbc3b62d127f45b48b87ec2981fdbbb622",
   "numero": 22,
   "related_uids": [
+    "c_5P4YM7PKKX",
     "c_7HAIPW7HG2",
+    "c_BF7HN4NHO2",
     "c_FBWIOD73FI",
     "c_ODRXW7IAT4",
-    "c_Q56AS5I5XQ"
+    "c_OXV4OR4VYX",
+    "c_Q56AS5I5XQ",
+    "c_VQIWAM3DJF",
+    "c_YRDFIS7XCB"
   ],
   "sections": {
     "como_funciona": "1. Durante la planificación, el PM lista todas las tareas y marca las dependencias entre ellas.  \r\n2. Se asignan responsables y se elige el canal de comunicación (Slack, reuniones diarias, tablero Kanban).  \r\n3. Se crean hitos que agrupan actividades con dependencias comunes y se fijan fechas de integración.  \r\n4. Cada día el equipo actualiza su progreso en el tablero; los bloqueos se reportan inmediatamente.  \r\n5. El PM revisa el reporte, informa al Technical Leader y, si es necesario, re‑prioriza o negocia con los Stakeholders.",

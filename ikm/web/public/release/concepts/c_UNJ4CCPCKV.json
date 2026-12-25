@@ -1,12 +1,17 @@
 {
   "aliases": [
-    "CPU & Scheduling"
+    "planificacion de cpu",
+    "planificador de cpu",
+    "cpu scheduling",
+    "context switch",
+    "cambio de contexto"
   ],
   "area_uid": "os-linux",
   "content_hash": "6dbfbfde0ef9da74644752ab163007dde59d9202a3550616bee2766ff4d95ac0",
   "numero": 5,
   "related_uids": [
     "c_472Y6TAHCW",
+    "c_NH4DBCJPVZ",
     "c_SQK5OV6EKB",
     "c_WYOKFAK6RE"
   ],

@@ -1,14 +1,20 @@
 {
   "aliases": [
-    "Logs & System Monitoring"
+    "system monitoring",
+    "monitoreo del sistema",
+    "monitoreo de sistemas",
+    "journalctl",
+    "logs del sistema"
   ],
   "area_uid": "os-linux",
   "content_hash": "8664bf826ada2ac68de6325d5ee07457a7bcff8dab80d20fb427d74f608b26fc",
   "numero": 23,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_H7VQOVE2NF",
     "c_MKC6PGQUM7",
-    "c_MMPVIHXRHF"
+    "c_MMPVIHXRHF",
+    "c_NH4DBCJPVZ"
   ],
   "sections": {
     "como_funciona": "1. Cada proceso escribe mensajes de estado en su descriptor de salida o mediante `syslog`.  \r\n2. `systemd-journald` o `rsyslog` capturan esos mensajes y los almacenan en un archivo binario o texto.  \r\n3. Los contadores del kernel (expuestos en `/proc` y `/sys`) son leídos periódicamente por un agente de monitoreo.  \r\n4. El agente envía los datos a un backend (por ejemplo, InfluxDB).  \r\n5. Un visualizador consulta el backend y muestra gráficos; si una métrica supera un umbral, se genera una alerta por correo o webhook.",

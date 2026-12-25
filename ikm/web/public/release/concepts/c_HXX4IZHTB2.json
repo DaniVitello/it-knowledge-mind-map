@@ -1,11 +1,23 @@
 {
   "aliases": [
-    "Tooling"
+    "build tools",
+    "bundlers",
+    "bundler",
+    "webpack",
+    "vite",
+    "herramientas de build"
   ],
   "area_uid": "frontend",
   "content_hash": "6347d0df64ed8002ee74a1884a980da16146714a3a1cfdc23ce97ca68bccd8ba",
   "numero": 21,
-  "related_uids": [],
+  "related_uids": [
+    "c_FF2SVKAIK5",
+    "c_FYUNN3WTKX",
+    "c_NH4DBCJPVZ",
+    "c_QWAQTV7JRM",
+    "c_Z3T24W22GR",
+    "c_ZEMQLX7HXG"
+  ],
   "sections": {
     "como_funciona": "1. Instalo Node, que provee el runtime y el gestor de paquetes npm (o pnpm).  \r\n2. Con npm/pnpm ejecuto `npm install` para descargar todas las dependencias declaradas en `package.json`.  \r\n3. Configuro Vite (o un bundler) mediante un archivo de configuración que define entradas, plugins y salida.  \r\n4. Durante el desarrollo, Vite sirve los módulos directamente y recarga la página al cambiar un archivo.  \r\n5. Al ejecutar el comando de build, el bundler genera un bundle optimizado y minificado.  \r\n6. ESLint se ejecuta como parte del proceso (pre‑commit o script de CI) y reporta violaciones de estilo.",
     "conexiones": "- **Accesibilidad** – ESLint dispone de plugins que detectan problemas de accesibilidad en JSX/HTML, ayudando a cumplir normas como WCAG.  \r\n- **Testing** – Vite se integra con frameworks de pruebas (por ejemplo, Vitest) permitiendo ejecutar tests en un entorno que comparte la misma configuración de módulos.  \r\n- **Performance** – Los bundlers optimizan el tamaño del bundle y aplican técnicas de code‑splitting, lo que impacta directamente en la velocidad de carga percibida por el usuario.",

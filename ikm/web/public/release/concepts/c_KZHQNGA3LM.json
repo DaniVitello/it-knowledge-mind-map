@@ -1,12 +1,20 @@
 {
   "aliases": [
-    "Object-Oriented Programming"
+    "programacion orientada a objetos",
+    "poo",
+    "oop",
+    "orientacion a objetos",
+    "object oriented programming"
   ],
   "area_uid": "software-engineering",
   "content_hash": "d19869285b3afc23eaa4767539ef7cc18d668bdee8980e042f3b8d14d88bafb6",
   "numero": 5,
   "related_uids": [
+    "c_3UAMR6JQWV",
+    "c_BHKPT7WX3D",
     "c_I4SP5V3R2E",
+    "c_K2J2R52QLA",
+    "c_KZDA6HODJU",
     "c_TSM6OQKLAB"
   ],
   "sections": {

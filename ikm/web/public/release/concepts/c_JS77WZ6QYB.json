@@ -1,11 +1,14 @@
 {
   "aliases": [
-    "Context Engineering"
+    "ingenieria de contexto",
+    "ventana de contexto",
+    "context window"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "f5f8249923c1ef3dfad0dd0086c3fc04ad1ac0d12d124aa5de1df6efdc47f156",
   "numero": 18,
   "related_uids": [
+    "c_3P4PYNPIER",
     "c_4ZDQZL6GC7",
     "c_DCYZGXRVW2",
     "c_LQGB44U4DC",

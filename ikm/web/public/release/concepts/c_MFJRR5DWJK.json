@@ -1,18 +1,26 @@
 {
   "aliases": [
-    "TCP"
+    "protocolo tcp",
+    "transmission control protocol",
+    "conexion tcp",
+    "three-way handshake"
   ],
   "area_uid": "networking",
   "content_hash": "6e922af93900d2024fc10b766da040600c34b7e4152ba299072b15c057f76461",
   "numero": 4,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_2JD2BRCXIP",
     "c_2PTU533FKL",
     "c_BKADYY4BKV",
     "c_BYSBDXVLVP",
     "c_CXEBUKNZHV",
     "c_KMBVXYCQPO",
+    "c_LJXCYJ6ING",
+    "c_NH4DBCJPVZ",
     "c_ORX7MOBSU6",
-    "c_XXNA5W3TON"
+    "c_XXNA5W3TON",
+    "c_Y2M5VLS32J"
   ],
   "sections": {
     "como_funciona": "1. **Handshake (SYN, SYN‑ACK, ACK)**: el cliente envía un segmento SYN, el servidor responde con SYN‑ACK y el cliente finaliza con ACK, estableciendo los números de secuencia iniciales.  \r\n2. **Transferencia**: los datos se fragmentan en segmentos; cada uno lleva número de secuencia y el receptor envía ACK con el número del siguiente byte esperado.  \r\n3. **Retransmisión**: si el ACK no llega dentro del timeout, el emisor vuelve a enviar el segmento.  \r\n4. **Ventana deslizante**: el receptor indica cuántos bytes puede aceptar, limitando la velocidad del emisor.  \r\n5. **Cierre**: el initiador envía FIN, el otro responde con ACK y luego envía su propio FIN, que se confirma con un último ACK.",

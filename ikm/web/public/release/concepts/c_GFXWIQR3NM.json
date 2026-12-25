@@ -1,14 +1,23 @@
 {
   "aliases": [
-    "Distributed Systems"
+    "sistemas distribuidos",
+    "sistema distribuido",
+    "consistencia eventual",
+    "eventual consistency",
+    "teorema cap"
   ],
   "area_uid": "software-engineering",
   "content_hash": "82cfb31912f06fb72a536a4f8f0ad3441689e3389871d1102ff47d2284649935",
   "numero": 28,
   "related_uids": [
+    "c_3IEBYDYAQB",
+    "c_B32XQT5J5V",
+    "c_BYSBDXVLVP",
+    "c_J3Q7F3X33C",
     "c_PDOZ7FBH2J",
     "c_SCSLG2OETM",
     "c_VXNPWGQTHB",
+    "c_WYOKFAK6RE",
     "c_XGWNYRU3HQ",
     "c_Y2M5VLS32J"
   ],

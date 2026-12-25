@@ -1,6 +1,10 @@
 {
   "aliases": [
-    "User Journeys"
+    "user journey",
+    "viaje del usuario",
+    "customer journey",
+    "journey map",
+    "mapa de viaje del usuario"
   ],
   "area_uid": "ux-ui",
   "content_hash": "8e4d3950c091d3d5807ecc4f0afbbdea0c9123961f8586edbbd03988e17aa278",
@@ -10,7 +14,8 @@
     "c_OPRQ4KKLEV",
     "c_P3UX76MNNO",
     "c_WM2AMCYFR6",
-    "c_YN4BSBEZRX"
+    "c_YN4BSBEZRX",
+    "c_YTEYG3YOCU"
   ],
   "sections": {
     "como_funciona": "1. Parto de un **escenario de uso** identificado en la investigación de usuarios.  \r\n2. Desgloso el escenario en una secuencia de **puntos de contacto** que el usuario encontrará.  \r\n3. Asigno a cada punto de contacto un **objetivo del usuario** y registro sus **emociones y fricciones** observadas o anticipadas.  \r\n4. Conecto los puntos para formar una narrativa coherente que culmina en el **resultado esperado**.  \r\n5. Reviso el mapa con stakeholders y lo utilizo para priorizar diseños, pruebas y mejoras.",

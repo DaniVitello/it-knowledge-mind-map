@@ -1,11 +1,20 @@
 {
   "aliases": [
-    "TypeScript"
+    "ts",
+    "tipado estatico en javascript"
   ],
   "area_uid": "frontend",
   "content_hash": "fefd848cabf6c8393b85c853af8e20b28bcfd4fe915399192e422165ab65f031",
   "numero": 12,
-  "related_uids": [],
+  "related_uids": [
+    "c_D7P4FE3X2D",
+    "c_DVLX2W7PQH",
+    "c_FF2SVKAIK5",
+    "c_JPHEZJIFHI",
+    "c_OD7QLNQ7GN",
+    "c_QSNPL7HRIY",
+    "c_QWAQTV7JRM"
+  ],
   "sections": {
     "como_funciona": "1. Escribo código con anotaciones de tipo (`number`, `string`, interfaces, etc.).  \r\n2. El compilador de TypeScript analiza el árbol sintáctico y verifica que cada asignación respete los tipos declarados.  \r\n3. En los puntos de control (condiciones `if`, `switch`, etc.) aplica narrowing para inferir tipos más precisos.  \r\n4. Cuando uso generics, el compilador sustituye los parámetros de tipo por los valores reales en cada llamada, manteniendo la consistencia.  \r\n5. Finalmente, el compilador transpila el código a JavaScript estándar, eliminando las anotaciones de tipo.",
     "conexiones": "- **JSON & APIs** – TypeScript permite describir la forma de los objetos recibidos de una API mediante interfaces, garantizando que el consumo sea seguro.  \r\n- **Componentización** – En bibliotecas de UI, los tipos definen las props de los componentes, facilitando la reutilización y la detección de errores en tiempo de desarrollo.  \r\n- **Testing** – Los tipos actúan como una primera capa de validación que complementa pruebas unitarias, reduciendo la cantidad de casos de prueba necesarios para validar la forma de los datos.",

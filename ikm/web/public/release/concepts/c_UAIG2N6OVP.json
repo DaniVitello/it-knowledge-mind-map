@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Arquitectura Frontend"
+    "arquitectura de frontend",
+    "frontend architecture",
+    "micro frontends",
+    "microfrontends"
   ],
   "area_uid": "frontend",
   "content_hash": "ebad7d0a36043fbaf166af1b6040da8179cd169c19713089e3091cb2274c6ae3",
@@ -8,12 +11,15 @@
   "related_uids": [
     "c_DVLX2W7PQH",
     "c_FIPB4YV5WK",
+    "c_IFH4CCKUM6",
     "c_JPHEZJIFHI",
     "c_KZDA6HODJU",
+    "c_QWAQTV7JRM",
     "c_VXHILN4GCI",
     "c_WSNDQEO6MW",
     "c_WYVLRHHAGA",
-    "c_ZBRCPB5GFK"
+    "c_ZBRCPB5GFK",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. Defino el design system y creo los tokens de color, tipografía y espaciado.  \r\n2. Construyo módulos que encapsulan componentes UI, lógica de presentación y estilos asociados.  \r\n3. Aplico un patrón arquitectónico (por ejemplo, componentización) para decidir cómo los módulos se comunican y se integran.  \r\n4. Implemento mecanismos de gestión de estado y carga diferida que soportan la escalabilidad prevista.  \r\n5. El proyecto evoluciona añadiendo nuevos módulos o extendiendo el design system sin romper la estructura existente.",

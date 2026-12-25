@@ -1,13 +1,18 @@
 {
   "aliases": [
-    "Transformers"
+    "transformer",
+    "arquitectura transformer",
+    "mecanismo de atencion",
+    "self-attention"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "06d658775469ffdc526ba6efaf97de4fa07cf8336396ebd30efc2d37bb901a59",
   "numero": 6,
   "related_uids": [
+    "c_27KJZ2SSUT",
     "c_AG5JLRF7W4",
     "c_APDCP5OPVF",
+    "c_BGANTCDDFJ",
     "c_CG3CPXKFLT",
     "c_YFKRGNUXRH"
   ],

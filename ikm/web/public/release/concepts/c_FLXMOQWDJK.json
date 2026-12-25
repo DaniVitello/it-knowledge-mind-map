@@ -1,6 +1,8 @@
 {
   "aliases": [
-    "AI Infrastructure"
+    "infraestructura de ia",
+    "mlops",
+    "infraestructura para ia"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "d974b637660bd33d9ee01d2eb2449ef39eaba4beddc03f3a806c83d19fa52aaf",
@@ -8,10 +10,12 @@
   "related_uids": [
     "c_AG5JLRF7W4",
     "c_BGANTCDDFJ",
+    "c_CG3CPXKFLT",
     "c_J2J5LSR7ZQ",
     "c_K5E3UA3HBU",
     "c_NWJKJRLXFG",
-    "c_YVRZUYOANU"
+    "c_YVRZUYOANU",
+    "c_ZXNIK6IFVD"
   ],
   "sections": {
     "como_funciona": "1. Selecciono la GPU adecuada y la instalo en un nodo o contenedor.  \r\n2. Empaqueto el modelo y lo cargo en un inference server (por ejemplo, TensorRT‑Server).  \r\n3. Configuro una cola (RabbitMQ, SQS) que recibe las peticiones y las entrega al servidor.  \r\n4. Activo una capa de caché (Redis) para almacenar respuestas frecuentes.  \r\n5. Defino políticas de escalado en el orquestador (Kubernetes HPA) que monitorizan métricas de latencia y uso de GPU.  \r\n6. El sistema monitorea continuamente y ajusta recursos para mantener SLA.",

@@ -1,12 +1,18 @@
 {
   "aliases": [
-    "Sistemas distribuidos"
+    "microservicios",
+    "microservices",
+    "arquitectura de microservicios"
   ],
   "area_uid": "backend",
   "content_hash": "b9f685f89a888acdb06d05f474ea6e985d56ed295ad5decfc825402e80f0310f",
   "numero": 25,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_BYSBDXVLVP",
     "c_GFXWIQR3NM",
+    "c_K5E3UA3HBU",
+    "c_MSTGJ6MKWW",
     "c_PDOZ7FBH2J",
     "c_SCSLG2OETM",
     "c_XGWNYRU3HQ",

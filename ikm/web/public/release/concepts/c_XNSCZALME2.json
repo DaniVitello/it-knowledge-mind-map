@@ -1,6 +1,10 @@
 {
   "aliases": [
-    "HTTP Status Codes"
+    "codigos de estado http",
+    "codigos de estado",
+    "codigos http",
+    "status codes",
+    "codigo de estado"
   ],
   "area_uid": "networking",
   "content_hash": "f4584aa4c47a3ab20f3798b6e0db62fc97e0c1098c59c5fcbbaedf24631e3ce3",
@@ -8,9 +12,11 @@
   "related_uids": [
     "c_267BQAZTKD",
     "c_3YET5TARBZ",
+    "c_BYSBDXVLVP",
     "c_IRKTW3AVGM",
     "c_KMBVXYCQPO",
     "c_NYZQU435OZ",
+    "c_OD7QLNQ7GN",
     "c_PJZHQDBJWY"
   ],
   "sections": {

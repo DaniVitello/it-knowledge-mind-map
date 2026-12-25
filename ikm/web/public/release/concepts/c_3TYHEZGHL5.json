@@ -1,11 +1,18 @@
 {
   "aliases": [
-    "Budget & Cost"
+    "presupuesto y costos",
+    "presupuesto",
+    "gestion de costos",
+    "gestion de costes"
   ],
   "area_uid": "project-management",
   "content_hash": "6864c91197935b85c7d3d2dae3e93c994cad5d86376269665a9a1d7df1cfb2f3",
   "numero": 23,
   "related_uids": [
+    "c_7HAIPW7HG2",
+    "c_BQNWLPZECX",
+    "c_CDAPU4W4IV",
+    "c_CQ3MBF4W7W",
     "c_DJDORY2E6F"
   ],
   "sections": {

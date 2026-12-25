@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Agents"
+    "agentes",
+    "agentes de ia",
+    "agente de ia",
+    "ai agents"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "908ff57d1ef78bec2db7d089f6e2116715f69b5aa4686b2b4811447fec389ead",
@@ -8,7 +11,10 @@
   "related_uids": [
     "c_4ZDQZL6GC7",
     "c_64ZKUJ47VT",
-    "c_R73S6QTQFN"
+    "c_HAZD53NJ7A",
+    "c_MBMF42FTPA",
+    "c_R73S6QTQFN",
+    "c_RJE3D4II2X"
   ],
   "sections": {
     "como_funciona": "1. **Entrada**: el usuario o sistema envía una solicitud al agente.  \r\n2. **Observación**: el agente analiza la solicitud y su estado actual.  \r\n3. **Planificación**: genera un plan estructurado (lista de acciones) usando el modelo de lenguaje.  \r\n4. **Selección de herramienta**: para cada acción, decide qué herramienta es necesaria y construye la llamada.  \r\n5. **Ejecución**: invoca la herramienta, recibe la respuesta y actualiza su estado.  \r\n6. **Retroalimentación**: evalúa si el objetivo está alcanzado; si no, vuelve al paso 3 (loop).  \r\n7. **Salida**: devuelve al usuario el resultado final o el estado actualizado.",

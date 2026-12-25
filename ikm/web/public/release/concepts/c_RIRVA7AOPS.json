@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Deliverables"
+    "entregables",
+    "entregable",
+    "deliverable"
   ],
   "area_uid": "project-management",
   "content_hash": "2027b14815795273e8d174c53012cf8e4e76a015084e6d27e83b951d1bd4283a",
   "numero": 4,
   "related_uids": [
+    "c_4VLGBOP6NP",
     "c_7HCWIHGY3Y",
     "c_BF7HN4NHO2",
+    "c_CDAPU4W4IV",
+    "c_ODRXW7IAT4",
+    "c_OXV4OR4VYX",
     "c_ZZNQZABFF3"
   ],
   "sections": {

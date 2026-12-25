@@ -1,6 +1,11 @@
 {
   "aliases": [
-    "Neural Networks"
+    "redes neuronales",
+    "red neuronal",
+    "neural network",
+    "deep learning",
+    "aprendizaje profundo",
+    "backpropagation"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "af01209aaca0082e2e769341729866f132600d0e3a1cb70634ae5f1224e0ab20",
@@ -9,6 +14,8 @@
     "c_27KJZ2SSUT",
     "c_AG5JLRF7W4",
     "c_APDCP5OPVF",
+    "c_BGANTCDDFJ",
+    "c_FLXMOQWDJK",
     "c_J7TPLADZIN",
     "c_LAYNEBDIRF",
     "c_R42HL4B5YW",

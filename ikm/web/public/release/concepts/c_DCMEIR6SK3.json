@@ -1,13 +1,22 @@
 {
   "aliases": [
-    "Servidor"
+    "servidor web",
+    "web server",
+    "servidores web"
   ],
   "area_uid": "backend",
   "content_hash": "354ae5c758bf9a7c6d2906c5a901f18796c0f270d14e3ee023a99a14f79be3de",
   "numero": 3,
   "related_uids": [
     "c_472Y6TAHCW",
-    "c_HEPP5R7NCU"
+    "c_BKADYY4BKV",
+    "c_BYSBDXVLVP",
+    "c_EDRNN4EAFB",
+    "c_HAZD53NJ7A",
+    "c_HEPP5R7NCU",
+    "c_J7K4IRROGC",
+    "c_LG2UZSQPXG",
+    "c_MBMF42FTPA"
   ],
   "sections": {
     "como_funciona": "1. Al arrancar, el servidor crea el proceso principal y, según la configuración, procesos secundarios (workers).  \r\n2. Cada proceso abre uno o varios puertos y los enlaza al stack de red del sistema operativo.  \r\n3. Cuando un cliente abre una conexión al puerto expuesto, el kernel entrega la solicitud al proceso correspondiente.  \r\n4. El proceso procesa la petición, genera la respuesta y la envía por la misma conexión.  \r\n5. El servidor monitoriza señales (por ejemplo, SIGTERM) para iniciar un shutdown ordenado, cerrando conexiones y liberando recursos.",

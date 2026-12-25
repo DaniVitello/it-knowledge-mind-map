@@ -1,13 +1,20 @@
 {
   "aliases": [
-    "ORM / Data Access"
+    "orm",
+    "orms",
+    "acceso a datos",
+    "data access",
+    "mapeo objeto-relacional"
   ],
   "area_uid": "backend",
   "content_hash": "78e5c23c7fd59043d785cf2a49222d6f0443e51966b101e1b6e2784694813baa",
   "numero": 14,
   "related_uids": [
     "c_3IEBYDYAQB",
-    "c_6QUR6EX2HV"
+    "c_6QUR6EX2HV",
+    "c_KZHQNGA3LM",
+    "c_PAUDUA5YDA",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Defino una clase (p. ej. `User`) y decoradores/annotations que indican la tabla y columnas.  \r\n2. El ORM registra esa definición en su *metadata* al iniciar la aplicación.  \r\n3. Cuando llamo a `userRepository.save(user)`, el ORM traduce el objeto a una sentencia `INSERT` o `UPDATE` según su estado.  \r\n4. Para lecturas, `userRepository.find({ email })` se convierte en `SELECT * FROM users WHERE email = ?`.  \r\n5. Si el modelo cambia, ejecuto una migración; el ORM genera el DDL necesario y lo aplica contra la base de datos.  \r\n6. Durante la petición, una *session* mantiene el contexto de transacción; al final, se hace `commit` o `rollback`.",

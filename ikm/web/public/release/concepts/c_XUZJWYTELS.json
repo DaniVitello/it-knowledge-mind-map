@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "File Permissions"
+    "permisos de archivos",
+    "permisos de archivo",
+    "permisos unix",
+    "chmod"
   ],
   "area_uid": "os-linux",
   "content_hash": "7bc6dbd3fd1dad48472796da27dcf2b0b687fae359b0f0156cbc4c7d0aaf07d3",
   "numero": 9,
   "related_uids": [
+    "c_HEPP5R7NCU",
+    "c_J7K4IRROGC",
+    "c_KKF3Z6FUAE",
     "c_OE65ZR7OR4",
+    "c_ORX7MOBSU6",
     "c_TXS5EDLI4R"
   ],
   "sections": {

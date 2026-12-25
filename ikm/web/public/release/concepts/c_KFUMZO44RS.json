@@ -1,6 +1,11 @@
 {
   "aliases": [
-    "Subnetting / CIDR"
+    "subnetting",
+    "cidr",
+    "subredes",
+    "subnetting/cidr",
+    "mascara de subred",
+    "subred"
   ],
   "area_uid": "networking",
   "content_hash": "2148471e19ac1f601443350a7ff06e3e7192f8c03ad7d93ffe0dec5f106b01c1",
@@ -8,11 +13,16 @@
   "related_uids": [
     "c_2JD2BRCXIP",
     "c_2PTU533FKL",
+    "c_4ITHESA6PF",
     "c_4OYZ6EPV64",
     "c_5HU37V2FFX",
     "c_CJT5ACWXAB",
     "c_DWZHOC5BVU",
-    "c_U5JT2ERKLO"
+    "c_E6UZ37VTA5",
+    "c_F4IWLYRXT4",
+    "c_U5JT2ERKLO",
+    "c_US5R27XHAB",
+    "c_XXNA5W3TON"
   ],
   "sections": {
     "como_funciona": "1. Parto de una red base (p. ej. 192.168.0.0/16).  \r\n2. Decido cuántos hosts necesita cada segmento y elijo el prefijo más pequeño que los contenga (p. ej. /24 para ≤254 hosts).  \r\n3. Divido la red base en bloques contiguos que respeten el nuevo prefijo; cada bloque recibe su propia dirección de red y broadcast.  \r\n4. Configuro los interfaces de routers, switches o servidores DHCP con la dirección y el prefijo asignado.  \r\n5. Los routers intercambian prefijos en protocolos de routing (OSPF, BGP); la tabla de rutas muestra entradas como 192.168.1.0/24 → iface eth0.  \r\n6. Cuando un host envía tráfico fuera de su subred, el router usa la tabla de rutas y, si corresponde, NAT para traducir la dirección interna al prefijo público.",

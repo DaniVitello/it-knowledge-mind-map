@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Go-to-Market"
+    "go to market",
+    "gtm",
+    "salida al mercado",
+    "lanzamiento al mercado"
   ],
   "area_uid": "product-management",
   "content_hash": "dc137513b6dc6f0a5fd70cc3bfcbee1d6e4db2c42502059a673eadd766149765",
@@ -8,6 +11,7 @@
   "related_uids": [
     "c_ETWVMQBZXQ",
     "c_F45REZFNEG",
+    "c_FHDALEC2NY",
     "c_MZ7L6JLNSU"
   ],
   "sections": {

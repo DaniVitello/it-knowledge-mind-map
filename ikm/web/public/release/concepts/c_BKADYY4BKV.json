@@ -1,14 +1,22 @@
 {
   "aliases": [
-    "Puertos"
+    "puerto",
+    "ports",
+    "puertos de red"
   ],
   "area_uid": "networking",
   "content_hash": "16e05df3264f2eea9cf1871c9418eb2d3a0a349ef5ec66ae1835aa2efacd02fd",
   "numero": 6,
   "related_uids": [
+    "c_267BQAZTKD",
+    "c_2PTU533FKL",
+    "c_BYSBDXVLVP",
     "c_CXEBUKNZHV",
+    "c_DCMEIR6SK3",
+    "c_KMBVXYCQPO",
     "c_MFJRR5DWJK",
     "c_ORX7MOBSU6",
+    "c_PJZHQDBJWY",
     "c_XXNA5W3TON"
   ],
   "sections": {

@@ -1,6 +1,11 @@
 {
   "aliases": [
-    "Relational Databases"
+    "bases de datos relacionales",
+    "base de datos relacional",
+    "relational database",
+    "rdbms",
+    "postgresql",
+    "mysql"
   ],
   "area_uid": "database",
   "content_hash": "d2b4251574363832c73452c579c3338dfeb7a813102069923a94ba70c18c2829",
@@ -9,11 +14,16 @@
     "c_3GNOH5HEH5",
     "c_6QUR6EX2HV",
     "c_6WHYRNWVHH",
+    "c_B32XQT5J5V",
     "c_BHKPT7WX3D",
+    "c_DVLX2W7PQH",
+    "c_GFXWIQR3NM",
     "c_JWMD5PBSD7",
+    "c_L5MHDZ22JR",
     "c_LIWOFAKHEO",
     "c_OX2ZGYHT7N",
-    "c_QTK2SYOTSW"
+    "c_QTK2SYOTSW",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Defino el **modelo** creando tablas con columnas que describen los atributos del dominio.  \r\n2. Asigno una **primary key** a cada tabla para identificar unívocamente cada fila.  \r\n3. Cuando una entidad necesita referenciar a otra, añado una **foreign key** que apunta a la primary key correspondiente.  \r\n4. Aplico **reglas de normalización** (1NF, 2NF, 3NF) para distribuir la información en varias tablas y evitar duplicados.  \r\n5. Con **SQL** ejecuto consultas que usan `JOIN` para combinar datos de tablas relacionadas, obteniendo resultados analíticos o de reporte.",

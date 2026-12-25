@@ -1,6 +1,10 @@
 {
   "aliases": [
-    "Data Modeling"
+    "modelado de datos",
+    "modelo entidad-relacion",
+    "modelo relacional",
+    "modelo de datos",
+    "entity-relationship"
   ],
   "area_uid": "database",
   "content_hash": "c6828c858b103b0acef131ec8cbd015fa3f7a1c5bd67b30c70482fe5574d93ce",
@@ -9,7 +13,13 @@
     "c_3IEBYDYAQB",
     "c_6QUR6EX2HV",
     "c_6WHYRNWVHH",
-    "c_OX2ZGYHT7N"
+    "c_FTJALUGRAX",
+    "c_HIO7YVG2DS",
+    "c_O5H6HCDAXZ",
+    "c_OJEU3FYCQW",
+    "c_OX2ZGYHT7N",
+    "c_QTK2SYOTSW",
+    "c_W4GRE7UMJ6"
   ],
   "sections": {
     "como_funciona": "1. Identifico las **entidades** a partir de los requerimientos de negocio.  \r\n2. Para cada entidad, enumero sus **atributos** y selecciono un **tipo de dato** apropiado.  \r\n3. Defino una **clave primaria** que identifique de forma única cada fila.  \r\n4. Analizo cómo se relacionan las entidades y creo **claves foráneas** que establezcan esas conexiones.  \r\n5. Aplico reglas de **normalización** (1NF, 2NF, 3NF) para distribuir los atributos en tablas sin duplicación.  \r\n6. El esquema resultante se implementa en la base de datos y sirve como guía para consultas y ETL.",

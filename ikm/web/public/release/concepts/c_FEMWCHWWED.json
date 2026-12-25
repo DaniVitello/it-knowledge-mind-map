@@ -1,12 +1,19 @@
 {
   "aliases": [
-    "States & Feedback"
+    "estados y feedback",
+    "feedback visual",
+    "estados de interfaz"
   ],
   "area_uid": "ux-ui",
   "content_hash": "a5e000fc21caee5cff203ad46687142b3e2afb0252f45466ca981906f1c0beaa",
   "numero": 18,
   "related_uids": [
-    "c_KFFEDHVX2D"
+    "c_36FC2H5MMW",
+    "c_IFH4CCKUM6",
+    "c_KFFEDHVX2D",
+    "c_RQAR6DO3SU",
+    "c_ZIBCUCIHW3",
+    "c_ZIFKUN562S"
   ],
   "sections": {
     "como_funciona": "1. El diseñador define los estados necesarios según el flujo de datos del producto.  \r\n2. Durante el desarrollo, cada componente expone propiedades que activan esos estados (p. ej., `isLoading`, `hasError`).  \r\n3. Cuando la condición cambia, la UI actualiza su apariencia: muestra un spinner, un mensaje vacío, un check verde, un banner rojo o cambia el estilo del botón.  \r\n4. El feedback se muestra de forma inmediata y persistente hasta que la condición se resuelve, garantizando que el usuario siempre sepa el estado actual.  \r\n5. Opcionalmente, se añaden micro‑animaciones para suavizar la transición entre estados.",

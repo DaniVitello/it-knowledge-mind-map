@@ -1,13 +1,24 @@
 {
   "aliases": [
-    "Accesibilidad"
+    "accesibilidad web",
+    "a11y",
+    "aria",
+    "wcag",
+    "web accessibility"
   ],
   "area_uid": "frontend",
   "content_hash": "e296d683bf317286949e0814e83c92b94a0cdea858f2526c00388468df2f4e76",
   "numero": 20,
   "related_uids": [
+    "c_6ETCQ4KE2I",
+    "c_HXX4IZHTB2",
+    "c_IFH4CCKUM6",
+    "c_LFYZZYAIJK",
     "c_NNWQH47RM7",
+    "c_OYXEXTPWLS",
+    "c_QWAQTV7JRM",
     "c_YPMUNOMCWL",
+    "c_ZIBCUCIHW3",
     "c_ZIFKUN562S"
   ],
   "sections": {

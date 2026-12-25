@@ -1,13 +1,18 @@
 {
   "aliases": [
-    "Kernel"
+    "nucleo del sistema",
+    "kernel linux",
+    "kernel de linux",
+    "nucleo del sistema operativo"
   ],
   "area_uid": "os-linux",
   "content_hash": "7ed9d37f615f215b933c3b52df4705a1d7bba69f0c08bcd28528b965363a5194",
   "numero": 2,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_J7K4IRROGC",
-    "c_PPPZUFR2JG"
+    "c_PPPZUFR2JG",
+    "c_TXS5EDLI4R"
   ],
   "sections": {
     "como_funciona": "1. Al arrancar, el bootloader carga la imagen del kernel en memoria y lo transfiere al modo kernel.  \r\n2. El kernel inicializa subsistemas críticos (scheduler, memory manager, drivers).  \r\n3. Cada proceso que necesita interactuar con el hardware ejecuta una *system call* (p. ej. `open`, `read`).  \r\n4. El kernel valida la petición, traduce la llamada a una operación concreta sobre el hardware o un recurso interno y devuelve el resultado al proceso.  \r\n5. Si se requiere funcionalidad adicional, el kernel carga un módulo mediante `insmod`/`modprobe`, que registra nuevas system calls o controladores.",

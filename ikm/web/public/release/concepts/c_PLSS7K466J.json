@@ -1,12 +1,17 @@
 {
   "aliases": [
-    "User Stories"
+    "historias de usuario",
+    "historia de usuario",
+    "user story"
   ],
   "area_uid": "product-management",
   "content_hash": "bb7ef60bec41cbd2f8925614188e4d8d63dbe43e073aa3c855c1e240730bbb8d",
   "numero": 13,
   "related_uids": [
     "c_4VLGBOP6NP",
+    "c_5N3OJBWASE",
+    "c_TW757IOGRQ",
+    "c_WM2AMCYFR6",
     "c_ZZNQZABFF3"
   ],
   "sections": {

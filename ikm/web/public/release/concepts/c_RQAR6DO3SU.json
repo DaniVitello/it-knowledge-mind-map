@@ -1,15 +1,27 @@
 {
   "aliases": [
-    "Usability"
+    "usabilidad",
+    "heuristicas de nielsen",
+    "principios de usabilidad",
+    "principios basicos de usabilidad"
   ],
   "area_uid": "ux-ui",
   "content_hash": "9f7ef4e3a1f4ef87418368f6959360d2a25bb69f84df3f5c36e42d02612c9841",
   "numero": 21,
   "related_uids": [
+    "c_36FC2H5MMW",
+    "c_6ETCQ4KE2I",
+    "c_BHLQEBT4GM",
+    "c_CLVNVR43CK",
+    "c_FEMWCHWWED",
+    "c_FIPB4YV5WK",
     "c_K2XQL2MKUK",
+    "c_P3AM7QSPS6",
+    "c_Q62PGX2MP4",
     "c_W6OI2NX5NW",
     "c_WI7XS25GM5",
-    "c_YTEYG3YOCU"
+    "c_YTEYG3YOCU",
+    "c_ZIFKUN562S"
   ],
   "sections": {
     "como_funciona": "1. **Mapeo de tareas**: identifico los objetivos principales del usuario y los pasos necesarios.  \r\n2. **Evaluación de learnability**: pruebo si un nuevo usuario puede completar la primera tarea sin ayuda.  \r\n3. **Medición de eficiencia**: registro el tiempo y número de acciones requeridas para tareas repetidas.  \r\n4. **Análisis de errores**: observo dónde ocurren fallos y diseño mecanismos de prevención o corrección.  \r\n5. **Iteración**: con los datos obtenidos, ajusto la jerarquía visual y los controles para mejorar los cuatro pilares.",

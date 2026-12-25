@@ -1,6 +1,9 @@
 {
   "aliases": [
-    "Code Quality"
+    "calidad de codigo",
+    "calidad del codigo",
+    "deuda tecnica",
+    "analisis estatico"
   ],
   "area_uid": "software-engineering",
   "content_hash": "16445e4e9fc292b5dd6802ee6d9f54097cb33580c92604be4b61a610d573cb4f",

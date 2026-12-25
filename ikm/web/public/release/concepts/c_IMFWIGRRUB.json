@@ -1,6 +1,10 @@
 {
   "aliases": [
-    "Code Review"
+    "revision de codigo",
+    "revisiones de codigo",
+    "code reviews",
+    "pull request",
+    "pull requests"
   ],
   "area_uid": "software-engineering",
   "content_hash": "349cefcf8debcbad1a50674d1c2aa5bf1be3e3342db60d1b7381bde464e4771b",
@@ -9,7 +13,9 @@
     "c_3UAMR6JQWV",
     "c_53KOHLSCN5",
     "c_K2J2R52QLA",
+    "c_M4XCMAJ4Y5",
     "c_VA6ETRQ2HH",
+    "c_X4YMC3NLRL",
     "c_ZUGE3YIJ5I"
   ],
   "sections": {

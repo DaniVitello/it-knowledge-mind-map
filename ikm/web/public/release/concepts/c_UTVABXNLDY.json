@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "DOM"
+    "document object model",
+    "arbol dom"
   ],
   "area_uid": "frontend",
   "content_hash": "feb1a7c013a10ba0a1dbce1c3921354e9913b6d3a58854e394086a0166bc858e",
   "numero": 5,
   "related_uids": [
+    "c_FF2SVKAIK5",
     "c_HRF35BCROZ",
     "c_IFH4CCKUM6",
+    "c_LFYZZYAIJK",
+    "c_QSNPL7HRIY",
+    "c_VXHILN4GCI",
+    "c_ZEMQLX7HXG",
     "c_ZIBCUCIHW3"
   ],
   "sections": {

@@ -1,14 +1,21 @@
 {
   "aliases": [
-    "Routers"
+    "router",
+    "enrutador",
+    "enrutadores"
   ],
   "area_uid": "networking",
   "content_hash": "91ee57e9d936539b0ac497cdf101f3db9441d7a6361c188d7a90c65202dd1e1a",
   "numero": 12,
   "related_uids": [
+    "c_2PTU533FKL",
     "c_4OYZ6EPV64",
+    "c_BYSBDXVLVP",
     "c_DWZHOC5BVU",
-    "c_KFUMZO44RS"
+    "c_F4IWLYRXT4",
+    "c_KFUMZO44RS",
+    "c_SCSLG2OETM",
+    "c_US5R27XHAB"
   ],
   "sections": {
     "como_funciona": "1. Un paquete llega a una de las interfaces del router.  \r\n2. El router inspecciona la dirección IP de destino y la compara con su tabla de rutas.  \r\n3. Si la ruta indica una interfaz local, el paquete se entrega directamente; si indica una red remota, el router lo reenvía por la interfaz correspondiente.  \r\n4. Cuando la salida es a Internet, el router aplica NAT, sustituyendo la IP origen privada por la IP pública configurada.  \r\n5. El proceso se repite en cada salto hasta que el paquete alcanza su destino final.",

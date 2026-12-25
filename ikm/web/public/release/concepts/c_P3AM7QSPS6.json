@@ -1,13 +1,17 @@
 {
   "aliases": [
-    "Wireframing"
+    "wireframes",
+    "wireframe"
   ],
   "area_uid": "ux-ui",
   "content_hash": "cb623758cee15b09ff61fa90b8d98c6cee345016cd5db558feadea7ddb2c386b",
   "numero": 10,
   "related_uids": [
     "c_36FC2H5MMW",
-    "c_IL3BOUYPJN"
+    "c_BHLQEBT4GM",
+    "c_HRF35BCROZ",
+    "c_IL3BOUYPJN",
+    "c_RQAR6DO3SU"
   ],
   "sections": {
     "como_funciona": "1. Reúno los requisitos funcionales y de negocio.  \r\n2. Esbozo en papel o herramienta digital los bloques principales siguiendo la idea 1 del esqueleto.  \r\n3. Ajusto tamaños y alineaciones para reflejar la jerarquía (idea 2).  \r\n4. Añado anotaciones que describen acciones y transiciones (idea 3).  \r\n5. Reviso con el equipo; si algo no cuadra, modifico el esquema manteniendo la simplicidad (idea 4).  \r\n6. Repetimos el ciclo hasta obtener un consenso rápido antes de pasar al prototipo.",

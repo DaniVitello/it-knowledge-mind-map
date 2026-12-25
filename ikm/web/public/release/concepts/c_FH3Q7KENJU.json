@@ -1,12 +1,16 @@
 {
   "aliases": [
-    "Change Management"
+    "gestion del cambio",
+    "gestion de cambios",
+    "control de cambios"
   ],
   "area_uid": "project-management",
   "content_hash": "cf8387f161c9f7505648e7285905025dcda51678f341b97e0c7f88ebb5092b88",
   "numero": 15,
   "related_uids": [
+    "c_7HCWIHGY3Y",
     "c_BQNWLPZECX",
+    "c_CDAPU4W4IV",
     "c_CIR4QHKD6Q"
   ],
   "sections": {

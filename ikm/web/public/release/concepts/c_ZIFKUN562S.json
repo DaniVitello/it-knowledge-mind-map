@@ -1,12 +1,20 @@
 {
   "aliases": [
-    "Accessibility"
+    "accesibilidad en diseño",
+    "diseño accesible",
+    "diseño inclusivo"
   ],
   "area_uid": "ux-ui",
   "content_hash": "ac09bcf5abb32232ac54757c78ca11b705edfbe5e47046c53b34ff7c6fc4a5d9",
   "numero": 20,
   "related_uids": [
-    "c_FYUNN3WTKX"
+    "c_36FC2H5MMW",
+    "c_BFS5SFW7H2",
+    "c_FEMWCHWWED",
+    "c_FYUNN3WTKX",
+    "c_IFH4CCKUM6",
+    "c_RQAR6DO3SU",
+    "c_ZIBCUCIHW3"
   ],
   "sections": {
     "como_funciona": "1. **Reviso los requisitos WCAG** y determino el nivel de conformidad (A, AA) que el proyecto debe alcanzar.  \r\n2. **Evalúo el flujo con solo teclado**, asegurándome de que el orden de tabulación siga la lógica del usuario y que no haya “trampas” de foco.  \r\n3. **Mido el contraste** entre texto y fondo usando herramientas de inspección; ajusto colores hasta cumplir la relación mínima.  \r\n4. **Inyecto atributos ARIA** donde la semántica HTML no sea suficiente (por ejemplo, botones personalizados) y pruebo con un lector de pantalla para confirmar la narración.  \r\n5. **Itero**: después de cada ajuste, vuelvo a validar WCAG, teclado, contraste y lectores para cerrar cualquier brecha.",

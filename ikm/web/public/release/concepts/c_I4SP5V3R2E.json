@@ -1,13 +1,19 @@
 {
   "aliases": [
-    "Functional Programming"
+    "programacion funcional",
+    "funciones puras"
   ],
   "area_uid": "software-engineering",
   "content_hash": "26b82d4037dbc2566a8ee8ff8102d9601adeeb17029c0f8bb2b1d31cff450282",
   "numero": 6,
   "related_uids": [
+    "c_45PAYUACPS",
+    "c_GQXGQSF53L",
     "c_KZHQNGA3LM",
-    "c_TSM6OQKLAB"
+    "c_Q242GFM3KF",
+    "c_QWAQTV7JRM",
+    "c_TSM6OQKLAB",
+    "c_WYOKFAK6RE"
   ],
   "sections": {
     "como_funciona": "1. Defino los datos como valores inmutables (por ejemplo, objetos o estructuras sin setters).  \r\n2. Escribo funciones puras que operan sobre esos valores y devuelven nuevos valores.  \r\n3. Cuando necesito lógica reutilizable, creo funciones de orden superior que aceptan otras funciones como argumentos.  \r\n4. Combino esas funciones mediante composición, formando una cadena de transformaciones que se ejecuta de forma secuencial o perezosa.  \r\n5. El programa final se construye como la combinación de esas transformaciones, garantizando que cada paso sea determinista y libre de efectos colaterales.",

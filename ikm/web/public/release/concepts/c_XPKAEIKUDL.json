@@ -1,12 +1,16 @@
 {
   "aliases": [
-    "RAG"
+    "retrieval-augmented generation",
+    "retrieval augmented generation",
+    "generacion aumentada por recuperacion"
   ],
   "area_uid": "ai-engineering",
   "content_hash": "612829f554e932d3db100587a371abd1b6c09662a5b36d330f30d5ae7f321450",
   "numero": 14,
   "related_uids": [
+    "c_3P4PYNPIER",
     "c_DCYZGXRVW2",
+    "c_GQXGQSF53L",
     "c_JS77WZ6QYB",
     "c_YFKRGNUXRH"
   ],

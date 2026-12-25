@@ -1,17 +1,23 @@
 {
   "aliases": [
-    "Project Metrics"
+    "metricas de proyecto",
+    "metricas del proyecto",
+    "velocity",
+    "burndown",
+    "earned value"
   ],
   "area_uid": "project-management",
   "content_hash": "dcd553100c7aa1dbb5062e1496dca4b1fb086e9dca36e12025911768d6d3d97c",
   "numero": 24,
   "related_uids": [
+    "c_5P4YM7PKKX",
     "c_CQ3MBF4W7W",
     "c_E2BEEPTCLY",
     "c_FBWIOD73FI",
     "c_FHDALEC2NY",
     "c_K2XQL2MKUK",
-    "c_O73WVZARSW"
+    "c_O73WVZARSW",
+    "c_QZTOO636ZO"
   ],
   "sections": {
     "como_funciona": "1. Defino los ítems medibles (historias, tickets, features).  \r\n2. Registro la fecha de inicio y fin de cada ítem en el tablero.  \r\n3. Calculo la **Velocity** sumando los puntos completados por sprint.  \r\n4. Extraigo el **Cycle Time** de cada ítem y calculo el promedio.  \r\n5. Determino el **Throughput** contando los ítems terminados por semana.  \r\n6. Comparo la **Velocity** y el **Throughput** con la planificación para evaluar la **Predictability** y decidir ajustes.",

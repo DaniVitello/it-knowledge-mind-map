@@ -1,15 +1,35 @@
 {
   "aliases": [
-    "Shell"
+    "terminal",
+    "interprete de comandos",
+    "linea de comandos",
+    "command line"
   ],
   "area_uid": "os-linux",
   "content_hash": "a7b2a8084873caae1ce8a15f88feae1ad045b7b8017787cb144ea8764c00920f",
   "numero": 16,
   "related_uids": [
+    "c_472Y6TAHCW",
     "c_4NFC4562JQ",
+    "c_BQ2OLMROJZ",
+    "c_CXEBUKNZHV",
+    "c_HEPP5R7NCU",
+    "c_HXX4IZHTB2",
+    "c_IFH4CCKUM6",
+    "c_J2J5LSR7ZQ",
+    "c_J7K4IRROGC",
+    "c_K5E3UA3HBU",
     "c_KKF3Z6FUAE",
+    "c_MFJRR5DWJK",
+    "c_OE65ZR7OR4",
+    "c_QWAQTV7JRM",
     "c_R6PYD64O36",
+    "c_R6YCGCU7FX",
+    "c_TXS5EDLI4R",
+    "c_UNJ4CCPCKV",
+    "c_X4YMC3NLRL",
     "c_YBQTBM72V5",
+    "c_YVRZUYOANU",
     "c_ZXNIK6IFVD"
   ],
   "sections": {
