@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Evaluacion de recuperacion: recall@8 sobre conjunto de oro (L5, capa 21)."""
 from __future__ import annotations
 
@@ -47,6 +47,25 @@ def medir_recall_at_8(casos: List[Dict[str, Any]],
         "total_casos": total_casos,
         "umbral_aprobacion": "pendiente (se fija con la primera medicion)",
     }
+
+
+def medir_por_concepto(casos: List[Dict[str, Any]], uid_de: Dict[str, str],
+                       recuperar_uids: Callable[[str], List[str]], k: int = 8) -> Dict[str, Any]:
+    """Recall@k por tipo sobre `retrieval.json`: fraccion de las fichas esperadas
+    ("area/titulo") que aparecen entre los primeros k pasajes. Por ficha y no por
+    chunk_id: sobrevive a regenerar el release."""
+    por_tipo: Dict[str, List[float]] = {}
+    fallos = []
+    for caso in casos:
+        esperados = {uid_de[e] for e in caso["esperados"]}
+        hallados = set(recuperar_uids(caso["pregunta"])[:k])
+        recall = len(esperados & hallados) / len(esperados)
+        por_tipo.setdefault(caso["tipo"], []).append(recall)
+        if recall < 1:
+            fallos.append(caso["pregunta"])
+    todos = [r for rs in por_tipo.values() for r in rs]
+    return {"recall": sum(todos) / len(todos), "por_tipo": {t: sum(r) / len(r) for t, r in por_tipo.items()},
+            "total_casos": len(todos), "fallos": fallos}
 
 
 def evaluar_reglas_duras(casos: List[Dict[str, Any]],

@@ -1,0 +1,292 @@
+{
+ "descripcion": "Preguntas con las fichas que la recuperacion debe traer entre los primeros 8 pasajes. Las 'parafrasis' no nombran el concepto: miden lo que la busqueda por palabras no resuelve y el RAG con embeddings debe mejorar.",
+ "k": 8,
+ "casos": [
+  {
+   "tipo": "titulo",
+   "pregunta": "¿Qué es TCP?",
+   "esperados": [
+    "networking/TCP"
+   ]
+  },
+  {
+   "tipo": "titulo",
+   "pregunta": "¿Para qué sirve Scrum?",
+   "esperados": [
+    "project-management/Scrum"
+   ]
+  },
+  {
+   "tipo": "titulo",
+   "pregunta": "explicame Design Patterns",
+   "esperados": [
+    "software-engineering/Design Patterns"
+   ]
+  },
+  {
+   "tipo": "titulo",
+   "pregunta": "que son los WebSockets",
+   "esperados": [
+    "networking/WebSockets"
+   ]
+  },
+  {
+   "tipo": "titulo",
+   "pregunta": "diferencia entre SQL y NoSQL",
+   "esperados": [
+    "database/SQL",
+    "database/NoSQL"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "¿Qué es la programación orientada a objetos?",
+   "esperados": [
+    "software-engineering/Object-Oriented Programming"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "como funciona un sistema de archivos",
+   "esperados": [
+    "os-linux/File Systems"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es docker",
+   "esperados": [
+    "os-linux/Containers"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "para que sirve el control de versiones",
+   "esperados": [
+    "software-engineering/Git / Version Control"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que son las redes neuronales",
+   "esperados": [
+    "ai-engineering/Neural Networks"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que son las variables de entorno",
+   "esperados": [
+    "os-linux/Environment Variables"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es una historia de usuario",
+   "esperados": [
+    "product-management/User Stories"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es el producto minimo viable",
+   "esperados": [
+    "product-management/MVP"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "como hago pruebas unitarias",
+   "esperados": [
+    "software-engineering/Testing"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es la jerarquía visual",
+   "esperados": [
+    "ux-ui/Visual Hierarchy"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "codigos de estado http",
+   "esperados": [
+    "networking/HTTP Status Codes"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es una clave foranea",
+   "esperados": [
+    "database/Keys & Constraints"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "balanceador de carga",
+   "esperados": [
+    "networking/CDN / Load Balancing"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "gestion de riesgos en un proyecto",
+   "esperados": [
+    "project-management/Risk Management"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es la ruta critica",
+   "esperados": [
+    "project-management/Dependencies"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es react",
+   "esperados": [
+    "frontend/Frameworks UI"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "microservicios ventajas y desventajas",
+   "esperados": [
+    "backend/Sistemas distribuidos"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es una llamada al sistema",
+   "esperados": [
+    "os-linux/System Calls"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "que es prompt injection",
+   "esperados": [
+    "ai-engineering/AI Safety & Security"
+   ]
+  },
+  {
+   "tipo": "alias",
+   "pregunta": "mapa de empatía",
+   "esperados": [
+    "ux-ui/Personas & User Models"
+   ]
+  },
+  {
+   "tipo": "relacion",
+   "pregunta": "¿qué tiene que ver HTTP con TCP?",
+   "esperados": [
+    "networking/HTTP",
+    "networking/TCP"
+   ]
+  },
+  {
+   "tipo": "relacion",
+   "pregunta": "como se conectan los embeddings con RAG",
+   "esperados": [
+    "ai-engineering/Embeddings",
+    "ai-engineering/RAG"
+   ]
+  },
+  {
+   "tipo": "relacion",
+   "pregunta": "relacion entre indices y transacciones de base de datos",
+   "esperados": [
+    "database/Indexes",
+    "database/Transactions"
+   ]
+  },
+  {
+   "tipo": "relacion",
+   "pregunta": "que relacion hay entre kernel y procesos",
+   "esperados": [
+    "os-linux/Kernel",
+    "os-linux/Processes"
+   ]
+  },
+  {
+   "tipo": "relacion",
+   "pregunta": "diferencia entre wireframes y prototipos",
+   "esperados": [
+    "ux-ui/Wireframing",
+    "ux-ui/Prototyping"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "mi consulta a la base tarda mucho, ¿cómo la acelero?",
+   "esperados": [
+    "database/Indexes"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo evito que dos personas editen lo mismo y se pisen los cambios en el código?",
+   "esperados": [
+    "software-engineering/Git / Version Control"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo sé si la gente vuelve a usar mi aplicación después del primer día?",
+   "esperados": [
+    "product-management/Retention"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "quiero que mi página se vea bien en el celular",
+   "esperados": [
+    "ux-ui/Responsive Design"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo traduce el navegador un nombre de sitio a un número?",
+   "esperados": [
+    "networking/DNS"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo guardo contraseñas de forma segura?",
+   "esperados": [
+    "backend/Autenticación"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "el equipo no llega a la fecha, ¿cómo calculo mejor cuánto tarda cada cosa?",
+   "esperados": [
+    "project-management/Estimation"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo hago que el modelo responda usando mis propios documentos?",
+   "esperados": [
+    "ai-engineering/RAG"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo hago para que una persona ciega pueda usar mi sitio?",
+   "esperados": [
+    "frontend/Accesibilidad"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "mi programa ocupa cada vez más RAM y nunca la libera",
+   "esperados": [
+    "os-linux/Memory Management"
+   ]
+  }
+ ]
+}

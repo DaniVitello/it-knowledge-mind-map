@@ -14,8 +14,8 @@ Reglas duras deterministas (sin LLM, sin red):
 
 El corpus para recuperacion sale del release vigente si existe
 (workdir/releases/latest.json -> chunks.json); si no, se genera desde la
-fixture del vault de tests. chunks_esperados sigue omitido en chat.yml
-hasta verificar ids reales en un release: recall@8 se reporta N/A.
+fixture del vault de tests. La calidad de recuperacion se mide aparte, con
+retrieval.json y la misma funcion que usa el chat.
 """
 from __future__ import annotations
 
@@ -27,10 +27,14 @@ from typing import Any, Dict, List, Optional, Tuple
 from ikm.api.chat.scope import clasificar_alcance
 from ikm.api.llm.prompts import render_p1
 from ikm.api.retrieval.bm25 import BM25Index
+from ikm.api.retrieval.hybrid import recuperar
+from ikm.content.release_ops import PUBLICADO
+from ikm.eval.retrieval import medir_por_concepto
 from ikm.eval.run import cargar_casos, ejecutar_evaluacion, generar_reporte_markdown
 
 RAIZ_IKM = Path(__file__).resolve().parent.parent
 CASOS_PATH = Path(__file__).resolve().parent / "chat.yml"
+RECUPERACION_PATH = Path(__file__).resolve().parent / "retrieval.json"
 
 
 def _texto_chunk(ch: Any) -> str:
@@ -121,21 +125,41 @@ def evaluar_caso(caso: Dict[str, Any], chunks: Optional[List[Any]] = None,
     return {"passed": True, "motivo": f"scope={scope}"}
 
 
+def medir_recuperacion() -> Dict[str, Any]:
+    """Recall@k de la recuperacion real del chat sobre el release publicado."""
+    def leer(ruta: Path) -> Any:
+        return json.loads(ruta.read_text(encoding="utf-8"))
+    conceptos = leer(PUBLICADO / "release.json")["concepts"]
+    chunks, relaciones = leer(PUBLICADO / "chunks.json"), leer(PUBLICADO / "relations.json")
+    indice, oro = BM25Index(chunks), leer(RECUPERACION_PATH)
+    return medir_por_concepto(
+        oro["casos"], {f"{c['area_uid']}/{c['title']}": c["uid"] for c in conceptos},
+        lambda q: [ch["entity_uid"] for ch in recuperar(q, conceptos, relaciones, chunks, indice).chunks],
+        oro["k"])
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     """Corre el golden set y stampa el reporte Markdown. 0 si reglas duras 100%."""
     casos_path = str(CASOS_PATH)
     chunks, origen = construir_corpus()
-    recuperar = recuperacion_fn_desde(chunks)
+    recuperar_bm25 = recuperacion_fn_desde(chunks)
 
     def evaluar_fn(caso: Dict[str, Any]) -> Dict[str, Any]:
-        return evaluar_caso(caso, chunks, recuperar(str(caso.get("pregunta", ""))))
+        return evaluar_caso(caso, chunks, recuperar_bm25(str(caso.get("pregunta", ""))))
 
     resultado = ejecutar_evaluacion(casos_path, evaluar_fn=evaluar_fn,
-                                    recuperacion_fn=recuperar)
+                                    recuperacion_fn=recuperar_bm25)
     print(f"<!-- corpus: {origen} ({len(chunks)} chunks) -->", file=sys.stderr)
     print(generar_reporte_markdown(resultado))
+    medido = medir_recuperacion()
+    print(f"\n## Recuperacion (recall@8 por ficha, {medido['total_casos']} preguntas): {medido['recall']:.0%}\n")
+    for tipo, valor in medido["por_tipo"].items():
+        print(f"- {tipo}: {valor:.0%}")
+    for pregunta in medido["fallos"]:
+        print(f"  - sin cubrir: {pregunta}")
     return 0 if resultado.get("reglas_duras", {}).get("cumple_100") else 1
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
     raise SystemExit(main())

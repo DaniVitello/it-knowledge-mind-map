@@ -170,6 +170,8 @@ export function recuperar(pregunta: string, data: ReleaseData): Retrieved {
   if (areas.length === 1 && !entities.length) {
     for (const c of data.concepts.filter((x) => x.area_uid === areas[0]).slice(0, 8)) sumar(ficha(c.uid, ['objetivo']));
   }
-  sumar(data.index.search(ampliarConsulta(pregunta), 10));
+  // Los títulos suman los términos en inglés que la persona no escribió.
+  const titulos = entities.map((u) => porUid.get(u)?.title ?? '');
+  sumar(data.index.search([ampliarConsulta(pregunta), ...titulos].join(' '), 10));
   return { entities, chunks, relations };
 }

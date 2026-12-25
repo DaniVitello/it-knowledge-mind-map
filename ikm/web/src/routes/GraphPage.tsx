@@ -15,7 +15,7 @@ import RelationCard from '../components/features/RelationCard';
 import { AreaBadge } from '../components/ui';
 import { areaColor, relationTypeLabel } from '../lib/format';
 import { cleanExplanationText } from '../lib/wikilinks';
-import { normalizeText } from '../lib/search';
+import { matchesConcept } from '../lib/search';
 import { useRecordView } from '../hooks/useExploration';
 import type { ConceptIndexEntry } from '../lib/types';
 import type { RelationType } from '@contracts/index';
@@ -122,12 +122,11 @@ export default function GraphPage() {
   );
 
   const listConcepts = useMemo(() => {
-    const q = normalizeText(listFilter);
     const all = view.nodes
       .map((n) => byUid.get(n.uid))
       .filter((c): c is ConceptIndexEntry => Boolean(c))
       .sort((a, b) => a.title.localeCompare(b.title));
-    return q ? all.filter((c) => normalizeText(c.title).includes(q)) : all;
+    return listFilter.trim() ? all.filter((c) => matchesConcept(c, listFilter)) : all;
   }, [view, byUid, listFilter]);
 
   const label = contextual

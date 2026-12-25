@@ -40,7 +40,7 @@ jobs:
       - name: Install backend dependencies
         run: pip install pytest -r ikm/requirements.txt
       - name: Backend tests (ikm)
-        run: python -m pytest ikm/tests -q --ignore=ikm/tests/test_integration.py
+        run: python -m pytest ikm/tests -q
       - name: Import smoke test
         run: |
           python -c "import ikm.api.main"

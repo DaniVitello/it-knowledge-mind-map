@@ -33,6 +33,8 @@ export interface ConceptIndexEntry {
   slug: string;
   area_uid: string | null;
   numero: number | null;
+  /** Otras formas de nombrarlo (español, siglas); curadas en ikm/content/curated/aliases.yml. */
+  aliases?: string[];
   marks_count: number;
   sections_missing: string[];
 }

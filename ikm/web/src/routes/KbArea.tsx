@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Search } from 'lucide-react';
 import { useRelease } from '../lib/release';
-import { normalizeText } from '../lib/search';
+import { matchesConcept } from '../lib/search';
 import { areaColor, areaColorAlpha } from '../lib/format';
 import { EmptyState, MarkBadge } from '../components/ui';
 import { useRecordView } from '../hooks/useExploration';
@@ -20,8 +20,7 @@ export default function KbArea() {
 
   const concepts = useMemo(() => {
     const list = areaUid ? byArea.get(areaUid) ?? [] : [];
-    const q = normalizeText(filter);
-    return q ? list.filter((c) => normalizeText(c.title).includes(q)) : list;
+    return filter.trim() ? list.filter((c) => matchesConcept(c, filter)) : list;
   }, [areaUid, byArea, filter]);
 
   if (!area) {

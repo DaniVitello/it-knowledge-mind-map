@@ -13,7 +13,7 @@ from ikm.api.limits.budget import BudgetManager
 from ikm.api.limits.abuse import AbuseTracker
 from ikm.api.retrieval.bm25 import BM25Index
 from ikm.api.retrieval.entities import enlazar_entidades
-from ikm.api.retrieval.graph_expand import expandir_por_grafo
+from ikm.api.retrieval.hybrid import recuperar
 from ikm.api.verify.verifier import verificar
 from ikm.api.llm.adapter import LLMAdapter
 from ikm.api.llm.prompts import render_p1
@@ -101,12 +101,10 @@ class ChatOrchestrator:
                 self.abuse.registrar_offtopic(user_id)
                 return self._out_of_scope_response()
 
-            # L4: Recuperacion. Las fichas nombradas van primero; BM25 completa.
-            encontrados = [r["chunk"] for r in self._get_bm25_index().buscar(message, top_k=20)]
-            expansion = expandir_por_grafo(entidades[:4], self._get_relaciones(), self._chunks)
-            relaciones = [x for x in expansion if x["type"] == "relation"]
-            chunks = self._elegir_chunks(
-                [x["chunk"] for x in expansion if x["type"] == "chunk"] + encontrados)
+            # L4: Recuperacion
+            _, chunks, relaciones = recuperar(
+                message, self._get_conceptos(), self._get_relaciones(), self._chunks, self._get_bm25_index(),
+                max_chars=self.config.limites.max_tokens_contexto_recuperacion * 4)
             conceptos = self._conceptos_relacionados(entidades, chunks)
 
             if self.llm is None:
@@ -180,20 +178,6 @@ class ChatOrchestrator:
             return data if isinstance(data, list) else []
         except Exception:
             return []
-
-    def _elegir_chunks(self, candidatos: List[Any]) -> List[Any]:
-        """Sin repetidos y dentro del tope de contexto (~4 caracteres por token)."""
-        restante = self.config.limites.max_tokens_contexto_recuperacion * 4
-        vistos: set[str] = set()
-        elegidos: List[Any] = []
-        for ch in candidatos:
-            cid, largo = _campo(ch, "chunk_id"), len(_campo(ch, "text") or "")
-            if not cid or cid in vistos or not largo or largo > restante:
-                continue
-            vistos.add(cid)
-            restante -= largo
-            elegidos.append(ch)
-        return elegidos
 
     def _conceptos_relacionados(self, entidades: List[str], chunks: List[Any]) -> List[Dict[str, str]]:
         por_uid = {c["uid"]: c for c in self._get_conceptos()}
