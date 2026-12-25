@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useGsapEntrance } from '../../hooks/useGsapEntrance';
-import { BookOpen, ChevronDown, ChevronRight, Menu, MessageSquare, Moon, Network, Search, Sun, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronRight, GraduationCap, Menu, MessageSquare, Moon, Network, Search, Sun, X } from 'lucide-react';
 import { useRelease } from '../../lib/release';
 import { ExplorationProvider } from '../../hooks/useExploration';
 import { useTheme } from '../../lib/theme';
@@ -14,6 +14,7 @@ import Onboarding from '../features/Onboarding';
 
 const NAV = [
   { to: '/graph', label: 'Grafo', icon: Network },
+  { to: '/learn', label: 'Aprender', icon: GraduationCap },
   { to: '/chat', label: 'Chat', icon: MessageSquare },
 ];
 
@@ -104,6 +105,7 @@ function MobileTabBar() {
   const tabs = [
     { to: '/graph', label: 'Grafo', icon: Network },
     { to: '/concepts', label: 'KB', icon: BookOpen },
+    { to: '/learn', label: 'Aprender', icon: GraduationCap },
     { to: '/chat', label: 'Chat', icon: MessageSquare },
   ];
   return (

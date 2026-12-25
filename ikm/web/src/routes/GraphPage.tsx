@@ -16,6 +16,8 @@ import { AreaBadge } from '../components/ui';
 import { areaColor, relationTypeLabel } from '../lib/format';
 import { cleanExplanationText } from '../lib/wikilinks';
 import { matchesConcept } from '../lib/search';
+import { ESSENTIAL_DEPTH, learningPath } from '../lib/learning';
+import { useLearning } from '../hooks/useLearning';
 import { useRecordView } from '../hooks/useExploration';
 import type { ConceptIndexEntry } from '../lib/types';
 import type { RelationType } from '@contracts/index';
@@ -109,7 +111,15 @@ export default function GraphPage() {
     () => (path ? new Set(edgesAlongPath(graph, path).map((e) => e.uid)) : null),
     [path, graph],
   );
-  const pathUids = useMemo(() => (path ? new Set(path) : null), [path]);
+  // ?learn=uid resalta su ruta de prerrequisitos; ?known=1, lo ya sabido.
+  const { prereqs, known } = useLearning();
+  const learnParam = params.get('learn');
+  const knownParam = params.get('known') === '1';
+  const pathUids = useMemo(() => {
+    if (path) return new Set(path);
+    if (learnParam && byUid.has(learnParam)) return new Set(learningPath(prereqs, learnParam, ESSENTIAL_DEPTH));
+    return knownParam && known.size > 0 ? known : null;
+  }, [path, learnParam, knownParam, prereqs, known, byUid]);
 
   const selectedRelations = useMemo(() => {
     if (!relations || !selected) return [];
@@ -198,7 +208,7 @@ export default function GraphPage() {
     setSelected(null);
     setSelectedEdge(null);
     setPanelVisible(false);
-    if (!contextual) updateParams({ from: null, to: null, focus: null });
+    if (!contextual) updateParams({ from: null, to: null, focus: null, learn: null, known: null });
   };
   const selectedEntry = selected ? byUid.get(selected) : undefined;
   const selectedNode = view.nodes.find((n) => n.uid === selected) ?? graph.nodes.find((n) => n.uid === selected);
@@ -548,7 +558,10 @@ export default function GraphPage() {
                                 {a?.title ?? uid} → {b?.title ?? next}
                               </span>
                               <span className="chip bg-raised/80 text-muted border border-line/50 !text-[10px]">
-                                {relationTypeLabel(rel?.type ?? ((edge?.type ?? 'untyped') as RelationType))}
+                                {relationTypeLabel(
+                                  rel?.type ?? ((edge?.type ?? 'untyped') as RelationType),
+                                  edge?.target === uid ? 'in' : 'out',
+                                )}
                               </span>
                             </span>
                             {explText && (

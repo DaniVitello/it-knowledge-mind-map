@@ -10,7 +10,7 @@ export default function Tours() {
       <EmptyState
         icon={<Compass className="h-5 w-5" />}
         title="Recorridos guiados: próximamente"
-        action={<Link to="/graph" className="btn-primary">Explorar el grafo libremente</Link>}
+        action={<Link to="/learn" className="btn-primary">Ver rutas de aprendizaje</Link>}
       >
         El recorrido “{id}” aún no está publicado. Los tours son secuencias curadas de
         conceptos y registros del Journey; se habilitan cuando el release los incluya.

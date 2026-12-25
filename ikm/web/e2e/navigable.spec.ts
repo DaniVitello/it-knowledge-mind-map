@@ -32,6 +32,18 @@ test.describe('sitio navegable sin backend', () => {
     await expect(page.locator('canvas')).toBeVisible();
   });
 
+  test('aprender: del objetivo a la ruta, y el progreso sobrevive a recargar', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ikm-onboarding-v1', 'dismissed'));
+    await page.goto('/learn');
+    await page.getByLabel('¿Qué hay que aprender?').fill('bases de datos vectoriales');
+    await page.getByRole('list', { name: 'Objetivos posibles' }).getByRole('link').first().click();
+    const steps = page.getByRole('list', { name: /Pasos hasta/ }).getByRole('listitem');
+    expect(await steps.count()).toBeGreaterThan(1);
+    await steps.first().getByRole('button').click();
+    await page.reload();
+    await expect(steps.first().getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('chat informa no disponible sin backend', async ({ page }) => {
     await page.goto('/chat');
     await expect(page.getByText(/no disponible/i)).toBeVisible({ timeout: 15_000 });

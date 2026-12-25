@@ -4,12 +4,16 @@
  */
 import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, ExternalLink, Hash, Network } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, ExternalLink, GraduationCap, Hash, Network } from 'lucide-react';
 import { useConcept, useRelease, useRelations } from '../lib/release';
 import { SECTION_HINTS, SECTION_LABELS, SECTION_ORDER, canonicalSectionKey, type SectionKey } from '../lib/format';
 import { AreaBadge, EmptyState, MarkBadge, PageSkeleton } from '../components/ui';
 import Markdown from '../components/ui/Markdown';
 import RelationCard from '../components/features/RelationCard';
+import Quiz from '../components/features/Quiz';
+import { useLearning } from '../hooks/useLearning';
+import { parseQuestions } from '../lib/learning';
+import { setKnown, updateProgress } from '../state/progress';
 import { useRecordView } from '../hooks/useExploration';
 import { useGsapEntrance } from '../hooks/useGsapEntrance';
 
@@ -18,6 +22,7 @@ export default function Concept() {
   const { byUid, byArea, areaByUid } = useRelease();
   const { data: ficha, isLoading, isError } = useConcept(uid);
   const { data: relations } = useRelations(Boolean(uid));
+  const { prereqs, known } = useLearning();
 
   const entry = uid ? byUid.get(uid) : undefined;
   useRecordView(ficha ? { type: 'concept', uid: ficha.uid, origin: 'manual' } : null, ficha?.title ?? '');
@@ -71,6 +76,9 @@ export default function Concept() {
   }
 
   const area = ficha.area_uid ? areaByUid.get(ficha.area_uid) : undefined;
+  const isKnown = known.has(ficha.uid);
+  const before = prereqs.before.get(ficha.uid) ?? [];
+  const questions = parseQuestions(ficha.sections?.preguntas_repaso ?? '');
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
@@ -116,7 +124,17 @@ export default function Concept() {
             {(ficha.tags ?? []).length > 0 && (
               <p className="mt-2 text-xs text-faint font-mono truncate">{ficha.tags!.join(' · ')}</p>
             )}
-            <div className="flex gap-2 mt-4">
+            <div className="flex flex-wrap gap-2 mt-4">
+              <button
+                className={`btn-ghost !py-1.5 text-xs ${isKnown ? 'text-accent-ink' : ''}`}
+                aria-pressed={isKnown}
+                onClick={() => updateProgress((p) => setKnown(p, ficha.uid, !isKnown))}
+              >
+                <Check className="h-3.5 w-3.5" aria-hidden /> {isKnown ? 'Sabido' : 'Ya lo sé'}
+              </button>
+              <Link to={`/learn/${ficha.uid}`} className="btn-ghost !py-1.5 text-xs">
+                <GraduationCap className="h-3.5 w-3.5" aria-hidden /> Ruta para aprenderlo
+              </Link>
               <Link to={`/graph/view/${ficha.uid}`} className="btn-ghost !py-1.5 text-xs">
                 <Network className="h-3.5 w-3.5" aria-hidden /> Ver en el grafo
               </Link>
@@ -161,13 +179,8 @@ export default function Concept() {
                   </div>
                   <p className="text-xs text-faint mb-2.5">{SECTION_HINTS[key]}</p>
                   {body ? (
-                    isReview ? (
-                      <details className="panel p-4">
-                        <summary className="cursor-pointer text-sm text-muted select-none">
-                          Mostrar preguntas (fuera del corpus de respuestas)
-                        </summary>
-                        <div className="mt-3"><Markdown text={body} /></div>
-                      </details>
+                    isReview && questions.length > 0 ? (
+                      <Quiz key={ficha.uid} uid={ficha.uid} questions={questions} sections={ficha.sections ?? {}} />
                     ) : (
                       <Markdown text={body} />
                     )
@@ -199,6 +212,23 @@ export default function Concept() {
 
         {/* Sidebar */}
         <aside className="space-y-5 lg:sticky lg:top-20 self-start">
+          {before.length > 0 && (
+            <section aria-label="Conviene saber antes" className="panel p-4">
+              <h2 className="text-sm font-semibold mb-2.5">Conviene saber antes</h2>
+              <ul className="space-y-1.5">
+                {before.map((u) => {
+                  const c = byUid.get(u);
+                  return c && (
+                    <li key={u} className="text-sm flex items-center gap-2">
+                      <Check className={`h-3.5 w-3.5 shrink-0 ${known.has(u) ? 'text-accent-ink' : 'text-faint/30'}`} aria-hidden />
+                      <Link to={`/kb/c/${c.uid}/${c.slug}`} className="hover:text-accent-ink truncate">{c.title}</Link>
+                      {known.has(u) && <span className="sr-only">(sabido)</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           <section aria-label="Relaciones" className="panel p-4">
             <h2 className="text-sm font-semibold mb-3">
               Relaciones <span className="text-faint font-normal">({conceptRelations.length})</span>

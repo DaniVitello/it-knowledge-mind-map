@@ -21,7 +21,7 @@ export default function Privacy() {
             El historial de exploración (conceptos y vistas recientes) se guarda en IndexedDB
             de tu navegador, sin cuenta y sin salir de tu dispositivo. Podés borrarlo desde
             la paleta de búsqueda o limpiando los datos del sitio. El tema elegido se guarda
-            en localStorage.
+            en localStorage, igual que tu progreso de aprendizaje.
           </p>
         </section>
         <section>

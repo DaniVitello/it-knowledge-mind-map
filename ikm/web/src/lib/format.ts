@@ -80,7 +80,20 @@ const RELATION_TYPE_LABELS: Record<RelationType, string> = {
   untyped: 'Relación',
 };
 
-export function relationTypeLabel(type: RelationType): string {
+/** Lectura inversa: cómo se nombra la relación desde el concepto destino. */
+const INVERSE_LABELS: Partial<Record<RelationType, string>> = {
+  depends_on: 'Es requerido por',
+  uses: 'Usado por',
+  implements: 'Implementado por',
+  specializes: 'Especializado por',
+  applied_in: 'Aplica',
+};
+
+/** Con `direction`, la etiqueta se lee desde el concepto que se mira:
+ * 'out' = es el origen de la relación; 'in' = es el destino. */
+export function relationTypeLabel(type: RelationType, direction?: 'out' | 'in'): string {
+  if (type === 'prerequisite' && direction === 'out') return 'Es prerrequisito de';
+  if (direction === 'in' && INVERSE_LABELS[type]) return INVERSE_LABELS[type]!;
   return RELATION_TYPE_LABELS[type] ?? type;
 }
 
