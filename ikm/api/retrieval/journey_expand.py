@@ -1,8 +1,8 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Expansion al Journey (L3, capa 16)."""
 from __future__ import annotations
 
-from typing import Any, List
+from typing import Any, Dict, List
 
 
 def expandir_al_journey(entidades: List[str], links: dict,

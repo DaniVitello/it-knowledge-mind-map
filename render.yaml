@@ -4,19 +4,23 @@ services:
     name: ikm-api
     runtime: python
     plan: free
-    rootDir: ikm
-    buildCommand: pip install -r requirements.txt
+    # Desde la raiz del repo: el codigo importa el paquete `ikm`.
+    buildCommand: pip install -r ikm/requirements.txt
     startCommand: uvicorn ikm.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
       - key: IKM_RELEASE_DIR
-        value: web/public/release
+        value: ikm/web/public/release
       - key: IKM_CORS_ORIGINS
         value: https://it-knowledge-map-v2.vercel.app,http://localhost:5173,http://192.168.0.107:5173
       - key: IKM_FRONTEND_URL
         value: https://it-knowledge-map-v2.vercel.app
       - key: IKM_TRUST_PROXY
         value: "1"
+      # Header con la IP real que pone el borde de Render (Cloudflare). Si falta,
+      # se usa el ultimo salto publico de X-Forwarded-For.
+      - key: IKM_CLIENT_IP_HEADER
+        value: cf-connecting-ip
       - key: GROQ_API_KEYS
         sync: false
       - key: IKM_SESSION_SECRET

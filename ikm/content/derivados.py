@@ -11,6 +11,7 @@ import math
 import re
 from typing import Any, Dict, List
 
+from ikm.contracts.text import tokenizar as _tokenizar
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.ids import uid_relacion
 
@@ -27,10 +28,6 @@ SOLAPAMIENTO = 50
 RADIO_CENTROS = 560.0
 PASO_PHYLLOTAXIS = 26.0
 ANGULO_AUREO = math.pi * (3.0 - math.sqrt(5.0))
-
-
-def _tokenizar(texto: str) -> List[str]:
-    return re.findall(r"\w+", (texto or "").lower())
 
 
 def _dividir_en_chunks(texto: str, max_tokens: int = TOKENS_POR_CHUNK,

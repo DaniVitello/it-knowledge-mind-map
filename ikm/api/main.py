@@ -12,6 +12,9 @@ Para multi-instancia hace falta un almacen compartido (no implementado).
 """
 from __future__ import annotations
 
+import ipaddress
+import json
+import logging
 import os
 import secrets
 import time
@@ -32,6 +35,8 @@ from ikm.api.llm.adapter import LLMAdapter
 from ikm.api.auth.sessions import SessionManager
 from ikm.api.auth import oidc
 
+log = logging.getLogger("ikm.api")
+
 app = FastAPI(title="IT Knowledge Map API", version="2.0.0")
 
 # --- Configuracion por entorno ---------------------------------------------
@@ -42,7 +47,8 @@ _DEFAULT_ORIGINS = (
 )
 CORS_ORIGINS = [o.strip() for o in os.environ.get("IKM_CORS_ORIGINS", _DEFAULT_ORIGINS).split(",") if o.strip()]
 REQUIRE_AUTH = os.environ.get("IKM_REQUIRE_AUTH", "0") == "1"
-RELEASES_DIR = Path(os.environ.get("IKM_RELEASE_DIR", r"C:/Users/DGVit/Proyectos/IT Career/ikm/workdir/releases"))
+RELEASES_DIR = Path(os.environ.get(
+    "IKM_RELEASE_DIR", str(Path(__file__).resolve().parents[1] / "web" / "public" / "release")))
 FRONTEND_URL = os.environ.get("IKM_FRONTEND_URL", "https://it-knowledge-map-v2.vercel.app")
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
@@ -64,6 +70,7 @@ _sessions = SessionManager(SESSION_SECRET)
 # Intentos OIDC incompletos, con TTL: sin expiracion crecen para siempre
 # porque solo se consumen en el callback.
 PENDING_OIDC_TTL_SECONDS = 600
+OIDC_COOKIE = "ikm_oidc_state"
 _pending_oidc: Dict[str, Dict[str, Any]] = {}
 
 
@@ -104,22 +111,21 @@ def get_config() -> Config:
 def get_release() -> Any:
     global _release
     if _release is None:
-        # Caso 1: IKM_RELEASE_DIR apunta directo a un release (manifest.json en la raiz).
         try:
-            import json as _json
+            # IKM_RELEASE_DIR apunta a un release o a una carpeta con varios.
             mp = RELEASES_DIR / "manifest.json"
             if mp.exists():
-                rid = (_json.loads(mp.read_text(encoding="utf-8")) or {}).get("release_id")
-                if rid:
-                    _release = cargar_release(rid, RELEASES_DIR)
-        except Exception:
-            _release = None
-        # Caso 2: IKM_RELEASE_DIR contiene subcarpetas <release_id>/.
-        if _release is None:
-            releases = listar_releases(RELEASES_DIR)
-            if releases:
-                latest = releases[-1]
-                _release = cargar_release(latest, RELEASES_DIR / latest)
+                rid = json.loads(mp.read_text(encoding="utf-8")).get("release_id")
+                _release = cargar_release(rid, RELEASES_DIR)
+            else:
+                releases = listar_releases(RELEASES_DIR)
+                if releases:
+                    _release = cargar_release(releases[-1], RELEASES_DIR / releases[-1])
+                else:
+                    log.error("no hay ningun release en %s", RELEASES_DIR)
+        except Exception as exc:
+            # Sin release se sigue vivo pero /health lo informa: nunca en silencio.
+            log.error("no se pudo cargar el release de %s: %s", RELEASES_DIR, exc)
     return _release
 
 
@@ -128,6 +134,7 @@ def get_orchestrator() -> ChatOrchestrator:
     if _orchestrator is None:
         cfg = get_config()
         release = get_release()
+        # Sin release no se cachea: puede estar disponible en el proximo intento.
         adapter = LLMAdapter(cfg.plan_modelo)
         orch = ChatOrchestrator(
             cfg, release,
@@ -144,22 +151,47 @@ def get_orchestrator() -> ChatOrchestrator:
                 orch.set_chunks(chunks or [])
             except Exception:
                 orch.set_chunks([])
+        if release is None:
+            return orch
         _orchestrator = orch
     return _orchestrator
+
+
+_REDES_INTERNAS = [ipaddress.ip_network(r) for r in (
+    "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8",
+    "100.64.0.0/10", "::1/128", "fc00::/7")]
+
+
+def _ip_valida(valor: str) -> Optional[str]:
+    try:
+        return str(ipaddress.ip_address(valor.strip()))
+    except ValueError:
+        return None
+
+
+def _es_interna(ip: str) -> bool:
+    addr = ipaddress.ip_address(ip)
+    return any(addr in red for red in _REDES_INTERNAS if red.version == addr.version)
 
 
 def client_ip(request: Request) -> str:
     """IP del cliente para limites por IP.
 
-    `X-Forwarded-For` solo se confia cuando IKM_TRUST_PROXY=1 (detras de un
-    proxy/edge que sanitiza el header, como en el deploy). Sin esa marca se
-    usa la IP del socket: un cliente directo podria falsificar el header y
-    evadir los limites por IP.
+    Los headers solo se leen con IKM_TRUST_PROXY=1; sin esa marca vale la IP
+    del socket. Orden de confianza:
+    1. IKM_CLIENT_IP_HEADER: el header que el proxy del deploy sobreescribe.
+    2. `X-Forwarded-For` de DERECHA a izquierda, salteando saltos internos:
+       el proxy agrega al final; lo de la izquierda lo escribe el cliente.
     """
     if os.environ.get("IKM_TRUST_PROXY", "0") == "1":
-        fwd = request.headers.get("x-forwarded-for")
-        if fwd:
-            return fwd.split(",")[0].strip()
+        header = os.environ.get("IKM_CLIENT_IP_HEADER", "")
+        directa = _ip_valida(request.headers.get(header.lower(), "")) if header else None
+        if directa:
+            return directa
+        for parte in reversed((request.headers.get("x-forwarded-for") or "").split(",")):
+            ip = _ip_valida(parte)
+            if ip and not _es_interna(ip):
+                return ip
     return request.client.host if request.client else "unknown"
 
 
@@ -172,11 +204,14 @@ def session_user(request: Request) -> Optional[str]:
 
 # --- Health / release -------------------------------------------------------
 @app.get("/health")
-def health() -> Dict[str, Any]:
+def health(response: Response) -> Dict[str, Any]:
     rel = get_release()
     orch = get_orchestrator()
+    if rel is None:
+        # El health check del hosting debe rechazar un deploy sin contenido.
+        response.status_code = 503
     return {
-        "status": "ok",
+        "status": "ok" if rel else "degraded",
         "version": "2.0.0",
         "release_id": rel.release_id if rel else None,
         "llm_disponible": bool(orch.llm and orch.llm.disponible),
@@ -218,7 +253,8 @@ def get_graph() -> Dict[str, Any]:
 # --- Chat (abierto, rate-limit por IP) --------------------------------------
 @app.post("/api/chat")
 def chat_endpoint(payload: Dict[str, Any], request: Request) -> Any:
-    message = (payload.get("message") or "").strip()
+    message = payload.get("message")
+    message = message.strip() if isinstance(message, str) else ""
     if not message:
         raise HTTPException(status_code=422, detail="message required")
 
@@ -231,13 +267,14 @@ def chat_endpoint(payload: Dict[str, Any], request: Request) -> Any:
     orch = get_orchestrator()
     release = get_release()
     release_id = release.release_id if release else "unknown"
-    result = orch.procesar_consulta(user_id, ip, message, release_id)
+    result = orch.procesar_consulta(user_id, ip, message, release_id,
+                                    historial=payload.get("history"))
 
     if isinstance(result, dict) and result.get("error"):
         status = result.get("status", 429)
         resp = JSONResponse(status_code=status, content=result)
-        if result.get("retry_after") is not None:
-            resp.headers["Retry-After"] = str(result["retry_after"])
+        if isinstance(result.get("retry_after"), (int, float)):
+            resp.headers["Retry-After"] = str(max(1, round(result["retry_after"])))
         return resp
     return result
 
@@ -262,11 +299,21 @@ def google_login(request: Request) -> Any:
     url = oidc.construir_url_autorizacion(
         GOOGLE_CLIENT_ID, _redirect_uri(request), state, nonce, challenge
     )
-    return RedirectResponse(url)
+    resp = RedirectResponse(url)
+    # El intento queda atado a este navegador: sin la cookie, un enlace de
+    # callback ajeno abriria la sesion de otra persona (login CSRF).
+    resp.set_cookie(
+        OIDC_COOKIE, state, httponly=True, secure=True, samesite="lax",
+        max_age=PENDING_OIDC_TTL_SECONDS, path="/api/auth/google",
+    )
+    return resp
 
 
 @app.get("/api/auth/google/callback")
 def google_callback(request: Request, code: str = "", state: str = "") -> Any:
+    propio = request.cookies.get(OIDC_COOKIE, "")
+    if not state or not secrets.compare_digest(propio.encode(), state.encode()):
+        raise HTTPException(status_code=400, detail="invalid_state")
     pending = _pending_oidc_pop(state)
     if not pending:
         raise HTTPException(status_code=400, detail="invalid_state")
@@ -277,14 +324,19 @@ def google_callback(request: Request, code: str = "", state: str = "") -> Any:
         )
         claims = oidc.verificar_id_token_real(tokens["id_token"], GOOGLE_CLIENT_ID, pending["nonce"])
     except Exception as exc:
-        raise HTTPException(status_code=401, detail=f"auth_failed: {exc}")
-    user_id = claims.get("sub") or claims.get("email")
+        # Solo el tipo: el mensaje puede traer datos del intercambio.
+        log.warning("fallo el login con Google: %s", type(exc).__name__)
+        raise HTTPException(status_code=401, detail="auth_failed") from exc
+    user_id = claims.get("sub")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="auth_failed")
     sess = _sessions.crear_sesion(user_id, ip_hash=client_ip(request))
     resp = RedirectResponse(FRONTEND_URL + "/chat")
     resp.set_cookie(
         "ikm_session", sess["session_id"],
         httponly=True, secure=True, samesite="none", max_age=14 * 24 * 3600,
     )
+    resp.delete_cookie(OIDC_COOKIE, path="/api/auth/google", secure=True, httponly=True)
     return resp
 
 
@@ -299,7 +351,7 @@ def auth_logout(request: Request, response: Response) -> Dict[str, Any]:
     sid = request.cookies.get("ikm_session")
     if sid:
         _sessions.revocar_sesion(sid)
-    response.delete_cookie("ikm_session")
+    response.delete_cookie("ikm_session", secure=True, httponly=True, samesite="none")
     return {"ok": True}
 
 

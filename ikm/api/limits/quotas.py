@@ -1,9 +1,9 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Limites baratos: longitud, intervalo, concurrencia, tasa (L2, capa 15)."""
 from __future__ import annotations
 
 import time
-from typing import Any, Dict, Optional
+from typing import Dict, List
 
 from ikm.contracts.config import LimitsConfig
 from ikm.contracts.errors import AbortStage

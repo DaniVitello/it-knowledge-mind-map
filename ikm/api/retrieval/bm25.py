@@ -1,15 +1,11 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """BM25 sobre los chunks (L3, capa 16)."""
 from __future__ import annotations
 
 import math
 from typing import Any, Dict, List
 
-
-
-def _tokenizar(texto: str) -> List[str]:
-    import re
-    return re.findall(r"\w+", (texto or "").lower())
+from ikm.contracts.text import tokenizar as _tokenizar
 
 
 class BM25Index:
@@ -36,7 +32,6 @@ class BM25Index:
         """Carga el indice precomputado; False si no calza con los chunks."""
         try:
             chunk_ids = data["chunk_ids"]
-            idf = data["idf"]
             postings = data["postings"]
             if len(chunk_ids) != len(self.chunks):
                 return False
@@ -51,16 +46,17 @@ class BM25Index:
                     return False
                 ordenados.append(por_id[cid])
             self.chunks = ordenados
-            self.idf = {str(k): float(v) for k, v in idf.items()}
             self.avg_dl = float(data.get("avg_dl") or 0.0)
             self._postings_map = {}
             self.doc_lengths = [0] * len(ordenados)
             for term, entries in postings.items():
-                mapa: Dict[int, int] = {}
-                for doc_i, tf in entries:
-                    mapa[int(doc_i)] = int(tf)
-                    self.doc_lengths[int(doc_i)] += int(tf)
-                self._postings_map[str(term)] = mapa
+                # Releases viejos indexaron con tildes: se pliegan al cargar.
+                for t in _tokenizar(str(term)):
+                    mapa = self._postings_map.setdefault(t, {})
+                    for doc_i, tf in entries:
+                        mapa[int(doc_i)] = mapa.get(int(doc_i), 0) + int(tf)
+                        self.doc_lengths[int(doc_i)] += int(tf)
+            self._calcular_idf({t: len(m) for t, m in self._postings_map.items()})
             return True
         except Exception:
             self._postings_map = None
@@ -84,7 +80,10 @@ class BM25Index:
             for t in set(toks):
                 df[t] = df.get(t, 0) + 1
 
-        # IDF
+        self._calcular_idf(df)
+
+    def _calcular_idf(self, df: Dict[str, int]) -> None:
+        n = len(self.chunks)
         for t, d in df.items():
             self.idf[t] = math.log((n - d + 0.5) / (d + 0.5) + 1)
 

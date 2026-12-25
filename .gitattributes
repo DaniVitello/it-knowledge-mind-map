@@ -1,0 +1,3 @@
+# El manifest del release lleva el sha256 de cada archivo: git no debe tocar
+# los fines de linea o ningun hash coincide en Windows.
+ikm/web/public/release/** -text

@@ -1,72 +1,37 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Enlace de entidades contra titulos y alias (L3, capa 16)."""
 from __future__ import annotations
 
-import unicodedata
-from typing import Any, List
+from typing import Any, List, Tuple
 
-from ikm.contracts.release import Concept
+from ikm.contracts.text import normalizar, posicion_de_frase
 
 
-def _normalizar(s: str) -> str:
-    s = unicodedata.normalize("NFKD", s or "")
-    s = "".join(c for c in s if not unicodedata.combining(c))
-    return s.lower().strip()
+def _campo(obj: Any, nombre: str, default: Any = None) -> Any:
+    return obj.get(nombre, default) if isinstance(obj, dict) else getattr(obj, nombre, default)
 
 
 def enlazar_entidades(pregunta: str, conceptos: List[Any]) -> List[str]:
-    """Devuelve uids de entidades detectadas (exacto o a una edicion).
+    """uids de los conceptos nombrados por titulo o alias, como palabra completa.
 
-    Estrategia:
-    1. Normalizar pregunta y titulos.
-    2. Match exacto por titulo o alias.
-    3. Match por substring (titulo contenido en pregunta).
-    4. Match por edicion (Levenshtein <= 2) para nombres cortos.
+    El nombre mas especifico va primero ("Testing Backend" antes que "Testing");
+    a igual largo, el orden en que aparecen en la pregunta.
     """
-    pregunta_n = _normalizar(pregunta)
-    resultado: List[str] = []
+    pregunta_n = normalizar(pregunta)
+    hits: List[Tuple[int, int, str]] = []
     vistos: set[str] = set()
-
     for c in conceptos:
-        uid = getattr(c, "uid", None) or (c.get("uid") if isinstance(c, dict) else None)
+        uid = _campo(c, "uid")
         if not uid or uid in vistos:
             continue
-        title = getattr(c, "title", None) or (c.get("title") if isinstance(c, dict) else "") or ""
-        aliases = getattr(c, "aliases", None) or (c.get("aliases", []) if isinstance(c, dict) else []) or []
-
-        title_n = _normalizar(title)
-        # Match exacto
-        if title_n and title_n in pregunta_n:
-            resultado.append(uid)
+        mejor = None
+        for nombre in [_campo(c, "title") or "", *(_campo(c, "aliases") or [])]:
+            pos = posicion_de_frase(pregunta_n, nombre)
+            if pos >= 0:
+                clave = (-len(normalizar(nombre)), pos)
+                mejor = min(mejor, clave) if mejor else clave
+        if mejor:
             vistos.add(uid)
-            continue
-        # Alias exacto
-        for alias in aliases:
-            if _normalizar(alias) in pregunta_n:
-                resultado.append(uid)
-                vistos.add(uid)
-                break
-        if uid in vistos:
-            continue
-        # Substring: titulo contenido en pregunta (para titulos multi-palabra)
-        if len(title_n) >= 4 and title_n in pregunta_n:
-            resultado.append(uid)
-            vistos.add(uid)
-
-    return resultado
-
-
-def _levenshtein(a: str, b: str) -> int:
-    """Distancia de Levenshtein simple."""
-    if len(a) < len(b):
-        a, b = b, a
-    if not b:
-        return len(a)
-    prev = list(range(len(b) + 1))
-    for i, ca in enumerate(a):
-        cur = [i + 1]
-        for j, cb in enumerate(b):
-            cost = 0 if ca == cb else 1
-            cur.append(min(prev[j + 1] + 1, cur[j] + 1, prev[j] + cost))
-        prev = cur
-    return prev[-1]
+            hits.append((*mejor, uid))
+    hits.sort(key=lambda h: h[:2])
+    return [uid for _l, _p, uid in hits]
