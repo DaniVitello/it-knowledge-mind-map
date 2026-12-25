@@ -169,6 +169,8 @@ def test_ip_del_cliente_no_se_puede_inventar(monkeypatch):
     monkeypatch.delenv("IKM_CLIENT_IP_HEADER", raising=False)
     # El proxy agrega al final la IP que vio; lo anterior lo escribe el cliente.
     assert main.client_ip(_Req(x_forwarded_for="1.2.3.4, 198.51.100.7")) == "198.51.100.7"
+    assert main.client_ip(_Req(x_forwarded_for="1.2.3.4, 198.51.100.7:4711")) == "198.51.100.7"
+    assert main.client_ip(_Req(x_forwarded_for="1.2.3.4, basura")) != "1.2.3.4"
     monkeypatch.setenv("IKM_CLIENT_IP_HEADER", "cf-connecting-ip")
     assert main.client_ip(_Req(cf_connecting_ip="198.51.100.8", x_forwarded_for="1.2.3.4")) == "198.51.100.8"
 
@@ -208,3 +210,10 @@ def test_error_de_login_no_expone_detalles(google, monkeypatch):
     state = _state(c.get("/api/auth/google/login"))
     r = c.get(f"/api/auth/google/callback?code=x&state={state}")
     assert r.status_code == 401 and "sec" not in r.json()["detail"]
+
+
+def test_get_concept_solo_lee_fichas():
+    c = TestClient(main.app)
+    uid = c.get("/api/graph").json()["nodes"][0]["uid"]
+    assert c.get(f"/api/concepts/{uid}").json()["uid"] == uid
+    assert c.get("/api/concepts/..%5Cmanifest").status_code == 404

@@ -76,7 +76,11 @@ export async function verificarCupo(ip: string): Promise<number> {
   const ahora = Math.floor(Date.now() / 1000);
   const minuto = Math.floor(ahora / 60);
   const dia = Math.floor(ahora / 86400);
-  const [m, d, g] = await contar([[`ikm:m:${ip}:${minuto}`, 60], [`ikm:d:${ip}:${dia}`, 86400], [`ikm:g:${dia}`, 86400]]);
-  if (d > LIMITES.porDia || g > LIMITES.globalPorDia) return 86400 - (ahora % 86400);
-  return m > LIMITES.porMinuto ? 60 - (ahora % 60) || 1 : 0;
+  const finDelDia = 86400 - (ahora % 86400);
+  const [m, d] = await contar([[`ikm:m:${ip}:${minuto}`, 60], [`ikm:d:${ip}:${dia}`, 86400]]);
+  if (d > LIMITES.porDia) return finDelDia;
+  if (m > LIMITES.porMinuto) return 60 - (ahora % 60) || 1;
+  // Lo rechazado por IP no gasta el cupo de todos: si no, una sola IP apagaría el chat.
+  const [g] = await contar([[`ikm:g:${dia}`, 86400]]);
+  return g > LIMITES.globalPorDia ? finDelDia : 0;
 }

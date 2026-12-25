@@ -16,6 +16,7 @@ import ipaddress
 import json
 import logging
 import os
+import re
 import secrets
 import time
 from pathlib import Path
@@ -188,9 +189,13 @@ def client_ip(request: Request) -> str:
         directa = _ip_valida(request.headers.get(header.lower(), "")) if header else None
         if directa:
             return directa
-        for parte in reversed((request.headers.get("x-forwarded-for") or "").split(",")):
-            ip = _ip_valida(parte)
-            if ip and not _es_interna(ip):
+        lineas = request.headers.getlist("x-forwarded-for") if hasattr(request.headers, "getlist") \
+            else [request.headers.get("x-forwarded-for") or ""]
+        for parte in reversed(",".join(lineas).split(",")):
+            ip = _ip_valida(re.sub(r"^\[(.+)\](:\d+)?$|^([\d.]+):\d+$", r"\1\3", parte.strip()))
+            if not ip:
+                break  # un salto que no se entiende corta la cadena: antes solo hay datos del cliente
+            if not _es_interna(ip):
                 return ip
     return request.client.host if request.client else "unknown"
 
@@ -233,6 +238,8 @@ def get_concept(uid: str) -> Dict[str, Any]:
     release = get_release()
     if release is None:
         raise HTTPException(status_code=404, detail="no release")
+    if not re.fullmatch(r"c_[0-9A-Za-z]+", uid):
+        raise HTTPException(status_code=404, detail="concept not found")
     try:
         return release.load_json(f"concepts/{uid}.json")
     except Exception:

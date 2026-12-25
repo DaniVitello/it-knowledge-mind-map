@@ -98,6 +98,11 @@ describe('chat: límites', () => {
     expect((await ask({ message: 'qué es TCP' })).status).toBe(200);
   });
 
+  it('una sola IP no agota el cupo diario del sitio', async () => {
+    for (let i = 0; i < 1005; i++) await ask({ message: 'hola' }, { 'x-real-ip': '6.6.6.6' });
+    expect((await ask({ message: 'hola' }, { 'x-real-ip': '7.7.7.7' })).status).toBe(200);
+  });
+
   it('un X-Forwarded-For inventado no evade el límite', async () => {
     let last: any;
     for (let i = 0; i < 12; i++) last = await ask({ message: 'qué es TCP' }, { 'x-real-ip': '10.8.8.8', 'x-forwarded-for': `1.2.3.${i}` });
