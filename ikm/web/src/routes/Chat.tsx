@@ -83,6 +83,15 @@ function ChatTurnBubble({ turn, animateEntrance }: { turn: ChatTurn; animateEntr
             )}
           </div>
         )}
+        {(turn.concepts ?? []).length > 0 && (
+          <nav aria-label="Fichas relacionadas" className="mt-2.5 flex flex-wrap gap-1.5">
+            {turn.concepts!.map((c) => (
+              <Link key={c.uid} to={`/kb/c/${c.uid}/${c.slug}`} className="chip bg-raised/80 text-accent-ink border border-line/50 hover:border-accent/50">
+                {c.title}
+              </Link>
+            ))}
+          </nav>
+        )}
         {turn.note && <p className="mt-2 text-[11px] text-faint">{turn.note}</p>}
       </div>
     </div>
@@ -191,7 +200,7 @@ export default function Chat() {
       const reply = await sendChat(message, turns, controller.signal);
       setTurns([...nextTurns, {
         role: 'assistant', text: reply.text || '(respuesta vacía)',
-        provenance: reply.provenance, degraded: reply.degraded, note: reply.note,
+        concepts: reply.concepts, provenance: reply.provenance, degraded: reply.degraded, note: reply.note,
       }]);
     } catch (e) {
       if (controller.signal.aborted) {
@@ -304,6 +313,7 @@ export default function Chat() {
               <textarea
                 ref={inputRef}
                 rows={1}
+                maxLength={800}
                 className="flex-1 bg-transparent resize-none outline-none text-sm px-2 py-1.5 max-h-32 placeholder:text-faint"
                 placeholder="Escribí tu pregunta… (Enter envía)"
                 value={input}
