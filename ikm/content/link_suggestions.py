@@ -19,7 +19,7 @@ from ikm.contracts.errors import AbortStage
 from ikm.contracts.text import tokenize
 from ikm.contracts.utils import atomic_write
 
-SECCIONES = ("objetivo", "ideas_clave", "como_funciona", "detalles")
+COMPARED_SECTIONS = ("objetivo", "ideas_clave", "como_funciona", "detalles")
 HEADER = ("# Suggested connections and their review. status: pending | approved | rejected.\n"
               "# Only `approved` reaches the map, and it requires `text` (why they are connected).\n"
               "# Managed with: py -m ikm.content.cli links <suggest|list|approve|reject>\n")
@@ -29,7 +29,7 @@ def _build_vectors(payloads: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
     tfs: Dict[str, Counter] = {}
     for c in payloads["release.json"]["concepts"]:
         s = payloads[f"concepts/{c['uid']}.json"].get("sections") or {}
-        tfs[c["uid"]] = Counter(t for t in tokenize(" ".join(s.get(k) or "" for k in SECCIONES)) if len(t) > 2)
+        tfs[c["uid"]] = Counter(t for t in tokenize(" ".join(s.get(k) or "" for k in COMPARED_SECTIONS)) if len(t) > 2)
     df = Counter(t for tf in tfs.values() for t in tf)
     n = len(tfs)
     out = {}
