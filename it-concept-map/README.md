@@ -45,7 +45,10 @@ research -> synthesis -> validation -> writing -> closing
 - **Sin fuentes no hay nota.** Se buscan en la web, primero en los dominios del
   area; si no aparece ninguna, el concepto falla en vez de inventar.
 - **Un servicio caido pausa el lote**, no marca conceptos como fallidos.
-- **Una nota editada a mano queda en `needs_review`** hasta aprobarla.
+- **Lo escrito a mano no se pisa.** La nota queda en `needs_review` hasta aprobarla;
+  aprobada, solo la reemplaza `--force`. Si hay contenido y ningun registro de quien
+  lo escribio, tambien se protege, salvo que se pida `--redo`. Siempre queda copia
+  en `workdir/backups/`.
 - **Solo se completa lo verificado** (`utility/dod.py`).
 
 ## Estructura

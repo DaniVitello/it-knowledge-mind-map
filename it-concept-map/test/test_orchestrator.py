@@ -335,3 +335,154 @@ def test_cli_retry_retoma_solo_lo_fallido(tmp_path, monkeypatch, capsys):
     assert ejecutar(env, monkeypatch, "retry") == 0
     assert "Total: 1 | completed: 1" in capsys.readouterr().out
     assert env.estado(1) is None
+
+
+# --- Lo escrito a mano no se pierde ------------------------------------------
+
+def editar(env):
+    p = next(env.vault.rglob("*.md"))
+    p.write_text(p.read_text(encoding="utf-8").replace("## Detalles\n", "## Detalles\nA mano. "), encoding="utf-8")
+
+
+def _redo_en_pausa(env):
+    env.respuestas = [LLMUnavailableError("cuota")]
+    env.correr(refresh="all")
+
+
+@pytest.mark.parametrize("antes, despues", [
+    (_redo_en_pausa, {}),
+    (lambda e: e.correr(refresh="all", dry_run=True), {}),
+    (lambda e: None, {"force_phase": "writing"}),
+    (lambda e: None, {"refresh": "all"}),
+], ids=["redo en pausa", "simulacion", "forzar solo una fase", "redo"])
+def test_editar_a_mano_despues_de_cualquier_paso_nunca_se_pierde(env, antes, despues):
+    env.correr()
+    antes(env)
+    editar(env)
+    assert env.correr(**despues).needs_review == 1
+    assert "A mano." in env.nota()
+    assert env.correr().needs_review == 1
+    assert "A mano." in env.nota()
+
+
+def test_simular_con_force_no_habilita_a_pisar_despues(env):
+    env.correr()
+    editar(env)
+    env.correr(force=True, dry_run=True)
+    assert env.correr().needs_review == 1 and "A mano." in env.nota()
+
+
+def test_lo_aprobado_solo_se_pisa_con_force(env):
+    env.correr()
+    editar(env)
+    env.correr()
+    env.runner().approve(env.conceptos()[0])
+    assert env.correr().completed == 1
+    rep = env.correr(refresh="all")
+    assert rep.needs_review == 1 and "--force" in rep.results[0].error and "A mano." in env.nota()
+    assert env.correr().completed == 1
+    assert env.correr(force=True).completed == 1 and "A mano." not in env.nota()
+
+
+def test_editar_mientras_el_modelo_redacta(env):
+    env.correr()
+    original = env.llm
+
+    async def lento(prompt):
+        editar(env)
+        return await original(prompt)
+    env.llm = lento
+    assert env.correr(refresh="all").needs_review == 1 and "A mano." in env.nota()
+
+
+def test_un_force_en_pausa_retoma_sin_volver_a_pedir_permiso(env):
+    env.correr()
+    editar(env)
+    env.respuestas = [LLMUnavailableError("cuota")]
+    assert env.correr(force=True).blocked == 1
+    assert env.correr().completed == 1 and "A mano." not in env.nota()
+
+
+def test_un_bloque_con_contenido_de_origen_desconocido_se_protege(env):
+    p = next(env.vault.rglob("*.md"))
+    p.write_text(p.read_text(encoding="utf-8").replace("<!-- ai:start -->", "<!-- ai:start -->\nTexto previo"), encoding="utf-8")
+    assert env.correr().needs_review == 1 and "Texto previo" in env.nota()
+    env.runner().approve(env.conceptos()[0])
+    assert env.correr().completed == 1 and "Texto previo" in env.nota()
+
+
+def test_un_bloque_previo_se_rehace_si_se_pide(env):
+    p = next(env.vault.rglob("*.md"))
+    p.write_text(p.read_text(encoding="utf-8").replace("<!-- ai:start -->", "<!-- ai:start -->\nTexto previo"), encoding="utf-8")
+    assert env.correr(refresh="all").completed == 1 and "Texto previo" not in env.nota()
+
+
+def test_un_estado_anterior_a_este_registro_sigue_reconociendo_lo_propio(env):
+    env.correr()
+    (env.workdir / "concepts" / env.conceptos()[0].id / "written.json").unlink()
+    _redo_en_pausa(env)
+    assert env.correr().completed == 1
+
+
+def test_corte_justo_despues_de_escribir_no_parece_una_edicion_a_mano(env, monkeypatch):
+    env.correr()
+    from pipeline import runner as RN
+    original = RN.writer.writing_phase
+
+    def corta(*a, **k):
+        original(*a, **k)
+        raise KeyboardInterrupt
+    monkeypatch.setattr(RN.writer, "writing_phase", corta)
+    with pytest.raises(KeyboardInterrupt):
+        env.correr(refresh="all")
+    monkeypatch.setattr(RN.writer, "writing_phase", original)
+    assert env.correr().completed == 1
+
+
+# --- Servicio caido ----------------------------------------------------------
+
+def _http(codigo):
+    from urllib.error import HTTPError
+    return HTTPError("https://api", codigo, "x", {}, None)
+
+
+@pytest.mark.parametrize("error", [__import__("urllib.error").error.URLError("sin red"), _http(503), TimeoutError()], ids=["red", "503", "timeout"])
+def test_modelo_caido_no_marca_fallidos_y_pausa(tmp_path, error):
+    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
+    env.respuestas = [error] * 20
+    rep = env.correr()
+    assert (rep.failed, rep.blocked) == (0, 3) and rep.paused_reason
+    assert "Transicion" not in rep.paused_reason
+    assert [env.estado(i).status.value for i in (0, 1)] == ["researched"] * 2 and env.estado(2) is None
+    env.respuestas = []
+    assert env.correr().completed == 3
+
+
+@pytest.mark.parametrize("error", [B.BackendNetworkError("502"), B.BackendTimeout("research", "x"), ConnectionError("x")])
+def test_investigacion_caida_no_marca_fallidos_y_pausa(tmp_path, error):
+    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
+
+    async def caido(*_a, **_k):
+        raise error
+    env.backend.research = caido
+    rep = env.correr()
+    assert (rep.failed, rep.blocked) == (0, 3) and rep.paused_reason
+
+
+def test_un_concepto_que_siempre_agota_el_tiempo_no_frena_a_los_demas(tmp_path):
+    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
+    original = env.backend.research
+
+    async def research(concept, *a, **k):
+        if concept.title == "Cache":
+            raise B.BackendTimeout("research", "x")
+        return await original(concept, *a, **k)
+    env.backend.research = research
+    rep = env.correr()
+    assert (rep.completed, rep.failed, rep.blocked) == (2, 0, 1) and rep.paused_reason
+
+
+def test_un_pedido_rechazado_por_el_modelo_es_un_fallo_del_concepto(env):
+    env.respuestas = [_http(413)]
+    rep = env.correr()
+    assert (rep.failed, rep.blocked, len(env.prompts)) == (1, 0, 1)

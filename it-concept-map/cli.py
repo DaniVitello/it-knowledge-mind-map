@@ -196,10 +196,11 @@ def cmd_approve(args):
     if len(concepts) != 1:
         print("Indicar un solo concepto: " + ", ".join(c.id for c in concepts))
         return 1
-    if state.load_state(concepts[0].id, workdir=cfg.get("workdir", "workdir")) is None:
-        print(f"{concepts[0].id} todavia no paso por el pipeline: no hay nada que aprobar.")
+    runner = RN.Runner(cfg=cfg)
+    if not runner._current(concepts[0]):
+        print(f"{concepts[0].id} tiene el bloque vacio: no hay nada que aprobar.")
         return 1
-    RN.Runner(cfg=cfg).approve(concepts[0])
+    runner.approve(concepts[0])
     print(f"Aprobado: {concepts[0].id}")
     return 0
 
@@ -383,7 +384,7 @@ def main(argv=None):
     command("plan", cmd_plan, "Mostrar que haria run, sin ejecutar", limit=False)
     p = command("run", cmd_run, "Completar lo pendiente (retoma donde quedo)")
     p.add_argument("--force", action="store_true", help="Rehacer desde la investigacion, aunque este editado a mano")
-    p.add_argument("--force-phase", choices=RN.PHASES, help="Rehacer desde una fase")
+    p.add_argument("--force-phase", choices=RN.PHASES, help="Rehacer desde una fase, salvo lo editado a mano")
     p.add_argument("--stale", action="store_true", help="Incluir lo completado que ya vencio")
     p.add_argument("--redo", action="store_true", help="Rehacer lo completado, salvo lo editado a mano")
     p.add_argument("--dry-run", action="store_true", help="No escribir en el vault; deja preview.diff")

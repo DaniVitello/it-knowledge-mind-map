@@ -13,8 +13,12 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import hashlib
+import http.client
 import json
+import re
 import time
+import urllib.error
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -60,12 +64,28 @@ ARTIFACTS = {"synthesis": ("raw_research.json", "sources.json"), "validation": (
 # Reintentar o seguir con otro concepto no arregla ninguno de estos.
 SERVICE_ERRORS = (B.BackendAuthError, B.BackendRateLimitError, B.BackendCircuitOpenError, B.BackendConfigError,
                   LLMUnavailableError)
-TRANSIENT_ERRORS = (B.BackendNetworkError, B.BackendTimeout, OSError, asyncio.TimeoutError)
+# Se reintentan; si persisten, el servicio no responde y tampoco es culpa del concepto.
+OUTAGES = (B.BackendNetworkError, B.BackendTimeout, ConnectionError, TimeoutError, urllib.error.URLError,
+           http.client.HTTPException)
 MAX_FIXES = 1
 
 
 class ServicePaused(Exception):
     """Un servicio externo no esta disponible: hay que frenar el lote."""
+
+
+class ServiceOutage(ServicePaused):
+    """No respondio tras reintentar. Puede ser solo este concepto: el lote frena al segundo seguido."""
+
+
+class HandEdited(Exception):
+    """La nota tiene contenido que el pipeline no escribio."""
+
+
+def _is_outage(exc: BaseException) -> bool:
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code >= 500  # un 4xx es un problema del pedido
+    return isinstance(exc, OUTAGES)
 
 
 @dataclass
@@ -127,11 +147,41 @@ class Runner:
         path = Path(concept.note_path)
         return path if path.is_absolute() else Path(self.cfg.get("vault_path", "")) / path
 
-    def _edited_by_hand(self, concept: ConceptMeta, st: state.ConceptState) -> bool:
-        stored = (st.phase_data.get("write_result") or {}).get("inside_hash")
-        note = self._note_path(concept)
-        return bool(stored) and note.exists() \
-            and writer.content_hash_inside(note.read_text(encoding="utf-8")) != stored
+    # -- De quien es lo que hay en el bloque ------------------------------------
+    # `written.json` guarda la huella de lo que escribio el pipeline. Vive aparte
+    # del estado porque cada fase reemplaza `phase_data`.
+
+    @staticmethod
+    def _fingerprint(inside: str) -> str:
+        """Huella del contenido, sin el pie de trazabilidad (lleva la hora)."""
+        text = re.sub(r"<!-- trazabilidad:.*?-->", "", inside.replace("\r\n", "\n"), flags=re.S).strip()
+        return hashlib.sha256(text.encode("utf-8")).hexdigest() if text else ""
+
+    def _note_text(self, concept: ConceptMeta) -> str:
+        return self._note_path(concept).read_bytes().decode("utf-8")
+
+    def _current(self, concept: ConceptMeta) -> str:
+        span = writer.find_markers(self._note_text(concept))
+        return self._fingerprint(span.raw_inside) if span else ""
+
+    def _record(self, concept: ConceptMeta, known: list[str], approved: bool = False) -> None:
+        B._atomic_write_json(self._dir(concept) / "written.json", {"known": known, "approved": approved})
+
+    def _ownership(self, concept: ConceptMeta) -> str:
+        """own | approved | edited | unknown (hay contenido y ningun registro de quien lo escribio)."""
+        current = self._current(concept)
+        if not current:
+            return "own"
+        record = _read_json(self._dir(concept) / "written.json")
+        if "known" in record:
+            if current not in record["known"]:
+                return "edited"
+            return "approved" if record.get("approved") else "own"
+        # Estados guardados antes de que existiera written.json.
+        stored = (self._load(concept).phase_data.get("write_result") or {}).get("inside_hash")
+        if not stored:
+            return "unknown"
+        return "own" if writer.content_hash_inside(self._note_text(concept)) == stored else "edited"
 
     def _is_stale(self, concept: ConceptMeta) -> bool:
         raw = _read_json(self._dir(concept) / "raw_research.json")
@@ -144,14 +194,12 @@ class Runner:
 
     def plan(self, concept: ConceptMeta) -> tuple[str, str | None]:
         """(situacion, fase que sigue). No ejecuta ni modifica nada."""
-        st = state.load_state(concept.id, workdir=self.workdir)
-        if st is None:
-            return "pending", "research"
-        if st.status == Status.NEEDS_REVIEW:
+        st = self._load(concept)
+        owner = self._ownership(concept)
+        if st.status == Status.NEEDS_REVIEW or owner == "edited" \
+                or (owner == "unknown" and st.status != Status.COMPLETED):
             return "needs_review", None
         if st.status == Status.COMPLETED:
-            if self._edited_by_hand(concept, st):
-                return "needs_review", None
             return ("stale", "research") if self._is_stale(concept) else ("completed", None)
         phase = NEXT.get(st.status) or RETRY_FROM.get(str(st.phase_data.get("failed_phase")), "research")
         # Si falta lo que la fase necesita leer, se retrocede hasta poder generarlo.
@@ -180,15 +228,14 @@ class Runner:
         st.phase_data["failed_reason"] = reason
         state.save_state(st, workdir=self.workdir)
 
-    async def _with_retry(self, call):
+    async def _with_retry(self, concept: ConceptMeta, phase: str, call):
         for attempt in range(1, self.max_retries + 1):
             try:
                 return await call()
-            except SERVICE_ERRORS:
-                raise
-            except TRANSIENT_ERRORS:
-                if attempt == self.max_retries:
+            except Exception as exc:
+                if isinstance(exc, SERVICE_ERRORS) or not _is_outage(exc) or attempt == self.max_retries:
                     raise
+                self._enter(concept, phase)  # el intento fallido dejo el estado en `failed`
                 await asyncio.sleep(self.backoff_s * 2 ** (attempt - 1))
 
     async def _research(self, concept, _report):
@@ -196,14 +243,14 @@ class Runner:
             # Uno por corrida: el corte por fallos consecutivos vive en la instancia.
             self._backend = B.create_backend(self.cfg)
         phase = R.ResearchPhase(self._backend, {"workdir": self.workdir})
-        await self._with_retry(lambda: phase.run(concept, force=True))
+        await self._with_retry(concept, "research", lambda: phase.run(concept, force=True))
         return "synthesis"
 
     async def _synthesis(self, concept, _report):
         validation = _read_json(self._dir(concept) / "validation.json")
         feedback = validation.get("issues") or [] if validation.get("is_valid") is False else []
         phase = S.SynthesisPhase(llm=self.llm, cfg={"workdir": self.workdir, "concepts": self.cfg.get("concepts") or {}})
-        await self._with_retry(lambda: phase.run(concept, force=True, feedback=feedback))
+        await self._with_retry(concept, "synthesis", lambda: phase.run(concept, force=True, feedback=feedback))
         return "validation"
 
     async def _validation(self, concept, report):
@@ -232,8 +279,15 @@ class Runner:
             (self._dir(concept) / "preview.diff").write_text(diff.unified_diff(), encoding="utf-8", newline="\n")
             report.status = Status.VALIDATED.value
             return None
+        # Justo antes de escribir: pudo editarse mientras se investigaba o redactaba.
+        if self._ownership(concept) not in ("own", "approved"):
+            raise HandEdited
+        ours = self._fingerprint(markdown)
+        # Antes y despues: si se corta en el medio, cualquiera de las dos versiones es propia.
+        self._record(concept, [self._current(concept), ours])
         writer.writing_phase(concept=concept, synthesis=synth, state=self._load(concept), config=config,
                              workdir=self.workdir, writer=safe, run_id=self.run_id)
+        self._record(concept, [ours])
         return "closing"
 
     def _close(self, concept, report):
@@ -250,16 +304,27 @@ class Runner:
         report.status = "completed"
         return None
 
+    def _needs_review(self, concept: ConceptMeta, report: RunReport) -> RunReport:
+        report.status = "needs_review"
+        report.error = "la nota tiene contenido escrito a mano: aprobarla (approve) o regenerarla (run --force)"
+        st = self._load(concept)
+        if st.status != Status.NEEDS_REVIEW:
+            st.transition_to(Status.NEEDS_REVIEW, error=report.error, force=True)
+            state.save_state(st, workdir=self.workdir)
+        return report
+
     async def run_concept(self, concept: ConceptMeta, force: bool = False, dry_run: bool = False,
                           force_phase: str | None = None, refresh: str | None = None) -> RunReport:
         """Lleva un concepto hasta donde se pueda. Lanza ServicePaused si un servicio no responde.
 
-        ``force`` pisa todo; ``refresh`` ("stale" | "all") rehace lo completado
-        pero respeta las notas editadas a mano.
+        Solo ``force`` pisa lo escrito a mano. ``refresh`` ("stale" | "all") y
+        ``force_phase`` rehacen lo que escribio el pipeline. "all" tambien
+        reemplaza contenido de origen desconocido (queda copia en backups/).
         """
         report = RunReport(concept_id=concept.id)
         started = time.monotonic()
         situation, phase = self.plan(concept)
+        owner = self._ownership(concept)
         if force_phase:
             phase = force_phase.lower()
             if phase not in PHASES:
@@ -268,18 +333,26 @@ class Runner:
             phase = "research"
         elif situation == "stale" and refresh is None:
             phase = None
-        elif situation == "completed" and refresh == "all":
+        elif refresh == "all" and (situation == "completed" or owner == "unknown"):
             phase = "research"
 
+        if not force:
+            if situation == "needs_review" and (owner != "unknown" or refresh != "all"):
+                return self._needs_review(concept, report)
+            if phase and owner == "approved":
+                report.status = "needs_review"
+                report.error = "tiene una edicion a mano aprobada: solo se reemplaza con run --force"
+                return report
         if phase is None:
-            report.status = "completed" if situation in ("completed", "stale") else situation
-            if situation == "needs_review":
-                report.error = "la nota se edito a mano: aprobarla (approve) o regenerarla (run --force)"
-                st = self._load(concept)
-                if st.status != Status.NEEDS_REVIEW:
-                    st.transition_to(Status.NEEDS_REVIEW, error=report.error)
-                    state.save_state(st, workdir=self.workdir)
+            report.status = "completed"
             return report
+        # Desde aca lo que hay en el bloque se puede reemplazar; lo que se edite despues, no.
+        # Una simulacion no da ese permiso.
+        if owner == "own" or not dry_run:
+            current = self._current(concept)
+            known = _read_json(self._dir(concept) / "written.json").get("known", [])
+            if current and (current not in known or owner == "approved"):
+                self._record(concept, [current])
 
         self.logger.event(concept.id, "run_start", phase=phase, force=force, dry_run=dry_run)
         while phase:
@@ -291,11 +364,16 @@ class Runner:
                     following = self._close(concept, report)
                 else:
                     following = await getattr(self, f"_{phase}")(concept, report)
-            except SERVICE_ERRORS as exc:
-                self._enter(concept, phase)
-                self.logger.event(concept.id, "paused", phase=phase, error=str(exc))
-                raise ServicePaused(str(exc)) from exc
+            except HandEdited:
+                self.logger.event(concept.id, "hand_edited", phase=phase)
+                return self._needs_review(concept, report)
             except Exception as exc:  # noqa: BLE001 - el fallo de un concepto no frena al resto
+                pause = ServicePaused if isinstance(exc, SERVICE_ERRORS) else ServiceOutage if _is_outage(exc) else None
+                if pause:
+                    reason = str(exc) or type(exc).__name__
+                    self._enter(concept, phase)
+                    self.logger.event(concept.id, "paused", phase=phase, error=reason)
+                    raise pause(reason) from exc
                 report.status, report.error = "failed", f"{phase}: {exc}"
                 self._fail(concept, phase, str(exc))
                 self.logger.event(concept.id, "phase_failed", phase=phase, error=f"{type(exc).__name__}: {exc}")
@@ -313,14 +391,18 @@ class Runner:
         batch = BatchReport(total=len(concepts))
         started = time.monotonic()
         self.logger.run_start(len(concepts))
+        outage = last_outage = None
         for i, concept in enumerate(concepts):
             if batch.paused_reason:
                 rep = RunReport(concept_id=concept.id, status="blocked")
             else:
                 try:
                     rep = await self.run_concept(concept, **options)
+                    outage = None
                 except ServicePaused as exc:
-                    batch.paused_reason = str(exc)
+                    if not isinstance(exc, ServiceOutage) or outage:
+                        batch.paused_reason = str(exc)
+                    outage = last_outage = str(exc)
                     rep = RunReport(concept_id=concept.id, status="blocked", error=str(exc), cause="service")
             batch.results.append(rep)
             counter = rep.status if rep.status in ("completed", "failed", "blocked", "needs_review") else "skipped"
@@ -329,17 +411,16 @@ class Runner:
                 on_result(rep)
             if self.pacing_s and rep.phases_completed and i < len(concepts) - 1:
                 await asyncio.sleep(self.pacing_s)
+        batch.paused_reason = batch.paused_reason or last_outage
         batch.duration_ms = int((time.monotonic() - started) * 1000)
         self.logger.run_end(batch.completed, batch.failed, batch.duration_ms)
         return batch
 
     def approve(self, concept: ConceptMeta) -> None:
         """Acepta la version editada a mano como la vigente."""
+        self._record(concept, [self._current(concept)], approved=True)
         st = self._load(concept)
-        text = self._note_path(concept).read_text(encoding="utf-8")
-        st.phase_data["write_result"] = {**(st.phase_data.get("write_result") or {}),
-                                         "inside_hash": writer.content_hash_inside(text)}
         if st.status != Status.COMPLETED:
-            st.transition_to(Status.COMPLETED)
+            st.transition_to(Status.COMPLETED, force=True)
         state.save_state(st, workdir=self.workdir)
         self.logger.event(concept.id, "approved")
