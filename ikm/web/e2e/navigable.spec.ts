@@ -46,6 +46,7 @@ test.describe('navigable site without a backend', () => {
     await page.getByLabel('¿Qué hay que aprender?').fill('bases de datos vectoriales');
     await page.getByRole('list', { name: 'Objetivos posibles' }).getByRole('link').first().click();
     const steps = page.getByRole('list', { name: /Pasos hasta/ }).getByRole('listitem');
+    await expect(steps.nth(1)).toBeVisible(); // count() does not wait for the page to render
     expect(await steps.count()).toBeGreaterThan(1);
     await steps.first().getByRole('button').click();
     await page.reload();
