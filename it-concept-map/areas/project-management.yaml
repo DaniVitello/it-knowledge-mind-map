@@ -1,6 +1,6 @@
-# areas/project-management.yaml — Capa D: contexto por area.
-# Fuente de verdad: areas.json (Desktop, junto a la spec). Estructura: diseño §7.1 (D18).
-# Merge: override por concepto > este archivo > frontmatter > defaults.
+# areas/project-management.yaml — Layer D: context per area.
+# Source of truth: areas.json (Desktop, next to the spec). Structure: design §7.1 (D18).
+# Merge: override per concept > this file > frontmatter > defaults.
 area: "Project Management"
 context_framing: >-
   Sos un project manager senior. Tu trabajo profesional se orienta a la gestion de proyectos:

@@ -1,15 +1,15 @@
-"""State machine + persistencia del pipeline (Capa 2 de implementacion).
+"""State machine + pipeline persistence (implementation Layer 2).
 
-Responsabilidades:
-- Enum de estados del ciclo de vida de un concepto.
-- Dataclass ``ConceptState`` serializable (estado.json / state.sqlite).
-- Transiciones validas y validacion de transicion.
-- Persistencia por concepto en ``workdir/concepts/<id>/estado.json`` (o SQLite).
-- Reanudacion desde checkpoint y reconciliacion de notebooks huerfanos.
-- Reintentos con backoff exponencial y tope configurable.
+Responsibilities:
+- Enum of life cycle states of a concept.
+- Serializable ``ConceptState`` dataclass (estado.json / state.sqlite).
+- Valid transitions and transition validation.
+- Persistence per concept in ``workdir/concepts/<id>/estado.json`` (or SQLite).
+- Resuming from a checkpoint and reconciliation of orphan notebooks.
+- Retries with exponential backoff and a configurable cap.
 
-No toca el vault ni la red. Las fases (investigacion, sintesis, ...) viven en
-otras capas; esta solo define el estado y como persistirlo.
+It touches neither the vault nor the network. The phases (research, synthesis, ...)
+live in other layers; this one only defines the state and how to persist it.
 """
 
 from __future__ import annotations
@@ -31,8 +31,8 @@ SCHEMA_VERSION = "1.0.0"
 # ---------------------------------------------------------------------------
 
 
-# ConceptStatus vive en models.py (capa base, sin dependencias internas).
-# Re-export por compatibilidad: state.ConceptStatus sigue funcionando.
+# ConceptStatus lives in models.py (base layer, without internal dependencies).
+# Re-exported for compatibility: state.ConceptStatus still works.
 from models import ConceptStatus, StateStatus, PipelineStatus, ConceptStateStatus, Status
 
 TERMINAL_STATES: set[ConceptStatus] = {
@@ -56,7 +56,7 @@ VALID_TRANSITIONS: dict[ConceptStatus, list[ConceptStatus]] = {
         ConceptStatus.NEEDS_REVIEW,
     ],
     ConceptStatus.WRITTEN: [ConceptStatus.COMPLETED, ConceptStatus.FAILED],
-    # Una nota terminada solo vuelve atras si alguien la edito a mano.
+    # A finished note only goes back if someone edited it by hand.
     ConceptStatus.COMPLETED: [ConceptStatus.NEEDS_REVIEW],
     ConceptStatus.FAILED: [
         ConceptStatus.RESEARCHING,
@@ -76,7 +76,7 @@ VALID_TRANSITIONS: dict[ConceptStatus, list[ConceptStatus]] = {
 
 
 class InvalidTransitionError(ValueError):
-    """Se intento una transicion no permitida entre estados."""
+    """A transition that is not allowed between states was attempted."""
 
 
 def _to_status(value: Any) -> ConceptStatus | None:
@@ -95,7 +95,7 @@ def _to_status(value: Any) -> ConceptStatus | None:
     try:
         return ConceptStatus(text)
     except ValueError:
-        # Permitir variantes con guiones/espacios.
+        # Allow variants with hyphens/spaces.
         normalized = text.replace("-", "_").replace(" ", "_")
         try:
             return ConceptStatus(normalized)
@@ -104,7 +104,7 @@ def _to_status(value: Any) -> ConceptStatus | None:
 
 
 def can_transition(src: Any, dst: Any) -> bool:
-    """Indica si la transicion src -> dst esta permitida."""
+    """Tells whether the transition src -> dst is allowed."""
     s = _to_status(src)
     d = _to_status(dst)
     if s is None or d is None:
@@ -113,7 +113,7 @@ def can_transition(src: Any, dst: Any) -> bool:
 
 
 def validate_transition(src: Any, dst: Any) -> None:
-    """Valida la transicion; lanza InvalidTransitionError si no es valida."""
+    """Validates the transition; raises InvalidTransitionError if it is not valid."""
     s = _to_status(src)
     d = _to_status(dst)
     if s is None or d is None:
@@ -153,7 +153,7 @@ def _cfg(config: Any, *keys: str, default: Any = None) -> Any:
 
 
 def to_dict(obj: Any) -> dict[str, Any]:
-    """Serializa un dataclass (o estructura) a dict serializable."""
+    """Serializes a dataclass (or structure) to a serializable dict."""
 
     def _convert(value: Any) -> Any:
         if isinstance(value, Path):
@@ -183,7 +183,7 @@ def to_dict(obj: Any) -> dict[str, Any]:
 
 @dataclass
 class ConceptState:
-    """Estado persistido de un concepto (estado.json)."""
+    """Persisted state of a concept (estado.json)."""
 
     concept_id: str
     status: ConceptStatus = ConceptStatus.PENDING
@@ -203,7 +203,7 @@ class ConceptState:
         if self.last_good_state is not None:
             self.last_good_state = _to_status(self.last_good_state)
 
-        # Sincronizar created_at / updated_at con timestamps (ambas direcciones).
+        # Synchronize created_at / updated_at with timestamps (both directions).
         if not self.created_at and isinstance(self.timestamps, Mapping):
             self.created_at = self.timestamps.get("created_at")
         if not self.updated_at and isinstance(self.timestamps, Mapping):
@@ -217,7 +217,7 @@ class ConceptState:
 
     @property
     def last_error(self) -> str | None:
-        """Alias de ``error``: es el unico campo que se guarda en disco."""
+        """Alias of ``error``: it is the only field saved on disk."""
         return self.error
 
     @last_error.setter
@@ -234,14 +234,14 @@ class ConceptState:
         clear_error: bool = True,
         force: bool = False,
     ) -> "ConceptState":
-        """Aplica una transicion validada y actualiza last_good_state."""
+        """Applies a validated transition and updates last_good_state."""
         new = _to_status(new_status)
         if new is None:
             raise InvalidTransitionError(f"Estado desconocido: {new_status!r}")
         if not force:
             validate_transition(self.status, new)
 
-        # Conservar el ultimo estado "bueno" antes de fallar.
+        # Keep the last "good" state before failing.
         if self.status not in (ConceptStatus.FAILED, ConceptStatus.NEEDS_REVIEW):
             self.last_good_state = self.status
 
@@ -364,7 +364,7 @@ def _normalize_save_args(args, kwargs):
 
 
 def save_state(*args, **kwargs) -> Path:
-    """Persiste el estado. Devuelve la ruta del artefacto (json) o db."""
+    """Persists the state. Returns the path of the artifact (json) or db."""
     state, workdir, config, backend = _normalize_save_args(args, kwargs)
     wd = resolve_workdir(workdir, config)
     be = resolve_backend(backend, config)
@@ -406,11 +406,11 @@ def save_state(*args, **kwargs) -> Path:
             conn.close()
         return db_path
 
-    # JSON por concepto.
-    cdir = wd / "concepts" / state.concept_id
-    cdir.mkdir(parents=True, exist_ok=True)
-    target = cdir / "estado.json"
-    tmp = cdir / ".estado.json.tmp"
+    # JSON per concept.
+    artifact_dir = wd / "concepts" / state.concept_id
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    target = artifact_dir / "estado.json"
+    tmp = artifact_dir / ".estado.json.tmp"
     tmp.write_text(
         json.dumps(to_dict(state), ensure_ascii=False, indent=2),
         encoding="utf-8",
@@ -462,7 +462,7 @@ def _normalize_load_args(args, kwargs):
 
 
 def load_state(*args, **kwargs) -> ConceptState | None:
-    """Carga el estado de un concepto; None si no existe."""
+    """Loads the state of a concept; None if it does not exist."""
     concept_id, workdir, config, backend = _normalize_load_args(args, kwargs)
     wd = resolve_workdir(workdir, config)
     be = resolve_backend(backend, config)
@@ -494,7 +494,7 @@ def load_state(*args, **kwargs) -> ConceptState | None:
         data = json.loads(target.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return None
-    # A3: validar artefacto de estado leido (skip si no existe / vacio / sin contenido).
+    # A3: validate the state artifact that was read (skip if missing / empty / without content).
     if data:
         from sources.backend import validate_artifact_schema
 
@@ -507,7 +507,7 @@ def load_all_states(
     config: Any = None,
     backend: Any = None,
 ) -> dict[str, ConceptState]:
-    """Carga todos los estados persistidos."""
+    """Loads every persisted state."""
     wd = resolve_workdir(workdir, config)
     be = resolve_backend(backend, config)
     out: dict[str, ConceptState] = {}
@@ -545,12 +545,12 @@ def resume_from_checkpoint(
     backend: Any = None,
     phase: str | None = None,
 ) -> ConceptState:
-    """Reanuda (o inicializa) el checkpoint de un concepto y persiste.
+    """Resumes (or initializes) the checkpoint of a concept and persists it.
 
-    - Si se pasa un id (str), carga el estado o crea uno nuevo (pending).
-    - Si el estado es terminal (completed), se devuelve sin cambios.
-    - Si se indica ``phase``, se usa como checkpoint.
-    - Si no hay checkpoint, se deriva del status actual.
+    - If an id (str) is given, it loads the state or creates a new one (pending).
+    - If the state is terminal (completed), it is returned unchanged.
+    - If ``phase`` is given, it is used as the checkpoint.
+    - If there is no checkpoint, it is derived from the current status.
     """
     if isinstance(state_or_id, str):
         loaded = load_state(state_or_id, workdir=workdir, config=config, backend=backend)
@@ -584,15 +584,15 @@ def reconcile_orphan_notebooks(
     delete: bool = False,
     registry_name: str = "notebooks.json",
 ) -> list[str]:
-    """Detecta notebooks registrados que ya no estan referenciados por ningun estado.
+    """Detects registered notebooks that are no longer referenced by any state.
 
-    Mantiene un registro simple ``workdir/notebooks.json``:
-    ``{notebook_id: concept_id}``. Un notebook es huerfano si:
-    - no aparece en ``phase_data`` de ningun estado, o
-    - su concepto esta ausente o en estado terminal (failed/needs_review).
+    Keeps a simple registry ``workdir/notebooks.json``:
+    ``{notebook_id: concept_id}``. A notebook is an orphan if:
+    - it does not appear in the ``phase_data`` of any state, or
+    - its concept is missing or in a terminal state (failed/needs_review).
 
-    Si ``delete=True``, los huerfanos se quitan del registro.
-    Devuelve la lista de ids huerfanos.
+    If ``delete=True``, orphans are removed from the registry.
+    Returns the list of orphan ids.
     """
     wd = resolve_workdir(workdir, config)
     states = load_all_states(workdir=wd, config=config, backend=backend)
@@ -660,7 +660,7 @@ def register_notebook(
     config: Any = None,
     registry_name: str = "notebooks.json",
 ) -> Path:
-    """Registra un notebook en el indice (util para reconcile)."""
+    """Records a notebook in the index (useful for reconciliation)."""
     wd = resolve_workdir(workdir, config)
     wd.mkdir(parents=True, exist_ok=True)
     registry_path = wd / registry_name
@@ -681,7 +681,7 @@ def register_notebook(
 
 
 # ---------------------------------------------------------------------------
-# Reintentos con backoff exponencial
+# Retries with exponential backoff
 # ---------------------------------------------------------------------------
 
 
@@ -691,7 +691,7 @@ def exponential_backoff_seconds(
     factor: float = 2.0,
     cap: float | None = None,
 ) -> list[float]:
-    """Genera la lista de delays (backoff exponencial) para ``max_retries`` intentos."""
+    """Generates the list of delays (exponential backoff) for ``max_retries`` attempts."""
     delays: list[float] = []
     for i in range(max_retries):
         delay = base * (factor ** i)
@@ -710,11 +710,11 @@ def retry_with_backoff(
     sleep: Callable[[float], None] = time.sleep,
     **kwargs: Any,
 ) -> Any:
-    """Ejecuta ``func`` con reintentos y backoff exponencial.
+    """Runs ``func`` with retries and exponential backoff.
 
-    - ``max_retries``: tope de intentos.
-    - ``backoff_seconds``: delays por intento (se reutiliza el ultimo si se agota).
-    - Lanza la ultima excepcion si se agotan los intentos.
+    - ``max_retries``: cap of attempts.
+    - ``backoff_seconds``: delays per attempt (the last one is reused if they run out).
+    - Raises the last exception if the attempts run out.
     """
     if max_retries < 1:
         raise ValueError("max_retries debe ser >= 1")
@@ -750,7 +750,7 @@ def execute_phase_with_retry(
     sleep: Callable[[float], None] = time.sleep,
     on_retry: Callable[[int, BaseException, float], None] | None = None,
 ) -> Any:
-    """Wrapper conveniente para reintentar una fase del pipeline."""
+    """Convenient wrapper to retry a pipeline phase."""
     return retry_with_backoff(
         phase_fn,
         concept_id,
@@ -765,7 +765,7 @@ def with_retry(
     max_retries: int = 3,
     backoff_seconds: Sequence[float] = (2, 4, 8),
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Decorador de reintentos con backoff."""
+    """Retry decorator with backoff."""
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @wraps(func)

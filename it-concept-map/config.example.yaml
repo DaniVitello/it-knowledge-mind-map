@@ -1,10 +1,10 @@
-# Plantilla de configuracion. Copiar a config.yaml y completar.
-# config.yaml esta gitignored: contiene API keys y rutas de auth (secretos).
+# Configuration template. Copy to config.yaml and fill it in.
+# config.yaml is gitignored: it contains API keys and auth paths (secrets).
 workdir: workdir
 vault_path: ../IT-Mind-Map
 
 backend:
-  provider: fake          # fake (sin red, tests) | notebooklm (real)
+  provider: fake          # fake (no network, tests) | notebooklm (real)
   notebooklm:
     auth_files:
       - path/to/cuenta_a.json

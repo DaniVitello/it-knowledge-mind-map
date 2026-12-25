@@ -1,19 +1,19 @@
-"""Capa D - Contexto por area: cargador de areas/<area>.yaml.
+"""Layer D - Context per area: loader of areas/<area>.yaml.
 
-Hace que areas.json ( rol senior, orientacion, ejemplo/estilo, modo, fuentes
-preferidas) sea la fuente de verdad para el contexto por area, con la
-estructura del diseno 7.1 (auditoria D18):
+Makes the area files (senior role, framing, example/style, mode, preferred
+sources) the source of truth for the context of each area, with the structure
+of design section 7.1 (audit item D18):
 
-    areas/<area>.yaml con: context_framing, context_questions,
-    professional_roles, style_example, response_mode, preferred_domains,
-    seed_urls, default_volatility + volatility_overrides.
+  areas/<area>.yaml with: context_framing, context_questions,
+  professional_roles, style_example, response_mode, preferred_domains,
+  seed_urls, default_volatility + volatility_overrides.
 
-Merge de prioridad al resolver por concepto (igual criterio que el registry):
+Merge priority when resolving a concept (same criterion as the registry):
 
-    override por concepto > areas/<area>.yaml > frontmatter > defaults.
+  override per concept > areas/<area>.yaml > frontmatter > defaults.
 
-En adelante los prompts (sintesis, y despues investigacion/validacion)
-inyectan este contexto por area en lugar de "Sos un experto en {area}".
+Prompts (synthesis, and later research/validation) inject this context per area
+instead of "Sos un experto en {area}".
 """
 
 from __future__ import annotations
@@ -30,10 +30,10 @@ from models import Volatility
 
 SCHEMA_VERSION = "1.0.0"
 
-# Directorio por defecto: it-concept-map/areas/ (junto al modulo).
+# Default directory: it-concept-map/areas/ (next to the module).
 AREAS_DIR = Path(__file__).resolve().parent.parent / "areas"
 
-# Roles profesionales canonicos (punto 7.3 del diseno tecnico).
+# Canonical professional roles (section 7.3 of the technical design).
 CANONICAL_ROLES = {
     "Software Engineer", "Product Manager", "Project Manager",
     "Frontend Developer", "Backend Developer", "Data Engineer",
@@ -58,11 +58,11 @@ class AreaConfigError(Exception):
 
 
 def slugify_area(text: str) -> str:
-    """Slug de nombre de area: "Database & Data Analytics" -> database-data-analytics.
+    """Slug of an area name: "Database & Data Analytics" -> database-data-analytics.
 
-    Normaliza &, / y otros separadores a guion, sin acentos y en minuscula:
-    variantes del mismo nombre ("Database / Data Analytics" vs
-    "Database & Data Analytics") colapsan al mismo slug.
+    Normalizes &, / and other separators to a hyphen, without accents and in lower
+    case: variants of the same name ("Database / Data Analytics" vs
+    "Database & Data Analytics") collapse to the same slug.
     """
     text = unicodedata.normalize("NFKD", text)
     text = "".join(ch for ch in text if not unicodedata.combining(ch))
@@ -73,7 +73,7 @@ def slugify_area(text: str) -> str:
 
 @dataclass
 class AreaContext:
-    """Contexto profesional de un area (areas/<area>.yaml)."""
+    """Professional context of an area (areas/<area>.yaml)."""
 
     name: str
     context_framing: str = ""
@@ -91,12 +91,12 @@ class AreaContext:
 
 
 # ---------------------------------------------------------------------------
-# Carga
+# Loading
 # ---------------------------------------------------------------------------
 
 
 def load_area_yaml(path: Path) -> AreaContext:
-    """Lee un archivo areas/<area>.yaml y devuelve el AreaContext validado."""
+    """Reads an areas/<area>.yaml file and returns the validated AreaContext."""
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
     except OSError as exc:
@@ -145,7 +145,7 @@ def load_area_yaml(path: Path) -> AreaContext:
 
 
 def load_areas(areas_dir: Path | str | None = None) -> dict[str, AreaContext]:
-    """Carga todos los areas/*.yaml indexados por nombre (ci) y por slug."""
+    """Loads every areas/*.yaml indexed by name (case-insensitive) and by slug."""
     directory = Path(areas_dir) if areas_dir else AREAS_DIR
     areas: dict[str, AreaContext] = {}
     if not directory.is_dir():
@@ -158,7 +158,7 @@ def load_areas(areas_dir: Path | str | None = None) -> dict[str, AreaContext]:
 
 
 def load_area(area: str, areas_dir: Path | str | None = None) -> AreaContext | None:
-    """Devuelve el AreaContext de un area por nombre/slug, o None si no existe."""
+    """Returns the AreaContext of an area by name/slug, or None if it does not exist."""
     if not area:
         return None
     areas = load_areas(areas_dir)
@@ -170,12 +170,12 @@ def load_area(area: str, areas_dir: Path | str | None = None) -> AreaContext | N
 
 
 # ---------------------------------------------------------------------------
-# Resolucion por concepto (merge de prioridad)
+# Resolution per concept (priority merge)
 # ---------------------------------------------------------------------------
 
 
 def _concept_override(config: Any, concept_id: str) -> dict | None:
-    """Override por concepto desde config.yaml (concepts/cli / concept_overrides/)."""
+    """Override per concept from config.yaml (concepts/cli / concept_overrides/)."""
     if not isinstance(config, dict):
         return None
     co = config.get("concepts") or config.get("concept_overrides") or {}
@@ -187,7 +187,7 @@ def _concept_override(config: Any, concept_id: str) -> dict | None:
 
 
 def _first_list(*lists: Any) -> list[str]:
-    """Primera lista no vacia de las pasadas (prioridad de izq a der)."""
+    """First non-empty list of the given ones (priority from left to right)."""
     for value in lists:
         if isinstance(value, list) and value:
             return [str(v).strip() for v in value if str(v).strip()]
@@ -206,7 +206,7 @@ def _resolve_volatility(concept_id: str, area_ctx: AreaContext | None,
     if area_ctx is not None:
         ov = area_ctx.volatility_overrides.get(concept_id)
         if ov is None:
-            # permitir override por slug tambien
+            # also allow overriding by slug
             ov = area_ctx.volatility_overrides.get(slugify_area(concept_id))
         if ov is not None:
             try:
@@ -214,7 +214,7 @@ def _resolve_volatility(concept_id: str, area_ctx: AreaContext | None,
             except ValueError:
                 pass
         return area_ctx.default_volatility
-    # fallback sin area yaml: tags del frontmatter
+    # fallback without an area yaml: frontmatter tags
     tags = (frontmatter or {}).get("tags") or []
     low_tags = [str(t).lstrip("#").lower() for t in tags]
     if "dynamic" in low_tags:
@@ -227,14 +227,14 @@ def _resolve_volatility(concept_id: str, area_ctx: AreaContext | None,
 def resolve_for_concept(concept_id: str, area: str, config: Any = None,
                         frontmatter: dict | None = None,
                         areas_dir: Path | str | None = None) -> dict:
-    """Resuelve el contexto de area para un concepto con merge de prioridad:
+    """Resolves the area context of a concept with a priority merge:
 
-        override por concepto > areas/<area>.yaml > frontmatter > defaults.
+      override per concept > areas/<area>.yaml > frontmatter > defaults.
 
-    Devuelve un dict con: volatility, professional_roles, preferred_domains,
+    Returns a dict with: volatility, professional_roles, preferred_domains,
     seed_urls, context_framing, context_questions, style_example,
-    response_mode, area_yaml (o None) y expected_domains_yaml (true si los
-    dominios vienen del yaml del area).
+    response_mode, area_yaml (or None) and expected_domains_yaml (true if the
+    domains come from the area's yaml).
     """
     area_ctx = load_area(area, areas_dir=areas_dir)
     co = _concept_override(config, concept_id) or {}
@@ -249,7 +249,7 @@ def resolve_for_concept(concept_id: str, area: str, config: Any = None,
     seeds = _first_list(co.get("seed_urls"),
                         area_ctx.seed_urls if area_ctx else None,
                         fm.get("seed_urls"))
-    # defaults globales de config (strategy) se agregan al final sin duplicar.
+    # global config defaults (strategy) are appended at the end without duplicates.
     if isinstance(config, dict):
         strategy = config.get("strategy") or {}
         if isinstance(strategy, dict):

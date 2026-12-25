@@ -1,6 +1,6 @@
-"""Recovery: restaurar .md del vault desde backups (tras migracion fallida).
+"""Recovery: restore vault .md files from backups (after a failed migration).
 
-USO: py utility\recover_from_backup.py --vault "IT-Mind-Map" --workdir "it-concept-map/workdir" [--dry-run|--apply]
+USAGE: py utility\recover_from_backup.py --vault "IT-Mind-Map" --workdir "it-concept-map/workdir" [--dry-run|--apply]
 """
 from __future__ import annotations
 import argparse, os, glob

@@ -1,9 +1,9 @@
-"""Capa 6 - Sintesis: genera el study guide a partir de la investigacion.
+"""Layer 6 - Synthesis: generates the study guide from the research.
 
-SynthesisPhase: lee raw_research.json + sources.json del concepts/<id>/,
-construye el prompt de sintesis siguiendo las reglas de evidencia de la spec,
-llama al LLM para generar el contenido del .md, persiste synthesis.json,
-transiciona estado a synthesized. Idempotente y recuperable.
+SynthesisPhase: reads raw_research.json + sources.json from concepts/<id>/, builds the
+synthesis prompt following the evidence rules of the spec, calls the LLM to generate
+the content of the .md, persists synthesis.json and moves the state to synthesized.
+Idempotent and recoverable.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ class SynthesisPhaseResult:
 
 
 # ---------------------------------------------------------------------------
-# Construccion del prompt
+# Prompt construction
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
@@ -46,7 +46,7 @@ class SynthesisPhaseResult:
 
 
 class SynthesisPhase:
-    """Orquesta la sintesis de un concepto usando un LLM."""
+    """Orchestrates the synthesis of a concept using an LLM."""
 
     def __init__(self, llm: Callable[[str], Awaitable[str]] | Callable[[str], str] | None = None, cfg: dict | None = None):
         self.llm = llm
@@ -70,16 +70,16 @@ class SynthesisPhase:
 
     async def run(self, concept, force: bool = False, feedback: list[str] | None = None) -> SynthesisPhaseResult:
         workdir = self._workdir()
-        cdir = self._pipeline_dir(concept.id)
-        cdir.mkdir(parents=True, exist_ok=True)
+        artifact_dir = self._pipeline_dir(concept.id)
+        artifact_dir.mkdir(parents=True, exist_ok=True)
 
         st = state.load_state(concept.id, workdir=workdir)
         if st is None:
             st = state.ConceptState(concept_id=concept.id)
 
-        synthesis_path = cdir / "synthesis.json"
+        synthesis_path = artifact_dir / "synthesis.json"
 
-        # Idempotencia: si ya esta synthesized y hay cache, no re-sintetizar.
+        # Idempotency: if it is already synthesized and cached, do not synthesize again.
         if (not force and st.status in (state.ConceptStatus.SYNTHESIZED, state.ConceptStatus.VALIDATED,
                                         state.ConceptStatus.WRITTEN, state.ConceptStatus.COMPLETED)
                 and synthesis_path.exists()):
@@ -87,7 +87,7 @@ class SynthesisPhase:
                 data = json.loads(synthesis_path.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):
                 data = {}
-            # A3: validar artefacto leido (skip si no existe / vacio / sin contenido).
+            # A3: validate the artifact that was read (skip if missing / empty / without content).
             if isinstance(data, dict) and data:
                 backend.validate_artifact_schema(data, "synthesis")
             return SynthesisPhaseResult(
@@ -105,9 +105,9 @@ class SynthesisPhase:
             if st.status != state.ConceptStatus.RESEARCHED:
                 st.transition_to(state.ConceptStatus.RESEARCHED, force=True)
 
-        # Leer artefactos de investigacion.
-        raw_path = cdir / "raw_research.json"
-        sources_path = cdir / "sources.json"
+        # Read the research artifacts.
+        raw_path = artifact_dir / "raw_research.json"
+        sources_path = artifact_dir / "sources.json"
         try:
             raw = json.loads(raw_path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError, FileNotFoundError):
@@ -117,7 +117,7 @@ class SynthesisPhase:
         except (json.JSONDecodeError, OSError, FileNotFoundError):
             sources = {}
 
-        # Fail-fast: no sintetizar sin investigación previa.
+        # Fail fast: do not synthesize without previous research.
         if not (isinstance(raw, dict) and raw.get("answers")):
             raise RuntimeError(
                 "No hay investigación previa (raw_research.json vacío o inexistente). "
@@ -129,18 +129,18 @@ class SynthesisPhase:
                 "Ejecutar la fase de research primero."
             )
 
-        # Construir prompt con contexto por area (Capa D).
+        # Build the prompt with the context of the area (Layer D).
         area_ctx = areas_mod.resolve_for_concept(
             concept.id, concept.area, config=self.cfg, frontmatter=concept.frontmatter
         )
         prompt = build_prompt(concept, raw, sources, area_context=area_ctx, feedback=feedback)
 
-        # Llamar al LLM.
+        # Call the LLM.
         import time
         t0 = time.monotonic()
         try:
             markdown = await self._call_llm(prompt)
-            # Post-procesamiento: eliminar marcadores de incertidumbre del texto visible.
+            # Post-processing: remove uncertainty markers from the visible text.
             import re as _re
             markdown = _re.sub(r'\s*\(sin verificar\)', '', markdown)
             markdown = _re.sub(r'\s*\?\?', '', markdown)
@@ -166,7 +166,7 @@ class SynthesisPhase:
                 sections[current] += line + "\n"
         sections = {k: v.strip() for k, v in sections.items()}
 
-        # Backup si force y ya existia synthesis.json.
+        # Backup if forced and synthesis.json already existed.
         if force and synthesis_path.exists():
             backups = Path(workdir) / "backups" / concept.id
             backups.mkdir(parents=True, exist_ok=True)
@@ -187,11 +187,11 @@ class SynthesisPhase:
             "generated_at": state.now_iso() if hasattr(state, "now_iso") else datetime.datetime.now().isoformat(),
             "duration_ms": duration_ms,
         }
-        # A3: validar schema antes de escribir (fail-fast con mensaje claro).
+        # A3: validate the schema before writing (fail fast with a clear message).
         backend.validate_artifact_schema(synth_data, "synthesis")
         backend._atomic_write_json(synthesis_path, synth_data)
 
-        # Recien con el artefacto en disco: un corte antes no deja un estado falso.
+        # Only once the artifact is on disk: an earlier interruption does not leave a false state.
         st.transition_to(state.ConceptStatus.SYNTHESIZED)
         st.phase_data["synthesis_path"] = str(synthesis_path)
         st.updated_at = state.now_iso() if hasattr(state, "now_iso") else None
@@ -208,7 +208,7 @@ class SynthesisPhase:
 
 
 # ---------------------------------------------------------------------------
-# Funcion de conveniencia
+# Convenience function
 # ---------------------------------------------------------------------------
 
 

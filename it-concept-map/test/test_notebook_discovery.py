@@ -1,4 +1,4 @@
-"""Adaptador de NotebookLM contra un cliente falso: descubrir fuentes antes de preguntar."""
+"""NotebookLM adapter against a fake client: discover sources before asking."""
 from __future__ import annotations
 
 import asyncio
@@ -11,43 +11,43 @@ from sources import backend as B
 from sources import notebook as N
 
 
-class Cliente:
-    def __init__(self, hallazgos):
-        self.hallazgos, self.fuentes, self.busquedas, self.preguntas = hallazgos, [], [], []
-        self.notebooks = NS(create=self._crear, list=self._lista, get=self._obtener, delete=self._borrar)
-        self.research = NS(start=self._start, wait_for_completion=self._wait, import_sources=self._importar)
-        self.sources = NS(list=self._listar, wait_for_sources=self._esperar, get=self._una, add_url=self._agregar)
+class FakeClient:
+    def __init__(self, findings):
+        self.findings, self.added_sources, self.searches, self.asked = findings, [], [], []
+        self.notebooks = NS(create=self._create, list=self._list_notebooks, get=self._get, delete=self._delete)
+        self.research = NS(start=self._start, wait_for_completion=self._wait, import_sources=self._import)
+        self.sources = NS(list=self._list_sources, wait_for_sources=self._wait_for_sources, get=self._get_source, add_url=self._add_url)
         self.chat = NS(ask=self._ask)
-        self.borrados = []
+        self.deleted = []
 
     async def __aenter__(self): return self
     async def __aexit__(self, *a): return False
-    async def _crear(self, titulo): return NS(id="nb1")
-    async def _lista(self): return []
-    async def _obtener(self, i): return NS(id=i)
-    async def _borrar(self, i): self.borrados.append(i)
+    async def _create(self, title): return NS(id="nb1")
+    async def _list_notebooks(self): return []
+    async def _get(self, i): return NS(id=i)
+    async def _delete(self, i): self.deleted.append(i)
 
     async def _start(self, nb, query, source="web", mode="fast"):
-        self.busquedas.append(query)
-        return NS(task_id=f"t{len(self.busquedas)}")
+        self.searches.append(query)
+        return NS(task_id=f"t{len(self.searches)}")
 
     async def _wait(self, nb, task_id=None, *, timeout=0, initial_interval=0):
         i = int(task_id[1:]) - 1
-        return NS(status="completed", sources=tuple(self.hallazgos[i]) if i < len(self.hallazgos) else ())
+        return NS(status="completed", sources=tuple(self.findings[i]) if i < len(self.findings) else ())
 
-    async def _importar(self, nb, task_id, fuentes):
-        for f in fuentes:
-            self.fuentes.append(NS(id=f"s{len(self.fuentes) + 1}", url=f.url, title=f.title, is_error=False))
-        return [{"id": f.id} for f in self.fuentes]
+    async def _import(self, nb, task_id, added_sources):
+        for f in added_sources:
+            self.added_sources.append(NS(id=f"s{len(self.added_sources) + 1}", url=f.url, title=f.title, is_error=False))
+        return [{"id": f.id} for f in self.added_sources]
 
-    async def _listar(self, nb): return list(self.fuentes)
-    async def _esperar(self, nb, ids, timeout=0): return []
-    async def _una(self, nb, i): return next(f for f in self.fuentes if f.id == i)
-    async def _agregar(self, nb, url, title=None): raise AssertionError("no hay semillas")
+    async def _list_sources(self, nb): return list(self.added_sources)
+    async def _wait_for_sources(self, nb, ids, timeout=0): return []
+    async def _get_source(self, nb, i): return next(f for f in self.added_sources if f.id == i)
+    async def _add_url(self, nb, url, title=None): raise AssertionError("there are no seed URLs")
 
-    async def _ask(self, nb, texto):
-        assert self.fuentes, "se pregunto a un notebook vacio"
-        self.preguntas.append(texto)
+    async def _ask(self, nb, text):
+        assert self.added_sources, "asked an empty notebook"
+        self.asked.append(text)
         return NS(answer="respuesta", references=[NS(source_id="s1", cited_text="cita")])
 
 
@@ -55,58 +55,58 @@ def web(*urls):
     return [NS(url=u, title=u) for u in urls]
 
 
-CONCEPTO = ConceptMeta(id="net-01-vlan", title="VLAN", area="Networking / Internet", note_path="x.md",
+CONCEPT = ConceptMeta(id="net-01-vlan", title="VLAN", area="Networking / Internet", note_path="x.md",
                        key_ideas=["Segmentación"], preferred_domains=["cloudflare.com", "rfc-editor.org"])
 
 
-def investigar(cliente, monkeypatch, tmp_path):
+def prepare_research(client, monkeypatch, tmp_path):
     monkeypatch.setattr(N, "_notebooklm_module", lambda: None)
     b = N.NotebookLMBackend.__new__(N.NotebookLMBackend)
     monkeypatch.setattr(N, "_notebooklm_module", lambda: NS())
     b.__init__({"workdir": str(tmp_path)}, backoff_seconds=[0], sleep=lambda s: asyncio.sleep(0))
-    b._client_context = lambda: cliente
+    b._client_context = lambda: client
     monkeypatch.setattr(N, "_map_library_error", lambda e, op, t: B.BackendError(f"{op}: {e!r}"))
-    pregunta = ResearchQuestion(qid="a1", group="a", text="Que es")
-    return b, lambda: asyncio.run(b.research(CONCEPTO, {"questions": [pregunta], "delete_notebook_after": False}))
+    question = ResearchQuestion(qid="a1", group="a", text="Que es")
+    return b, lambda: asyncio.run(b.research(CONCEPT, {"questions": [question], "delete_notebook_after": False}))
 
 
-def test_busca_importa_y_clasifica_fuentes_antes_de_preguntar(monkeypatch, tmp_path):
-    c = Cliente([web("https://blog.example.com/a", "https://www.cloudflare.com/vlan", "https://datatracker.ietf.org/doc/1",
+def test_searches_imports_and_classifies_sources_before_asking(monkeypatch, tmp_path):
+    c = FakeClient([web("https://blog.example.com/a", "https://www.cloudflare.com/vlan", "https://datatracker.ietf.org/doc/1",
                      "https://www.rfc-editor.org/rfc1")])
-    _, correr = investigar(c, monkeypatch, tmp_path)
-    r = correr()
-    assert "VLAN" in c.busquedas[0] and "Segmentación" in c.busquedas[0]
-    assert len(c.busquedas) == 1
-    # Primero los dominios preferidos del area.
-    assert [f.url for f in c.fuentes[:2]] == ["https://www.cloudflare.com/vlan", "https://www.rfc-editor.org/rfc1"]
-    niveles = {s.url: s.level for s in r.sources}
-    assert niveles["https://www.cloudflare.com/vlan"] == 1 and niveles["https://blog.example.com/a"] == 3
+    _, run_research = prepare_research(c, monkeypatch, tmp_path)
+    r = run_research()
+    assert "VLAN" in c.searches[0] and "Segmentación" in c.searches[0]
+    assert len(c.searches) == 1
+    # The area's preferred domains come first.
+    assert [f.url for f in c.added_sources[:2]] == ["https://www.cloudflare.com/vlan", "https://www.rfc-editor.org/rfc1"]
+    levels = {s.url: s.level for s in r.sources}
+    assert levels["https://www.cloudflare.com/vlan"] == 1 and levels["https://blog.example.com/a"] == 3
     assert r.sources[0].is_preferred_domain and len(r.sources) == 4
 
 
-def test_si_faltan_fuentes_confiables_hace_una_segunda_busqueda(monkeypatch, tmp_path):
-    c = Cliente([web("https://blog.example.com/a"), web("https://blog.example.com/a", "https://cloudflare.com/b", "https://rfc-editor.org/c")])
-    _, correr = investigar(c, monkeypatch, tmp_path)
-    r = correr()
-    assert len(c.busquedas) == 2 and "cloudflare.com" in c.busquedas[1]
+def test_searches_again_when_trusted_sources_are_missing(monkeypatch, tmp_path):
+    c = FakeClient([web("https://blog.example.com/a"), web("https://blog.example.com/a", "https://cloudflare.com/b", "https://rfc-editor.org/c")])
+    _, run_research = prepare_research(c, monkeypatch, tmp_path)
+    r = run_research()
+    assert len(c.searches) == 2 and "cloudflare.com" in c.searches[1]
     assert sorted(s.url for s in r.sources) == ["https://blog.example.com/a", "https://cloudflare.com/b", "https://rfc-editor.org/c"]
 
 
-def test_sin_resultados_falla_y_limpia_el_notebook(monkeypatch, tmp_path):
-    c = Cliente([])
-    _, correr = investigar(c, monkeypatch, tmp_path)
+def test_no_results_fails_and_cleans_up_the_notebook(monkeypatch, tmp_path):
+    c = FakeClient([])
+    _, run_research = prepare_research(c, monkeypatch, tmp_path)
     with pytest.raises(B.BackendError, match="fuentes"):
-        correr()
-    assert c.preguntas == [] and c.borrados == ["nb1"]
+        run_research()
+    assert c.asked == [] and c.deleted == ["nb1"]
 
 
-def test_el_corte_por_fallos_se_vuelve_a_probar_pasada_la_espera(monkeypatch, tmp_path):
-    c = Cliente([web("https://cloudflare.com/a", "https://rfc-editor.org/b")])
-    b, correr = investigar(c, monkeypatch, tmp_path)
-    reloj = [1000.0]
-    b._clock = lambda: reloj[0]
+def test_open_circuit_is_tried_again_after_the_cooldown(monkeypatch, tmp_path):
+    c = FakeClient([web("https://cloudflare.com/a", "https://rfc-editor.org/b")])
+    b, run_research = prepare_research(c, monkeypatch, tmp_path)
+    clock = [1000.0]
+    b._clock = lambda: clock[0]
     b.consecutive_failures, b._opened_at = 3, 1000.0
     with pytest.raises(B.BackendCircuitOpenError):
-        correr()
-    reloj[0] += b.circuit_cooldown_s + 1
-    assert correr().sources and b.consecutive_failures == 0
+        run_research()
+    clock[0] += b.circuit_cooldown_s + 1
+    assert run_research().sources and b.consecutive_failures == 0

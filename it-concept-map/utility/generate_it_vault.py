@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-generar_vault_it.py
-===================
-Genera un vault de Obsidian (mind map del mercado IT) a partir de los .txt
-con los conceptos de cada área.
+generate_it_vault.py
+====================
+Generates an Obsidian vault (mind map of the IT market) from the .txt files
+with the concepts of each area.
 
-Uso:
-    python generar_vault_it.py                      # lee los .txt de la carpeta actual
-    python generar_vault_it.py ./mis_txt            # carpeta de entrada
-    python generar_vault_it.py ./mis_txt -o ./IT    # carpeta de salida
-    python generar_vault_it.py --force              # pisa también las notas de concepto
+Usage:
+    python generate_it_vault.py                      # reads the .txt files of the current folder
+    python generate_it_vault.py ./my_txt             # input folder
+    python generate_it_vault.py ./my_txt -o ./IT     # output folder
+    python generate_it_vault.py --force              # also overwrites the concept notes
 
-Notas:
-  * Los índices (por área y maestro) se regeneran siempre.
-  * Las notas de concepto NO se pisan si ya existen (para no perder lo que
-    hayas escrito en "Mis notas"), salvo que uses --force.
-  * Los títulos se leen tal cual de los .txt: no se reescribe ninguno.
-  * Solo usa la librería estándar (Python 3.8+).
+Notes:
+  * The indexes (per area and master) are always regenerated.
+  * Concept notes are NOT overwritten if they already exist (so as not to lose what
+    you wrote in "Mis notas"), unless you use --force.
+  * Titles are read as they are from the .txt files: none is rewritten.
+  * It only uses the standard library (Python 3.8+).
 """
 import argparse
 import json
@@ -29,7 +29,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# 1) ÁREAS  (prefijo del título normalizado, id, carpeta, nombre, slug de tag)
+# 1) AREAS  (prefix of the normalized title, id, folder, name, tag slug)
 # ---------------------------------------------------------------------------
 AREAS = [
     ("software engineering", "se",  "01 - Software Engineering",         "Software Engineering",      "software-engineering"),
@@ -47,9 +47,9 @@ AREAS = [
 MASTER_NAME = "00 - Índice Maestro IT"
 
 # ---------------------------------------------------------------------------
-# 2) RELACIONES CURADAS ENTRE CONCEPTOS
-#    Cada línea es un grupo: todos los miembros se enlazan entre sí.
-#    Formato: <id de área><número de concepto>  (ej: be12 = Backend #12 = SQL)
+# 2) CURATED RELATIONS BETWEEN CONCEPTS
+#    Each line is a group: all of its members link to each other.
+#    Format: <area id><concept number>  (e.g. be12 = Backend #12 = SQL)
 # ---------------------------------------------------------------------------
 GROUPS = """
 # --- Web / HTTP / cliente-servidor ---
@@ -182,33 +182,33 @@ se29 se30 prj22
 # Utilidades
 # ---------------------------------------------------------------------------
 
-def norm(s):
+def normalize_text(s):
     return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
 
 
-def safe(s):
-    """Nombre de archivo seguro (Obsidian/Windows/Mac/Linux)."""
+def safe_filename(s):
+    """Safe file name (Obsidian/Windows/Mac/Linux)."""
     s = s.replace("/", "-")
     s = re.sub(r'[\\:*?"<>|#^\[\]]', "", s)
     s = re.sub(r"\s+", " ", s).strip().rstrip(".")
     return s
 
 
-def yq(s):
+def yaml_quote(s):
     """String YAML entre comillas dobles."""
     return json.dumps(s, ensure_ascii=False)
 
 
 class Area:
-    def __init__(self, prefix, aid, folder, name, slug, order):
-        self.prefix, self.id, self.folder = prefix, aid, folder
+    def __init__(self, prefix, area_id, folder, name, slug, order):
+        self.prefix, self.id, self.folder = prefix, area_id, folder
         self.name, self.slug, self.order = name, slug, order
-        self.notes = []       # texto introductorio del .txt
+        self.notes = []       # introductory text of the .txt file
         self.concepts = []
 
     @property
     def index_stem(self):
-        return f"00 - Índice {safe(self.name)}"
+        return f"00 - Índice {safe_filename(self.name)}"
 
     @property
     def index_link(self):
@@ -216,12 +216,12 @@ class Area:
 
 
 class Concept:
-    def __init__(self, area, num, title, abarca):
-        self.area, self.num, self.title, self.abarca = area, num, title, abarca
+    def __init__(self, area, num, title, covers):
+        self.area, self.num, self.title, self.covers = area, num, title, covers
 
     @property
     def stem(self):
-        return f"{self.num:02d} - {safe(self.title)}"
+        return f"{self.num:02d} - {safe_filename(self.title)}"
 
     @property
     def link(self):
@@ -233,10 +233,10 @@ class Concept:
 
 
 def detect_area(first_line):
-    n = norm(first_line)
-    for i, (prefix, aid, folder, name, slug) in enumerate(AREAS):
+    n = normalize_text(first_line)
+    for i, (prefix, area_id, folder, name, slug) in enumerate(AREAS):
         if n == prefix or n.startswith(prefix + " "):
-            return Area(prefix, aid, folder, name, slug, i)
+            return Area(prefix, area_id, folder, name, slug, i)
     return None
 
 
@@ -258,7 +258,7 @@ def parse_txt(path):
         if len(parts) >= 3 and parts[0].isdigit():
             rows.append((int(parts[0]), parts[1], parts[2]))
             continue
-        if parts[0] == "#":  # fila de encabezado
+        if parts[0] == "#":  # header row
             continue
         m = re.match(r"^(\d+)\s+(.+?)\s{2,}(.+)$", line.strip())
         if m:
@@ -282,25 +282,25 @@ def build_relations(areas):
         if not raw:
             continue
         members = []
-        for tok in raw.split():
-            m = re.fullmatch(r"([a-z]+)(\d+)", tok)
+        for token in raw.split():
+            m = re.fullmatch(r"([a-z]+)(\d+)", token)
             if not m:
-                print(f"  ! token inválido en GROUPS: {tok}", file=sys.stderr)
+                print(f"  ! token inválido en GROUPS: {token}", file=sys.stderr)
                 continue
             key = (m.group(1), int(m.group(2)))
             if key in by_key:
                 members.append(key)
             elif any(a.id == key[0] for a in areas):
-                print(f"  ! relación a concepto inexistente: {tok}", file=sys.stderr)
+                print(f"  ! relación a concepto inexistente: {token}", file=sys.stderr)
         for a in members:
             for b in members:
                 if a != b:
                     rel[a].add(b)
 
-    # mismo título normalizado en áreas distintas
+    # same normalized title in different areas
     same = defaultdict(list)
     for c in by_key.values():
-        same[norm(c.title)].append(c)
+        same[normalize_text(c.title)].append(c)
     for group in same.values():
         for a in group:
             for b in group:
@@ -316,7 +316,7 @@ def build_relations(areas):
 
 def render_concept(c, area, by_key, rel):
     total = len(area.concepts)
-    items = [x.strip() for x in c.abarca.split(",") if x.strip()]
+    items = [x.strip() for x in c.covers.split(",") if x.strip()]
     related = sorted(
         (by_key[k] for k in rel.get(c.key, ())),
         key=lambda x: (x.area.order, x.num),
@@ -324,10 +324,10 @@ def render_concept(c, area, by_key, rel):
 
     out = [
         "---",
-        f"title: {yq(c.title)}",
-        f"area: {yq(area.name)}",
+        f"title: {yaml_quote(c.title)}",
+        f"area: {yaml_quote(area.name)}",
         f"numero: {c.num}",
-        f"aliases: [{yq(c.title)}]",
+        f"aliases: [{yaml_quote(c.title)}]",
         f"tags: [concepto, it/{area.slug}]",
         "---",
         f"# {c.title}",
@@ -367,7 +367,7 @@ def render_area_index(area, by_key, rel):
 
     out = [
         "---",
-        f"title: {yq('Índice — ' + area.name)}",
+        f"title: {yaml_quote('Índice — ' + area.name)}",
         f"tags: [indice, it/{area.slug}]",
         "---",
         f"# {area.name}",
@@ -381,7 +381,7 @@ def render_area_index(area, by_key, rel):
         out.append("")
     out.append(f"## Conceptos ({len(area.concepts)})")
     for c in area.concepts:
-        out.append(f"- {c.num:02d} · {c.link} — {c.abarca}")
+        out.append(f"- {c.num:02d} · {c.link} — {c.covers}")
     if counts:
         out += ["", "## Áreas conectadas"]
         for other, n in counts.most_common():

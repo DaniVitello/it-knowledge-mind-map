@@ -1,4 +1,4 @@
-"""Tests de sources (backend + notebook)."""
+"""Tests of sources (backend + notebook)."""
 from __future__ import annotations
 
 import asyncio
@@ -14,8 +14,8 @@ def test_fake_backend_research(concept, workdir):
     phase = phase_mod.ResearchPhase(NB.FakeBackend(), cfg)
     res = asyncio.run(phase.run(concept))
     assert res.sources and res.sources[0].level is not None
-    cdir = workdir / "concepts" / concept.id
-    assert (cdir / "sources.json").is_file()
+    artifact_dir = workdir / "concepts" / concept.id
+    assert (artifact_dir / "sources.json").is_file()
 
 
 def test_create_backend_fake():

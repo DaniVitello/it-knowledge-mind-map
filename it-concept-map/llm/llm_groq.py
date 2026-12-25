@@ -1,7 +1,7 @@
-"""Cliente de Groq para la sintesis, con rotacion entre varias claves.
+"""Groq client for the synthesis, rotating between several keys.
 
-Las claves salen de config.yaml (groq.api_keys o llm_groq.api_keys) y, si no,
-de GROQ_API_KEYS / GROQ_API_KEY. Se leen recien al primer uso.
+The keys come from config.yaml (groq.api_keys or llm_groq.api_keys) and, failing
+that, from GROQ_API_KEYS / GROQ_API_KEY. They are only read on first use.
 """
 from __future__ import annotations
 
@@ -14,15 +14,16 @@ import urllib.request
 
 GROQ_MODEL = "openai/gpt-oss-120b"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-ESPERA_CUOTA_S = 65
+QUOTA_WAIT_S = 65
 
 _keys: list[str] | None = None
 _current = 0
 
 
 class LLMUnavailableError(RuntimeError):
-    """El modelo no va a responder por ahora (sin claves, claves invalidas o
-    cuota agotada). No es un problema del concepto: conviene pausar el lote."""
+    """The model will not answer for now (no keys, invalid keys or exhausted
+    quota). It is not a problem of the concept: the batch should be paused.
+    """
 
 
 def _split(raw: object) -> list[str]:
@@ -46,7 +47,7 @@ def _from_config(path: str) -> list[str]:
 def _from_env(name: str) -> list[str]:
     raw = os.environ.get(name, "")
     if not raw.strip() and os.name == "nt":
-        # La variable puede estar definida para el usuario y no en esta consola.
+        # The variable may be defined for the user but not in this console.
         try:
             raw = subprocess.run(
                 ["powershell", "-NoProfile", "-Command", f'[Environment]::GetEnvironmentVariable("{name}", "User")'],
@@ -87,24 +88,24 @@ def _request(prompt: str, key: str) -> str:
 
 
 async def groq_llm(prompt: str) -> str:
-    """Prueba cada clave; si todas estan sin cuota espera una vez y repite."""
+    """Tries each key; if all of them are out of quota it waits once and repeats."""
     global _current
     keys = load_keys()
     if not keys:
         raise LLMUnavailableError("no hay claves de Groq (config.yaml groq.api_keys o GROQ_API_KEYS)")
-    motivo = ""
-    for vuelta in range(2):
-        sin_cuota = False
+    reason = ""
+    for attempt in range(2):
+        quota_exhausted = False
         for _ in keys:
             try:
                 return await asyncio.to_thread(_request, prompt, keys[_current % len(keys)])
             except urllib.error.HTTPError as exc:
                 if exc.code not in (401, 403, 429):
                     raise
-                motivo = "cuota de Groq agotada" if exc.code == 429 else f"Groq rechazo la clave (HTTP {exc.code})"
-                sin_cuota = sin_cuota or exc.code == 429
+                reason = "cuota de Groq agotada" if exc.code == 429 else f"Groq rechazo la clave (HTTP {exc.code})"
+                quota_exhausted = quota_exhausted or exc.code == 429
                 _current = (_current + 1) % len(keys)
-        if not sin_cuota or vuelta:
+        if not quota_exhausted or attempt:
             break
-        await asyncio.sleep(ESPERA_CUOTA_S)
-    raise LLMUnavailableError(motivo)
+        await asyncio.sleep(QUOTA_WAIT_S)
+    raise LLMUnavailableError(reason)

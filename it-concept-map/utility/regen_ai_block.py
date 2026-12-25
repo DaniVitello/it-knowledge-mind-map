@@ -1,6 +1,6 @@
-"""Regenerar bloque AI en .md que lo perdieron, usando synthesis.json.
+"""Regenerate the AI block in .md files that lost it, using synthesis.json.
 
-USO: py utility\regen_ai_block.py --vault "IT-Mind-Map" --workdir "it-concept-map/workdir" [--dry-run|--apply]
+USAGE: py utility\regen_ai_block.py --vault "IT-Mind-Map" --workdir "it-concept-map/workdir" [--dry-run|--apply]
 """
 from __future__ import annotations
 import argparse, json, re
@@ -18,10 +18,10 @@ def main():
     concepts_dir = workdir / "concepts"
     # Build title -> synthesis markdown map
     title_map = {}
-    for cdir in concepts_dir.iterdir():
-        if not cdir.is_dir():
+    for artifact_dir in concepts_dir.iterdir():
+        if not artifact_dir.is_dir():
             continue
-        sp = cdir / "synthesis.json"
+        sp = artifact_dir / "synthesis.json"
         if not sp.exists():
             continue
         try:

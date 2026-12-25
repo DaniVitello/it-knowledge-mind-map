@@ -1,38 +1,38 @@
-"""Backend de investigacion — Capa 4 de implementacion.
+"""Research backend — implementation Layer 4.
 
-Interfaz + fake + notebooklm. Abstrae el acceso a NotebookLM detras de un
-contrato unico (`ResearchBackend`) para que investigacion (Capa 5), sintesis
-(Capa 7) y validacion (Capa 8) no dependan de un proveedor concreto.
+Interface + fake + notebooklm. Abstracts the access to NotebookLM behind a single
+contract (`ResearchBackend`) so that research (Layer 5), synthesis (Layer 7) and
+validation (Layer 8) do not depend on a specific provider.
 
-Componentes:
-- ``ResearchBackend``: Protocol con ``research(concept, context)`` y
-  ``cleanup()``. El pipeline solo habla con esta interfaz.
-- ``ResearchRequest`` / ``ResearchResult`` (+ ``Source`` re-exportada de
-  models.py): dataclasses del contrato.
-- ``FakeBackend``: implementacion en memoria, determinista, sin red
+Components:
+- ``ResearchBackend``: Protocol with ``research(concept, context)`` and
+  ``cleanup()``. The pipeline only talks to this interface.
+- ``ResearchRequest`` / ``ResearchResult`` (+ ``Source`` re-exported from
+  models.py): dataclasses of the contract.
+- ``FakeBackend``: in-memory, deterministic implementation without network
   (tests, dry-run, CI).
-- ``NotebookLMBackend``: adaptador async de ``notebooklm-py`` v0.8.4
-  (API directa, sin subprocess: evita el bug de encoding del CLI en
-  Windows; ver docs/learnings.md).
-- ``run_research_phase``: integracion con state.py (transiciones
-  researching -> researched / failed) y persistencia de fuentes y
-  respuestas en ``workdir/concepts/<concept_id>/`` (sources.json,
+- ``NotebookLMBackend``: async adapter of ``notebooklm-py`` v0.8.4
+  (direct API, no subprocess: avoids the CLI's encoding bug on
+  Windows; see docs/learnings.md).
+- ``run_research_phase``: integration with state.py (transitions
+  researching -> researched / failed) and persistence of sources and
+  answers in ``workdir/concepts/<concept_id>/`` (sources.json,
   raw_research.json).
-- ``create_backend``: factory con precedencia parametro > env (BACKEND_PROVIDER)
+- ``create_backend``: factory with precedence parameter > env (BACKEND_PROVIDER)
   > config.yaml.
 
-Segun "explicacion del proyecto por capas v1.md" (Capa 4) y su pseudo-codigo:
-- El pipeline nunca importa notebooklm-py directamente; solo la interfaz.
-- Timeouts obligatorios en toda llamada de red (sin timeout = bug), con
+According to "explicacion del proyecto por capas v1.md" (Layer 4) and its pseudocode:
+- The pipeline never imports notebooklm-py directly; only the interface.
+- Mandatory timeouts in every network call (no timeout = bug), with
   ``asyncio.wait_for``.
-- ``delete`` idempotente: no falla si el notebook ya no existe.
-- Reintentos con backoff exponencial solo para errores transitorios
-  (timeout / red / rate limit). Errores de auth/config no se reinician.
-- Trazabilidad: cada respuesta mapea afirmaciones (claims) a source_id;
-  claim sin fuente se marca ``unverified`` (la validacion lo penaliza).
-- Limpieza best-effort de notebooks huerfanos: ante fallo post-create se
-  intenta borrar el notebook, y ``cleanup()`` retoma los pendientes.
-- Circuit breaker simple: N fallos de red consecutivos abortan rapido.
+- Idempotent ``delete``: it does not fail if the notebook no longer exists.
+- Retries with exponential backoff only for transient errors
+  (timeout / network / rate limit). Auth/config errors are not retried.
+- Traceability: each answer maps claims to a source_id; a claim without a
+  source is marked ``unverified`` (validation penalizes it).
+- Best-effort cleanup of orphan notebooks: on a failure after creation it
+  tries to delete the notebook, and ``cleanup()`` picks up the pending ones.
+- Simple circuit breaker: N consecutive network failures abort quickly.
 """
 
 from __future__ import annotations
@@ -68,40 +68,40 @@ from models import (
 
 
 # ---------------------------------------------------------------------------
-# Dataclasses del contrato
+# Contract dataclasses
 # ---------------------------------------------------------------------------
 
 
 @dataclass
 class ResearchRequest:
-    """Contexto (y entradas) de la investigacion de un concepto.
+    """Context (and inputs) of the research of a concept.
 
-    Lo arma la fase de investigacion (Capa 5): fuentes preseleccionadas,
-    plan de preguntas (grupos a/b/c) y parametros de estrategia.
-    ``ResearchBackend.research(concept)`` sin request infiere uno minimo
-    desde el ``ConceptMeta``.
+    Built by the research phase (Layer 5): preselected sources, question plan
+    (groups a/b/c) and strategy parameters.
+    ``ResearchBackend.research(concept)`` without a request infers a minimal one
+    from the ``ConceptMeta``.
     """
 
     concept_id: str
     title: str
     area: str = ""
     volatility: Volatility = Volatility.SEMI_STABLE
-    # Plan de preguntas: a = fundamento estable, b = practica moderna,
-    # c = relaciones / casos de uso.
+    # Question plan: a = stable foundation, b = modern practice,
+    # c = relations / use cases.
     questions: list[ResearchQuestion] = field(default_factory=list)
-    # Fuentes a subir al notebook (url / text / file).
+    # Sources to upload to the notebook (url / text / file).
     sources: list[Source] = field(default_factory=list)
-    # Dominios que el area considera autoridad: ordenan lo que se descubre.
+    # Domains the area considers authoritative: they sort what is discovered.
     preferred_domains: list[str] = field(default_factory=list)
     key_ideas: list[str] = field(default_factory=list)
-    # Contexto adicional del autor (manual_notes / hints), se anexa a cada
-    # pregunta como orientacion. Nunca reemplaza fuentes.
+    # Additional context from the author (manual_notes / hints), appended to each
+    # question as guidance. It never replaces sources.
     manual_notes: str = ""
-    # Parametros de estrategia (defaults de la spec; config los ajusta).
+    # Strategy parameters (spec defaults; the config adjusts them).
     freshness_window_days: int = 30
     min_sources: int = 4
     coverage_threshold: float = 0.7
-    # Titulo custom del notebook y limpieza post-research.
+    # Custom notebook title and post-research cleanup.
     notebook_title: str | None = None
     delete_notebook_after: bool = True
 
@@ -109,7 +109,7 @@ class ResearchRequest:
 
     @classmethod
     def from_concept(cls, concept: ConceptMeta) -> "ResearchRequest":
-        """Request minimo derivado del ConceptMeta (sin plan ni fuentes)."""
+        """Minimal request derived from the ConceptMeta (without a plan or sources)."""
         manual = "\n".join(concept.key_ideas)
         if concept.connections:
             manual += "\nRelacionados: " + ", ".join(concept.connections)
@@ -127,18 +127,18 @@ class ResearchRequest:
 @dataclass
 
 class ResearchResult:
-    """Resultado bruto de una investigacion ejecutada por un backend.
+    """Raw result of a research executed by a backend.
 
-    ``notebook_id`` queda en ``None`` si el notebook ya fue eliminado
-    (delete_notebook_after=True), para no dejar referencias a recursos
-    que ya no existen.
+    ``notebook_id`` stays ``None`` if the notebook was already deleted
+    (delete_notebook_after=True), so as not to leave references to resources
+    that no longer exist.
     """
 
     concept_id: str
     notebook_id: str | None
     answers: list[ResearchAnswer] = field(default_factory=list)
     sources: list[Source] = field(default_factory=list)
-    # Fuentes del request que no pudieron subirse (best-effort, no bloquean).
+    # Sources of the request that could not be uploaded (best effort, they do not block).
     failed_sources: list[dict[str, Any]] = field(default_factory=list)
     coverage: float = 0.0
     low_coverage: bool = False
@@ -151,18 +151,18 @@ class ResearchResult:
 
 
 # ---------------------------------------------------------------------------
-# Excepciones (jerarquia de la spec)
+# Exceptions (hierarchy from the spec)
 # ---------------------------------------------------------------------------
 
 
 
 class BackendError(Exception):
-    """Error base de la capa backend."""
+    """Base error of the backend layer."""
 
 
 
 class BackendTimeout(BackendError):
-    """Una operacion excedio su timeout."""
+    """An operation exceeded its timeout."""
 
     def __init__(self, op: str, target: str, detail: str = "") -> None:
         msg = f"timeout en '{op}' (target={target})"
@@ -180,17 +180,17 @@ class BackendAuthError(BackendError):
 
 
 class BackendNetworkError(BackendError):
-    """Red caida, 5xx u otro error transitorio de transporte."""
+    """Network down, 5xx or another transient transport error."""
 
 
 
 class BackendRateLimitError(BackendNetworkError):
-    """Cuota / 429: rate limit del servicio."""
+    """Quota / 429: rate limit of the service."""
 
 
 
 class BackendNotFoundError(BackendError):
-    """El notebook o fuente pedida no existe (inconsistencia de estado)."""
+    """The requested notebook or source does not exist (state inconsistency)."""
 
 
 
@@ -200,7 +200,7 @@ class BackendConfigError(BackendError):
 
 
 class BackendCircuitOpenError(BackendNetworkError):
-    """Circuit breaker abierto: N errores de red transitorios consecutivos."""
+    """Circuit breaker open: N consecutive transient network errors."""
 
     def __init__(self, failures: int, threshold: int) -> None:
         super().__init__(
@@ -213,11 +213,11 @@ class BackendCircuitOpenError(BackendNetworkError):
 
 
 class ResearchPersistError(BackendError):
-    """Fallo de IO persistiendo sources.json / raw_research.json."""
+    """IO failure while persisting sources.json / raw_research.json."""
 
 
-# Errores transitorios: se reintentan con backoff (operaciones idempotentes
-# o sin side effects; un notebook creado se puede limpiar como best effort).
+# Transient errors: retried with backoff (idempotent operations or without
+# side effects; a created notebook can be cleaned up as best effort).
 _TRANSIENT: tuple[type[BaseException], ...] = (
     BackendTimeout,
     BackendNetworkError,
@@ -233,7 +233,7 @@ _TRANSIENT: tuple[type[BaseException], ...] = (
 
 
 def _cfg(config: Any, *keys: str, default: Any = None) -> Any:
-    """Lee config.yaml anidado con fallbacks (mismo criterio que state.py)."""
+    """Reads nested config.yaml keys with fallbacks (same criterion as state.py)."""
     cur = config
     if cur is None:
         return default
@@ -271,7 +271,7 @@ def _to_bool(value: Any, default: bool) -> bool:
 def _coerce_request(
     concept: ConceptMeta, context: Mapping[str, Any] | ResearchRequest | None
 ) -> ResearchRequest:
-    """Normaliza ``context`` a ResearchRequest (acepta un Mapping crudo)."""
+    """Normalizes ``context`` to a ResearchRequest (accepts a raw Mapping)."""
     if isinstance(context, ResearchRequest):
         if not context.title:
             return replace(context, title=concept.title)
@@ -291,7 +291,7 @@ def _coerce_request(
             try:
                 req.volatility = Volatility(vol.strip().lower())
             except ValueError:
-                pass  # volatilidad desconocida: queda el default del concepto
+                pass  # unknown volatility: the concept's default stays
         questions = context.get("questions")
         if questions:
             normalized: list[ResearchQuestion] = []
@@ -329,7 +329,7 @@ def _coerce_request(
 
 
 def _source_from_dict(raw: Mapping[str, Any] | str) -> Source | None:
-    """Construye un Source desde un dict o URL string (tolerante, schema de models.py)."""
+    """Builds a Source from a dict or URL string (tolerant, schema of models.py)."""
     if isinstance(raw, str):
         raw = {"url": raw, "source_id": raw, "seed": True, "kind": "url"}
     if not isinstance(raw, Mapping):
@@ -359,7 +359,7 @@ def _source_from_dict(raw: Mapping[str, Any] | str) -> Source | None:
         kind=kind,  # type: ignore[arg-type]
         preferred=bool(raw.get("preferred", False)),
         seed=bool(raw.get("seed", False)),
-        # --- Capa F: campos del diseno ---
+        # --- Layer F: design fields ---
         domain=domain,
         level=raw.get("level"),
         is_preferred_domain=bool(raw.get("is_preferred_domain", raw.get("preferred", False))),
@@ -375,10 +375,10 @@ def _source_from_dict(raw: Mapping[str, Any] | str) -> Source | None:
 
 
 def _user_text(question: ResearchQuestion, request: ResearchRequest) -> str:
-    """Texto final enviado al notebook: pregunta + hint manual del autor.
+    """Final text sent to the notebook: question + manual hint from the author.
 
-    La pregunta es autocontenida; el hint manual es orientacion para el
-    modelo, no una fuente.
+    The question is self-contained; the manual hint is guidance for the model,
+    not a source.
     """
     parts = [question.text.strip()]
     notes = request.manual_notes.strip()
@@ -389,7 +389,7 @@ def _user_text(question: ResearchQuestion, request: ResearchRequest) -> str:
 
 
 def _claim(text: str, source_ids: Sequence[str]) -> Claim:
-    """Claim trazable; sin fuentes queda marcado ``unverified``."""
+    """Traceable claim; without sources it is marked ``unverified``."""
     ids = [s for s in source_ids if s]
     return Claim(text=text, source_ids=ids, unverified=not ids)
 
@@ -398,10 +398,10 @@ def _claim(text: str, source_ids: Sequence[str]) -> Claim:
 def estimate_coverage(
     answers: Sequence[ResearchAnswer], num_questions: int
 ) -> float:
-    """Cobertura = preguntas respondidas con contenido / total de preguntas.
+    """Coverage = questions answered with content / total questions.
 
-    Si no hay preguntas se considera cobertura completa (1.0): no hay nada
-    pendiente, no hay brechas.
+    Without questions the coverage is considered complete (1.0): nothing is
+    pending, there are no gaps.
     """
     if num_questions <= 0:
         return 1.0
@@ -411,7 +411,7 @@ def estimate_coverage(
 
 
 def _compact_ts() -> str:
-    """Timestamp compacto para backups, ej: 20261023T101500Z."""
+    """Compact timestamp for backups, e.g. 20261023T101500Z."""
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
@@ -423,17 +423,17 @@ def _compact_ts() -> str:
 @runtime_checkable
 
 class ResearchBackend(Protocol):
-    """Contrato comun de los backends de investigacion.
+    """Common contract of the research backends.
 
-    El pipeline nunca importa notebooklm-py directamente: solo habla con
-    esta interfaz. ``research`` ejecuta el ciclo completo del notebook
-    (crear -> subir fuentes -> preguntar -> respuestas -> limpiar).
+    The pipeline never imports notebooklm-py directly: it only talks to this
+    interface. ``research`` runs the full notebook cycle
+    (create -> upload sources -> ask -> answers -> clean up).
 
-    Reglas del contrato (spec Capa 4):
-    - Todos los metodos son ``async`` (misma firma para fake y real).
-    - ``notebook_id`` es un string opaco, no se interpreta afuera.
-    - Errores tipados: subclases de ``BackendError``.
-    - ``cleanup`` es best-effort e idempotente.
+    Contract rules (spec Layer 4):
+    - Every method is ``async`` (same signature for the fake and the real one).
+    - ``notebook_id`` is an opaque string, not interpreted outside.
+    - Typed errors: subclasses of ``BackendError``.
+    - ``cleanup`` is best-effort and idempotent.
     """
 
     async def research(
@@ -441,16 +441,16 @@ class ResearchBackend(Protocol):
         concept: ConceptMeta,
         context: Mapping[str, Any] | ResearchRequest | None = None,
     ) -> ResearchResult:
-        """Ejecuta la investigacion de un concepto y devuelve el resultado."""
+        """Runs the research of a concept and returns the result."""
         ...
 
     async def cleanup(self) -> None:
-        """Limpia artefactos pendientes (notebooks sin borrar). Best-effort."""
+        """Cleans up pending artifacts (undeleted notebooks). Best effort."""
         ...
 
 
 # ---------------------------------------------------------------------------
-# FakeBackend (determinista, sin red — tests / dry-run / CI)
+# FakeBackend (deterministic, no network — tests / dry-run / CI)
 # ---------------------------------------------------------------------------
 
 
@@ -459,10 +459,10 @@ def pipeline_dir(
     workdir: str | Path | None = None,
     config: Any = None,
 ) -> Path:
-    """Directorio de artefactos de investigacion: ``workdir/concepts/<id>/``.
+    """Directory of research artifacts: ``workdir/concepts/<id>/``.
 
-    Sobre la misma disciplina del workdir que estado.json (state.py); los
-    artefactos JAMAS se escriben en el vault.
+    Same workdir discipline as estado.json (state.py); artifacts are NEVER
+    written to the vault.
     """
     wd = state.resolve_workdir(workdir, config)
     return wd / "concepts" / concept_id
@@ -470,7 +470,7 @@ def pipeline_dir(
 
 
 def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
-    """Escritura atomica: temp en el mismo filesystem + ``os.replace``."""
+    """Atomic write: temp file on the same filesystem + ``os.replace``."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
@@ -489,9 +489,9 @@ def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
 
 
 def _backup_if_exists(path: Path, concept_id: str, workdir: Any) -> None:
-    """Backup del artefacto previo antes de sobrescribir (pseudo-codigo).
+    """Backup of the previous artifact before overwriting it (pseudocode).
 
-    En ``workdir/backups/<concept_id>/<name>.<ts>.bak``.
+    In ``workdir/backups/<concept_id>/<name>.<ts>.bak``.
     """
     if not path.is_file():
         return
@@ -501,7 +501,7 @@ def _backup_if_exists(path: Path, concept_id: str, workdir: Any) -> None:
     try:
         shutil.copy2(path, dest)
     except OSError:
-        pass  # best-effort: no bloquear la corrida por un backup fallido
+        pass  # best effort: do not block the run because of a failed backup
 
 
 
@@ -509,7 +509,7 @@ def build_sources_payload(
     result: ResearchResult,
     request: ResearchRequest | None = None,
 ) -> dict[str, Any]:
-    """Payload de sources.json: fuentes finales usadas + counts/flags."""
+    """Payload of sources.json: final sources used + counts/flags."""
     return {
         "schema_version": SCHEMA_VERSION,
         "concept_id": result.concept_id,
@@ -529,7 +529,7 @@ def build_raw_research(
     result: ResearchResult,
     request: ResearchRequest | None = None,
 ) -> dict[str, Any]:
-    """Payload de raw_research.json conforme al contrato models.RawResearch."""
+    """Payload of raw_research.json following the models.RawResearch contract."""
     req = request or ResearchRequest(
         concept_id=result.concept_id, title=result.concept_id
     )
@@ -560,15 +560,15 @@ def persist_research(
     workdir: str | Path | None = None,
     config: Any = None,
 ) -> tuple[Path, Path]:
-    """Persiste sources.json + raw_research.json (atomicos, con backup previo).
+    """Persists sources.json + raw_research.json (atomic, with a previous backup).
 
-    Devuelve (sources_path, raw_research_path). Nunca escribe en el vault.
+    Returns (sources_path, raw_research_path). Never writes to the vault.
     """
     wd = state.resolve_workdir(workdir, config)
-    cdir = pipeline_dir(result.concept_id, wd)
+    artifact_dir = pipeline_dir(result.concept_id, wd)
     try:
-        sources_path = cdir / "sources.json"
-        raw_path = cdir / "raw_research.json"
+        sources_path = artifact_dir / "sources.json"
+        raw_path = artifact_dir / "raw_research.json"
         for target in (sources_path, raw_path):
             _backup_if_exists(target, result.concept_id, wd)
         _atomic_write_json(sources_path, build_sources_payload(result, request))
@@ -586,7 +586,7 @@ def load_cached_research(
     workdir: str | Path | None = None,
     config: Any = None,
 ) -> dict[str, Any] | None:
-    """raw_research.json persistido de una corrida previa (None si no hay)."""
+    """raw_research.json persisted by a previous run (None if there is none)."""
     raw_path = pipeline_dir(concept_id, workdir, config) / "raw_research.json"
     if not raw_path.is_file():
         return None
@@ -598,19 +598,19 @@ def load_cached_research(
 
 
 
-# Documentacion oficial y organismos de estandares, para cualquier area.
+# Official documentation and standards bodies, for any area.
 _TRUSTED = re.compile(r"(^|\.)(ietf|w3|whatwg|iso|ieee|acm|nist|owasp|rfc-editor|kernel|mozilla)\.(org|gov)$|"
                       r"\.(gov|edu)(\.[a-z]{2})?$|^(docs?|developers?|learn|dev)\.")
 
 
 def classify_source(src: Source, preferred_domains: Sequence[str] = ()) -> Source:
-    """Completa dominio y nivel: 1 = preferido del area, 2 = oficial o estandar, 3 = el resto."""
+    """Fills in domain and level: 1 = preferred by the area, 2 = official or standard, 3 = the rest."""
     host = (urlparse(src.url or "").hostname or "").removeprefix("www.")
     src.domain = src.domain or host
     if src.level is None:
-        propio = any(host == d or host.endswith("." + d) for d in preferred_domains)
-        src.is_preferred_domain = src.preferred = propio
-        src.level = 1 if propio else 2 if _TRUSTED.search(host) else 3
+        is_preferred = any(host == d or host.endswith("." + d) for d in preferred_domains)
+        src.is_preferred_domain = src.preferred = is_preferred
+        src.level = 1 if is_preferred else 2 if _TRUSTED.search(host) else 3
     return src
 
 
@@ -619,7 +619,7 @@ def load_cached_sources(
     workdir: str | Path | None = None,
     config: Any = None,
 ) -> list[Source]:
-    """Fuentes persistidas de una corrida previa (lista vacia si no hay)."""
+    """Sources persisted by a previous run (empty list if there are none)."""
     sources_path = pipeline_dir(concept_id, workdir, config) / "sources.json"
     if not sources_path.is_file():
         return []
@@ -635,7 +635,7 @@ def load_cached_sources(
 
 
 def research_result_from_dict(data: Mapping[str, Any]) -> ResearchResult | None:
-    """Reconstruye un ResearchResult desde raw_research.json (cache)."""
+    """Rebuilds a ResearchResult from raw_research.json (cache)."""
     if not isinstance(data, Mapping):
         return None
     concept_id = data.get("concept_id")
@@ -679,7 +679,7 @@ def research_result_from_dict(data: Mapping[str, Any]) -> ResearchResult | None:
 
 
 # ---------------------------------------------------------------------------
-# Integracion con state.py (transiciones a researched / failed)
+# Integration with state.py (transitions to researched / failed)
 # ---------------------------------------------------------------------------
 
 
@@ -692,31 +692,31 @@ async def run_research_phase(
     request: ResearchRequest | Mapping[str, Any] | None = None,
     force: bool = False,
 ) -> ResearchResult:
-    """Fase de investigacion integrada con la maquina de estados.
+    """Research phase integrated with the state machine.
 
-    Flujo (spec capas 3/4):
-    1. Carga estado (o crea pending). Cache: si ya esta ``researched`` (o
-       mas alla en el pipeline) y existe raw_research.json, se reusa
-       (idempotencia) salvo ``force``.
-    2. Transicion valida a ``researching`` (desde pending / failed /
-       researching-suspendido). persistencia del checkpoint. Con ``force``
-       desde ``researched`` / ``synthesized``: la maquina no permite
-       researched -> researching, asi que primero se invalida el resultado
-       anterior via researched -> failed (razon "forced") y el estado
-       queda re-entrable por la via failed -> researching.
-    3. ``backend.research(concept, request)`` + persistencia de artefactos
-       en ``concepts/<id>/``.
-    4. Exito: ``researched`` con phase_data (coverage, paths, notebook_id).
-       Fallo: ``failed`` (reintentable) con error y ``failed_phase``
-       ("researching"). Errores de auth o circuit breaker se persisten con
-       ``failed_reason`` explicito para accion humana; el reintento vuelve
-       desde ``failed`` (permitido por la maquina: failed -> researching).
+    Flow (spec layers 3/4):
+    1. Loads the state (or creates pending). Cache: if it is already ``researched``
+       (or further along the pipeline) and raw_research.json exists, it is reused
+       (idempotency) unless ``force``.
+    2. Valid transition to ``researching`` (from pending / failed / suspended
+       researching), persisting the checkpoint. With ``force`` from
+       ``researched`` / ``synthesized``: the machine does not allow
+       researched -> researching, so the previous result is first invalidated via
+       researched -> failed (reason "forced") and the state can be re-entered
+       through failed -> researching.
+    3. ``backend.research(concept, request)`` + persistence of artifacts in
+       ``concepts/<id>/``.
+    4. Success: ``researched`` with phase_data (coverage, paths, notebook_id).
+       Failure: ``failed`` (retryable) with the error and ``failed_phase``
+       ("researching"). Auth or circuit breaker errors are persisted with an
+       explicit ``failed_reason`` for human action; the retry comes back from
+       ``failed`` (allowed by the machine: failed -> researching).
 
-    Re-lanza el error tras persistir el estado failed.
+    Re-raises the error after persisting the failed state.
 
-    Nota de estado: la maquina no permite researching -> needs_review, asi
-    que TODO error transita a ``failed``; el motivo del bloqueo humano vive
-    en ``failed_reason`` dentro de phase_data (auth / circuit_breaker).
+    State note: the machine does not allow researching -> needs_review, so EVERY
+    error moves to ``failed``; the reason for the human block lives in
+    ``failed_reason`` inside phase_data (auth / circuit_breaker).
     """
     Status = state.ConceptStatus
     wd = state.resolve_workdir(workdir, config)
@@ -724,7 +724,7 @@ async def run_research_phase(
         concept_id=concept.id
     )
 
-    # 1. Cache / idempotencia: skip si ya hay investigacion y no fue forzada.
+    # 1. Cache / idempotency: skip if there is already research and it was not forced.
     if not force and st.status in (
         Status.RESEARCHED,
         Status.SYNTHESIZED,
@@ -737,12 +737,12 @@ async def run_research_phase(
         if rebuilt is not None:
             return rebuilt
 
-    # 2. Transicion de entrada a researching (permitidas por la maquina).
-    #    - pending / failed / needs_review -> researching (transicion valida).
-    #    - researching: reanudacion de corrida interrumpida (mismo estado).
-    #    - researched: re-corrida (force=True o cache ausente): la maquina no
-    #      permite researched -> researching, asi que se re-ejecuta sin
-    #      transicionar (paso 4 solo actualiza phase_data).
+    # 2. Entry transition to researching (allowed by the machine).
+    #    - pending / failed / needs_review -> researching (valid transition).
+    #    - researching: resuming an interrupted run (same state).
+    #    - researched: re-run (force=True or missing cache): the machine does not
+    #      allow researched -> researching, so it runs again without a
+    #      transition (step 4 only updates phase_data).
     if st.status in (Status.PENDING, Status.FAILED, Status.NEEDS_REVIEW):
         st.transition_to(Status.RESEARCHING, checkpoint="researching")
     elif st.status not in (Status.RESEARCHING, Status.RESEARCHED):
@@ -751,7 +751,7 @@ async def run_research_phase(
         )
     state.save_state(st, workdir=wd)
 
-    # 3. Ejecucion del backend.
+    # 3. Backend execution.
     req = request if isinstance(request, ResearchRequest) else _coerce_request(
         concept, request if isinstance(request, Mapping) else None
     )
@@ -788,7 +788,7 @@ async def run_research_phase(
         state.save_state(st, workdir=wd)
         raise
 
-    # 4. Exito: transicion a researched + pointers de artefactos.
+    # 4. Success: transition to researched + pointers to the artifacts.
     phase_data = {
         "research_done": True,
         "coverage": result.coverage,
@@ -802,8 +802,8 @@ async def run_research_phase(
     if st.status != Status.RESEARCHED:
         st.transition_to(Status.RESEARCHED, checkpoint="researching", phase_data=phase_data)
     else:
-        # Re-corrida desde researched (force=True / sin cache): la maquina
-        # no permite researched -> researched, se refresca sin transicionar.
+        # Re-run from researched (force=True / no cache): the machine does not
+        # allow researched -> researched, so it is refreshed without a transition.
         st.phase_data = phase_data
         st.checkpoint = "researching"
     state.save_state(st, workdir=wd)
@@ -820,13 +820,13 @@ def create_backend(
     config: Any = None,
     provider: str | None = None,
 ) -> ResearchBackend:
-    """Instancia el backend una vez por corrida (spec: no crear por concepto).
+    """Instantiates the backend once per run (spec: do not create one per concept).
 
-    Precedencia: ``provider`` (CLI) > env ``BACKEND_PROVIDER`` >
+    Precedence: ``provider`` (CLI) > env ``BACKEND_PROVIDER`` >
     ``config.backend.provider`` > "fake".
     """
-    # Import perezoso (mismo patron que la wrapper create_backend): evita import
-    # circular y no exige notebooklm-py para el backend fake.
+    # Lazy import (same pattern as the create_backend wrapper): avoids a circular
+    # import and does not require notebooklm-py for the fake backend.
     from .notebook import FakeBackend, NotebookLMBackend
     p = (
         provider
@@ -844,7 +844,7 @@ def create_backend(
 
     if p == "notebooklm":
         backend = NotebookLMBackend(config)
-        backend.validate()  # fail-fast antes de procesar conceptos
+        backend.validate()  # fail fast before processing concepts
         return backend
 
     raise BackendConfigError(
@@ -864,7 +864,7 @@ ARTIFACT_SCHEMAS = {
     "state": {"required": ["concept_id", "status"]},
 }
 
-# Tipos esperados por campo requerido (None = sin chequeo de tipo especifico).
+# Expected types per required field (None = no specific type check).
 ARTIFACT_FIELD_TYPES: dict[str, dict[str, Any]] = {
     "sources": {"sources": list},
     "raw_research": {"concept_id": str, "answers": list},
@@ -876,28 +876,28 @@ ARTIFACT_FIELD_TYPES: dict[str, dict[str, Any]] = {
 
 
 class SchemaError(ValueError):
-    """Artefacto JSON no cumple el esquema minimo."""
+    """The JSON artifact does not meet the minimum schema."""
 
     pass
 
 
 
 def validate_artifact_schema(data: Any, schema_name: str) -> None:
-    """Valida los campos requeridos de un artefacto JSON del pipeline.
+    """Validates the required fields of a pipeline JSON artifact.
 
-    Schemas soportados y sus campos requeridos:
-    - ``sources``: requiere ``sources`` (lista).
-    - ``raw_research``: requiere ``concept_id``, ``answers`` (lista).
-    - ``synthesis``: requiere ``concept_id``, ``markdown``, ``sections``.
-    - ``validation``: requiere ``concept_id``, ``is_valid``, ``issues``.
-    - ``state``: requiere ``concept_id``, ``status``.
+    Supported schemas and their required fields:
+    - ``sources``: requires ``sources`` (list).
+    - ``raw_research``: requires ``concept_id``, ``answers`` (list).
+    - ``synthesis``: requires ``concept_id``, ``markdown``, ``sections``.
+    - ``validation``: requires ``concept_id``, ``is_valid``, ``issues``.
+    - ``state``: requires ``concept_id``, ``status``.
 
-    Si falta un campo requerido o un campo tiene un tipo incorrecto, lanza
-    ``SchemaError`` (subclase de ``ValueError``) con mensaje claro. Con schemas
-    desconocidos no valida (no-op) para no romper integraciones futuras.
+    If a required field is missing or has the wrong type, it raises
+    ``SchemaError`` (a subclass of ``ValueError``) with a clear message. Unknown
+    schemas are not validated (no-op) so as not to break future integrations.
 
-    Los callers son responsables de hacer skip cuando el artefacto no existe
-    o esta vacio (validar solo artefactos presentes).
+    Callers are responsible for skipping when the artifact does not exist or is
+    empty (validate only artifacts that are present).
     """
     if not isinstance(data, dict):
         raise SchemaError(f"{schema_name}: se esperaba un dict, se recibio {type(data).__name__}")
@@ -925,4 +925,4 @@ def validate_artifact_schema(data: Any, schema_name: str) -> None:
 
 
 
-# (factory create_backend ya definida arriba; no redefinir aqui para evitar recursion)
+# (factory create_backend already defined above; do not redefine it here, to avoid recursion)

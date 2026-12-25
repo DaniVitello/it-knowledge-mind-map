@@ -1,4 +1,4 @@
-"""Tests de synthesis."""
+"""Tests of synthesis."""
 from __future__ import annotations
 
 import asyncio
@@ -19,13 +19,13 @@ def test_build_prompt_returns_string(concept, workdir):
 def test_synthesis_phase_with_mock_llm(concept, workdir, mock_llm):
     # Preparar research minimo
     import json
-    cdir = workdir / "concepts" / concept.id
-    cdir.mkdir(parents=True, exist_ok=True)
-    (cdir / "raw_research.json").write_text(
+    artifact_dir = workdir / "concepts" / concept.id
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    (artifact_dir / "raw_research.json").write_text(
         json.dumps({"concept_id": concept.id, "answers": [{"qid": "a1", "group": "a", "answer_md": "respuesta de prueba"}], "researched_at": "2026-01-01T00:00:00Z", "freshness_window_days": 365}),
         encoding="utf-8",
     )
-    (cdir / "sources.json").write_text(json.dumps({"sources": [{"source_id": "s1", "title": "t", "url": "u"}]}), encoding="utf-8")
+    (artifact_dir / "sources.json").write_text(json.dumps({"sources": [{"source_id": "s1", "title": "t", "url": "u"}]}), encoding="utf-8")
     from state import ConceptState, ConceptStatus, save_state
     st = ConceptState(concept_id=concept.id)
     st.status = ConceptStatus.RESEARCHED

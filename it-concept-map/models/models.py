@@ -1,11 +1,11 @@
-"""Modelos y contratos de datos del proyecto IT Career Concept Map.
+"""Data models and contracts of the IT Career Concept Map project.
 
-Capa 1 de implementacion: contratos compartidos por todo el pipeline.
-Cada dataclass lleva ``schema_version`` para versionado de los artefactos
-persistidos (sources.json, raw_research.json, synthesis.json, validation.json,
+Implementation layer 1: contracts shared by the whole pipeline.
+Each dataclass carries ``schema_version`` to version the persisted artifacts
+(sources.json, raw_research.json, synthesis.json, validation.json,
 estado.json).
 
-Referencia: "explicacion del proyecto por capas v1.md" (Capas 1, 6, 7, 8, 5, 3).
+Reference: "explicacion del proyecto por capas v1.md" (Layers 1, 6, 7, 8, 5, 3).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ SCHEMA_VERSION = "1.0.0"
 
 
 class Volatility(str, Enum):
-    """Volatilidad del concepto: determina la ventana de frescura de la investigacion."""
+    """Volatility of the concept: determines the freshness window of the research."""
 
     STABLE = "stable"
     SEMI_STABLE = "semi_stable"
@@ -34,7 +34,7 @@ class Volatility(str, Enum):
 
 
 class ConceptStatus(str, Enum):
-    """Estados del ciclo de vida de un concepto en el pipeline."""
+    """Life cycle states of a concept in the pipeline."""
 
     PENDING = "pending"
     RESEARCHING = "researching"
@@ -47,7 +47,7 @@ class ConceptStatus(str, Enum):
     NEEDS_REVIEW = "needs_review"
 
 
-# Aliases para compatibilidad con distintos nombres usados por callers/tests.
+# Aliases for compatibility with the different names used by callers/tests.
 StateStatus = ConceptStatus
 PipelineStatus = ConceptStatus
 ConceptStateStatus = ConceptStatus
@@ -55,14 +55,14 @@ Status = ConceptStatus
 
 
 class Severity(str, Enum):
-    """Severidad de un chequeo de validacion."""
+    """Severity of a validation check."""
 
     ERROR = "error"
     WARN = "warn"
 
 
 class PromptContext(str, Enum):
-    """Contexto de prompt para la sintesis."""
+    """Prompt context for the synthesis."""
 
     FRONTEND = "frontend"
     BACKEND = "backend"
@@ -78,9 +78,9 @@ class PromptContext(str, Enum):
 
 @dataclass
 class ConceptMeta:
-    """Ficha de un concepto del vault. Unica representacion compartida por el pipeline."""
+    """Record of a vault concept. The only representation shared by the pipeline."""
 
-    # --- Identidad y ubicacion ---
+    # --- Identity and location ---
     id: str
     title: str
     area: str
@@ -88,27 +88,27 @@ class ConceptMeta:
 
     # --- Aliases / metadatos crudos ---
     slug: str = ""
-    numero: int | None = None
+    number: int | None = None
     aliases: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
 
-    # --- Contenido manual del autor (fuente de verdad del vault) ---
+    # --- Content written by the author (source of truth of the vault) ---
     key_ideas: list[str] = field(default_factory=list)
     connections: list[str] = field(default_factory=list)
 
     # --- Frontmatter crudo ---
     frontmatter: dict[str, Any] | None = None
 
-    # --- Clasificacion y estrategia de investigacion ---
+    # --- Classification and research strategy ---
     volatility: Volatility = Volatility.SEMI_STABLE
     professional_roles: list[str] = field(default_factory=list)
     preferred_domains: list[str] = field(default_factory=list)
     seed_urls: list[str] = field(default_factory=list)
 
-    # --- Trazabilidad de lectura (integridad) ---
+    # --- Read traceability (integrity) ---
     has_ai_block: bool = False
     content_hash_outside: str | None = None
-    # --- Capa A: campos del diseno ---
+    # --- Layer A: design fields ---
     concept_id: str | None = None
     path: str | None = None
     content_hash_outside_ai: str | None = None
@@ -130,7 +130,7 @@ class ConceptMeta:
 
 @dataclass
 class Source:
-    """Fuente de investigacion (URL, texto pegado o archivo)."""
+    """Research source (URL, pasted text or file)."""
 
     source_id: str
     url: str | None = None
@@ -139,7 +139,7 @@ class Source:
     kind: Literal["url", "text", "file"] = "url"
     preferred: bool = False
     seed: bool = False
-    # --- Capa A: campos del diseno (punto 2) ---
+    # --- Layer A: design fields (section 2) ---
     domain: str = ""
     level: int | None = None
     is_preferred_domain: bool = False
@@ -156,7 +156,7 @@ class Source:
 
 @dataclass
 class ResearchQuestion:
-    """Pregunta de investigacion agrupada por dimension (a/b/c)."""
+    """Research question grouped by dimension (a/b/c)."""
 
     qid: str
     group: Literal["a", "b", "c"]
@@ -167,11 +167,11 @@ class ResearchQuestion:
 
 @dataclass
 class ResearchPlan:
-    """Plan de investigacion para un concepto."""
+    """Research plan of a concept."""
 
     questions: list[ResearchQuestion] = field(default_factory=list)
     concept_id: str | None = None
-    # --- Capa A: campos del diseno ---
+    # --- Layer A: design fields ---
     questions_by_dim: dict[str, list[str]] = field(default_factory=dict)
     relation_questions: list[dict[str, str]] = field(default_factory=list)
     queries: list[str] = field(default_factory=list)
@@ -182,12 +182,12 @@ class ResearchPlan:
 
 @dataclass
 class Claim:
-    """Afirmacion trazable a fuentes."""
+    """Claim traceable to sources."""
 
     text: str
     source_ids: list[str] = field(default_factory=list)
     unverified: bool = False
-    # --- Capa A: campos del diseno ---
+    # --- Layer A: design fields ---
     claim_id: str = ""
     status: str = ""
 
@@ -196,7 +196,7 @@ class Claim:
 
 @dataclass
 class ResearchAnswer:
-    """Respuesta cruda de investigacion (con claims trazables)."""
+    """Raw research answer (with traceable claims)."""
 
     qid: str
     group: str
@@ -208,7 +208,7 @@ class ResearchAnswer:
 
 @dataclass
 class RawResearch:
-    """Resultado crudo persistido como raw_research.json."""
+    """Raw result persisted as raw_research.json."""
 
     concept_id: str
     researched_at: str
@@ -237,7 +237,7 @@ class RawResearch:
 
 @dataclass
 class CrossLink:
-    """Cross-link a un concepto vecino."""
+    """Cross-link to a neighboring concept."""
 
     target_concept_id: str | None
     target_title: str
@@ -251,7 +251,7 @@ class CrossLink:
 
 @dataclass
 class ClaimRef:
-    """Referencia de trazabilidad afirmacion -> source_id."""
+    """Traceability reference claim -> source_id."""
 
     claim_text: str
     source_ids: list[str] = field(default_factory=list)
@@ -263,7 +263,7 @@ class ClaimRef:
 
 @dataclass
 class Synthesis:
-    """Resultado de la sintesis (study guide) persistido como synthesis.json."""
+    """Result of the synthesis (study guide) persisted as synthesis.json."""
 
     concept_id: str
     title: str
@@ -280,7 +280,7 @@ class Synthesis:
     generated_at: str = ""
     coverage: float = 0.0
     low_coverage: bool = False
-    # --- Capa A: campos del diseno ---
+    # --- Layer A: design fields ---
     claims: list[Claim] = field(default_factory=list)
     unverified_items: list[str] = field(default_factory=list)
 
@@ -294,7 +294,7 @@ class Synthesis:
 
 @dataclass
 class CheckResult:
-    """Resultado de un chequeo individual de validacion."""
+    """Result of an individual validation check."""
 
     check_id: str
     name: str
@@ -308,13 +308,13 @@ class CheckResult:
     schema_version: str = SCHEMA_VERSION
 
 
-# Alias historico/usado por la spec.
+# Historical alias, used by the spec.
 Check = CheckResult
 
 
 @dataclass
 class ValidationReport:
-    """Resultado de la validacion de una sintesis."""
+    """Result of validating a synthesis."""
 
     concept_id: str
     synthesis_path: str = ""
@@ -326,14 +326,14 @@ class ValidationReport:
     is_valid: bool = False
     blocked_reason: str | None = None
     score: float = 0.0
-    # --- Capa A: campos del diseno ---
+    # --- Layer A: design fields ---
     blocking_failures: list[str] = field(default_factory=list)
     verdict: str = "approved"
 
     schema_version: str = SCHEMA_VERSION
 
 
-# Alias para compatibilidad con la spec (ValidationResult).
+# Alias for compatibility with the spec (ValidationResult).
 ValidationResult = ValidationReport
 
 
@@ -344,7 +344,7 @@ ValidationResult = ValidationReport
 
 @dataclass
 class WriteResult:
-    """Resultado de la escritura segura en el vault."""
+    """Result of the safe write into the vault."""
 
     path: Path
     backup_path: Path | None = None
@@ -352,7 +352,7 @@ class WriteResult:
     inside_hash: str | None = None
     written_at: str | None = None
     success: bool = True
-    # --- Capa A: campos del diseno ---
+    # --- Layer A: design fields ---
     concept_id: str | None = None
     ai_block_hash: str | None = None
     outside_block_hash_before: str | None = None
@@ -363,13 +363,13 @@ class WriteResult:
 
 
 # ---------------------------------------------------------------------------
-# Estado (Capa 3)
+# State (Layer 3)
 # ---------------------------------------------------------------------------
 
 
 @dataclass
 class ConceptState:
-    """Estado persistido de un concepto (estado.json)."""
+    """Persisted state of a concept (estado.json)."""
 
     concept_id: str
     status: ConceptStatus = ConceptStatus.PENDING
@@ -380,7 +380,7 @@ class ConceptState:
     blocked_reason: str | None = None
     created_at: str | None = None
     updated_at: str | None = None
-    # --- Capa A: campos del diseno ---
+    # --- Layer A: design fields ---
     last_good_state: str | None = None
     failure: dict[str, Any] = field(default_factory=dict)
 
@@ -401,7 +401,7 @@ def sha256_text(text: str) -> str:
 
 
 def to_dict(obj: Any) -> dict[str, Any]:
-    """Serializa un dataclass a dict (con conversion de Path/Enum)."""
+    """Serializes a dataclass to a dict (converting Path/Enum)."""
 
     def _convert(value: Any) -> Any:
         if isinstance(value, Path):
@@ -419,16 +419,16 @@ def to_dict(obj: Any) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Excepciones de la capa (Capa 1)
+# Exceptions of the layer (Layer 1)
 # ---------------------------------------------------------------------------
 
 
 class ConceptModelError(Exception):
-    """Error base del modelo de concepto."""
+    """Base error of the concept model."""
 
 
 class MissingRequiredFieldError(ConceptModelError):
-    """Falta un campo obligatorio no derivable (title/area)."""
+    """A required field that cannot be derived is missing (title/area)."""
 
 
 class InvalidFrontmatterError(ConceptModelError):
@@ -436,8 +436,8 @@ class InvalidFrontmatterError(ConceptModelError):
 
 
 class UnknownAreaError(ConceptModelError):
-    """Area no reconocida (solo si config lo exige)."""
+    """Unrecognized area (only if the config requires it)."""
 
 
 class InvalidVolatilityError(ConceptModelError):
-    """Volatilidad fuera del enum."""
+    """Volatility outside the enum."""

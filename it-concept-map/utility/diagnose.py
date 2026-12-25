@@ -1,12 +1,12 @@
 
-"""diagnose.py — Diagnostica por que fallaron conceptos del pipeline.
+"""diagnose.py — Diagnoses why pipeline concepts failed.
 
-Uso:
-    py diagnose.py                    # diagnostico completo
-    py diagnose.py <concept-id>       # diagnostico de un concepto
-    py diagnose.py --area "X"         # diagnostico de un area
+Usage:
+  py diagnose.py                    # full diagnosis
+  py diagnose.py <concept-id>       # diagnosis of one concept
+  py diagnose.py --area "X"         # diagnosis of one area
 
-Lee progress.json, state files, logs, y produce un reporte de causas raiz.
+Reads progress.json, state files and logs, and produces a report of root causes.
 """
 
 import sys
@@ -67,7 +67,7 @@ def diagnose_concept(concept_id):
         if "<!-- ai:start -->" not in content:
             result["issues"].append("AI block not written (pipeline did not complete write phase)")
 
-    # Check pipeline state (estado.json en workdir/concepts/<id>/)
+    # Check pipeline state (estado.json in workdir/concepts/<id>/)
     state_file = workdir / "concepts" / concept_id / "estado.json"
     if state_file.exists():
         try:

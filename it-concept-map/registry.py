@@ -1,13 +1,13 @@
-"""Registry: carga de conceptos desde el vault (Capa 2).
+"""Registry: loads concepts from the vault (Layer 2).
 
-Responsabilidades:
-- Descubrir notas .md segun el glob/exclude configurados.
-- Parsear frontmatter YAML.
-- Extraer key_ideas (bullets de "Que abarca") y connections (wikilinks de "Relacionados").
-- Calcular id (slug del path), hashes (outside/inside) y metadatos de lectura.
-- Derivar ConceptMeta a partir de la nota + config (overrides por concepto/area).
+Responsibilities:
+- Discover .md notes according to the configured glob/exclude.
+- Parse YAML frontmatter.
+- Extract key_ideas (bullets of "Que abarca") and connections (wikilinks of "Relacionados").
+- Compute id (slug of the path), hashes (outside/inside) and read metadata.
+- Derive ConceptMeta from the note + config (overrides per concept/area).
 
-No escribe en el vault.
+Does not write to the vault.
 """
 
 from __future__ import annotations
@@ -53,12 +53,12 @@ DEFAULT_EXCLUDE_GLOBS = ["**/00 - *", "**/_*", "**/README.md"]
 
 
 # ---------------------------------------------------------------------------
-# Helpers de config
+# Config helpers
 # ---------------------------------------------------------------------------
 
 
 def _cfg(config: Any, *keys: str, default: Any = None) -> Any:
-    """Acceso seguro a config (dict u objeto), con fallback."""
+    """Safe access to the config (dict or object), with a fallback."""
     cur = config
     if cur is None:
         return default
@@ -90,7 +90,7 @@ def _markers(config: Any) -> tuple[str, str]:
 
 
 # ---------------------------------------------------------------------------
-# Normalizacion de texto
+# Text normalization
 # ---------------------------------------------------------------------------
 
 
@@ -104,11 +104,11 @@ def _norm_heading(text: str) -> str:
 
 
 def slugify_path(rel_path: Path) -> str:
-    """Slug del path relativo al vault root (id estable)."""
+    """Slug of the path relative to the vault root (stable id)."""
     text = str(rel_path.with_suffix(""))
     # normalizar separadores
     text = text.replace("\\", "/")
-    # colapsar espacios y caracteres no alfanumericos a guion
+    # collapse spaces and non-alphanumeric characters into a hyphen
     text = _strip_accents(text).lower()
     text = re.sub(r"[^a-z0-9/]+", "-", text)
     text = text.replace("/", "-")
@@ -118,7 +118,7 @@ def slugify_path(rel_path: Path) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Lectura de archivo
+# File reading
 # ---------------------------------------------------------------------------
 
 
@@ -133,16 +133,16 @@ def has_bom_bytes(raw: bytes) -> bool:
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, Any] | None, str, bool]:
-    """Devuelve (frontmatter_dict, body, has_frontmatter).
+    """Returns (frontmatter_dict, body, has_frontmatter).
 
-    Lanza InvalidFrontmatterError si el bloque YAML es invalido.
+    Raises InvalidFrontmatterError if the YAML block is invalid.
     """
     stripped = text.lstrip("\ufeff")
     if not stripped.startswith("---"):
         return None, text, False
     # encontrar cierre
     lines = stripped.splitlines(keepends=True)
-    # primera linea debe ser --- (posiblemente con trailing)
+    # the first line must be --- (possibly with trailing characters)
     if not re.match(r"^---\s*$", lines[0].strip()):
         return None, text, False
     end_idx = None
@@ -151,11 +151,11 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any] | None, str, bool]:
             end_idx = i
             break
     if end_idx is None:
-        # sin cierre valido -> no frontmatter
+        # no valid closing -> no frontmatter
         return None, text, False
     fm_text = "".join(lines[1:end_idx])
     body = "".join(lines[end_idx + 1:])
-    # preservar offset del BOM: body ya sin fm
+    # preserve the BOM offset: body already without frontmatter
     try:
         data = yaml.safe_load(fm_text)
     except yaml.YAMLError as exc:
@@ -169,7 +169,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any] | None, str, bool]:
 
 def find_markers(text: str, marker_start: str = MARKER_START_DEFAULT,
                  marker_end: str = MARKER_END_DEFAULT) -> dict[str, Any] | None:
-    """Busca exactamente un start y un end, en ese orden. None si no valido."""
+    """Looks for exactly one start and one end, in that order. None if invalid."""
     lines = text.splitlines(keepends=True)
     starts = [i for i, ln in enumerate(lines) if marker_start in ln]
     ends = [i for i, ln in enumerate(lines) if marker_end in ln]
@@ -216,14 +216,14 @@ def content_hash_inside(text: str, marker_start: str = MARKER_START_DEFAULT,
 
 
 # ---------------------------------------------------------------------------
-# Extraccion de contenido estructurado
+# Extraction of structured content
 # ---------------------------------------------------------------------------
 
 
 def _section_lines(body: str, headings: list[str]) -> list[str]:
-    """Devuelve las lineas del cuerpo que pertenecen a una seccion cuyo heading
-    normalizado esta en ``headings``. La seccion termina en el siguiente heading
-    de nivel <= 2 (## o #)."""
+    """Returns the body lines that belong to a section whose normalized heading is
+    in ``headings``. The section ends at the next heading of level <= 2 (## or #).
+    """
     lines = body.splitlines()
     target = {_norm_heading(h) for h in headings}
     out: list[str] = []
@@ -237,7 +237,7 @@ def _section_lines(body: str, headings: list[str]) -> list[str]:
             if in_section:
                 if level <= (section_level or 2):
                     break
-                # sub-heading dentro de la seccion: incluir
+                # sub-heading inside the section: include it
                 out.append(ln)
                 continue
             if title in target:
@@ -263,7 +263,7 @@ def extract_key_ideas(body: str, headings: list[str] | None = None) -> list[str]
         if m:
             ideas.append(m.group(1).strip())
             continue
-        # headings secundarios se ignoran; texto suelto no se toma como idea
+        # secondary headings are ignored; loose text is not taken as an idea
     # dedup preservando orden
     seen: set[str] = set()
     out: list[str] = []
@@ -281,10 +281,10 @@ def _extract_wikilinks(text: str) -> list[str]:
     out: list[str] = []
     seen: set[str] = set()
     for raw in found:
-        # display title si existe
+        # display title if it exists
         target = raw.split("|", 1)[0].strip()
         display = raw.split("|", 1)[1].strip() if "|" in raw else target
-        # elegir display title si es legible, si no el basename del target
+        # choose the display title if it is readable, otherwise the basename of the target
         value = display or target
         if "/" in value and "|" not in raw:
             value = value.split("/")[-1].strip()
@@ -320,7 +320,7 @@ def extract_connections(body: str, headings: list[str] | None = None,
         else:
             links = _extract_wikilinks("\n".join(trimmed))
     else:
-        # fallback: todos los wikilinks del cuerpo excepto indices y la propia nota
+        # fallback: every wikilink of the body except indexes and the note itself
         links = _extract_wikilinks(body)
         filtered: list[str] = []
         for lk in links:
@@ -331,7 +331,7 @@ def extract_connections(body: str, headings: list[str] | None = None,
                 continue
             filtered.append(lk)
         links = filtered
-    # filtrar indices y dedup
+    # filter out indexes and duplicates
     filtered: list[str] = []
     seen: set[str] = set()
     for lk in links:
@@ -349,7 +349,7 @@ def extract_connections(body: str, headings: list[str] | None = None,
 
 
 # ---------------------------------------------------------------------------
-# Derivacion de ConceptMeta
+# Derivation of ConceptMeta
 # ---------------------------------------------------------------------------
 
 
@@ -383,7 +383,7 @@ def _area_from_path(path: Path, vault_root: Path) -> str:
 
 
 def _default_volatility(area: str, tags: list[str], config: Any) -> Volatility:
-    """Volatilidad sin area yaml (areas desconocidas): config/concept overrides y tags."""
+    """Volatility without an area yaml (unknown areas): config/concept overrides and tags."""
     co = _cfg(config, "concepts", area, default=None)
     if co is None:
         co = _cfg(config, "concept_overrides", area, default=None)
@@ -404,7 +404,7 @@ def _default_volatility(area: str, tags: list[str], config: Any) -> Volatility:
 
 
 def read_concept(path: Path, vault_root: Path, config: Any = None) -> ConceptMeta:
-    """Lee una nota del vault y deriva un ConceptMeta."""
+    """Reads a vault note and derives a ConceptMeta."""
     raw_bytes = path.read_bytes()
     bom = has_bom_bytes(raw_bytes)
     text = raw_bytes.decode("utf-8")
@@ -415,8 +415,8 @@ def read_concept(path: Path, vault_root: Path, config: Any = None) -> ConceptMet
 
     # frontmatter
     fm, body, has_fm = parse_frontmatter(text)
-    # si hubo BOM, has_fm ya considerado sobre stripped; text original tenia BOM removido arriba
-    # recalcular con bom handling: re-parse original preserved; ok
+    # if there was a BOM, has_fm was already computed on the stripped text; the original text had its BOM removed above
+    # recompute with BOM handling: re-parsing the preserved original is ok
 
     # titulo
     title = None
@@ -438,21 +438,21 @@ def read_concept(path: Path, vault_root: Path, config: Any = None) -> ConceptMet
     if not area:
         raise MissingRequiredFieldError(f"No se pudo derivar area para {path}")
 
-    # tags/aliases/numero
+    # tags/aliases/number
     aliases = []
     tags = []
-    numero = None
+    number = None
     if isinstance(fm, dict):
         aliases = fm.get("aliases") or []
         tags = fm.get("tags") or []
-        numero = fm.get("numero")
+        number = fm.get("numero")
     aliases = [str(a) for a in aliases]
     tags = [str(t).lstrip("#").lower() for t in tags]
-    if numero is not None:
+    if number is not None:
         try:
-            numero = int(numero)
+            number = int(number)
         except (TypeError, ValueError):
-            numero = None
+            number = None
 
     # key_ideas headings configurables
     ki_headings = _cfg(config, "key_ideas_headings", default=None)
@@ -482,7 +482,7 @@ def read_concept(path: Path, vault_root: Path, config: Any = None) -> ConceptMet
         rel = path
     concept_id = slugify_path(rel)
 
-    # overrides — Capa D: areas/<area>.yaml es la fuente de verdad.
+    # overrides — Layer D: areas/<area>.yaml is the source of truth.
     # Merge: concept override > area yaml > frontmatter > defaults (areas.py).
     area_res = areas_mod.resolve_for_concept(concept_id, str(area), config=config, frontmatter=fm)
     volatility = area_res["volatility"]
@@ -490,7 +490,7 @@ def read_concept(path: Path, vault_root: Path, config: Any = None) -> ConceptMet
     domains = area_res["preferred_domains"]
     seeds = area_res["seed_urls"]
     if not roles:
-        # fallback legado SOLO para areas sin yaml (las 10 areas definidas lo tienen).
+        # legacy fallback ONLY for areas without a yaml (the 10 defined areas have one).
         roles = [f"{str(area).lower().replace(' ', '-')}-dev"]
 
     # concept_dir
@@ -515,7 +515,7 @@ def read_concept(path: Path, vault_root: Path, config: Any = None) -> ConceptMet
         note_path=path.resolve(),
         path=str(path.resolve()),
         slug=concept_id,
-        numero=numero,
+        number=number,
         aliases=aliases,
         tags=tags,
         key_ideas=key_ideas,
@@ -540,9 +540,9 @@ def read_concept(path: Path, vault_root: Path, config: Any = None) -> ConceptMet
 
 def scan_vault(vault_root: Path, config: Any = None,
                glob_pattern: str = "**/*.md") -> tuple[list[ConceptMeta], list[Path]]:
-    """Descubre conceptos del vault.
+    """Discovers the concepts of the vault.
 
-    Devuelve (conceptos, notas_sin_bloque). Excluye archivos segun exclude_globs.
+    Returns (concepts, notes_without_block). Excludes files according to exclude_globs.
     """
     vault_root = Path(vault_root).resolve()
     exclude_globs = _cfg(config, "exclude_globs", default=None)
@@ -571,7 +571,7 @@ def scan_vault(vault_root: Path, config: Any = None,
     without_block: list[Path] = []
     seen_ids: set[str] = set()
     for p in sorted(candidates):
-        # leer para detectar bloque
+        # read to detect the block
         try:
             raw = p.read_bytes()
             text = raw.decode("utf-8")
@@ -596,14 +596,14 @@ def scan_vault(vault_root: Path, config: Any = None,
 
 
 def _glob_match(rel: str, pattern: str) -> bool:
-    """Match simple de glob contra path relativo (soporta **)."""
+    """Simple glob match against a relative path (supports **)."""
     import fnmatch
-    # convertir ** a * para fnmatch (aprox)
+    # convert ** to * for fnmatch (approximate)
     pat = pattern.replace("**/", "*")
     return fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(Path(rel).name, pattern)
 
 
 def load_concepts(vault_path: str | Path, config: Any = None) -> list[ConceptMeta]:
-    """API de conveniencia: devuelve solo la lista de conceptos."""
+    """Convenience API: returns only the list of concepts."""
     concepts, _ = scan_vault(Path(vault_path), config)
     return concepts

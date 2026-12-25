@@ -1,4 +1,4 @@
-"""Fixtures compartidos para la suite de tests."""
+"""Fixtures shared by the test suite."""
 from __future__ import annotations
 
 import shutil

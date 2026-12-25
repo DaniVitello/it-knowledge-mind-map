@@ -16,17 +16,17 @@ total_runs = 0
 durations = []
 
 for d in sorted(os.listdir(base)):
-    cdir = os.path.join(base, d)
-    if not os.path.isdir(cdir): continue
-    estado_path = os.path.join(cdir, "estado.json")
-    events_path = os.path.join(cdir, "events.jsonl")
-    estado = {}
-    if os.path.exists(estado_path):
+    artifact_dir = os.path.join(base, d)
+    if not os.path.isdir(artifact_dir): continue
+    state_path = os.path.join(artifact_dir, "estado.json")
+    events_path = os.path.join(artifact_dir, "events.jsonl")
+    state = {}
+    if os.path.exists(state_path):
         try:
-            with open(estado_path, encoding="utf-8") as f:
-                estado = json.load(f)
+            with open(state_path, encoding="utf-8") as f:
+                state = json.load(f)
         except Exception as e:
-            estado = {"_error": str(e)}
+            state = {"_error": str(e)}
     events = []
     if os.path.exists(events_path):
         with open(events_path, encoding="utf-8") as f:
@@ -37,12 +37,12 @@ for d in sorted(os.listdir(base)):
                         events.append(json.loads(line))
                     except: pass
 
-    status = estado.get("status", "?")
+    status = state.get("status", "?")
     status_counts[status] += 1
-    created = estado.get("created_at")
-    updated = estado.get("updated_at")
-    retries = estado.get("retries", 0)
-    phase_data = estado.get("phase_data", {}) or {}
+    created = state.get("created_at")
+    updated = state.get("updated_at")
+    retries = state.get("retries", 0)
+    phase_data = state.get("phase_data", {}) or {}
     failed_phase = phase_data.get("failed_phase")
     failed_reason = phase_data.get("failed_reason")
     run_ids = set(e.get("run_id") for e in events if e.get("run_id"))

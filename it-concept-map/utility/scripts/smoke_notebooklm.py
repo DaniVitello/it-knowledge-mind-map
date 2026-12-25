@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Smoke test del backend real (NotebookLM).
+"""Smoke test of the real backend (NotebookLM).
 
-Prueba cada operacion contra una cuenta real y mide tiempos.
-Uso: python scripts/smoke_notebooklm.py
-Requiere: notebooklm-py instalado y sesion activa (notebooklm login).
+Tries each operation against a real account and measures times.
+Usage: python scripts/smoke_notebooklm.py
+Requires: notebooklm-py installed and an active session (notebooklm login).
 """
 from __future__ import annotations
 

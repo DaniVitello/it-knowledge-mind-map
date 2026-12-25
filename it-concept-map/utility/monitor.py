@@ -1,8 +1,8 @@
 
-"""monitor.py — Monitoreo rapido del pipeline para Hermes.
+"""monitor.py — Quick monitoring of the pipeline for Hermes.
 
-Uso: py monitor.py
-Output: JSON con estado actual (para Hermes leer via HTTP API)
+Usage: py monitor.py
+Output: JSON with the current state (for Hermes to read through the HTTP API)
 """
 
 import json

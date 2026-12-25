@@ -1,30 +1,30 @@
-"""Escritura segura del vault (Capa 3 de implementacion / Capa 5 del diseno).
+"""Safe writing to the vault (implementation Layer 3 / design Layer 5).
 
-Responsabilidades:
-- ``SafeWriter``: la UNICA pieza que modifica el vault. Escribe de forma
-  atomica (temp + ``os.replace``), hace backup antes y restaura byte a byte
-  si alguna verificacion falla.
-- Reemplazo del interior del bloque ``ai:start``/``ai:end`` (unicamente esa
-  zona: ``find_markers``, ``count_markers``, ``replace_inside``).
-- Integridad del "afuera" (todo excepto el interior del bloque):
+Responsibilities:
+- ``SafeWriter``: the ONLY piece that modifies the vault. It writes atomically
+  (temp + ``os.replace``), makes a backup first and restores byte by byte if any
+  verification fails.
+- Replacement of the inside of the ``ai:start``/``ai:end`` block (only that
+  zone: ``find_markers``, ``count_markers``, ``replace_inside``).
+- Integrity of the "outside" (everything except the inside of the block):
   ``extract_outside``, ``sha256``, ``verify_outside_integrity``.
-- Preservacion byte a byte del frontmatter YAML (``parse_frontmatter``,
-  ``verify_frontmatter_preserved``). El writer NUNCA reescribe el frontmatter.
-- Respeto de newlines del archivo original (``detect_newline``,
+- Byte-by-byte preservation of the YAML frontmatter (``parse_frontmatter``,
+  ``verify_frontmatter_preserved``). The writer NEVER rewrites the frontmatter.
+- Respects the newlines of the original file (``detect_newline``,
   ``normalize_newlines``).
-- Excepciones tipadas del writer.
-- Integracion con ``state.py``: transiciones
-  ``validated -> written -> completed`` (y ``failed`` ante cualquier error).
+- Typed exceptions of the writer.
+- Integration with ``state.py``: transitions
+  ``validated -> written -> completed`` (and ``failed`` on any error).
 
-Reglas de negocio (de la spec):
-- Solo se modifica el interior del bloque. Todo lo demas se verifica.
-- Si faltan marcadores, NO se insertan automaticamente: el concepto queda
-  ``failed`` (salvo config explicita, no implementada aqui por defecto).
-- Backup ANTES de escribir, en ``workdir/backups/<concept_id>/``.
-- Hash SHA-256 del afuera antes y despues; verificacion releyendo desde disco.
-- Escritura atomica: tmp en ``workdir/tmp`` (mismo filesystem del vault;
-  el workdir vive junto al vault en el mismo arbol) + ``os.replace``.
-- Frontmatter/title/area/key_ideas/connections nunca se tocan.
+Business rules (from the spec):
+- Only the inside of the block is modified. Everything else is verified.
+- If markers are missing, they are NOT inserted automatically: the concept ends
+  up ``failed`` (unless explicitly configured, not implemented here by default).
+- Backup BEFORE writing, in ``workdir/backups/<concept_id>/``.
+- SHA-256 hash of the outside before and after; verified by re-reading from disk.
+- Atomic write: tmp in ``workdir/tmp`` (same filesystem as the vault; the workdir
+  lives next to the vault in the same tree) + ``os.replace``.
+- Frontmatter/title/area/key_ideas/connections are never touched.
 """
 
 from __future__ import annotations
@@ -60,12 +60,12 @@ WRITER_VERSION = "1.0.0"
 MARKER_START_DEFAULT = "<!-- ai:start -->"
 MARKER_END_DEFAULT = "<!-- ai:end -->"
 
-# Headings de la "voz del autor" que deben seguir presentes tras escribir.
+# Headings of the "author's voice" that must still be present after writing.
 REQUIRED_HEADINGS: tuple[str, ...] = ("Que abarca", "Relacionados", "Mis notas")
 
 
 def _cfg(config: Any, *keys: str, default: Any = None) -> Any:
-    """Lee una ruta de claves de un config (mapping u objeto). Helper local."""
+    """Reads a path of keys from a config (mapping or object). Local helper."""
     cur: Any = config
     if cur is None:
         return default
@@ -83,42 +83,42 @@ def _cfg(config: Any, *keys: str, default: Any = None) -> Any:
 
 
 def now_iso_compact() -> str:
-    """Timestamp compacto para nombres de archivo: 20261023T101500Z-a1b2c3."""
+    """Compact timestamp for file names: 20261023T101500Z-a1b2c3."""
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     return f"{ts}-{uuid.uuid4().hex[:6]}"
 
 
 # ---------------------------------------------------------------------------
-# Excepciones del writer
+# Writer exceptions
 # ---------------------------------------------------------------------------
 
 
 class WriterError(Exception):
-    """Error base del writer."""
+    """Base error of the writer."""
 
 
 class VerificationError(WriterError):
-    """Familia de errores de verificacion post-escritura."""
+    """Family of post-write verification errors."""
 
 
 class MissingMarkersError(WriterError):
-    """No hay ``ai:start`` o ``ai:end`` en una de las dos formas."""
+    """There is no ``ai:start`` or ``ai:end`` in one of the two forms."""
 
 
 class DuplicateMarkersError(WriterError):
-    """Mas de un marcador (start o end) en la nota."""
+    """More than one marker (start or end) in the note."""
 
 
 class MarkerOrderError(WriterError):
-    """Los marcadores estan en orden incorrecto (start despues de end)."""
+    """The markers are in the wrong order (start after end)."""
 
 
 class ConcurrentEditError(WriterError):
-    """El archivo cambio entre la lectura (scan) y la escritura."""
+    """The file changed between reading (scan) and writing."""
 
 
 class OutsideIntegrityError(VerificationError):
-    """El hash SHA-256 del afuera difiere antes/despues de escribir."""
+    """The SHA-256 hash of the outside differs before/after writing."""
 
     def __init__(self, expected: str, actual: str) -> None:
         self.expected = expected
@@ -129,35 +129,35 @@ class OutsideIntegrityError(VerificationError):
 
 
 class OutsideByteMismatchError(VerificationError):
-    """El afuera difiere byte a byte (aunque los hashes coincidieran)."""
+    """The outside differs byte by byte (even if the hashes matched)."""
 
 
 class FrontmatterChangedError(VerificationError):
-    """El bloque ---...--- del frontmatter difiere byte a byte."""
+    """The ---...--- frontmatter block differs byte by byte."""
 
 
 class FrontmatterSemanticMismatchError(VerificationError):
-    """El frontmatter difiere semanticamente (dict YAML distinto)."""
+    """The frontmatter differs semantically (different YAML dict)."""
 
 
 class InsideMismatchError(VerificationError):
-    """El interior escrito no coincide con la sintesis validada."""
+    """The written inside does not match the validated synthesis."""
 
 
 class MarkerCountError(VerificationError):
-    """Tras escribir, los marcadores no son exactamente uno de cada."""
+    """After writing, the markers are not exactly one of each."""
 
 
 class HeadingsChangedError(VerificationError):
-    """Un heading obligatorio desaparecio tras escribir."""
+    """A required heading disappeared after writing."""
 
 
 class WikilinksChangedError(VerificationError):
-    """Los wikilinks del afuera cambiaron tras escribir."""
+    """The outside wikilinks changed after writing."""
 
 
 class WriteFailedError(WriterError):
-    """Fallo generico de la escritura (tras intento de restore o IO)."""
+    """Generic write failure (after a restore attempt or IO)."""
 
     def __init__(self, path: Path, reason: Any = None) -> None:
         self.path = path
@@ -171,14 +171,14 @@ class WriteFailedError(WriterError):
 
 
 def detect_newline(text: str) -> str:
-    """Detecta el fin de linea dominante del archivo: ``\\r\\n`` o ``\\n``."""
+    """Detects the dominant line ending of the file: ``\\r\\n`` or ``\\n``."""
     crlf = text.count("\r\n")
     lf = text.count("\n") - crlf
     return "\r\n" if crlf > lf else "\n"
 
 
 def normalize_newlines(text: str, target: str) -> str:
-    """Unifica todo a ``\\n`` y luego convierte al estilo ``target``."""
+    """Unifies everything to ``\\n`` and then converts to the ``target`` style."""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     if target == "\r\n":
         text = text.replace("\n", "\r\n")
@@ -186,19 +186,19 @@ def normalize_newlines(text: str, target: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Marcadores y bloque
+# Markers and block
 # ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class MarkerSpan:
-    """Posicion del bloque ``ai:start``/``ai:end`` en la nota."""
+    """Position of the ``ai:start``/``ai:end`` block in the note."""
 
-    start_line: int      # indice de la linea del marcador start
-    end_line: int        # indice de la linea del marcador end
-    inside_start: int    # primera linea del interior (exclusiva del start)
-    inside_end: int      # ultima linea del interior (exclusiva del end)
-    raw_inside: str      # texto actual del interior (con newlines originales)
+    start_line: int      # line index of the start marker
+    end_line: int        # line index of the end marker
+    inside_start: int    # first line of the inside (excluding the start)
+    inside_end: int      # last line of the inside (excluding the end)
+    raw_inside: str      # current text of the inside (with original newlines)
 
 
 def find_markers(
@@ -206,7 +206,7 @@ def find_markers(
     marker_start: str = MARKER_START_DEFAULT,
     marker_end: str = MARKER_END_DEFAULT,
 ) -> MarkerSpan | None:
-    """Busca exactamente un start y un end, en ese orden. None si no valido."""
+    """Looks for exactly one start and one end, in that order. None if invalid."""
     lines = text.splitlines(keepends=True)
     starts = [i for i, ln in enumerate(lines) if marker_start in ln]
     ends = [i for i, ln in enumerate(lines) if marker_end in ln]
@@ -229,7 +229,7 @@ def count_markers(
     marker_start: str = MARKER_START_DEFAULT,
     marker_end: str = MARKER_END_DEFAULT,
 ) -> tuple[int, int]:
-    """Cantidad de marcadores start/end en la nota (busqueda por subcadena)."""
+    """Number of start/end markers in the note (substring search)."""
     return (text.count(marker_start), text.count(marker_end))
 
 
@@ -241,30 +241,30 @@ def replace_inside(
     marker_start: str = MARKER_START_DEFAULT,
     marker_end: str = MARKER_END_DEFAULT,
 ) -> str:
-    """Reemplaza SOLO el interior del bloque; los marcadores quedan verbatim.
+    """Replaces ONLY the inside of the block; the markers stay verbatim.
 
-    - El interior nuevo se normaliza al newline del archivo.
-    - Si el interior queda vacio, se deja una linea vacia entre marcadores.
+    - The new inside is normalized to the file's newline.
+    - If the inside is left empty, an empty line stays between the markers.
     """
-    del marker_start, marker_end  # respetan la firma del diseno
+    del marker_start, marker_end  # they respect the design's signature
     lines = text.splitlines(keepends=True)
-    before = "".join(lines[: span.start_line + 1])   # incluye linea del start
-    after = "".join(lines[span.end_line :])          # desde la linea del end
+    before = "".join(lines[: span.start_line + 1])   # includes the start line
+    after = "".join(lines[span.end_line :])          # from the end line on
     inside = normalize_newlines(new_inside, newline) if new_inside else ""
     if inside and not inside.endswith(newline):
         inside += newline
     if not inside:
-        inside = newline  # deja una linea vacia entre marcadores
+        inside = newline  # leaves an empty line between markers
     return before + inside + after
 
 
 # ---------------------------------------------------------------------------
-# Hash del afuera (integridad)
+# Hash of the outside (integrity)
 # ---------------------------------------------------------------------------
 
 
 def sha256(text: str) -> str:
-    """SHA-256 hex de un texto UTF-8."""
+    """SHA-256 hex of a UTF-8 text."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -273,9 +273,9 @@ def extract_outside(
     marker_start: str = MARKER_START_DEFAULT,
     marker_end: str = MARKER_END_DEFAULT,
 ) -> str:
-    """TODO el texto EXCEPTO el interior del bloque (los marcadores se incluyen).
+    """ALL the text EXCEPT the inside of the block (the markers are included).
 
-    Lanza ``MissingMarkersError`` si la nota no tiene un bloque valido.
+    Raises ``MissingMarkersError`` if the note has no valid block.
     """
     span = find_markers(text, marker_start, marker_end)
     if span is None:
@@ -284,7 +284,7 @@ def extract_outside(
         )
     lines = text.splitlines(keepends=True)
     before = "".join(lines[: span.inside_start])  # incluye marcador start
-    after = "".join(lines[span.inside_end :])     # incluye marcador end en adelante
+    after = "".join(lines[span.inside_end :])     # includes the end marker onwards
     return before + after
 
 
@@ -293,7 +293,7 @@ def content_hash_outside(
     marker_start: str = MARKER_START_DEFAULT,
     marker_end: str = MARKER_END_DEFAULT,
 ) -> str | None:
-    """SHA-256 del afuera; None si la nota no tiene bloque valido."""
+    """SHA-256 of the outside; None if the note has no valid block."""
     span = find_markers(text, marker_start, marker_end)
     if span is None:
         return None
@@ -305,7 +305,7 @@ def content_hash_inside(
     marker_start: str = MARKER_START_DEFAULT,
     marker_end: str = MARKER_END_DEFAULT,
 ) -> str | None:
-    """SHA-256 del interior actual del bloque; None si no hay bloque."""
+    """SHA-256 of the current inside of the block; None if there is no block."""
     span = find_markers(text, marker_start, marker_end)
     if span is None:
         return None
@@ -320,9 +320,9 @@ def verify_outside_integrity(
     marker_start: str = MARKER_START_DEFAULT,
     marker_end: str = MARKER_END_DEFAULT,
 ) -> str:
-    """Verifica que el afuera no cambio: hash antes/despues + byte a byte.
+    """Verifies that the outside did not change: hash before/after + byte by byte.
 
-    Devuelve el hash del afuera observado en ``written_text``.
+    Returns the hash of the outside observed in ``written_text``.
     """
     outside_after = extract_outside(written_text, marker_start, marker_end)
     outside_hash_after = sha256(outside_after)
@@ -330,7 +330,7 @@ def verify_outside_integrity(
         raise OutsideIntegrityError(
             expected=outside_hash_before, actual=outside_hash_after
         )
-    # Verificacion adicional byte a byte (no solo hash).
+    # Additional byte-by-byte verification (not only the hash).
     if extract_outside(original_text, marker_start, marker_end) != outside_after:
         raise OutsideByteMismatchError(
             "El afuera difiere byte a byte entre el original y lo escrito"
@@ -339,17 +339,17 @@ def verify_outside_integrity(
 
 
 # ---------------------------------------------------------------------------
-# Frontmatter (solo verificacion; nunca se reescribe)
+# Frontmatter (verification only; it is never rewritten)
 # ---------------------------------------------------------------------------
 
 _FM_DELIM = re.compile(r"^---\s*$")
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, Any] | None, str]:
-    """Devuelve ``(frontmatter_dict, body_sin_frontmatter)``.
+    """Returns ``(frontmatter_dict, body_without_frontmatter)``.
 
-    ``(None, text)`` si no hay frontmatter. Lanza
-    ``models.InvalidFrontmatterError`` si el YAML es invalido.
+    ``(None, text)`` if there is no frontmatter. Raises
+    ``models.InvalidFrontmatterError`` if the YAML is invalid.
     """
     stripped = text.lstrip("\ufeff")
     lines = stripped.splitlines(keepends=True)
@@ -373,7 +373,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any] | None, str]:
 
 
 def extract_frontmatter_block(text: str) -> str | None:
-    """Texto del bloque ---...--- inclusive, o None si no hay frontmatter."""
+    """Text of the ---...--- block inclusive, or None if there is no frontmatter."""
     stripped = text.lstrip("\ufeff")
     lines = stripped.splitlines(keepends=True)
     if not lines or not _FM_DELIM.match(lines[0].rstrip("\r\n")):
@@ -385,10 +385,10 @@ def extract_frontmatter_block(text: str) -> str | None:
 
 
 def verify_frontmatter_preserved(original: str, written: str) -> None:
-    """Frontmatter byte a byte + comparacion semantica como red de seguridad.
+    """Frontmatter byte by byte + semantic comparison as a safety net.
 
-    Si la nota no tenia frontmatter, no se agrega ninguno y no hay nada que
-    verificar (el afuera ya se verifico byte a byte).
+    If the note had no frontmatter, none is added and there is nothing to
+    verify (the outside was already verified byte by byte).
     """
     block_before = extract_frontmatter_block(original)
     if block_before is None:
@@ -398,12 +398,12 @@ def verify_frontmatter_preserved(original: str, written: str) -> None:
         raise FrontmatterChangedError(
             "El frontmatter difiere byte a byte entre el original y lo escrito"
         )
-    # Red de seguridad: comparacion semantica del dict YAML.
+    # Safety net: semantic comparison of the YAML dict.
     try:
         fm_before, _ = parse_frontmatter(original)
         fm_after, _ = parse_frontmatter(written)
     except (ValueError, yaml.YAMLError):
-        return  # YAML invalido ya cobijado por la comparacion byte a byte
+        return  # invalid YAML is already covered by the byte-by-byte comparison
     if fm_before != fm_after:
         raise FrontmatterSemanticMismatchError(
             "El frontmatter difiere semanticamente (dict YAML distinto)"
@@ -411,12 +411,12 @@ def verify_frontmatter_preserved(original: str, written: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Defensa en profundidad: headings y wikilinks del afuera
+# Defense in depth: headings and wikilinks of the outside
 # ---------------------------------------------------------------------------
 
 
 def _accent_less(text: str) -> str:
-    """Normaliza acentos simples (suficiente para los headings del vault)."""
+    """Normalizes simple accents (enough for the vault's headings)."""
     replacements = str.maketrans(
         "áéíóúüñÁÉÍÓÚÜÑ", "aeiouunAEIOUUN"
     )
@@ -441,13 +441,13 @@ def verify_headings_preserved(
     written: str,
     required: Sequence[str] = REQUIRED_HEADINGS,
 ) -> None:
-    """Verifica que los headings obligatorios del original sigan presentes."""
+    """Verifies that the required headings of the original are still present."""
     original_headings = _heading_texts(original)
     written_headings = set(_heading_texts(written))
     for req in required:
         req_norm = _norm_heading(req)
         if not any(req_norm in h for h in original_headings):
-            continue  # la nota original nunca lo tuvo: nada que preservar
+            continue  # the original note never had it: nothing to preserve
         if not any(req_norm in h for h in written_headings):
             raise HeadingsChangedError(
                 f"Heading obligatorio desaparecio tras escribir: {req!r}"
@@ -473,11 +473,11 @@ def verify_wikilinks_preserved(
     marker_start: str = MARKER_START_DEFAULT,
     marker_end: str = MARKER_END_DEFAULT,
 ) -> None:
-    """Los wikilinks del afuera (seccion Relacionados manual) no cambian.
+    """The outside wikilinks (manual Relacionados section) do not change.
 
-    Solo se compara la zona exterior al bloque ai:start/ai:end: el interior
-    generado por IA puede agregar/quitar wikilinks libremente (validados
-    contra concept.connections en la capa de validacion).
+    Only the zone outside the ai:start/ai:end block is compared: the inside
+    generated by AI may freely add/remove wikilinks (validated against
+    concept.connections in the validation layer).
     """
     outside_before = extract_outside(original, marker_start, marker_end)
     outside_after = extract_outside(written, marker_start, marker_end)
@@ -488,16 +488,16 @@ def verify_wikilinks_preserved(
 
 
 # ---------------------------------------------------------------------------
-# Render del interior
+# Rendering of the inside
 # ---------------------------------------------------------------------------
 
 
 def render_inside(synthesis: Synthesis, target_newline: str = "\n", run_id: str | None = None, concept_id: str | None = None) -> str:
-    """Markdown de la sintesis validada, normalizado para insertar en el bloque.
+    """Markdown of the validated synthesis, normalized to be inserted in the block.
 
-    La sintesis llega YA validada (Capa de validacion); el writer no la
-    re-valida, solo la normaliza al estilo de newline del archivo destino.
-    Si run_id se proporciona, se anade un pie de trazabilidad al final del bloque.
+    The synthesis arrives ALREADY validated (validation layer); the writer does not
+    validate it again, it only normalizes it to the target file's newline style.
+    If run_id is given, a traceability footer is added at the end of the block.
     """
     md = synthesis.markdown or ""
     out = normalize_newlines(md, target_newline).strip("\n")
@@ -518,7 +518,7 @@ def render_inside(synthesis: Synthesis, target_newline: str = "\n", run_id: str 
 
 @dataclass
 class DiffResult:
-    """Resultado del modo dry-run: diff propuesto sin escribir nada."""
+    """Result of the dry-run mode: proposed diff without writing anything."""
 
     path: Path
     original: str
@@ -526,7 +526,7 @@ class DiffResult:
     inside_before: str
     inside_after: str
     newline: str
-    outside_hash: str  # sha del afuera antes y despues (invariante del dry-run)
+    outside_hash: str  # sha of the outside before and after (dry-run invariant)
 
     def unified_diff(self, context: int = 2) -> str:
         return "\n".join(
@@ -542,7 +542,7 @@ class DiffResult:
 
 
 class SafeWriter:
-    """Escritura atomica + backup + verificacion. Unica pieza que toca el vault."""
+    """Atomic write + backup + verification. The only piece that touches the vault."""
 
     def __init__(
         self,
@@ -561,7 +561,7 @@ class SafeWriter:
         )
         self.workdir = Path(wd)
         self.backup_root = self.workdir / "backups"
-        self.tmp_root = self.workdir / "tmp"  # mismo filesystem que el vault
+        self.tmp_root = self.workdir / "tmp"  # same filesystem as the vault
         self.marker_start = str(
             _cfg(config, "markers", "start", default=MARKER_START_DEFAULT)
         )
@@ -577,31 +577,31 @@ class SafeWriter:
         synthesis: Synthesis,
         dry_run: bool = False,
     ) -> WriteResult | DiffResult:
-        """Escribe la sintesis validada dentro del bloque ai:start/ai:end.
+        """Writes the validated synthesis inside the ai:start/ai:end block.
 
-        Flujo: leer bytes -> validar marcadores -> hash del afuera antes ->
-        detectar edicion concurrente -> construir texto nuevo ->
-        (dry-run: devolver diff) -> backup -> escritura atomica ->
-        verificacion releyendo desde disco (ante fallo: restore + error).
+        Flow: read bytes -> validate markers -> hash of the outside before ->
+        detect a concurrent edit -> build the new text ->
+        (dry-run: return the diff) -> backup -> atomic write ->
+        verification re-reading from disk (on failure: restore + error).
         """
         path = Path(concept.note_path)
 
-        # 1. Leer nota completa en bytes y decodificar UTF-8 (BOM se preserva).
+        # 1. Read the whole note as bytes and decode UTF-8 (the BOM is preserved).
         raw_bytes = path.read_bytes()
         original_text = raw_bytes.decode("utf-8")
         newline = detect_newline(original_text)
 
-        # 2. Validar marcadores (fallan con error tipado y preciso).
+        # 2. Validate markers (they fail with a typed and precise error).
         span = find_markers(original_text, self.marker_start, self.marker_end)
         if span is None:
             self._raise_marker_error(original_text)
 
-        # 3. Hash del afuera ANTES.
+        # 3. Hash of the outside BEFORE.
         outside_hash_before = sha256(
             extract_outside(original_text, self.marker_start, self.marker_end)
         )
 
-        # 4. Detectar edicion concurrente (mtime/hash entre scan y ahora).
+        # 4. Detect a concurrent edit (mtime/hash between the scan and now).
         if self.concurrent_edit_detected(
             path,
             mtime_at_read=concept.mtime_at_read,
@@ -613,19 +613,19 @@ class SafeWriter:
                 f"La nota {path} cambio entre la lectura y la escritura"
             )
 
-        # 5. Construir texto nuevo SOLO dentro del bloque.
+        # 5. Build the new text ONLY inside the block.
         new_inside = render_inside(synthesis, target_newline=newline, run_id=self.run_id, concept_id=concept.id)
         new_text = replace_inside(
             original_text, span, new_inside, newline,
             self.marker_start, self.marker_end,
         )
-        # Pre-check en memoria antes de tocar disco.
+        # In-memory pre-check before touching the disk.
         verify_outside_integrity(
             original_text, new_text, outside_hash_before,
             self.marker_start, self.marker_end,
         )
 
-        # 6. Dry-run: diff propuesto, sin backup ni escritura.
+        # 6. Dry-run: proposed diff, without backup or write.
         if dry_run:
             return DiffResult(
                 path=path,
@@ -637,25 +637,25 @@ class SafeWriter:
                 outside_hash=outside_hash_before,
             )
 
-        # 7. Backup ANTES de escribir.
+        # 7. Backup BEFORE writing.
         backup_path = self.backup(path, concept.id)
 
-        # 8. Escritura atomica (temp en mismo filesystem + os.replace).
+        # 8. Atomic write (temp on the same filesystem + os.replace).
         try:
             tmp_path = self._atomic_write(path, new_text)
         except OSError as exc:
-            # El replace falló antes de tocar el destino: la nota original
-            # quedó intacta (os.replace es atomico); no hace falta restore.
+            # The replace failed before touching the target: the original note
+            # stayed intact (os.replace is atomic); no restore is needed.
             raise WriteFailedError(path, reason=exc) from exc
 
-        # 9. Verificar RELEyendo desde disco (no confiar en el buffer).
+        # 9. Verify by RE-READING from disk (do not trust the buffer).
         try:
             self._verify(
                 path, original_text, new_text,
                 outside_hash_before, new_inside, concept,
             )
         except VerificationError as exc:
-            # Restaurar backup byte a byte (preserva mtime) y fallar.
+            # Restore the backup byte by byte (preserves mtime) and fail.
             self.restore(path, backup_path)
             tmp_path.unlink(missing_ok=True)
             raise WriteFailedError(path, reason=exc) from exc
@@ -677,7 +677,7 @@ class SafeWriter:
     # -- Backup / restore ---------------------------------------------------
 
     def backup(self, path: Path, concept_id: str) -> Path:
-        """Copia byte a byte con mtime preservado en workdir/backups/<id>/."""
+        """Byte-by-byte copy with preserved mtime in workdir/backups/<id>/."""
         dest_dir = self.backup_root / concept_id
         dest_dir.mkdir(parents=True, exist_ok=True)
         dest = dest_dir / f"{path.name}.{now_iso_compact()}.bak"
@@ -685,20 +685,20 @@ class SafeWriter:
         return dest
 
     def restore(self, path: Path, backup_path: Path) -> None:
-        """Restaura byte a byte desde el backup (preserva mtime)."""
+        """Restores byte by byte from the backup (preserves mtime)."""
         shutil.copy2(backup_path, path)
 
-    # Alias con la firma del diseno.
+    # Alias with the design's signature.
     _backup = backup
     _restore = restore
 
     # -- Escritura atomica ---------------------------------------------------
 
     def _atomic_write(self, path: Path, text: str) -> Path:
-        """Escribe en un tmp del workdir y hace ``os.replace`` al destino.
+        """Writes to a tmp in the workdir and does ``os.replace`` to the target.
 
-        Devuelve la ruta del tmp (ya renombrado por ``os.replace``; la ruta
-        en si ya no existe: solo se usa para limpieza best-effort).
+        Returns the path of the tmp (already renamed by ``os.replace``; the path
+        itself no longer exists: it is only used for best-effort cleanup).
         """
         self.tmp_root.mkdir(parents=True, exist_ok=True)
         tmp = self.tmp_root / f"{path.name}.{uuid.uuid4().hex}.tmp"
@@ -706,7 +706,7 @@ class SafeWriter:
         os.replace(tmp, path)  # renombre atomico (mismo filesystem)
         return tmp
 
-    # -- Deteccion de edicion concurrente ------------------------------------
+    # -- Detection of concurrent edits ---------------------------------------
 
     def concurrent_edit_detected(
         self,
@@ -715,37 +715,37 @@ class SafeWriter:
         outside_hash_at_read: str | None = None,
         mtime_epsilon: float = 0.001,
     ) -> bool:
-        """True si el archivo cambio entre la lectura (scan) y ahora.
+        """True if the file changed between reading (scan) and now.
 
-        - Si hay hash del afuera en el scan, es la referencia autoritativa:
-          hash distinto (o bloque de marcadores perdido) -> edicion.
-        - Si no hay hash, cae al mtime con epsilon (Obsidian toca el archivo
-          a veces sin cambiar contenido; ``shutil.copy2`` preserva mtime para
-          no disparar falsos positivos con los backups).
+        - If the scan has a hash of the outside, it is the authoritative reference:
+          a different hash (or a lost marker block) -> edit.
+        - Without a hash, it falls back to the mtime with an epsilon (Obsidian
+          sometimes touches the file without changing its content; ``shutil.copy2``
+          preserves the mtime so that backups do not trigger false positives).
         """
         if outside_hash_at_read:
-            # Bytes -> decode: sin traduccion universal de newlines.
+            # Bytes -> decode: without universal newline translation.
             text = self._read_text(path)
             current = content_hash_outside(
                 text, self.marker_start, self.marker_end
             )
             if current != outside_hash_at_read:
                 return True
-            # Hash identico: el contenido del afuera no cambio.
+            # Identical hash: the content of the outside did not change.
             return False
         if mtime_at_read is not None:
             return abs(path.stat().st_mtime - mtime_at_read) > mtime_epsilon
         return False
 
-    # -- Lectura fiel (bytes; sin traduccion universal de newlines) ------------
+    # -- Faithful reading (bytes; without universal newline translation) -------
 
     @staticmethod
     def _read_text(path: Path) -> str:
-        """Lee el archivo como bytes y decodifica UTF-8.
+        """Reads the file as bytes and decodes UTF-8.
 
-        ``read_text`` usa newlines universales y traduce ``\\r\\n`` -> ``\\n``;
-        eso invalidaria los hashes del afuera en notas CRLF. La regla de la
-        capa es hashear \"lo que hay en disco\".
+        ``read_text`` uses universal newlines and translates ``\\r\\n`` -> ``\\n``;
+        that would invalidate the hashes of the outside in CRLF notes. The rule of
+        the layer is to hash \"what is on disk\".
         """
         return path.read_bytes().decode("utf-8")
 
@@ -760,17 +760,17 @@ class SafeWriter:
         new_inside: str,
         concept: ConceptMeta,
     ) -> None:
-        """Verifica lo escrito releyendo desde disco; lanza VerificationError."""
-        del new_text, concept  # reservados para el contrato del diseno
+        """Verifies what was written by re-reading from disk; raises VerificationError."""
+        del new_text, concept  # reserved for the design's contract
         written = self._read_text(path)
 
-        # a) hash del afuera antes/despues + byte a byte.
+        # a) hash of the outside before/after + byte by byte.
         verify_outside_integrity(
             original_text, written, outside_hash_before,
             self.marker_start, self.marker_end,
         )
 
-        # b) marcadores siguen siendo exactamente uno de cada.
+        # b) there is still exactly one marker of each.
         span = find_markers(written, self.marker_start, self.marker_end)
         if span is None or count_markers(
             written, self.marker_start, self.marker_end
@@ -779,7 +779,7 @@ class SafeWriter:
                 f"Tras escribir, los marcadores no son 1/1 en {path}"
             )
 
-        # c) interior coincide con la sintesis validada.
+        # c) the inside matches the validated synthesis.
         expected_inside = normalize_newlines(new_inside, "\n").strip("\n")
         actual_inside = normalize_newlines(span.raw_inside, "\n").strip("\n")
         if actual_inside != expected_inside:
@@ -787,17 +787,17 @@ class SafeWriter:
                 "El interior escrito no coincide con la sintesis validada"
             )
 
-        # d) frontmatter byte a byte (+ semantica como red de seguridad).
+        # d) frontmatter byte by byte (+ semantic comparison as a safety net).
         verify_frontmatter_preserved(original_text, written)
 
-        # e) defensa en profundidad: headings y wikilinks del afuera.
+        # e) defense in depth: headings and wikilinks of the outside.
         verify_headings_preserved(original_text, written)
         verify_wikilinks_preserved(original_text, written, self.marker_start, self.marker_end)
 
-    # -- Diagnostico de marcadores --------------------------------------------
+    # -- Marker diagnosis ----------------------------------------------------
 
     def _raise_marker_error(self, text: str) -> None:
-        """Convierte ``find_markers -> None`` en el error tipado preciso."""
+        """Turns ``find_markers -> None`` into the precise typed error."""
         n_start, n_end = count_markers(text, self.marker_start, self.marker_end)
         if n_start > 1 or n_end > 1:
             raise DuplicateMarkersError(
@@ -813,12 +813,12 @@ class SafeWriter:
 
 
 # ---------------------------------------------------------------------------
-# Integracion con state.py (Capa 2): transiciones written/completed
+# Integration with state.py (Layer 2): written/completed transitions
 # ---------------------------------------------------------------------------
 
 
 def record_write_result(state: ConceptState, result: WriteResult) -> None:
-    """Guarda el resultado de la escritura en ``phase_data`` del estado."""
+    """Saves the write result in the ``phase_data`` of the state."""
     state.phase_data["write_result"] = {
         "backup_path": str(result.backup_path) if result.backup_path else None,
         "outside_hash": result.outside_hash,
@@ -834,9 +834,9 @@ def mark_written(
     workdir: Any = None,
     config: Any = None,
 ) -> ConceptState:
-    """Transicion ``validated -> written`` (idempotente si ya esta en written).
+    """Transition ``validated -> written`` (idempotent if it is already written).
 
-    Persiste con ``save_state`` (atomico: temp + replace, hecho por state.py).
+    Persists with ``save_state`` (atomic: temp + replace, done by state.py).
     """
     if state.status not in (ConceptStatus.WRITTEN, ConceptStatus.COMPLETED):
         state.transition_to(ConceptStatus.WRITTEN, checkpoint="writing")
@@ -850,7 +850,7 @@ def mark_completed(
     workdir: Any = None,
     config: Any = None,
 ) -> ConceptState:
-    """Transicion ``written -> completed`` (idempotente si ya esta completed)."""
+    """Transition ``written -> completed`` (idempotent if it is already completed)."""
     if state.status == ConceptStatus.COMPLETED:
         return state
     state.transition_to(ConceptStatus.COMPLETED, checkpoint="writing")
@@ -864,7 +864,7 @@ def mark_writing_failed(
     workdir: Any = None,
     config: Any = None,
 ) -> ConceptState:
-    """Marca ``failed`` en fase writing (el backup ya fue restaurado por el writer)."""
+    """Marks ``failed`` in the writing phase (the writer already restored the backup)."""
     msg = f"{type(error).__name__}: {error}"
     if state.status == ConceptStatus.FAILED:
         state.error = msg
@@ -876,7 +876,7 @@ def mark_writing_failed(
             ConceptStatus.FAILED, checkpoint="writing", error=msg, clear_error=False,
         )
     except InvalidTransitionError:
-        # Ej. desde needs_review no hay salida directa a failed: no se silencia.
+        # E.g. from needs_review there is no direct exit to failed: it is not silenced.
         raise
     save_state(state, workdir=workdir, config=config)
     return state
@@ -892,13 +892,13 @@ def writing_phase(
     writer: SafeWriter | None = None,
     run_id: str | None = None,
 ) -> ConceptState:
-    """Fase de escritura: writer + transiciones de estado (written/completed).
+    """Writing phase: writer + state transitions (written/completed).
 
-    - Si ``dry_run``: genera el diff sin escribir y sin cambiar el estado.
-    - Si la escritura OK: ``validated -> written -> completed``, persistiendo
-      en cada transicion, con ``phase_data["write_result"]``.
-    - Si falla: backup ya restaurado por el writer; estado -> ``failed`` y
-      el error se propaga (el orquestador decide el reintento).
+    - With ``dry_run``: generates the diff without writing or changing the state.
+    - If the write is OK: ``validated -> written -> completed``, persisting at
+      each transition, with ``phase_data["write_result"]``.
+    - If it fails: the writer already restored the backup; state -> ``failed`` and
+      the error propagates (the orchestrator decides on the retry).
     """
     concept_id = concept.id
     if state is None:
@@ -906,7 +906,7 @@ def writing_phase(
             load_state(concept_id, workdir=workdir, config=config)
             or ConceptState(concept_id=concept_id)
         )
-    # Idempotencia: un concepto completado no se re-escribe (hash del afuera).
+    # Idempotency: a completed concept is not written again (hash of the outside).
     if state.status == ConceptStatus.COMPLETED and not dry_run:
         return state
 
@@ -916,17 +916,17 @@ def writing_phase(
     try:
         result = writer.write_concept(concept, synthesis, dry_run=dry_run)
     except Exception as exc:  # noqa: BLE001 - toda falla de la fase -> failed
-        if not dry_run:  # en dry-run no se cambia estado
+        if not dry_run:  # the state does not change in dry-run
             mark_writing_failed(state, exc, workdir=workdir, config=config)
         raise
 
-    # Dry-run devuelve diff (DiffResult) y no toca el estado.
+    # Dry-run returns a diff (DiffResult) and does not touch the state.
     if dry_run or isinstance(result, DiffResult):
         return state
 
     state = mark_written(state, result, workdir=workdir, config=config)
-    # Capa I: el paso a completed se decide en el runner tras verificar el DoD.
-    # Aqui solo se marca written; mark_completed se invoca condicionalmente.
+    # Layer I: the step to completed is decided in the runner after checking the DoD.
+    # Here it is only marked written; mark_completed is called conditionally.
     return state
 
 

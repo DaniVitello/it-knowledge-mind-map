@@ -1,8 +1,8 @@
-"""Capa 5 - Investigacion: orquesta el backend para investigar un concepto.
+"""Layer 5 - Research: orchestrates the backend to research a concept.
 
-ResearchPhase: crea workspace, descubre fuentes, importa, consulta, persiste
-sources.json + raw_research.json en workdir/concepts/<id>/, borra notebook,
-transiciona estado a researched. Idempotente y recuperable.
+ResearchPhase: creates the workspace, discovers sources, imports, queries, persists
+sources.json + raw_research.json in workdir/concepts/<id>/, deletes the notebook and
+moves the state to researched. Idempotent and recoverable.
 """
 
 from __future__ import annotations
@@ -18,15 +18,15 @@ import state
 from models import SCHEMA_VERSION, ConceptMeta, ResearchAnswer, ResearchQuestion, Source, ResearchPlan, to_dict as model_to_dict
 from sources.backend import ResearchResult
 
-# Cada cuanto conviene volver a investigar, segun lo volatil del tema.
+# How often it is worth researching again, depending on how volatile the topic is.
 FRESHNESS_DAYS = {"stable": 365, "semi_stable": 180, "dynamic": 90}
 
 
 def _evaluate_source(src, plan) -> dict:
-    """Puntuacion local de una fuente (punto 5.2 del diseno tecnico).
+    """Local score of a source (section 5.2 of the technical design).
 
-    Ejes de 1 a 5: autoridad, relevancia, actualidad, ajuste al contexto.
-    Heuristica basada en nivel, cobertura, fecha y preferencia.
+    Axes from 1 to 5: authority, relevance, currentness, fit to the context.
+    Heuristic based on level, coverage, date and preference.
     """
     level = getattr(src, "level", None) or 4
     authority = max(1, 6 - int(level))  # nivel 1 -> 5, nivel 4 -> 2
@@ -58,7 +58,7 @@ def _evaluate_source(src, plan) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Resultado de la fase
+# Phase result
 # ---------------------------------------------------------------------------
 
 
@@ -84,7 +84,7 @@ class ResearchPhaseResult:
 
 
 class ResearchPhase:
-    """Orquesta la investigacion de un concepto usando un backend."""
+    """Orchestrates the research of a concept using a backend."""
 
     def __init__(self, backend, cfg: dict | None = None):
         self.backend = backend
@@ -109,8 +109,9 @@ class ResearchPhase:
         return qs
 
     def _build_research_plan(self, concept: ConceptMeta) -> ResearchPlan:
-        """Construye el plan de investigacion (Capa E): preguntas por 3 dimensiones
-        + preguntas por conexion + queries + requisitos de fuentes."""
+        """Builds the research plan (Layer E): questions for 3 dimensions
+        + questions per connection + queries + source requirements.
+        """
         ideas = concept.key_ideas or []
         questions_by_dim = {
             "accuracy": [f"Que es {concept.title} y para que sirve ({', '.join(ideas)})" if ideas else f"Que es {concept.title} y para que sirve"],
@@ -134,18 +135,18 @@ class ResearchPhase:
 
     async def run(self, concept: ConceptMeta, force: bool = False) -> ResearchPhaseResult:
         workdir = self._workdir()
-        cdir = self._pipeline_dir(concept.id)
-        cdir.mkdir(parents=True, exist_ok=True)
+        artifact_dir = self._pipeline_dir(concept.id)
+        artifact_dir.mkdir(parents=True, exist_ok=True)
         backups = Path(workdir) / "backups" / concept.id
 
         st = state.load_state(concept.id, workdir=workdir)
         if st is None:
             st = state.ConceptState(concept_id=concept.id)
 
-        sources_path = cdir / "sources.json"
-        raw_path = cdir / "raw_research.json"
+        sources_path = artifact_dir / "sources.json"
+        raw_path = artifact_dir / "raw_research.json"
 
-        # Idempotencia: si ya esta researched y hay cache, no re-investigar.
+        # Idempotency: if it is already researched and cached, do not research again.
         if (not force and st.status in (state.ConceptStatus.RESEARCHED, state.ConceptStatus.SYNTHESIZED,
                                         state.ConceptStatus.VALIDATED, state.ConceptStatus.WRITTEN,
                                         state.ConceptStatus.COMPLETED)
@@ -154,13 +155,13 @@ class ResearchPhase:
                 raw = json.loads(raw_path.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):
                 raw = {}
-            # A3: validar artefacto leido (skip si no existe / vacio / sin contenido).
+            # A3: validate the artifact that was read (skip if missing / empty / without content).
             if isinstance(raw, dict) and raw:
                 backend.validate_artifact_schema(raw, "raw_research")
             sources = []
             try:
                 sdata = json.loads(sources_path.read_text(encoding="utf-8"))
-                # A3: validar artefacto leido (skip si no existe / vacio / sin contenido).
+                # A3: validate the artifact that was read (skip if missing / empty / without content).
                 if isinstance(sdata, dict) and sdata:
                     backend.validate_artifact_schema(sdata, "sources")
                 for s in sdata.get("sources", []):
@@ -189,8 +190,8 @@ class ResearchPhase:
         try:
             st.transition_to(state.ConceptStatus.RESEARCHING)
         except state.InvalidTransitionError:
-            # Si quedo colgado en RESEARCHING (interrupcion), pasar a FAILED
-            # primero y luego a RESEARCHING (failed -> researching es valido).
+            # If it was left hanging in RESEARCHING (interruption), move to FAILED first
+            # and then to RESEARCHING (failed -> researching is valid).
             if st.status == state.ConceptStatus.RESEARCHING:
                 st.transition_to(
                     state.ConceptStatus.FAILED,
@@ -216,7 +217,7 @@ class ResearchPhase:
 
         questions = self._questions(concept)
         plan = self._build_research_plan(concept)
-        plan_path = cdir / "research_plan.json"
+        plan_path = artifact_dir / "research_plan.json"
         backend._atomic_write_json(plan_path, model_to_dict(plan))
         request = {"questions": questions, "sources": concept.seed_urls or [], "delete_notebook_after": True}
 
@@ -249,7 +250,7 @@ class ResearchPhase:
         for s in res.sources:
             backend.classify_source(s, concept.preferred_domains)
 
-        # Puntuacion local de fuentes (punto 5.2 del diseno tecnico).
+        # Local scoring of sources (section 5.2 of the technical design).
         for s in res.sources:
             if not getattr(s, "evaluation", None):
                 s.evaluation = _evaluate_source(s, plan)
@@ -275,12 +276,12 @@ class ResearchPhase:
                 for s in res.sources
             ],
         }
-        # A3: validar schema antes de escribir (fail-fast con mensaje claro).
+        # A3: validate the schema before writing (fail fast with a clear message).
         backend.validate_artifact_schema(sources_data, "sources")
         backend._atomic_write_json(sources_path, sources_data)
 
-        # Conservacion local de fuentes (Capa F): sources_raw/<source_id>.txt.
-        raw_dir = cdir / "sources_raw"
+        # Local preservation of sources (Layer F): sources_raw/<source_id>.txt.
+        raw_dir = artifact_dir / "sources_raw"
         raw_dir.mkdir(parents=True, exist_ok=True)
         for s in res.sources:
             (raw_dir / f"{s.source_id}.txt").write_text(
@@ -288,16 +289,16 @@ class ResearchPhase:
                 encoding="utf-8",
             )
 
-        # Evaluacion de fuentes (Capa E): verificar source_requirements.
-        min_l12 = (plan.source_requirements or {}).get("min_level1_or_2", 0)
-        min_ctx = (plan.source_requirements or {}).get("min_context_sources", 0)
-        l12_count = sum(1 for s in res.sources if (getattr(s, "level", 99) or 99) <= 2)
-        ctx_count = sum(1 for s in res.sources if "context" in str(getattr(s, "covers", "")).lower())
+        # Source evaluation (Layer E): check source_requirements.
+        min_trusted_sources = (plan.source_requirements or {}).get("min_level1_or_2", 0)
+        min_context_sources = (plan.source_requirements or {}).get("min_context_sources", 0)
+        trusted_source_count = sum(1 for s in res.sources if (getattr(s, "level", 99) or 99) <= 2)
+        context_source_count = sum(1 for s in res.sources if "context" in str(getattr(s, "covers", "")).lower())
         gaps = []
-        if l12_count < min_l12:
-            gaps.append(f"fuentes nivel1/2: {l12_count}/{min_l12}")
-        if min_ctx > 0 and ctx_count < min_ctx:
-            gaps.append(f"fuentes de contexto: {ctx_count}/{min_ctx}")
+        if trusted_source_count < min_trusted_sources:
+            gaps.append(f"fuentes nivel1/2: {trusted_source_count}/{min_trusted_sources}")
+        if min_context_sources > 0 and context_source_count < min_context_sources:
+            gaps.append(f"fuentes de contexto: {context_source_count}/{min_context_sources}")
 
         # Persistir raw_research.json.
         raw_data = {
@@ -320,7 +321,7 @@ class ResearchPhase:
             "gaps_resolved": 0,
             "gaps": gaps,
         }
-        # A3: validar schema antes de escribir (fail-fast con mensaje claro).
+        # A3: validate the schema before writing (fail fast with a clear message).
         backend.validate_artifact_schema(raw_data, "raw_research")
         backend._atomic_write_json(raw_path, raw_data)
 
@@ -348,7 +349,7 @@ class ResearchPhase:
 
 
 # ---------------------------------------------------------------------------
-# Funcion de conveniencia (compatibilidad con backend.run_research_phase)
+# Convenience function (compatibility with backend.run_research_phase)
 # ---------------------------------------------------------------------------
 
 

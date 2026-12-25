@@ -1,10 +1,10 @@
-"""Capa 7 - Validacion: valida la sintesis contra las reglas de la spec.
+"""Layer 7 - Validation: validates the synthesis against the rules of the spec.
 
-ValidationPhase: lee synthesis.json del .pipeline/<id>/, valida el contenido
-contra reglas de evidencia (estructura, formato, cross-links, longitud,
-prohibiciones como copy-paste plano, URLs inventadas), produce
-ValidationReport con pass/fail + issues, transiciona estado a validated o failed.
-Idempotente y recuperable.
+ValidationPhase: reads synthesis.json from .pipeline/<id>/, validates the content against
+evidence rules (structure, format, cross-links, length, prohibitions such as plain
+copy-paste or made-up URLs), produces a ValidationReport with pass/fail + issues and
+moves the state to validated or failed.
+Idempotent and recoverable.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from models import ConceptMeta, ValidationReport, CheckResult, Severity
 
 SCHEMA_VERSION = "1.0.0"
 
-# Secciones requeridas del contrato (punto 18 de la spec).
+# Required sections of the contract (section 18 of the spec).
 REQUIRED_SECTIONS = CONTRACT_SECTIONS
 
 MIN_SECTION_CHARS = 20
@@ -78,8 +78,8 @@ def _check_review_questions(sections: dict) -> list[str]:
 
 def _check_invented_urls(markdown: str, sources: dict | None = None) -> list[str]:
     issues = []
-    prosa = re.sub(r"```.*?```|`[^`\n]*`", "", markdown, flags=re.DOTALL)
-    urls = [u.rstrip(".,;:\"'*_>]") for u in re.findall(r"https?://[^\s\)]+", prosa)]
+    prose = re.sub(r"```.*?```|`[^`\n]*`", "", markdown, flags=re.DOTALL)
+    urls = [u.rstrip(".,;:\"'*_>]") for u in re.findall(r"https?://[^\s\)]+", prose)]
     known = set()
     if sources:
         for s in (sources.get("sources") or []):
@@ -95,8 +95,8 @@ def _check_invented_urls(markdown: str, sources: dict | None = None) -> list[str
 
 def _check_copy_paste(markdown: str, sources: dict) -> list[str]:
     issues = []
-    # Heuristica: detectar parrafos largos (< 400 chars) que sean copia literal
-    # de un extracto conservado en sources_raw (si esta disponible).
+    # Heuristic: detect long paragraphs (< 400 chars) that are a literal copy
+    # of an excerpt kept in sources_raw (if available).
     raw_texts = []
     if isinstance(sources, dict):
         for s in (sources.get("sources") or []):
@@ -105,8 +105,8 @@ def _check_copy_paste(markdown: str, sources: dict) -> list[str]:
                 ex = ev.get("excerpt") or s.get("excerpt")
                 if ex:
                     raw_texts.append(ex)
-    for para in markdown.split("\n\n"):
-        p = para.strip()
+    for paragraph in markdown.split("\n\n"):
+        p = paragraph.strip()
         if len(p) < 200:
             continue
         for ex in raw_texts:
@@ -128,25 +128,25 @@ def _check_cross_links(markdown: str, concept: ConceptMeta) -> list[str]:
 
 def _check_structure(markdown: str) -> list[str]:
     issues = []
-    # Verificar que los encabezados ## esten en orden correcto
+    # Check that the ## headings are in the correct order
     headings = re.findall(r"^## (.+)$", markdown, re.MULTILINE)
-    # Normalizar: quitar espacios al final/inicio para tolerar trailing spaces
+    # Normalize: strip leading/trailing spaces to tolerate trailing spaces
     found_lower = [h.strip().lower() for h in headings]
-    # Verificar que al menos las secciones requeridas esten presentes
+    # Check that at least the required sections are present
     for s in REQUIRED_SECTIONS:
         if s.strip().lower() not in found_lower:
             issues.append(f"Encabezado faltante: ## {s}")
     return issues
 
 
-# --- Capa H: checks nombrados del diseno (10 dimensiones) ---
+# --- Layer H: named checks of the design (10 dimensions) ---
 
-def _check_contexto(markdown: str, concept: ConceptMeta) -> list[str]:
+def _check_context(markdown: str, concept: ConceptMeta) -> list[str]:
     issues = []
     area = getattr(concept, "area", "") or ""
-    # El contenido debe mencionar el area o su contexto profesional.
+    # The content must mention the area or its professional context.
     if area and area.lower() not in markdown.lower():
-        # Tolerancia: aceptar variantes sin acentos / slug.
+        # Tolerance: accept variants without accents / slug.
         import unicodedata
         def _norm(s):
             s = unicodedata.normalize("NFKD", s)
@@ -157,18 +157,18 @@ def _check_contexto(markdown: str, concept: ConceptMeta) -> list[str]:
     return issues
 
 
-def _check_relaciones(markdown: str, concept: ConceptMeta) -> list[str]:
+def _check_relations(markdown: str, concept: ConceptMeta) -> list[str]:
     issues = []
-    # Extraer la seccion Conexiones
+    # Extract the Conexiones section
     m = re.search(r"^## Conexiones\s*\n(.*?)(?=^## |\Z)", markdown, re.MULTILINE | re.DOTALL)
     section = m.group(1) if m else ""
-    # Debe mencionar al menos 2 conceptos conectados (nombres capitalizados o wikilinks)
+    # It must mention at least 2 connected concepts (capitalized names or wikilinks)
     links = re.findall(r"\[\[([^\]]+)\]\]", section)
-    # Si no hay wikilinks, contar nombres propios (palabras capitalizadas de >3 letras)
+    # Without wikilinks, count proper names (capitalized words of >3 letters)
     named = re.findall(r"\b[A-Z][a-zA-Z]{3,}\b", section)
     if len(links) < 2 and len(named) < 3:
         issues.append("Relaciones: la seccion Conexiones no menciona suficientes conceptos relacionados")
-    # Debe explicar la naturaleza de la relacion
+    # It must explain the nature of the relation
     nature_words = ["utiliza", "depende", "complementa", "se basa", "permite", "afecta",
                     "implementa", "requiere", "provee", "facilita", "convierte"]
     if not any(w in section.lower() for w in nature_words):
@@ -176,22 +176,22 @@ def _check_relaciones(markdown: str, concept: ConceptMeta) -> list[str]:
     return issues
 
 
-def _check_fuentes(markdown: str, sources: dict) -> list[str]:
+def _check_sources(markdown: str, sources: dict) -> list[str]:
     issues = []
     src_list = sources.get("sources", []) if isinstance(sources, dict) else []
     if not src_list:
         issues.append("Fuentes: no hay fuentes registradas en sources.json")
         return issues
-    # Jerarquia de fuentes: al menos 2 de nivel 1 o 2 (autoridad primaria/secundaria).
-    l12 = [s for s in src_list if isinstance(s, dict) and (s.get("level") or 99) <= 2]
-    if len(src_list) >= 3 and len(l12) < 2:
-        issues.append(f"Fuentes: solo {len(l12)} de nivel 1/2 (se esperan al menos 2)")
-    # Reusar check de URLs inventadas
+    # Source hierarchy: at least 2 of level 1 or 2 (primary/secondary authority).
+    trusted_count = [s for s in src_list if isinstance(s, dict) and (s.get("level") or 99) <= 2]
+    if len(src_list) >= 3 and len(trusted_count) < 2:
+        issues.append(f"Fuentes: solo {len(trusted_count)} de nivel 1/2 (se esperan al menos 2)")
+    # Reuse the made-up URLs check
     issues.extend(_check_invented_urls(markdown, sources))
     return issues
 
 
-def _check_actualidad(markdown: str) -> list[str]:
+def _check_freshness(markdown: str) -> list[str]:
     issues = []
     m = re.search(r"^## Estado actual\s*\n(.*?)(?=^## |\Z)", markdown, re.MULTILINE | re.DOTALL)
     section = m.group(1) if m else ""
@@ -203,7 +203,7 @@ def _check_actualidad(markdown: str) -> list[str]:
     return issues
 
 
-def _check_profundidad(sections: dict) -> list[str]:
+def _check_depth(sections: dict) -> list[str]:
     issues = []
     for s, content in sections.items():
         if len(content.strip()) < MIN_SECTION_CHARS:
@@ -211,7 +211,7 @@ def _check_profundidad(sections: dict) -> list[str]:
     return issues
 
 
-def _check_pedagogia(sections: dict) -> list[str]:
+def _check_pedagogy(sections: dict) -> list[str]:
     issues = []
     qs = sections.get("Preguntas de repaso", "")
     if qs.count("?") < MIN_REVIEW_QUESTIONS:
@@ -219,14 +219,14 @@ def _check_pedagogia(sections: dict) -> list[str]:
     return issues
 
 
-def _check_integridad(markdown: str) -> list[str]:
+def _check_integrity(markdown: str) -> list[str]:
     issues = []
     if "TODO" in markdown or "XXX" in markdown:
         issues.append("Marcador de trabajo pendiente (TODO/XXX) en el contenido")
     return issues
 
 
-def _check_formato(markdown: str) -> list[str]:
+def _check_format(markdown: str) -> list[str]:
     issues = []
     headings = re.findall(r"^## (.+)$", markdown, re.MULTILINE)
     if not headings:
@@ -234,7 +234,7 @@ def _check_formato(markdown: str) -> list[str]:
     return issues
 
 
-def _check_seguridad_archivo(concept: ConceptMeta) -> list[str]:
+def _check_file_safety(concept: ConceptMeta) -> list[str]:
     issues = []
     from pathlib import Path
     try:
@@ -250,17 +250,17 @@ def _check_invented_data(markdown: str, sources: dict) -> list[str]:
     issues = []
     src_list = sources.get("sources", []) if isinstance(sources, dict) else []
     if not src_list:
-        return issues  # sin fuentes, no se puede validar (ya cubierto por _check_fuentes)
-    # Texto combinado de fuentes
+        return issues  # without sources it cannot be validated (already covered by _check_sources)
+    # Combined text of the sources
     src_text = " ".join(str(s.get("title", "")) + " " + str(s.get("url", "")) for s in src_list if isinstance(s, dict)).lower()
-    # Excluir encabezados estructurales (p.ej. "Esqueleto (el 20% esencial") del escaneo de datos.
+    # Exclude structural headings (e.g. "Esqueleto (el 20% esencial") from the data scan.
     body = re.sub(r"^##.*$", "", markdown, flags=re.MULTILINE)
     # Detectar versiones (v1.2.3, version 2.0)
     for m in re.finditer(r"\bv\d+\.\d+(?:\.\d+)?\b", body):
         ver = m.group(0).lower()
         if ver not in src_text:
             issues.append(f"Datos inventados: version '{m.group(0)}' no encontrada en fuentes")
-            break  # un issue basta
+            break  # one issue is enough
     # Detectar porcentajes
     for m in re.finditer(r"\b\d{1,3}\s*%", body):
         pct = m.group(0).replace(" ", "").lower()
@@ -271,7 +271,7 @@ def _check_invented_data(markdown: str, sources: dict) -> list[str]:
 
 
 def validate(concept: ConceptMeta, synthesis_data: dict, sources: dict) -> tuple[bool, list[str], list[str]]:
-    """Valida la sintesis. Devuelve (is_valid, issues, warnings)."""
+    """Validates the synthesis. Returns (is_valid, issues, warnings)."""
     markdown = synthesis_data.get("markdown", "")
     sections = synthesis_data.get("sections", {})
 
@@ -286,15 +286,15 @@ def validate(concept: ConceptMeta, synthesis_data: dict, sources: dict) -> tuple
     issues.extend(_check_invented_data(markdown, sources))
     issues.extend(_check_copy_paste(markdown, sources))
     issues.extend(_check_cross_links(markdown, concept))
-    issues.extend(_check_contexto(markdown, concept))
-    issues.extend(_check_relaciones(markdown, concept))
-    issues.extend(_check_fuentes(markdown, sources))
-    issues.extend(_check_actualidad(markdown))
-    issues.extend(_check_profundidad(sections))
-    issues.extend(_check_pedagogia(sections))
-    issues.extend(_check_integridad(markdown))
-    issues.extend(_check_formato(markdown))
-    issues.extend(_check_seguridad_archivo(concept))
+    issues.extend(_check_context(markdown, concept))
+    issues.extend(_check_relations(markdown, concept))
+    issues.extend(_check_sources(markdown, sources))
+    issues.extend(_check_freshness(markdown))
+    issues.extend(_check_depth(sections))
+    issues.extend(_check_pedagogy(sections))
+    issues.extend(_check_integrity(markdown))
+    issues.extend(_check_format(markdown))
+    issues.extend(_check_file_safety(concept))
 
     # Warnings: secciones vacias o muy cortas
     for s, content in sections.items():
@@ -311,7 +311,7 @@ def validate(concept: ConceptMeta, synthesis_data: dict, sources: dict) -> tuple
 
 
 class ValidationPhase:
-    """Orquesta la validacion de la sintesis de un concepto."""
+    """Orchestrates the validation of a concept's synthesis."""
 
     def __init__(self, cfg: dict | None = None):
         self.cfg = cfg or {}
@@ -325,16 +325,16 @@ class ValidationPhase:
 
     async def run(self, concept, force: bool = False) -> ValidationPhaseResult:
         workdir = self._workdir()
-        cdir = self._pipeline_dir(concept.id)
-        cdir.mkdir(parents=True, exist_ok=True)
+        artifact_dir = self._pipeline_dir(concept.id)
+        artifact_dir.mkdir(parents=True, exist_ok=True)
 
         st = state.load_state(concept.id, workdir=workdir)
         if st is None:
             st = state.ConceptState(concept_id=concept.id)
 
-        report_path = cdir / "validation.json"
+        report_path = artifact_dir / "validation.json"
 
-        # Idempotencia: si ya esta validated y hay cache, no re-validar.
+        # Idempotency: if it is already validated and cached, do not validate again.
         if (not force and st.status in (state.ConceptStatus.VALIDATED, state.ConceptStatus.WRITTEN,
                                         state.ConceptStatus.COMPLETED)
                 and report_path.exists()):
@@ -342,7 +342,7 @@ class ValidationPhase:
                 data = json.loads(report_path.read_text(encoding="utf-8"))
             except (json.JSONDecodeError, OSError):
                 data = {}
-            # A3: validar artefacto leido (skip si no existe / vacio / sin contenido).
+            # A3: validate the artifact that was read (skip if missing / empty / without content).
             if isinstance(data, dict) and data:
                 backend.validate_artifact_schema(data, "validation")
             return ValidationPhaseResult(
@@ -361,15 +361,15 @@ class ValidationPhase:
                 raise state.InvalidTransitionError(f"Transicion invalida: {st.status.value} -> validating")
             if st.status != state.ConceptStatus.SYNTHESIZED:
                 st.transition_to(state.ConceptStatus.SYNTHESIZED, force=True)
-        # (Estado se transiciona al final, segun resultado de la validacion.)
-        # Leer artefactos.
-        synth_path = cdir / "synthesis.json"
-        sources_path = cdir / "sources.json"
+        # (The state transitions at the end, according to the validation result.)
+        # Read artifacts.
+        synth_path = artifact_dir / "synthesis.json"
+        sources_path = artifact_dir / "sources.json"
         try:
             synth_data = json.loads(synth_path.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError, FileNotFoundError):
             synth_data = {}
-        # A3: validar artefacto leido (skip si no existe / vacio / sin contenido).
+        # A3: validate the artifact that was read (skip if missing / empty / without content).
         if isinstance(synth_data, dict) and synth_data:
             backend.validate_artifact_schema(synth_data, "synthesis")
         try:
@@ -387,7 +387,7 @@ class ValidationPhase:
         passed = total_checks - len(issues)
         score = max(0.0, min(1.0, passed / total_checks))
 
-        # Checks por dimension (punto 21 del diseno tecnico).
+        # Checks per dimension (section 21 of the technical design).
         checks = {
             "contenido": "pass" if not any("Seccion" in i or "Contenido" in i for i in issues) else "fail",
             "contexto": "pass" if not any("Contexto" in i for i in issues) else "fail",
@@ -401,16 +401,16 @@ class ValidationPhase:
             "seguridad_archivo": "pass" if not any("Directorio" in i for i in issues) else "fail",
         }
 
-        # Metricas (punto 26 de la spec): cobertura, fuentes, contexto, etc.
+        # Metrics (section 26 of the spec): coverage, sources, context, etc.
         sections_count = len(sections)
         review_qs = sections.get("Preguntas de repaso", "").count("?")
         src_list = sources.get("sources", []) if isinstance(sources, dict) else []
-        l12 = [s for s in src_list if isinstance(s, dict) and (s.get("level") or 99) <= 2]
+        trusted_count = [s for s in src_list if isinstance(s, dict) and (s.get("level") or 99) <= 2]
         metrics = {
             "sections_count": sections_count,
             "review_questions": review_qs,
             "sources_total": len(src_list),
-            "sources_level_1_2": len(l12),
+            "sources_level_1_2": len(trusted_count),
             "has_urls_in_text": bool(re.search(r"https?://", markdown)),
             "cross_area_mentions": sum(1 for a in ["Backend", "Frontend", "AI", "UX", "Database", "Networking", "Operating", "Product", "Project", "Software"] if a.lower() in markdown.lower() and a.lower() != (concept.area or "").lower()),
         }
@@ -435,7 +435,7 @@ class ValidationPhase:
             "metrics": metrics,
             "checks": checks,
         }
-        # A3: validar schema antes de escribir (fail-fast con mensaje claro).
+        # A3: validate the schema before writing (fail fast with a clear message).
         backend.validate_artifact_schema(report, "validation")
         backend._atomic_write_json(report_path, report)
 
@@ -464,7 +464,7 @@ class ValidationPhase:
 
 
 # ---------------------------------------------------------------------------
-# Funcion de conveniencia
+# Convenience function
 # ---------------------------------------------------------------------------
 
 

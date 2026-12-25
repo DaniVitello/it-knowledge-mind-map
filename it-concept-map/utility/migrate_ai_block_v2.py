@@ -1,7 +1,7 @@
-r"""Migracion v2: sacar el encabezado '## Mis notas' de delante del bloque AI
-y ponerlo como seccion independiente despues del bloque (antes de Relacionados).
+r"""Migration v2: take the '## Mis notas' heading from in front of the AI block
+and put it as an independent section after the block (before Relacionados).
 
-USO: py utility\migrate_ai_block_v2.py --vault "IT-Mind-Map" [--dry-run|--apply]
+USAGE: py utility\migrate_ai_block_v2.py --vault "IT-Mind-Map" [--dry-run|--apply]
 """
 from __future__ import annotations
 import argparse, re
@@ -11,15 +11,15 @@ START = "<!-- ai:start -->"
 END = "<!-- ai:end -->"
 
 def migrate_text(text: str) -> tuple[str, bool]:
-    # Patron: '## Mis notas' inmediatamente seguido (con blanks) por el bloque AI
+    # Pattern: '## Mis notas' immediately followed (with blanks) by the AI block
     pat = re.compile(r"## Mis notas\s*\n\s*(<!-- ai:start -->.*?<!-- ai:end -->)", re.S)
     m = pat.search(text)
     if not m:
         return text, False
     block = m.group(1)
-    # Quitar '## Mis notas' + bloque de su posicion original
+    # Remove '## Mis notas' + block from its original position
     without = text[:m.start()] + text[m.end():]
-    # Insertar '## Mis notas' como seccion independiente antes de '## Relacionados'
+    # Insert '## Mis notas' as an independent section before '## Relacionados'
     if "## Relacionados" in without:
         new = without.replace("## Relacionados", "## Mis notas\n\n## Relacionados", 1)
     else:

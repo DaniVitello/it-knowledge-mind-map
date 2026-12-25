@@ -1,4 +1,4 @@
-"""Capa I - Definition of Done (DoD) para conceptos del pipeline."""
+"""Layer I - Definition of Done (DoD) for pipeline concepts."""
 
 from __future__ import annotations
 import sys, os
@@ -135,45 +135,45 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
     else:
         failed.append(DOD_ITEMS[4])
 
-    # Leer la nota del vault si es posible.
+    # Read the vault note if possible.
     note_text = None
     note_path = None
     try:
-        np_ = getattr(concept, "note_path", None)
-        if np_ is None and isinstance(concept, dict):
-            np_ = concept.get("note_path")
-        if np_:
-            note_path = Path(np_)
+        candidate_path = getattr(concept, "note_path", None)
+        if candidate_path is None and isinstance(concept, dict):
+            candidate_path = concept.get("note_path")
+        if candidate_path:
+            note_path = Path(candidate_path)
             if not note_path.is_absolute():
-                # intentar resolver contra vault_path del cfg? sin cfg, probar tal cual
+                # try to resolve against the cfg's vault_path? without cfg, try it as is
                 pass
             if note_path.exists():
-                # Bytes tal cual: read_text traduce CRLF y el hash no coincidiria con el del writer.
+                # Raw bytes: read_text translates CRLF and the hash would not match the writer's.
                 note_text = note_path.read_bytes().decode("utf-8")
     except Exception:
         note_text = None
 
-    oh_before = write_result.get("outside_hash") if isinstance(write_result, dict) else None
+    outside_hash_before = write_result.get("outside_hash") if isinstance(write_result, dict) else None
     last_error = state.get("error") or state.get("last_error") if isinstance(state, dict) else (getattr(state, "error", None) or getattr(state, "last_error", None))
 
-    # D6: escritura verificada (outside_hash before == after releyendo el archivo).
-    if oh_before and note_text is not None:
+    # D6: verified write (outside_hash before == after, re-reading the file).
+    if outside_hash_before and note_text is not None:
         try:
             import sys as _sys
             _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
             import writer as _w
             current_outside = _w.content_hash_outside(note_text)
-            if current_outside is not None and current_outside == oh_before:
+            if current_outside is not None and current_outside == outside_hash_before:
                 passed.append(DOD_ITEMS[5])
             else:
                 failed.append(DOD_ITEMS[5])
         except Exception:
-            # fallback: si no se puede calcular, usar presencia de hash
-            if oh_before:
+            # fallback: if it cannot be computed, use the presence of the hash
+            if outside_hash_before:
                 passed.append(DOD_ITEMS[5])
             else:
                 failed.append(DOD_ITEMS[5])
-    elif oh_before:
+    elif outside_hash_before:
         passed.append(DOD_ITEMS[5])
     else:
         failed.append(DOD_ITEMS[5])
@@ -192,13 +192,13 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
         except Exception:
             failed.append(DOD_ITEMS[6])
     else:
-        # Sin nota leible: usar inside_hash como proxy
+        # Without a readable note: use inside_hash as a proxy
         if write_result and write_result.get("inside_hash"):
             passed.append(DOD_ITEMS[6])
         else:
             failed.append(DOD_ITEMS[6])
 
-    # D8: frontmatter preservado (existe y es valido).
+    # D8: frontmatter preserved (it exists and is valid).
     if note_text is not None:
         try:
             import sys as _sys
@@ -217,7 +217,7 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
         else:
             failed.append(DOD_ITEMS[7])
 
-    # D9: sin wikilinks alterados (comparar con connections del concepto).
+    # D9: no altered wikilinks (compare with the concept's connections).
     connections = getattr(concept, "connections", None)
     if connections is None and isinstance(concept, dict):
         connections = concept.get("connections")
@@ -228,8 +228,8 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
             _sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
             import writer as _w
             note_links = _w._wikilink_set(note_text) if hasattr(_w, "_wikilink_set") else set()
-            # Extraer wikilinks del afuera (fuera del bloque AI) para comparar
-            # con connections. Si note_links es subset de connections (o viceversa), ok.
+            # Extract the outside wikilinks (outside the AI block) to compare them
+            # with connections. If note_links is a subset of connections (or vice versa), ok.
             if not connections or note_links.issubset(set(connections)) or set(connections).issubset(note_links):
                 passed.append(DOD_ITEMS[8])
             else:
@@ -245,9 +245,9 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
         else:
             failed.append(DOD_ITEMS[8])
 
-    # D10: sin items sin verificar por encima del umbral.
+    # D10: no unverified items above the threshold.
     unverified_count = 0
-    # Contar marcadores de incertidumbre en el markdown
+    # Count uncertainty markers in the markdown
     import re as _re
     unverified_count += len(_re.findall(r"\?\?\s*verificar", markdown, _re.IGNORECASE))
     unverified_count += len(_re.findall(r"\(sin verificar\)", markdown, _re.IGNORECASE))
@@ -257,9 +257,9 @@ def verify_dod(concept, synthesis_data=None, sources=None, state=None, workdir=N
     else:
         failed.append(DOD_ITEMS[9])
 
-    # D11: cross-links coherentes con connections.
+    # D11: cross-links consistent with connections.
     if connections:
-        # Verificar que al menos uno de los connections aparece en el markdown
+        # Check that at least one of the connections appears in the markdown
         nombres = [_re.sub(r"^\d+\s*-\s*", "", str(c)).casefold() for c in connections]
         found = any(n in markdown.casefold() for n in nombres)
         if found:

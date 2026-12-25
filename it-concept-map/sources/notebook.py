@@ -1,6 +1,6 @@
-"""Adaptador de NotebookLM (puntos 1.2 y 1.3 del diseno tecnico).
+"""NotebookLM adapter (sections 1.2 and 1.3 of the technical design).
 
-Aislado del backend generico. Importa las clases base y utilidades de backend.py.
+Isolated from the generic backend. Imports the base classes and utilities from backend.py.
 """
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ from .backend import _cfg, _claim, _coerce_request, _to_float, _user_text, _TRAN
 
 from dataclasses import dataclass, field
 
-MIN_TRUSTED = 2      # el validador exige dos fuentes de nivel 1 o 2
-MAX_DISCOVERED = 8   # por busqueda
+MIN_TRUSTED = 2      # the validator requires two sources of level 1 or 2
+MAX_DISCOVERED = 8   # per search
 
 
 @dataclass
 class FakeNotebook:
-    """Estado interno de un notebook simulado."""
+    """Internal state of a simulated notebook."""
 
     notebook_id: str
     concept_id: str
@@ -27,14 +27,14 @@ class FakeNotebook:
 
 
 class FakeBackend:
-    """Backend en memoria, determinista: mismas entradas -> mismas salidas.
+    """In-memory, deterministic backend: same inputs -> same outputs.
 
-    - Sin credenciales ni red. Respuesta canned por grupo (a/b/c) o fixture
-      opcional ``<fixtures_dir>/<concept_id>.json`` (qid -> answer_md).
-    - Registra cada llamada en ``calls`` para assertions de tests
+    - Without credentials or network. Canned answer per group (a/b/c) or an optional
+      fixture ``<fixtures_dir>/<concept_id>.json`` (qid -> answer_md).
+    - Records every call in ``calls`` for test assertions
       (``backend.was_called("research")``).
-    - ``latency_ms`` simula red para probar timeouts/backoff.
-    - Counter secuencial: ids predecibles (fake-nb-1, src-1, ...).
+    - ``latency_ms`` simulates the network to try out timeouts/backoff.
+    - Sequential counter: predictable ids (fake-nb-1, src-1, ...).
     """
 
     provider = "fake"
@@ -72,7 +72,7 @@ class FakeBackend:
         )
         self._record("create_notebook", concept.id, nb_id)
 
-        # Subida de fuentes determinista: ids por orden de arrival.
+        # Deterministic source upload: ids by order of arrival.
         uploaded: list[Source] = []
         for i, src in enumerate(req.sources, start=1):
             stored = replace(src, source_id=f"src-{i}")
@@ -113,7 +113,7 @@ class FakeBackend:
         )
 
     async def delete(self, notebook_id: str) -> None:
-        """Elimina un notebook simulado. Idempotente (no falla si no existe)."""
+        """Deletes a simulated notebook. Idempotent (does not fail if it does not exist)."""
         await self._delay()
         nb = self.notebooks.get(notebook_id)
         if nb is not None:
@@ -121,7 +121,7 @@ class FakeBackend:
         self._record("delete", notebook_id, nb is not None)
 
     async def cleanup(self) -> None:
-        """Marca todos los notebooks activos como eliminados. Idempotente."""
+        """Marks every active notebook as deleted. Idempotent."""
         await self._delay()
         self.last_cleanup = [
             nid for nid, nb in self.notebooks.items() if nb.deleted_at is None
@@ -131,14 +131,14 @@ class FakeBackend:
                 nb.deleted_at = now_iso()
         self._record("cleanup", len(self.last_cleanup))
 
-    # -- Helpers para tests ---------------------------------------------------
+    # -- Test helpers ---------------------------------------------------------
 
     def was_called(self, method: str) -> bool:
-        """True si se registro al menos una llamada al metodo."""
+        """True if at least one call to the method was recorded."""
         return any(c.get("method") == method for c in self.calls)
 
     def calls_of(self, method: str) -> list[dict[str, Any]]:
-        """Todas las llamadas registradas a un metodo, en orden."""
+        """Every recorded call to a method, in order."""
         return [c for c in self.calls if c.get("method") == method]
 
     # -- Internos ---------------------------------------------------------------
@@ -152,7 +152,7 @@ class FakeBackend:
 
     @staticmethod
     def _load_fixtures(fixtures_dir: Path) -> dict[str, dict[str, str]]:
-        """Carga ``<concept_id>.json`` -> {qid: answer_md}; tolerante a errores."""
+        """Loads ``<concept_id>.json`` -> {qid: answer_md}; tolerant to errors."""
         if not fixtures_dir.is_dir():
             return {}
         out: dict[str, dict[str, str]] = {}
@@ -179,7 +179,7 @@ class FakeBackend:
         }.get(group, "General")
 
     def _canned_answer(self, req: ResearchRequest, q: ResearchQuestion) -> str:
-        """Respuesta generica determinista (no depende de red ni wall-clock)."""
+        """Generic deterministic answer (does not depend on the network or the clock)."""
         label = self._group_label(q.group)
         names = ", ".join(
             (s.title or s.source_id) for s in req.sources[:3]
@@ -193,9 +193,9 @@ class FakeBackend:
 
     @staticmethod
     def _canned_claims(raw: str, sources: Sequence[Source]) -> list[Claim]:
-        """Claims deterministas: hasta 2, trazados a las primeras fuentes.
+        """Deterministic claims: up to 2, traced to the first sources.
 
-        Sin fuentes => claim ``unverified`` (la sintesis/validacion lo ve).
+        Without sources => ``unverified`` claim (synthesis/validation sees it).
         """
         lines = [ln for ln in raw.splitlines() if ln.strip()]
         first = lines[0][:200] if lines else ""
@@ -209,15 +209,15 @@ class FakeBackend:
 
 
 # ---------------------------------------------------------------------------
-# NotebookLMBackend (adaptador async de notebooklm-py)
+# NotebookLMBackend (async adapter of notebooklm-py)
 # ---------------------------------------------------------------------------
 
 
 
 def _notebooklm_module() -> Any:
-    """Import perezoso de notebooklm; None si el paquete no esta instalado.
+    """Lazy import of notebooklm; None if the package is not installed.
 
-    Perezoso para que FakeBackend y los tests no dependan del paquete real.
+    Lazy so that FakeBackend and the tests do not depend on the real package.
     """
     try:
         import notebooklm  # type: ignore[import-not-found]
@@ -228,11 +228,11 @@ def _notebooklm_module() -> Any:
 
 
 def _map_library_error(exc: BaseException, op: str, target: str) -> BackendError:
-    """Mapea excepciones de notebooklm-py a la jerarquia del backend.
+    """Maps notebooklm-py exceptions to the backend's hierarchy.
 
-    El orden importa: se chequea de la subclase mas especifica a la
-    generica (RateLimitError y RPCTimeoutError TAMBIEN son RPCError).
-    La causa original se encadena en el call site (raise ... from exc).
+    The order matters: it checks from the most specific subclass to the generic
+    one (RateLimitError and RPCTimeoutError are ALSO RPCError).
+    The original cause is chained at the call site (raise ... from exc).
     """
     nlm = _notebooklm_module()
     if isinstance(exc, asyncio.TimeoutError):
@@ -264,16 +264,16 @@ def _map_library_error(exc: BaseException, op: str, target: str) -> BackendError
 
 
 class NotebookLMBackend:
-    """Adaptador real sobre ``NotebookLMClient`` (notebooklm-py, async).
+    """Real adapter over ``NotebookLMClient`` (notebooklm-py, async).
 
-    - Cliente por corrida de ``research`` via ``from_storage()``: usa el
-      storage de la libreria o ``auth_file`` (env var NOTEBOOKLM_AUTH_JSON).
-    - Timeouts por operacion con ``asyncio.wait_for``.
-    - Retry con backoff exponencial solo ante errores transitorios.
-    - Circuit breaker: N fallos de red consecutivos => salto rapido.
-    - Limpieza del notebook al terminar; ``cleanup()`` retoma pendientes.
-    - ``register_notebook`` (state.py) pone el id en workdir/notebooks.json
-      para que Capa 3 reconcilie huerfanos.
+    - One client per ``research`` run through ``from_storage()``: it uses the
+      library's storage or ``auth_file`` (env var NOTEBOOKLM_AUTH_JSON).
+    - Timeouts per operation with ``asyncio.wait_for``.
+    - Retry with exponential backoff only for transient errors.
+    - Circuit breaker: N consecutive network failures => skips quickly.
+    - Cleans up the notebook when done; ``cleanup()`` picks up pending ones.
+    - ``register_notebook`` (state.py) puts the id in workdir/notebooks.json
+      so that Layer 3 reconciles orphans.
     """
 
     provider = "notebooklm"
@@ -318,8 +318,8 @@ class NotebookLMBackend:
         )
         self.workdir = state.resolve_workdir(workdir, config)
 
-        # Credenciales: auth_file configurado -> env var que lee from_storage().
-        # Soporte multi-cuenta: auth_files (lista) o auth_file (unico).
+        # Credentials: configured auth_file -> env var read by from_storage().
+        # Multi-account support: auth_files (list) or auth_file (single).
         if auth_files:
             configured_auths = list(auth_files)
         else:
@@ -333,8 +333,8 @@ class NotebookLMBackend:
         ]
         self._current_auth_idx = 0
         self.auth_file = self._auth_files[0] if self._auth_files else None
-        # Auth se pasa via path= en from_storage(), no via env var.
-        # NOTEBOOKLM_AUTH_JSON es para JSON inline, no para paths.
+        # Auth is passed through path= in from_storage(), not through an env var.
+        # NOTEBOOKLM_AUTH_JSON is for inline JSON, not for paths.
 
         backoff_cfg = _cfg(config, "pacing", "backoff_seconds", default=None)
         retries_cfg = _cfg(config, "pacing", "max_retries", default=None)
@@ -361,11 +361,11 @@ class NotebookLMBackend:
     # -- Validacion fail-fast ---------------------------------------------------
 
     def validate(self) -> None:
-        """Valida credenciales/config al arrancar (spec: fail-fast).
+        """Validates credentials/config on startup (spec: fail fast).
 
-        Con ``auth_file`` configurado e inexistente falla ANTES de procesar
-        conceptos. Con storage default se confia en la libreria: si faltan
-        cookies, la primera llamada real dara BackendAuthError.
+        With a configured ``auth_file`` that does not exist, it fails BEFORE
+        processing concepts. With the default storage the library is trusted: if
+        cookies are missing, the first real call will raise BackendAuthError.
         """
         if self.auth_file is not None and not self.auth_file.is_file():
             raise BackendAuthError(
@@ -380,9 +380,9 @@ class NotebookLMBackend:
         concept: ConceptMeta,
         context: Mapping[str, Any] | ResearchRequest | None = None,
     ) -> ResearchResult:
-        """Ciclo completo: crear notebook -> fuentes -> preguntas -> limpiar."""
+        """Full cycle: create notebook -> sources -> questions -> clean up."""
         req = _coerce_request(concept, context)
-        # Pasada la espera deja probar una vez: si anda, se cierra; si no, vuelve a cortar.
+        # After the cooldown one attempt is allowed: if it works, it closes; if not, it opens again.
         if (self.consecutive_failures >= self.circuit_breaker_threshold
                 and self._clock() - self._opened_at < self.circuit_cooldown_s):
             raise BackendCircuitOpenError(
@@ -394,7 +394,7 @@ class NotebookLMBackend:
             sem = self._semaphore = asyncio.Semaphore(self.max_concurrent_notebooks)
 
         started = time.perf_counter()
-        # Rotacion de cuentas: si una cuenta se agota, probar la siguiente.
+        # Account rotation: if one account is exhausted, try the next one.
         auth_count = len(self._auth_files) if self._auth_files else 1
         last_exc = None
         for _acct in range(auth_count):
@@ -422,11 +422,11 @@ class NotebookLMBackend:
     async def _research_locked(
         self, req: ResearchRequest, started: float
     ) -> ResearchResult:
-        """Cuerpo de research con el semaforo ya tomado.
+        """Body of research with the semaphore already taken.
 
-        Ante fallo con notebook ya creado: best-effort delete para no dejar
-        huerfanos (spec: "limpieza en fallo"); si la limpieza falla, queda
-        en ``_pending`` para que ``cleanup()`` lo retome.
+        On a failure with the notebook already created: best-effort delete so as not
+        to leave orphans (spec: "cleanup on failure"); if the cleanup fails, it stays
+        in ``_pending`` so that ``cleanup()`` picks it up.
         """
         target = req.concept_id
         uploaded: list[Source] = []
@@ -435,8 +435,8 @@ class NotebookLMBackend:
         notebook_deleted = False
 
         async with self._client_context() as client:
-            # Reutilizacion: si ya hay un notebook vivo para este concepto,
-            # reutilizarlo en vez de crear uno nuevo.
+            # Reuse: if there is already a live notebook for this concept, reuse it
+            # instead of creating a new one.
             reused_id = self._load_notebook_id(req.concept_id)
             created_new = False
             notebook_id = None
@@ -451,15 +451,15 @@ class NotebookLMBackend:
                     self._delete_notebook_id_file(req.concept_id)
 
             if notebook_id is None:
-                # Guardia de limite: no crear si la cuenta esta cerca del tope.
+                # Limit guard: do not create one if the account is close to its cap.
                 try:
-                    nbs = await asyncio.wait_for(
+                    notebooks = await asyncio.wait_for(
                         client.notebooks.list(), timeout=10.0
                     )
-                    if isinstance(nbs, (list, tuple)):
-                        count = len(nbs)
+                    if isinstance(notebooks, (list, tuple)):
+                        count = len(notebooks)
                     else:
-                        count = len(getattr(nbs, "notebooks", []) or [])
+                        count = len(getattr(notebooks, "notebooks", []) or [])
                 except Exception:  # noqa: BLE001 - si no se puede contar, seguir
                     count = 0
                 if count >= 90:
@@ -483,11 +483,11 @@ class NotebookLMBackend:
                         client, notebook_id, req
                     )
                     await self._discover_sources(client, notebook_id, req, uploaded)
-                    # Persistir notebook_id solo tras subir fuentes OK, para
-                    # que un reintento pueda reutilizarlo con fuentes listas.
+                    # Persist notebook_id only after the sources are uploaded, so that a
+                    # retry can reuse it with its sources ready.
                     self._save_notebook_id(req.concept_id, notebook_id)
                 else:
-                    # Reutilizado: fuentes ya subidas en la corrida anterior.
+                    # Reused: sources already uploaded in the previous run.
                     uploaded = await self._list_sources(client, notebook_id)
                     failed = []
 
@@ -533,8 +533,8 @@ class NotebookLMBackend:
                     except BackendError:
                         notebook_deleted = False
             except BackendError:
-                # Fallo post-create: limpieza best-effort solo si fue creado
-                # en esta corrida (si fue reutilizado, se deja vivo para retry).
+                # Failure after creation: best-effort cleanup only if it was created in
+                # this run (if it was reused, it is kept alive for a retry).
                 if created_new:
                     try:
                         await self._delete_notebook(client, notebook_id)
@@ -560,9 +560,9 @@ class NotebookLMBackend:
         )
 
     def _client_context(self) -> Any:
-        """Context manager del cliente notebooklm (con auth configurada).
+        """Context manager of the notebooklm client (with auth configured).
 
-        Soporta rotacion de cuentas: usa el auth file actual.
+        Supports account rotation: uses the current auth file.
         """
         if self._auth_files and self._current_auth_idx < len(self._auth_files):
             return self._nlm.NotebookLMClient.from_storage(
@@ -588,12 +588,12 @@ class NotebookLMBackend:
     async def _upload_sources(
         self, client: Any, notebook_id: str, req: ResearchRequest
     ) -> tuple[list[Source], list[dict[str, Any]]]:
-        """Sube fuentes (best-effort por fuente, segun spec).
+        """Uploads sources (best effort per source, according to the spec).
 
-        Una fuente que falla (ej. seed con timeout) se registra en
-        ``failed`` y no detiene el resto. Los source_ids finales son los
-        que asigna NotebookLM: asi coinciden con los de las referencias
-        del chat (trazabilidad directa claim -> source_id).
+        A source that fails (e.g. a seed that times out) is recorded in ``failed``
+        and does not stop the rest. The final source_ids are the ones NotebookLM
+        assigns: that way they match those of the chat references (direct
+        traceability claim -> source_id).
         """
         uploaded: list[Source] = []
         failed: list[dict[str, Any]] = []
@@ -613,7 +613,7 @@ class NotebookLMBackend:
         return uploaded, failed
 
     async def _list_sources(self, client: Any, notebook_id: str) -> list[Source]:
-        """Fuentes utilizables que ya estan en el notebook, con los ids de NotebookLM."""
+        """Usable sources that are already in the notebook, with NotebookLM's ids."""
         try:
             rows = await asyncio.wait_for(client.sources.list(notebook_id), timeout=self.timeouts["add_source"])
         except asyncio.TimeoutError:
@@ -626,25 +626,25 @@ class NotebookLMBackend:
     async def _discover_sources(
         self, client: Any, notebook_id: str, req: ResearchRequest, uploaded: list[Source]
     ) -> None:
-        """Busca en la web e importa fuentes hasta tener material y respaldo confiable.
+        """Searches the web and imports sources until there is material and trusted support.
 
-        Una segunda busqueda, orientada a los dominios del area, solo si la
-        primera no trajo al menos dos fuentes de nivel 1 o 2.
+        A second search, aimed at the area's domains, only runs if the first one
+        did not bring at least two sources of level 1 or 2.
         """
-        def faltan() -> bool:
-            confiables = sum(1 for s in uploaded if classify_source(s, req.preferred_domains).level <= 2)
-            return len(uploaded) < req.min_sources or confiables < MIN_TRUSTED
+        def needs_more_sources() -> bool:
+            trusted_count = sum(1 for s in uploaded if classify_source(s, req.preferred_domains).level <= 2)
+            return len(uploaded) < req.min_sources or trusted_count < MIN_TRUSTED
 
-        tema = f"{req.title} ({req.area})"
-        queries = [f"{tema}: {', '.join(req.key_ideas[:4])}" if req.key_ideas else tema,
+        topic = f"{req.title} ({req.area})"
+        queries = [f"{topic}: {', '.join(req.key_ideas[:4])}" if req.key_ideas else topic,
                    f"documentacion oficial de {req.title} {' '.join(req.preferred_domains[:4])}".strip()]
         for query in queries:
-            if not faltan():
+            if not needs_more_sources():
                 return
-            nuevas = await self._retry_op(
+            new_sources = await self._retry_op(
                 "discover", req.concept_id, lambda q=query: self._search_and_import(client, notebook_id, q, req, uploaded))
-            ya = {s.source_id for s in uploaded}
-            uploaded.extend(classify_source(s, req.preferred_domains) for s in nuevas if s.source_id not in ya)
+            already_known = {s.source_id for s in uploaded}
+            uploaded.extend(classify_source(s, req.preferred_domains) for s in new_sources if s.source_id not in already_known)
             if len(uploaded) >= MIN_TRUSTED and sum(1 for s in uploaded if s.level <= 2) >= MIN_TRUSTED:
                 return
 
@@ -655,21 +655,21 @@ class NotebookLMBackend:
         try:
             task = await asyncio.wait_for(client.research.start(notebook_id, query, source="web", mode="fast"), timeout)
             found = await client.research.wait_for_completion(notebook_id, task_id=task.task_id, timeout=timeout)
-            ya = {s.url for s in uploaded}
-            hallados = [f for f in found.sources if getattr(f, "url", None) and f.url not in ya]
-            hallados.sort(key=lambda f: classify_source(Source(source_id=f.url, url=f.url), req.preferred_domains).level)
-            if not hallados:
+            already_known = {s.url for s in uploaded}
+            candidates = [f for f in found.sources if getattr(f, "url", None) and f.url not in already_known]
+            candidates.sort(key=lambda f: classify_source(Source(source_id=f.url, url=f.url), req.preferred_domains).level)
+            if not candidates:
                 return []
             await asyncio.wait_for(
-                client.research.import_sources(notebook_id, task.task_id, hallados[:MAX_DISCOVERED]), timeout)
-            fuentes = await self._list_sources(client, notebook_id)
-            nuevas = [s for s in fuentes if s.source_id not in {u.source_id for u in uploaded}]
+                client.research.import_sources(notebook_id, task.task_id, candidates[:MAX_DISCOVERED]), timeout)
+            listed_sources = await self._list_sources(client, notebook_id)
+            new_sources = [s for s in listed_sources if s.source_id not in {u.source_id for u in uploaded}]
             try:
-                await client.sources.wait_for_sources(notebook_id, [s.source_id for s in nuevas], timeout=timeout)
+                await client.sources.wait_for_sources(notebook_id, [s.source_id for s in new_sources], timeout=timeout)
             except Exception:  # noqa: BLE001 - alguna no se pudo procesar: se usan las que si
-                fuentes = await self._list_sources(client, notebook_id)
-                nuevas = [s for s in fuentes if s.source_id not in {u.source_id for u in uploaded}]
-            return nuevas
+                listed_sources = await self._list_sources(client, notebook_id)
+                new_sources = [s for s in listed_sources if s.source_id not in {u.source_id for u in uploaded}]
+            return new_sources
         except asyncio.TimeoutError:
             raise BackendTimeout("discover", req.concept_id) from None
         except BackendError:
@@ -680,7 +680,7 @@ class NotebookLMBackend:
     async def _add_one_source(
         self, client: Any, notebook_id: str, src: Source
     ) -> Source:
-        """Sube una fuente; para kind='file', el path vive en Source.url."""
+        """Uploads a source; for kind='file', the path lives in Source.url."""
         timeout = self.timeouts["add_source"]
         payload_key = src.source_id
         try:
@@ -760,10 +760,10 @@ class NotebookLMBackend:
 
     @staticmethod
     def _claims_from_references(ask_result: Any, answer_md: str) -> list[Claim]:
-        """Trazabilidad afirmacion -> source_id a partir de ChatReference.
+        """Traceability claim -> source_id from ChatReference.
 
-        Sin referencias => un claim ``unverified`` con el inicio de la
-        respuesta (se advierte, no se inventa una fuente).
+        Without references => one ``unverified`` claim with the beginning of the
+        answer (it warns, it does not make up a source).
         """
         refs = getattr(ask_result, "references", None) or []
         claims: list[Claim] = []
@@ -779,7 +779,7 @@ class NotebookLMBackend:
         return claims
 
     async def _delete_notebook(self, client: Any, notebook_id: str) -> None:
-        """Elimina el notebook. Idempotente: NotFound se tolera (spec)."""
+        """Deletes the notebook. Idempotent: NotFound is tolerated (spec)."""
         try:
             await asyncio.wait_for(
                 client.notebooks.delete(notebook_id),
@@ -792,23 +792,23 @@ class NotebookLMBackend:
                 raise
             mapped = _map_library_error(exc, "delete", notebook_id)
             if isinstance(mapped, BackendNotFoundError):
-                return  # ya no existe: delete es idempotente
+                return  # it no longer exists: delete is idempotent
             raise mapped from exc
 
     async def delete(self, notebook_id: str) -> None:
-        """Elimina un notebook por id. Idempotente (tolera NotFound).
+        """Deletes a notebook by id. Idempotent (tolerates NotFound).
 
-        Metodo publico esperado por runner.py y otros callers externos.
+        Public method expected by runner.py and other external callers.
         """
         async with self._client_context() as client:
             await self._delete_notebook(client, notebook_id)
         self._untrack(notebook_id)
 
     async def cleanup(self) -> None:
-        """Elimina notebooks pendientes de borrar (best-effort, idempotente).
+        """Deletes notebooks pending deletion (best effort, idempotent).
 
-        Si alguno queda pendiente (timeout/red), se reintenta en un proximo
-        ``cleanup()``; un notebook ya borrado no falla (idempotente).
+        If any stays pending (timeout/network), it is retried in a later
+        ``cleanup()``; a notebook that was already deleted does not fail (idempotent).
         """
         self.last_cleanup = []
         if not self._pending:
@@ -819,13 +819,13 @@ class NotebookLMBackend:
                     try:
                         await self._delete_notebook(client, notebook_id)
                     except BackendError:
-                        continue  # best-effort: sigue con el resto
+                        continue  # best effort: continue with the rest
                     self.last_cleanup.append(notebook_id)
                     self._untrack(notebook_id)
         except BackendError:
-            return  # sin auth/sesion: queda pendiente para un proximo cleanup
+            return  # no auth/session: it stays pending for a later cleanup
 
-    # -- Retry con backoff exponencial (solo errores transitorios) -----------
+    # -- Retry with exponential backoff (transient errors only) --------------
 
     async def _retry_op(
         self,
@@ -835,18 +835,18 @@ class NotebookLMBackend:
         *,
         retryable: tuple[type[BaseException], ...] = _TRANSIENT,
     ) -> Any:
-        """Ejecuta ``fn`` reintentando solo errores retryable.
+        """Runs ``fn`` retrying only retryable errors.
 
-        Backoff exponencial [2, 4, 8] (config pacing.backoff_seconds).
-        Errores permanentes (auth / not found / config) se propagan al
-        primer intento: reintentarlos es hammering inutil.
+        Exponential backoff [2, 4, 8] (config pacing.backoff_seconds).
+        Permanent errors (auth / not found / config) propagate on the first
+        attempt: retrying them is useless hammering.
         """
         last_exc: BaseException | None = None
         for attempt in range(1, self.max_retries + 1):
             try:
                 return await fn()
             except BaseException as exc:  # noqa: BLE001 - se filtra aca abajo
-                # Ctrl-C y otros BaseException salen sin tocar.
+                # Ctrl-C and other BaseException pass through untouched.
                 if not isinstance(exc, Exception):
                     raise
                 if not isinstance(exc, retryable):
@@ -871,13 +871,13 @@ class NotebookLMBackend:
         self._pending.pop(notebook_id, None)
 
     def _register(self, notebook_id: str, concept_id: str) -> None:
-        """Registra el notebook en workdir/notebooks.json (reconcile Capa 3)."""
+        """Records the notebook in workdir/notebooks.json (Layer 3 reconciliation)."""
         try:
             state.register_notebook(notebook_id, concept_id, workdir=self.workdir)
         except OSError:
-            pass  # best-effort: el registro es para reconciliar huerfanos
+            pass  # best effort: the record exists to reconcile orphans
 
-    # -- Persistencia de notebook_id para reutilizacion ----------------------
+    # -- Persistence of notebook_id for reuse --------------------------------
 
     def _notebook_id_path(self, concept_id: str) -> Path:
         return pipeline_dir(concept_id, self.workdir) / "notebook_id.txt"
@@ -909,10 +909,10 @@ class NotebookLMBackend:
             pass
 
     async def reconcile_orphans(self) -> list[str]:
-        """Borra notebooks huerfanos de corridas anteriores (best-effort).
+        """Deletes orphan notebooks of previous runs (best effort).
 
-        Usa state.reconcile_orphan_notebooks para detectarlos y los elimina
-        de NotebookLM. Devuelve la lista de ids borrados.
+        Uses state.reconcile_orphan_notebooks to detect them and deletes them from
+        NotebookLM. Returns the list of deleted ids.
         """
         deleted: list[str] = []
         try:
@@ -943,7 +943,7 @@ class NotebookLMBackend:
 
 
 # ---------------------------------------------------------------------------
-# Persistencia en .pipeline/ (sources.json, raw_research.json)
+# Persistence in .pipeline/ (sources.json, raw_research.json)
 # ---------------------------------------------------------------------------
 
 

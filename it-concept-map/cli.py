@@ -1,15 +1,15 @@
-"""CLI del pipeline (interfaz para humanos y agentes).
+"""Pipeline CLI (interface for people and agents).
 
-    check     que falta para poder correr (no gasta cuota)
-    plan      que haria una corrida, por fase (no ejecuta nada)
-    run       completa lo pendiente; si se corta, repetirlo retoma donde quedo
-    retry     solo lo fallido
-    approve   acepta una nota editada a mano
-    add       crea la nota de un concepto que falta, lista para completar
-    status, list, validate, report, reset, dry-run, pilot
+  check     what is missing before it can run (spends no quota)
+  plan      what a run would do, per phase (executes nothing)
+  run       completes what is pending; if interrupted, repeating it resumes where it stopped
+  retry     only what failed
+  approve   accepts a note edited by hand
+  add       creates the note of a missing concept, ready to be completed
+  status, list, validate, report, reset, dry-run, pilot
 
-Salida de run/retry: 0 todo bien, 1 hubo fallos, 2 en pausa (se puede retomar),
-3 hay notas editadas a mano que esperan aprobacion.
+Exit code of run/retry: 0 all good, 1 there were failures, 2 paused (it can be
+resumed), 3 there are notes edited by hand waiting for approval.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ def _load_concepts(cfg):
 
 
 def _area_key(name):
-    """'UX / UI' y 'UX & UI' son la misma area: la nota y la carpeta la escriben distinto."""
+    """'UX / UI' and 'UX & UI' are the same area: the note and the folder spell it differently."""
     return re.sub(r"[\W_]+", "", name.casefold())
 
 
@@ -82,7 +82,7 @@ def _llm_problem(cfg):
 
 
 def preflight(cfg):
-    """(errores, avisos). Un error impide correr; un aviso solo afecta a algunas notas."""
+    """(errors, warnings). An error prevents running; a warning only affects some notes."""
     errors, warnings = [], []
     vault = Path(str(cfg.get("vault_path") or ""))
     if not cfg.get("vault_path") or not vault.is_dir():
@@ -170,7 +170,7 @@ def cmd_run(args):
     concepts = _select(args, _load_concepts(cfg)) if Path(str(cfg.get("vault_path"))).is_dir() else []
     refresh = "all" if getattr(args, "redo", False) else "stale" if getattr(args, "stale", False) else None
     if not args.force and not args.force_phase:
-        # El limite cuenta trabajo real, no notas ya completas.
+        # The limit counts actual work, not notes that are already complete.
         runner = RN.Runner(cfg=cfg)
         done = {"all": (), "stale": ("completed",), None: ("completed", "stale")}[refresh]
         concepts = [c for c in concepts if runner.plan(c)[0] not in done]
@@ -206,8 +206,8 @@ def cmd_approve(args):
 
 
 def cmd_add(args):
-    """Crea la nota de un concepto nuevo. No pisa ninguna existente."""
-    from utility.generar_vault_it import safe, yq
+    """Creates the note of a new concept. Never overwrites an existing one."""
+    from utility.generate_it_vault import safe_filename, yaml_quote
     concepts = _load_concepts(_load_cfg(args))
     title = " ".join(args.title.split())
     repeated = [c.id for c in concepts if title.casefold() in [n.casefold() for n in (c.title, *c.aliases)]]
@@ -215,7 +215,7 @@ def cmd_add(args):
         print(f"Ya existe: {repeated[0]}")
         return 1
     same_area = [c for c in concepts if _area_key(c.area) == _area_key(args.area)]
-    if not safe(title) or not same_area:
+    if not safe_filename(title) or not same_area:
         print("Titulo vacio." if same_area else
               f"Area desconocida: {args.area}. Areas: {', '.join(sorted({c.area for c in concepts}))}")
         return 1
@@ -224,9 +224,9 @@ def cmd_add(args):
     number = max(numbers, default=0) + 1
     ideas = "\n".join(f"- {i.strip()}" for i in (args.idea or [title]))
     tag = next((t for t in same_area[0].tags if "/" in t), None)
-    path = folder / f"{number:02d} - {safe(title)}.md"
+    path = folder / f"{number:02d} - {safe_filename(title)}.md"
     with open(path, "x", encoding="utf-8", newline="\n") as fh:
-        fh.write(f"---\ntitle: {yq(title)}\narea: {yq(area)}\nnumero: {number}\naliases: [{yq(title)}]\n"
+        fh.write(f"---\ntitle: {yaml_quote(title)}\narea: {yaml_quote(area)}\nnumero: {number}\naliases: [{yaml_quote(title)}]\n"
                  f"tags: [concepto{', ' + tag.lstrip('#') if tag else ''}]\n---\n# {title}\n\n## Qué abarca\n{ideas}\n\n"
                  "## Mis notas\n- \n\n<!-- ai:start -->\n<!-- ai:end -->\n")
     print(f"Creada: {path}\nCompletarla: py cli.py run --concept \"{title}\"")
@@ -258,7 +258,7 @@ def cmd_validate(args):
 
 
 def cmd_pilot(args):
-    """Corrida corta con conceptos de areas distintas, para probar la configuracion."""
+    """Short run with concepts from different areas, to try out the configuration."""
     cfg = _load_cfg(args)
     concepts = select_pilot_concepts(_select(args, _load_concepts(cfg)), n=args.limit or 8)
     return _run(cfg, concepts, args, force=args.force)
@@ -268,7 +268,7 @@ def cmd_status(args):
     cfg = _load_cfg(args)
     workdir = cfg.get("workdir", "workdir")
     concept = getattr(args, "concept", None)
-    # If no concept, show live status from estado.json (tiempo real)
+    # If no concept, show live status from estado.json
     if not concept:
         concepts = _load_concepts(cfg)
         from collections import Counter, defaultdict
@@ -321,8 +321,8 @@ def cmd_list(args):
 def cmd_reset(args):
     cfg = _load_cfg(args)
     workdir = cfg.get("workdir", "workdir")
-    cdir = Path(workdir) / "concepts" / args.concept
-    state_file = cdir / "estado.json"
+    artifact_dir = Path(workdir) / "concepts" / args.concept
+    state_file = artifact_dir / "estado.json"
     if state_file.exists():
         state_file.unlink()
         print(f"Estado reiniciado: {args.concept}")
@@ -344,7 +344,7 @@ def cmd_report(args):
 
 
 def select_pilot_concepts(concepts, n=8):
-    """Capa L: selecciona n conceptos variados (diversos por area)."""
+    """Layer L: selects n varied concepts (diverse by area)."""
     by_area = {}
     for c in concepts:
         by_area.setdefault(c.area, []).append(c)

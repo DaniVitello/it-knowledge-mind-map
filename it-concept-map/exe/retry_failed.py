@@ -1,6 +1,6 @@
-"""Reintenta los conceptos fallidos.
+"""Retries the failed concepts.
 
-Se mantiene porque esta documentado; equivale a `py cli.py retry`.
+Kept because it is documented; equivalent to `py cli.py retry`.
 """
 import sys
 from pathlib import Path

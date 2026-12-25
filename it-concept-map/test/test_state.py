@@ -1,4 +1,4 @@
-"""Tests de state."""
+"""Tests of state."""
 from __future__ import annotations
 
 from state import ConceptState, ConceptStatus, save_state, load_state

@@ -1,4 +1,4 @@
-"""Tests de pipeline end-to-end (smoke)."""
+"""End-to-end pipeline tests (smoke)."""
 from __future__ import annotations
 
 import asyncio
@@ -7,7 +7,7 @@ from pipeline.runner import Runner
 
 
 def test_run_concept_research_only(concept, workdir, mock_llm, tmp_path):
-    # Preparar vault con marcadores
+    # Prepare a vault with markers
     vault = tmp_path / "vault"
     note_dir = vault / "02 - Frontend"
     note_dir.mkdir(parents=True, exist_ok=True)
@@ -25,5 +25,5 @@ def test_run_concept_research_only(concept, workdir, mock_llm, tmp_path):
     }
     runner = Runner(cfg=cfg, llm=mock_llm, workdir=str(workdir))
     rep = asyncio.run(runner.run_concept(concept))
-    # No exigimos completed (depende de validacion), solo que no crashee
+    # We do not require completed (it depends on validation), only that it does not crash
     assert rep.status in ("completed", "failed", "needs_review", "skipped")

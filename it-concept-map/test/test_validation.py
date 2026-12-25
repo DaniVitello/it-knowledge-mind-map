@@ -1,4 +1,4 @@
-"""Tests de validation."""
+"""Tests of validation."""
 from __future__ import annotations
 
 import asyncio
@@ -8,9 +8,9 @@ from validation.validation import ValidationPhase
 
 
 def test_validation_phase_runs(concept, workdir):
-    cdir = workdir / "concepts" / concept.id
-    cdir.mkdir(parents=True, exist_ok=True)
-    (cdir / "synthesis.json").write_text(
+    artifact_dir = workdir / "concepts" / concept.id
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    (artifact_dir / "synthesis.json").write_text(
         json.dumps({"concept_id": concept.id, "markdown": "## Objetivo\nx", "sections": {"Objetivo": "x"}}),
         encoding="utf-8",
     )

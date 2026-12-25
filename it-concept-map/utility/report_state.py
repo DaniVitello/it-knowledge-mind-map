@@ -1,7 +1,7 @@
-"""Genera el estado del pipeline desde la fuente canonica (workdir/concepts/*/estado.json).
+"""Generates the pipeline status from the canonical source (workdir/concepts/*/estado.json).
 
-Single-source of truth: el estado se DERIVA de los datos, no se mantiene a mano.
-Uso: py utility/report_state.py [workdir] [out.md]
+Single source of truth: the status is DERIVED from the data, not maintained by hand.
+Usage: py utility/report_state.py [workdir] [out.md]
 """
 from __future__ import annotations
 import json, sys, collections
@@ -9,19 +9,19 @@ from pathlib import Path
 
 
 def summarize(workdir: Path) -> dict:
-    cdir = workdir / "concepts"
+    artifact_dir = workdir / "concepts"
     statuses = collections.Counter()
     failed_phase = collections.Counter()
     total = 0
     with_events = 0
     runs = 0
-    for d in sorted(cdir.iterdir()) if cdir.exists() else []:
-        ej = d / "estado.json"
-        if not ej.is_file():
+    for d in sorted(artifact_dir.iterdir()) if artifact_dir.exists() else []:
+        state_file = d / "estado.json"
+        if not state_file.is_file():
             continue
         total += 1
         try:
-            st = json.loads(ej.read_text(encoding="utf-8"))
+            st = json.loads(state_file.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, OSError):
             statuses["<ilegible>"] += 1
             continue

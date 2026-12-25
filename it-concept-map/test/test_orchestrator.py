@@ -1,4 +1,4 @@
-"""Orquestacion de punta a punta con servicios falsos: sin red ni claves."""
+"""End-to-end orchestration with fake services: no network, no keys."""
 from __future__ import annotations
 
 import asyncio
@@ -17,7 +17,7 @@ from sources import backend as B
 from sources.notebook import FakeBackend
 from validation.validation import REQUIRED_SECTIONS
 
-NOTA = """---
+NOTE_TEMPLATE = """---
 title: {t}
 area: Backend
 numero: {n}
@@ -38,38 +38,38 @@ seed_urls: ["https://docs.example.org/{t}", "https://www.rfc-editor.org/{t}"]
 - [[02 - HTTP]]
 """
 
-CUERPOS = {
+SECTION_BODIES = {
     "Estado actual": "Fundamento estable: claves y expiración. Práctica moderna: réplicas administradas.",
     "Conexiones": "HTTP depende de cabeceras de caché. Redis complementa a PostgreSQL. Docker facilita el despliegue.",
     "Preguntas de repaso": "1. ¿Qué es?\n2. ¿Cuándo expira?\n3. ¿Cómo se invalida?",
 }
 
 
-def sintesis(omitir=()):
+def make_synthesis(omit=()):
     return "\n\n".join(
-        f"## {s}\n{CUERPOS.get(s, 'En Backend este apartado explica el tema con detalle suficiente.')}"
-        for s in REQUIRED_SECTIONS if s not in omitir)
+        f"## {s}\n{SECTION_BODIES.get(s, 'En Backend este apartado explica el tema con detalle suficiente.')}"
+        for s in REQUIRED_SECTIONS if s not in omit)
 
 
-class Entorno:
-    def __init__(self, tmp_path, titulos=("Cache",)):
+class Environment:
+    def __init__(self, tmp_path, titles=("Cache",)):
         self.vault, self.workdir = tmp_path / "vault", tmp_path / "work"
-        for i, t in enumerate(titulos, 1):
+        for i, t in enumerate(titles, 1):
             p = self.vault / "03 - Backend" / f"{i:02d} - {t}.md"
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(NOTA.format(t=t, n=i), encoding="utf-8")
+            p.write_text(NOTE_TEMPLATE.format(t=t, n=i), encoding="utf-8")
         self.cfg = {"workdir": str(self.workdir), "vault_path": str(self.vault), "backend": {"provider": "fake"},
                     "retry_backoff_s": 0}
         self.backend = FakeBackend()
         self.prompts = []
-        self.respuestas = []
+        self.queued_responses = []
 
-    def conceptos(self):
+    def concepts(self):
         return registry.load_concepts(self.vault, self.cfg)
 
     async def llm(self, prompt):
         self.prompts.append(prompt)
-        r = self.respuestas.pop(0) if self.respuestas else sintesis()
+        r = self.queued_responses.pop(0) if self.queued_responses else make_synthesis()
         if isinstance(r, Exception):
             raise r
         return r
@@ -77,400 +77,400 @@ class Entorno:
     def runner(self):
         return Runner(cfg=self.cfg, llm=self.llm, backend=self.backend)
 
-    def correr(self, **kw):
-        return asyncio.run(self.runner().run_batch(self.conceptos(), **kw))
+    def run_batch(self, **kw):
+        return asyncio.run(self.runner().run_batch(self.concepts(), **kw))
 
-    def estado(self, i=0):
-        return state.load_state(self.conceptos()[i].id, workdir=self.workdir)
+    def saved_state(self, i=0):
+        return state.load_state(self.concepts()[i].id, workdir=self.workdir)
 
-    def nota(self, i=0):
-        return self.conceptos()[i].note_path.read_text(encoding="utf-8")
+    def note_text(self, i=0):
+        return self.concepts()[i].note_path.read_text(encoding="utf-8")
 
 
 @pytest.fixture
 def env(tmp_path):
-    return Entorno(tmp_path)
+    return Environment(tmp_path)
 
 
-def test_el_prompt_pide_exactamente_las_secciones_que_el_validador_exige(env):
+def test_prompt_asks_for_exactly_the_sections_the_validator_requires(env):
     assert CONTRACT_SECTIONS == REQUIRED_SECTIONS
-    env.correr()
+    env.run_batch()
     for s in REQUIRED_SECTIONS:
         assert f"## {s}\n" in env.prompts[0]
     assert "español (á, é, í, ó, ú, ñ, ü)" in env.prompts[0]
 
 
-def test_recorrido_completo_escribe_la_nota_con_sus_fuentes(env):
-    rep = env.correr()
+def test_full_run_writes_the_note_with_its_sources(env):
+    rep = env.run_batch()
     assert (rep.completed, rep.failed) == (1, 0), [r.error for r in rep.results]
     assert rep.results[0].phases_completed == ["research", "synthesis", "validation", "writing"]
-    texto = env.nota()
-    assert "## Cómo funciona" in texto and "- lo mío no se toca" in texto
-    assert "## Fuentes" in texto and "https://docs.example.org/Cache" in texto
-    # El notebook se borra al terminar.
+    text = env.note_text()
+    assert "## Cómo funciona" in text and "- lo mío no se toca" in text
+    assert "## Fuentes" in text and "https://docs.example.org/Cache" in text
+    # The notebook is deleted when done.
     assert all(n.deleted_at for n in env.backend.notebooks.values())
 
 
-def test_lo_completado_no_se_repite(env):
-    env.correr()
-    env.correr()
+def test_completed_work_is_not_repeated(env):
+    env.run_batch()
+    env.run_batch()
     assert len(env.prompts) == 1
 
 
-def test_si_la_validacion_falla_reintenta_diciendole_al_modelo_que_corregir(env):
-    env.respuestas = [sintesis(omitir=["Detalles"])]
-    rep = env.correr()
+def test_failed_validation_retries_telling_the_model_what_to_fix(env):
+    env.queued_responses = [make_synthesis(omit=["Detalles"])]
+    rep = env.run_batch()
     assert rep.completed == 1
     assert "Seccion faltante: Detalles" in env.prompts[1]
     assert rep.results[0].phases_completed.count("research") == 1
 
 
-def test_validacion_que_no_se_arregla_queda_fallida_y_despues_retoma_en_sintesis(env):
-    env.respuestas = [sintesis(omitir=["Detalles"])] * 2
-    assert env.correr().failed == 1
-    st = env.estado()
+def test_unfixed_validation_ends_failed_and_later_resumes_at_synthesis(env):
+    env.queued_responses = [make_synthesis(omit=["Detalles"])] * 2
+    assert env.run_batch().failed == 1
+    st = env.saved_state()
     assert st.status.value == "failed" and "Detalles" in st.error
-    investigaciones = len(env.backend.calls_of("research"))
-    assert env.correr().completed == 1
-    assert len(env.backend.calls_of("research")) == investigaciones
+    research_calls = len(env.backend.calls_of("research"))
+    assert env.run_batch().completed == 1
+    assert len(env.backend.calls_of("research")) == research_calls
 
 
-@pytest.mark.parametrize("corte", ["researching", "researched", "synthesized", "validated", "written"])
-def test_retoma_desde_donde_se_corto(env, corte):
-    env.correr()
-    st = env.estado()
-    st.status = state.ConceptStatus(corte)
+@pytest.mark.parametrize("interrupted_at", ["researching", "researched", "synthesized", "validated", "written"])
+def test_resumes_where_it_was_interrupted(env, interrupted_at):
+    env.run_batch()
+    st = env.saved_state()
+    st.status = state.ConceptStatus(interrupted_at)
     state.save_state(st, workdir=env.workdir)
-    antes = len(env.prompts), len(env.backend.calls_of("research"))
-    assert env.correr().completed == 1
-    ahora = len(env.prompts), len(env.backend.calls_of("research"))
-    esperado = {"researching": (1, 1), "researched": (1, 0)}.get(corte, (0, 0))
-    assert (ahora[0] - antes[0], ahora[1] - antes[1]) == esperado
+    before = len(env.prompts), len(env.backend.calls_of("research"))
+    assert env.run_batch().completed == 1
+    after = len(env.prompts), len(env.backend.calls_of("research"))
+    expected = {"researching": (1, 1), "researched": (1, 0)}.get(interrupted_at, (0, 0))
+    assert (after[0] - before[0], after[1] - before[1]) == expected
 
 
-def test_corte_en_plena_sintesis_no_deja_un_estado_mentiroso(env):
-    env.respuestas = [RuntimeError("se cayo")]
-    env.correr()
-    assert env.estado().status.value == "failed"
-    assert "se cayo" in env.estado().last_error
-    assert env.correr().completed == 1
+def test_interruption_during_synthesis_leaves_no_false_state(env):
+    env.queued_responses = [RuntimeError("se cayo")]
+    env.run_batch()
+    assert env.saved_state().status.value == "failed"
+    assert "se cayo" in env.saved_state().last_error
+    assert env.run_batch().completed == 1
 
 
-def test_sin_cuota_del_modelo_pausa_el_lote_sin_quemar_conceptos(tmp_path):
-    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
-    env.respuestas = [sintesis(), LLMUnavailableError("cuota agotada")]
-    rep = env.correr()
+def test_exhausted_model_quota_pauses_the_batch_without_burning_concepts(tmp_path):
+    env = Environment(tmp_path, ("Cache", "Colas", "Eventos"))
+    env.queued_responses = [make_synthesis(), LLMUnavailableError("cuota agotada")]
+    rep = env.run_batch()
     assert (rep.completed, rep.failed, rep.blocked) == (1, 0, 2)
     assert "cuota agotada" in rep.paused_reason
-    # El que estaba en curso conserva su investigacion; el siguiente no se toco.
-    assert env.estado(1).status.value == "researched"
-    assert env.estado(2) is None
-    investigaciones = len(env.backend.calls_of("research"))
-    rep = env.correr()
+    # The one in progress keeps its research; the next one was not touched.
+    assert env.saved_state(1).status.value == "researched"
+    assert env.saved_state(2) is None
+    research_calls = len(env.backend.calls_of("research"))
+    rep = env.run_batch()
     assert (rep.completed, rep.blocked, rep.paused_reason) == (3, 0, None)
-    assert len(env.backend.calls_of("research")) == investigaciones + 1
+    assert len(env.backend.calls_of("research")) == research_calls + 1
 
 
 @pytest.mark.parametrize("error", [B.BackendAuthError("cookies vencidas"), B.BackendRateLimitError("cuota"),
                                    B.BackendCircuitOpenError(3, 3)])
-def test_servicio_de_investigacion_caido_pausa_y_no_marca_fallidos(tmp_path, error):
-    env = Entorno(tmp_path, ("Cache", "Colas"))
+def test_research_service_down_pauses_and_marks_nothing_failed(tmp_path, error):
+    env = Environment(tmp_path, ("Cache", "Colas"))
 
-    async def caido(*_a, **_k):
-        env.intentos = getattr(env, "intentos", 0) + 1
+    async def service_down(*_a, **_k):
+        env.attempts = getattr(env, "attempts", 0) + 1
         raise error
-    env.backend.research = caido
-    rep = env.correr()
-    assert (rep.failed, rep.blocked, env.intentos) == (0, 2, 1)
-    assert env.estado(0).status.value == "pending"
+    env.backend.research = service_down
+    rep = env.run_batch()
+    assert (rep.failed, rep.blocked, env.attempts) == (0, 2, 1)
+    assert env.saved_state(0).status.value == "pending"
 
 
-def test_error_transitorio_se_reintenta(env):
-    original, intentos = env.backend.research, []
+def test_transient_error_is_retried(env):
+    original, attempts = env.backend.research, []
 
-    async def inestable(*a, **k):
-        intentos.append(1)
-        if len(intentos) == 1:
+    async def flaky_research(*a, **k):
+        attempts.append(1)
+        if len(attempts) == 1:
             raise B.BackendNetworkError("502")
         return await original(*a, **k)
-    env.backend.research = inestable
-    assert env.correr().completed == 1
-    assert len(intentos) == 2
+    env.backend.research = flaky_research
+    assert env.run_batch().completed == 1
+    assert len(attempts) == 2
 
 
-def test_sin_fuentes_no_se_inventa_una_nota(env):
+def test_without_sources_no_note_is_made_up(env):
     p = next(env.vault.rglob("*.md"))
     p.write_text("\n".join(x for x in p.read_text(encoding="utf-8").splitlines() if "seed_urls" not in x), encoding="utf-8")
-    rep = env.correr()
+    rep = env.run_batch()
     assert rep.failed == 1 and "fuentes" in rep.results[0].error
     assert env.prompts == []
 
 
-def test_una_edicion_a_mano_no_se_pisa_hasta_aprobarla(env, capsys):
-    env.correr()
+def test_manual_edit_is_not_overwritten_until_approved(env, capsys):
+    env.run_batch()
     p = next(env.vault.rglob("*.md"))
     p.write_text(p.read_text(encoding="utf-8").replace("## Detalles\n", "## Detalles\nAgregado a mano. "), encoding="utf-8")
-    rep = env.correr()
+    rep = env.run_batch()
     assert (rep.needs_review, rep.failed) == (1, 0)
     assert "a mano" in rep.results[0].error
-    assert env.correr().needs_review == 1
-    Runner(cfg=env.cfg).approve(env.conceptos()[0])
-    assert env.correr().completed == 1
-    assert "Agregado a mano." in env.nota() and len(env.prompts) == 1
+    assert env.run_batch().needs_review == 1
+    Runner(cfg=env.cfg).approve(env.concepts()[0])
+    assert env.run_batch().completed == 1
+    assert "Agregado a mano." in env.note_text() and len(env.prompts) == 1
 
 
-def test_lo_vencido_se_informa_y_solo_se_rehace_si_se_pide(env):
-    env.correr()
-    c = env.conceptos()[0]
+def test_stale_research_is_reported_and_only_redone_on_request(env):
+    env.run_batch()
+    c = env.concepts()[0]
     raw = env.workdir / "concepts" / c.id / "raw_research.json"
     d = json.loads(raw.read_text(encoding="utf-8"))
     assert d["researched_at"] and d["freshness_window_days"] > 0
     d["researched_at"] = (datetime.now(timezone.utc) - timedelta(days=400)).isoformat()
     raw.write_text(json.dumps(d), encoding="utf-8")
     assert env.runner().plan(c) == ("stale", "research")
-    env.correr()
+    env.run_batch()
     assert len(env.prompts) == 1
-    assert env.correr(refresh="stale").completed == 1
+    assert env.run_batch(refresh="stale").completed == 1
     assert len(env.prompts) == 2
     assert env.runner().plan(c) == ("completed", None)
 
 
-def test_si_la_verificacion_final_revienta_no_se_da_por_completado(env, monkeypatch):
+def test_crashing_final_check_does_not_mark_it_completed(env, monkeypatch):
     from utility import dod
     monkeypatch.setattr(dod, "verify_dod", lambda *a, **k: 1 / 0)
-    rep = env.correr()
-    assert rep.failed == 1 and env.estado().status.value != "completed"
+    rep = env.run_batch()
+    assert rep.failed == 1 and env.saved_state().status.value != "completed"
 
 
-def test_simular_no_escribe_en_el_vault_y_deja_la_vista_previa(env):
-    antes = env.nota()
-    rep = env.correr(dry_run=True)
-    assert rep.results[0].status == "validated" and env.nota() == antes
-    diff = env.workdir / "concepts" / env.conceptos()[0].id / "preview.diff"
+def test_dry_run_does_not_write_to_the_vault_and_leaves_a_preview(env):
+    before = env.note_text()
+    rep = env.run_batch(dry_run=True)
+    assert rep.results[0].status == "validated" and env.note_text() == before
+    diff = env.workdir / "concepts" / env.concepts()[0].id / "preview.diff"
     assert "+## Objetivo" in diff.read_text(encoding="utf-8")
-    assert env.correr().completed == 1 and len(env.prompts) == 1
+    assert env.run_batch().completed == 1 and len(env.prompts) == 1
 
 
 # --- CLI ---------------------------------------------------------------------
 
-def ejecutar(env, monkeypatch, *args):
+def run_cli(env, monkeypatch, *args):
     import yaml
-    ruta = env.vault.parent / "config.yaml"
-    ruta.write_text(yaml.safe_dump(env.cfg), encoding="utf-8")
+    config_path = env.vault.parent / "config.yaml"
+    config_path.write_text(yaml.safe_dump(env.cfg), encoding="utf-8")
     monkeypatch.setattr(cli, "_make_llm", lambda cfg: env.llm)
     monkeypatch.setattr(cli, "_llm_problem", lambda cfg: None)
-    return cli.main(["--config", str(ruta), *args])
+    return cli.main(["--config", str(config_path), *args])
 
 
-def test_cli_run_usa_el_modelo_y_retoma_solo_lo_pendiente(env, monkeypatch, capsys):
-    assert ejecutar(env, monkeypatch, "run") == 0
+def test_cli_run_uses_the_model_and_resumes_only_pending_work(env, monkeypatch, capsys):
+    assert run_cli(env, monkeypatch, "run") == 0
     assert "completed: 1" in capsys.readouterr().out
-    assert ejecutar(env, monkeypatch, "validate") == 0
+    assert run_cli(env, monkeypatch, "validate") == 0
     assert "valid=True" in capsys.readouterr().out
 
 
-def test_cli_run_pausado_sale_con_2_y_dice_como_seguir(env, monkeypatch, capsys):
-    env.respuestas = [LLMUnavailableError("cuota agotada")]
-    assert ejecutar(env, monkeypatch, "run") == 2
+def test_cli_paused_run_exits_with_2_and_says_how_to_continue(env, monkeypatch, capsys):
+    env.queued_responses = [LLMUnavailableError("cuota agotada")]
+    assert run_cli(env, monkeypatch, "run") == 2
     out = capsys.readouterr().out
     assert "cuota agotada" in out and "volver a ejecutar" in out
 
 
-def test_cli_check_lista_todo_lo_que_falta_antes_de_gastar_cuota(env, monkeypatch, capsys):
+def test_cli_check_lists_everything_missing_before_spending_quota(env, monkeypatch, capsys):
     env.cfg["vault_path"] = str(env.vault / "no-existe")
     env.cfg["backend"] = {"provider": "notebooklm", "notebooklm": {"auth_files": ["no-esta.json"]}}
-    assert ejecutar(env, monkeypatch, "check") == 1
+    assert run_cli(env, monkeypatch, "check") == 1
     out = capsys.readouterr().out
     assert "no-existe" in out and "no-esta.json" in out
-    assert ejecutar(env, monkeypatch, "run") == 1
+    assert run_cli(env, monkeypatch, "run") == 1
     assert env.prompts == []
 
 
-def test_cli_add_crea_la_nota_y_el_pipeline_la_completa(env, monkeypatch, capsys):
-    assert ejecutar(env, monkeypatch, "add", "VLAN / Segmentos", "--area", "Backend", "--idea", "Dominios de broadcast") == 0
-    nueva = env.vault / "03 - Backend" / "02 - VLAN - Segmentos.md"
-    texto = nueva.read_text(encoding="utf-8")
-    assert "Dominios de broadcast" in texto and "<!-- ai:start -->" in texto
-    assert [c.title for c in env.conceptos()] == ["Cache", "VLAN / Segmentos"]
-    # Repetirlo no crea otra ni pisa la existente.
-    assert ejecutar(env, monkeypatch, "add", "vlan / segmentos", "--area", "Backend") == 1
-    assert ejecutar(env, monkeypatch, "add", "Otra", "--area", "No Existe") == 1
+def test_cli_add_creates_the_note_and_the_pipeline_completes_it(env, monkeypatch, capsys):
+    assert run_cli(env, monkeypatch, "add", "VLAN / Segmentos", "--area", "Backend", "--idea", "Dominios de broadcast") == 0
+    new_note = env.vault / "03 - Backend" / "02 - VLAN - Segmentos.md"
+    text = new_note.read_text(encoding="utf-8")
+    assert "Dominios de broadcast" in text and "<!-- ai:start -->" in text
+    assert [c.title for c in env.concepts()] == ["Cache", "VLAN / Segmentos"]
+    # Repeating it neither creates another one nor overwrites the existing one.
+    assert run_cli(env, monkeypatch, "add", "vlan / segmentos", "--area", "Backend") == 1
+    assert run_cli(env, monkeypatch, "add", "Otra", "--area", "No Existe") == 1
     assert len(list(env.vault.rglob("*.md"))) == 2
 
 
-def test_cli_redo_rehace_lo_completado_pero_respeta_lo_editado_a_mano(env, monkeypatch, capsys):
-    assert ejecutar(env, monkeypatch, "run") == 0
-    assert ejecutar(env, monkeypatch, "run", "--concept", "cache", "--area", "Back-end", "--redo") == 0
+def test_cli_redo_redoes_completed_work_but_respects_manual_edits(env, monkeypatch, capsys):
+    assert run_cli(env, monkeypatch, "run") == 0
+    assert run_cli(env, monkeypatch, "run", "--concept", "cache", "--area", "Back-end", "--redo") == 0
     assert len(env.prompts) == 2
     p = next(env.vault.rglob("*.md"))
     p.write_text(p.read_text(encoding="utf-8").replace("## Detalles\n", "## Detalles\nA mano. "), encoding="utf-8")
-    assert ejecutar(env, monkeypatch, "run", "--redo") == 3
-    assert len(env.prompts) == 2 and "A mano." in env.nota()
+    assert run_cli(env, monkeypatch, "run", "--redo") == 3
+    assert len(env.prompts) == 2 and "A mano." in env.note_text()
 
 
-def test_cli_plan_muestra_que_haria_sin_ejecutar_nada(env, monkeypatch, capsys):
-    assert ejecutar(env, monkeypatch, "plan") == 0
+def test_cli_plan_shows_what_it_would_do_without_running_anything(env, monkeypatch, capsys):
+    assert run_cli(env, monkeypatch, "plan") == 0
     assert "research: 1" in capsys.readouterr().out
     assert env.prompts == []
 
 
-def test_cli_check_avisa_de_las_notas_que_el_pipeline_no_ve(env, monkeypatch, capsys):
-    rota = env.vault / "03 - Backend" / "09 - Rota.md"
-    rota.write_text("# Rota\n<!-- ai:start -->\n", encoding="utf-8")
-    assert ejecutar(env, monkeypatch, "check") == 0
+def test_cli_check_warns_about_notes_the_pipeline_cannot_see(env, monkeypatch, capsys):
+    broken_note = env.vault / "03 - Backend" / "09 - Rota.md"
+    broken_note.write_text("# Rota\n<!-- ai:start -->\n", encoding="utf-8")
+    assert run_cli(env, monkeypatch, "check") == 0
     assert "09 - Rota.md" in capsys.readouterr().out
 
 
-def test_nota_con_crlf_se_verifica_igual(env):
+def test_note_with_crlf_is_verified_the_same(env):
     p = next(env.vault.rglob("*.md"))
     p.write_bytes(p.read_text(encoding="utf-8").replace("\n", "\r\n").encode())
-    assert env.correr().completed == 1
-    assert env.correr().needs_review == 0
+    assert env.run_batch().completed == 1
+    assert env.run_batch().needs_review == 0
 
 
-def test_cli_retry_retoma_solo_lo_fallido(tmp_path, monkeypatch, capsys):
-    env = Entorno(tmp_path, ("Cache", "Colas"))
-    env.respuestas = [sintesis(omitir=["Detalles"])] * 2
-    assert ejecutar(env, monkeypatch, "run", "--limit", "1") == 1
-    assert ejecutar(env, monkeypatch, "retry") == 0
+def test_cli_retry_resumes_only_failed_work(tmp_path, monkeypatch, capsys):
+    env = Environment(tmp_path, ("Cache", "Colas"))
+    env.queued_responses = [make_synthesis(omit=["Detalles"])] * 2
+    assert run_cli(env, monkeypatch, "run", "--limit", "1") == 1
+    assert run_cli(env, monkeypatch, "retry") == 0
     assert "Total: 1 | completed: 1" in capsys.readouterr().out
-    assert env.estado(1) is None
+    assert env.saved_state(1) is None
 
 
-# --- Lo escrito a mano no se pierde ------------------------------------------
+# --- What is written by hand is never lost -----------------------------------
 
-def editar(env):
+def edit_by_hand(env):
     p = next(env.vault.rglob("*.md"))
     p.write_text(p.read_text(encoding="utf-8").replace("## Detalles\n", "## Detalles\nA mano. "), encoding="utf-8")
 
 
-def _redo_en_pausa(env):
-    env.respuestas = [LLMUnavailableError("cuota")]
-    env.correr(refresh="all")
+def _pause_during_redo(env):
+    env.queued_responses = [LLMUnavailableError("cuota")]
+    env.run_batch(refresh="all")
 
 
-@pytest.mark.parametrize("antes, despues", [
-    (_redo_en_pausa, {}),
-    (lambda e: e.correr(refresh="all", dry_run=True), {}),
+@pytest.mark.parametrize("before, after", [
+    (_pause_during_redo, {}),
+    (lambda e: e.run_batch(refresh="all", dry_run=True), {}),
     (lambda e: None, {"force_phase": "writing"}),
     (lambda e: None, {"refresh": "all"}),
-], ids=["redo en pausa", "simulacion", "forzar solo una fase", "redo"])
-def test_editar_a_mano_despues_de_cualquier_paso_nunca_se_pierde(env, antes, despues):
-    env.correr()
-    antes(env)
-    editar(env)
-    assert env.correr(**despues).needs_review == 1
-    assert "A mano." in env.nota()
-    assert env.correr().needs_review == 1
-    assert "A mano." in env.nota()
+], ids=["paused redo", "dry run", "force a single phase", "redo"])
+def test_manual_edit_after_any_step_is_never_lost(env, before, after):
+    env.run_batch()
+    before(env)
+    edit_by_hand(env)
+    assert env.run_batch(**after).needs_review == 1
+    assert "A mano." in env.note_text()
+    assert env.run_batch().needs_review == 1
+    assert "A mano." in env.note_text()
 
 
-def test_simular_con_force_no_habilita_a_pisar_despues(env):
-    env.correr()
-    editar(env)
-    env.correr(force=True, dry_run=True)
-    assert env.correr().needs_review == 1 and "A mano." in env.nota()
+def test_dry_run_with_force_does_not_allow_overwriting_later(env):
+    env.run_batch()
+    edit_by_hand(env)
+    env.run_batch(force=True, dry_run=True)
+    assert env.run_batch().needs_review == 1 and "A mano." in env.note_text()
 
 
-def test_lo_aprobado_solo_se_pisa_con_force(env):
-    env.correr()
-    editar(env)
-    env.correr()
-    env.runner().approve(env.conceptos()[0])
-    assert env.correr().completed == 1
-    rep = env.correr(refresh="all")
-    assert rep.needs_review == 1 and "--force" in rep.results[0].error and "A mano." in env.nota()
-    assert env.correr().completed == 1
-    assert env.correr(force=True).completed == 1 and "A mano." not in env.nota()
+def test_approved_text_is_only_overwritten_with_force(env):
+    env.run_batch()
+    edit_by_hand(env)
+    env.run_batch()
+    env.runner().approve(env.concepts()[0])
+    assert env.run_batch().completed == 1
+    rep = env.run_batch(refresh="all")
+    assert rep.needs_review == 1 and "--force" in rep.results[0].error and "A mano." in env.note_text()
+    assert env.run_batch().completed == 1
+    assert env.run_batch(force=True).completed == 1 and "A mano." not in env.note_text()
 
 
-def test_editar_mientras_el_modelo_redacta(env):
-    env.correr()
+def test_editing_while_the_model_writes(env):
+    env.run_batch()
     original = env.llm
 
-    async def lento(prompt):
-        editar(env)
+    async def slow_model(prompt):
+        edit_by_hand(env)
         return await original(prompt)
-    env.llm = lento
-    assert env.correr(refresh="all").needs_review == 1 and "A mano." in env.nota()
+    env.llm = slow_model
+    assert env.run_batch(refresh="all").needs_review == 1 and "A mano." in env.note_text()
 
 
-def test_un_force_en_pausa_retoma_sin_volver_a_pedir_permiso(env):
-    env.correr()
-    editar(env)
-    env.respuestas = [LLMUnavailableError("cuota")]
-    assert env.correr(force=True).blocked == 1
-    assert env.correr().completed == 1 and "A mano." not in env.nota()
+def test_paused_force_resumes_without_asking_permission_again(env):
+    env.run_batch()
+    edit_by_hand(env)
+    env.queued_responses = [LLMUnavailableError("cuota")]
+    assert env.run_batch(force=True).blocked == 1
+    assert env.run_batch().completed == 1 and "A mano." not in env.note_text()
 
 
-def test_un_bloque_con_contenido_de_origen_desconocido_se_protege(env):
+def test_block_with_content_of_unknown_origin_is_protected(env):
     p = next(env.vault.rglob("*.md"))
     p.write_text(p.read_text(encoding="utf-8").replace("<!-- ai:start -->", "<!-- ai:start -->\nTexto previo"), encoding="utf-8")
-    assert env.correr().needs_review == 1 and "Texto previo" in env.nota()
-    env.runner().approve(env.conceptos()[0])
-    assert env.correr().completed == 1 and "Texto previo" in env.nota()
+    assert env.run_batch().needs_review == 1 and "Texto previo" in env.note_text()
+    env.runner().approve(env.concepts()[0])
+    assert env.run_batch().completed == 1 and "Texto previo" in env.note_text()
 
 
-def test_un_bloque_previo_se_rehace_si_se_pide(env):
+def test_previous_block_is_redone_on_request(env):
     p = next(env.vault.rglob("*.md"))
     p.write_text(p.read_text(encoding="utf-8").replace("<!-- ai:start -->", "<!-- ai:start -->\nTexto previo"), encoding="utf-8")
-    assert env.correr(refresh="all").completed == 1 and "Texto previo" not in env.nota()
+    assert env.run_batch(refresh="all").completed == 1 and "Texto previo" not in env.note_text()
 
 
-def test_un_estado_anterior_a_este_registro_sigue_reconociendo_lo_propio(env):
-    env.correr()
-    (env.workdir / "concepts" / env.conceptos()[0].id / "written.json").unlink()
-    _redo_en_pausa(env)
-    assert env.correr().completed == 1
+def test_state_older_than_this_record_still_recognizes_its_own_text(env):
+    env.run_batch()
+    (env.workdir / "concepts" / env.concepts()[0].id / "written.json").unlink()
+    _pause_during_redo(env)
+    assert env.run_batch().completed == 1
 
 
-def test_corte_justo_despues_de_escribir_no_parece_una_edicion_a_mano(env, monkeypatch):
-    env.correr()
+def test_interruption_right_after_writing_does_not_look_like_a_manual_edit(env, monkeypatch):
+    env.run_batch()
     from pipeline import runner as RN
     original = RN.writer.writing_phase
 
-    def corta(*a, **k):
+    def write_then_interrupt(*a, **k):
         original(*a, **k)
         raise KeyboardInterrupt
-    monkeypatch.setattr(RN.writer, "writing_phase", corta)
+    monkeypatch.setattr(RN.writer, "writing_phase", write_then_interrupt)
     with pytest.raises(KeyboardInterrupt):
-        env.correr(refresh="all")
+        env.run_batch(refresh="all")
     monkeypatch.setattr(RN.writer, "writing_phase", original)
-    assert env.correr().completed == 1
+    assert env.run_batch().completed == 1
 
 
 # --- Servicio caido ----------------------------------------------------------
 
-def _http(codigo):
+def _http_error(status_code):
     from urllib.error import HTTPError
-    return HTTPError("https://api", codigo, "x", {}, None)
+    return HTTPError("https://api", status_code, "x", {}, None)
 
 
-@pytest.mark.parametrize("error", [__import__("urllib.error").error.URLError("sin red"), _http(503), TimeoutError()], ids=["red", "503", "timeout"])
-def test_modelo_caido_no_marca_fallidos_y_pausa(tmp_path, error):
-    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
-    env.respuestas = [error] * 20
-    rep = env.correr()
+@pytest.mark.parametrize("error", [__import__("urllib.error").error.URLError("sin red"), _http_error(503), TimeoutError()], ids=["network", "503", "timeout"])
+def test_model_down_marks_nothing_failed_and_pauses(tmp_path, error):
+    env = Environment(tmp_path, ("Cache", "Colas", "Eventos"))
+    env.queued_responses = [error] * 20
+    rep = env.run_batch()
     assert (rep.failed, rep.blocked) == (0, 3) and rep.paused_reason
     assert "Transicion" not in rep.paused_reason
-    assert [env.estado(i).status.value for i in (0, 1)] == ["researched"] * 2 and env.estado(2) is None
-    env.respuestas = []
-    assert env.correr().completed == 3
+    assert [env.saved_state(i).status.value for i in (0, 1)] == ["researched"] * 2 and env.saved_state(2) is None
+    env.queued_responses = []
+    assert env.run_batch().completed == 3
 
 
 @pytest.mark.parametrize("error", [B.BackendNetworkError("502"), B.BackendTimeout("research", "x"), ConnectionError("x")])
-def test_investigacion_caida_no_marca_fallidos_y_pausa(tmp_path, error):
-    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
+def test_research_down_marks_nothing_failed_and_pauses(tmp_path, error):
+    env = Environment(tmp_path, ("Cache", "Colas", "Eventos"))
 
-    async def caido(*_a, **_k):
+    async def service_down(*_a, **_k):
         raise error
-    env.backend.research = caido
-    rep = env.correr()
+    env.backend.research = service_down
+    rep = env.run_batch()
     assert (rep.failed, rep.blocked) == (0, 3) and rep.paused_reason
 
 
-def test_un_concepto_que_siempre_agota_el_tiempo_no_frena_a_los_demas(tmp_path):
-    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
+def test_concept_that_always_times_out_does_not_stop_the_others(tmp_path):
+    env = Environment(tmp_path, ("Cache", "Colas", "Eventos"))
     original = env.backend.research
 
     async def research(concept, *a, **k):
@@ -478,18 +478,18 @@ def test_un_concepto_que_siempre_agota_el_tiempo_no_frena_a_los_demas(tmp_path):
             raise B.BackendTimeout("research", "x")
         return await original(concept, *a, **k)
     env.backend.research = research
-    rep = env.correr()
+    rep = env.run_batch()
     assert (rep.completed, rep.failed, rep.blocked) == (2, 0, 1) and rep.paused_reason
 
 
-def test_un_pedido_rechazado_por_el_modelo_es_un_fallo_del_concepto(env):
-    env.respuestas = [_http(413)]
-    rep = env.correr()
+def test_request_rejected_by_the_model_is_a_failure_of_the_concept(env):
+    env.queued_responses = [_http_error(413)]
+    rep = env.run_batch()
     assert (rep.failed, rep.blocked, len(env.prompts)) == (1, 0, 1)
 
 
-def test_una_nota_renombrada_en_plena_corrida_no_frena_a_las_demas(tmp_path):
-    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
+def test_note_renamed_during_the_run_does_not_stop_the_others(tmp_path):
+    env = Environment(tmp_path, ("Cache", "Colas", "Eventos"))
     original = env.llm
 
     async def llm(prompt):
@@ -497,6 +497,6 @@ def test_una_nota_renombrada_en_plena_corrida_no_frena_a_las_demas(tmp_path):
             p.rename(p.with_name("02 - Otra.md"))
         return await original(prompt)
     env.llm = llm
-    rep = env.correr()
+    rep = env.run_batch()
     assert [r.status for r in rep.results] == ["completed", "failed", "completed"]
     assert "Colas" in rep.results[1].error and len(env.prompts) == 2

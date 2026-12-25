@@ -1,6 +1,6 @@
-# areas/ai-engineering.yaml — Capa D: contexto por area.
-# Fuente de verdad: areas.json (Desktop, junto a la spec). Estructura: diseño §7.1 (D18).
-# Merge: override por concepto > este archivo > frontmatter > defaults.
+# areas/ai-engineering.yaml — Layer D: context per area.
+# Source of truth: areas.json (Desktop, next to the spec). Structure: design §7.1 (D18).
+# Merge: override per concept > this file > frontmatter > defaults.
 area: "AI Engineering"
 context_framing: >-
   Sos un AI engineer senior. Tu trabajo profesional se orienta a la construccion de productos y
@@ -24,6 +24,6 @@ preferred_domains:
   - "ai.google.dev"
   - "deeplearning.ai"
 seed_urls: []
-# El area de IA es la mas volatile del mapa: practica moderna que cambia rapido.
+# The AI area is the most volatile of the map: modern practice that changes quickly.
 default_volatility: dynamic
 volatility_overrides: {}

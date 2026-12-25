@@ -1,4 +1,4 @@
-"""Capa K - Modulo de logging/trazabilidad para el pipeline."""
+"""Layer K - Logging/traceability module for the pipeline."""
 
 from __future__ import annotations
 
@@ -22,11 +22,11 @@ def now_iso():
 
 
 def log_event(workdir, concept_id, event, run_id=None, **kwargs):
-    cdir = Path(workdir) / "concepts" / concept_id
-    cdir.mkdir(parents=True, exist_ok=True)
+    artifact_dir = Path(workdir) / "concepts" / concept_id
+    artifact_dir.mkdir(parents=True, exist_ok=True)
     entry = {"ts": now_iso(), "run_id": run_id, "concept_id": concept_id, "event": event}
     entry.update(kwargs)
-    with open(cdir / "events.jsonl", "a", encoding="utf-8") as f:
+    with open(artifact_dir / "events.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     return entry
 

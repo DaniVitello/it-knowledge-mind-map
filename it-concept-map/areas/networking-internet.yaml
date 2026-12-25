@@ -1,6 +1,6 @@
-# areas/networking-internet.yaml — Capa D: contexto por area.
-# Fuente de verdad: areas.json (Desktop, junto a la spec). Estructura: diseño §7.1 (D18).
-# Merge: override por concepto > este archivo > frontmatter > defaults.
+# areas/networking-internet.yaml — Layer D: context per area.
+# Source of truth: areas.json (Desktop, next to the spec). Structure: design §7.1 (D18).
+# Merge: override per concept > this file > frontmatter > defaults.
 area: "Networking / Internet"
 context_framing: >-
   Sos un ingeniero de redes senior. Tu trabajo profesional se orienta a las redes e internet:

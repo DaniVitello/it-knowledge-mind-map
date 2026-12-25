@@ -145,13 +145,13 @@ def review_concept(filepath):
         issues.append(f"likely_english (en={en_count}, es={es_count})")
 
     # 5. Wikilinks
-    wl_count = check_wikilinks(body)
-    if wl_count < 3:
-        issues.append(f"few_wikilinks ({wl_count})")
+    wikilink_count = check_wikilinks(body)
+    if wikilink_count < 3:
+        issues.append(f"few_wikilinks ({wikilink_count})")
 
     # 6. Uncertainty markers
-    um_issues = check_uncertainty_markers(body)
-    issues.extend(um_issues)
+    uncertainty_issues = check_uncertainty_markers(body)
+    issues.extend(uncertainty_issues)
 
     # 6. Frontmatter
     if "title:" not in fm:
@@ -164,7 +164,7 @@ def review_concept(filepath):
         "sections_found": len(found),
         "sections_missing": len(missing),
         "notes_len": notes_len,
-        "wikilinks": wl_count,
+        "wikilinks": wikilink_count,
         "body_len": len(body.strip()),
         "is_spanish": is_es,
     }

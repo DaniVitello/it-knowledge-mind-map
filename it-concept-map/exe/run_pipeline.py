@@ -1,6 +1,6 @@
-"""Completa conceptos pendientes.
+"""Completes pending concepts.
 
-Se mantiene porque esta documentado; equivale a `py cli.py run`.
+Kept because it is documented; equivalent to `py cli.py run`.
 """
 import sys
 from pathlib import Path

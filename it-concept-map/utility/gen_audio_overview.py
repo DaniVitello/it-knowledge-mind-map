@@ -1,6 +1,6 @@
-r"""Genera audio overview (MP3) de cada explicacion en explicaciones/.
+r"""Generates an audio overview (MP3) of each explanation in explicaciones/.
 
-USO: py utility\gen_audio_overview.py [--voice es-ES-AlvaroNeural]
+USAGE: py utility\gen_audio_overview.py [--voice es-ES-AlvaroNeural]
 """
 from __future__ import annotations
 import argparse, asyncio, re
@@ -8,7 +8,7 @@ from pathlib import Path
 
 async def gen(text: str, out: Path, voice: str):
     import edge_tts
-    # Limpiar markdown basico para TTS
+    # Clean basic markdown for TTS
     t = re.sub(r"```.*?```", "", text, flags=re.S)
     t = re.sub(r"`[^`]*`", "", t)
     t = re.sub(r"#+\s*", "", t)

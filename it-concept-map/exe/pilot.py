@@ -1,8 +1,8 @@
-"""Capa 10 - Piloto + calibracion del pipeline.
+"""Layer 10 - Pilot + pipeline calibration.
 
-PilotRunner: ejecuta el pipeline sobre un subconjunto de conceptos del vault
-para validar end-to-end, genera reporte de piloto con metricas (tiempos por
-fase, tasa de exito, errores, calidad de sintesis). Calibracion de parametros.
+PilotRunner: runs the pipeline over a subset of the vault's concepts to validate
+it end to end, and generates a pilot report with metrics (time per phase, success
+rate, errors, synthesis quality). Parameter calibration.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ class PilotReport:
 
 
 class PilotRunner:
-    """Ejecuta el pipeline sobre un subconjunto de conceptos para validar end-to-end."""
+    """Runs the pipeline over a subset of concepts to validate it end to end."""
 
     def __init__(self, cfg: dict | None = None, llm=None, workdir: str | None = None, concepts: list | None = None):
         self.cfg = cfg or {}
@@ -97,7 +97,7 @@ class PilotRunner:
 
         for i, concept in enumerate(self.concepts):
             m = PilotMetrics(concept_id=concept.id)
-            ct0 = __import__("time").monotonic()
+            concept_started_at = __import__("time").monotonic()
             try:
                 runner = RN.Runner(cfg=self.cfg, llm=self.llm, workdir=self.workdir)
                 rep = await runner.run_concept(concept, force=force, dry_run=dry_run)
@@ -106,11 +106,11 @@ class PilotRunner:
                 m.error = rep.error
                 m.duration_ms = rep.duration_ms
 
-                # Metricas de calidad.
-                cdir = Path(self.workdir) / "concepts" / concept.id
-                synth_path = cdir / "synthesis.json"
-                val_path = cdir / "validation.json"
-                src_path = cdir / "sources.json"
+                # Quality metrics.
+                artifact_dir = Path(self.workdir) / "concepts" / concept.id
+                synth_path = artifact_dir / "synthesis.json"
+                val_path = artifact_dir / "validation.json"
+                src_path = artifact_dir / "sources.json"
                 if synth_path.exists():
                     try:
                         synth = json.loads(synth_path.read_text(encoding="utf-8"))
@@ -142,7 +142,7 @@ class PilotRunner:
                 m.error = str(e)
                 report.failed += 1
                 report.errors.append({"concept_id": concept.id, "error": str(e)})
-            m.duration_ms = m.duration_ms or int((__import__("time").monotonic() - ct0) * 1000)
+            m.duration_ms = m.duration_ms or int((__import__("time").monotonic() - concept_started_at) * 1000)
             report.metrics.append(m)
 
             if self.pacing and i < len(self.concepts) - 1:
@@ -196,7 +196,7 @@ class PilotRunner:
 
 
 # ---------------------------------------------------------------------------
-# Funcion de conveniencia
+# Convenience function
 # ---------------------------------------------------------------------------
 
 

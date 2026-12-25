@@ -1,12 +1,12 @@
 
-"""eval_concept.py — Evalua la calidad de un concepto completado por el pipeline.
+"""eval_concept.py — Evaluates the quality of a concept completed by the pipeline.
 
-Uso:
-    py eval_concept.py <concept-id>
-    py eval_concept.py --all
-    py eval_concept.py --area "Software Engineering"
+Usage:
+  py eval_concept.py <concept-id>
+  py eval_concept.py --all
+  py eval_concept.py --area "Software Engineering"
 
-Retorna score 0-100 y lista de issues.
+Returns a 0-100 score and a list of issues.
 """
 
 import sys

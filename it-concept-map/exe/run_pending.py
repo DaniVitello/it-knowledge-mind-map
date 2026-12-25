@@ -1,5 +1,5 @@
 
-"""Run PENDING concepts (missing estado OR status failed) with Groq LLM."""
+"""Run PENDING concepts (missing estado.json OR status failed) with Groq LLM."""
 import asyncio, argparse, os, sys, json
 from pathlib import Path
 os.chdir(r"C:\Users\DGVit\Proyectos\IT Career\it-concept-map")
@@ -15,11 +15,11 @@ workdir = cfg.get("workdir")
 concept_dir = os.path.join(workdir, "concepts")
 
 def get_status(cid):
-    ep = os.path.join(concept_dir, cid, "estado.json")
-    if not os.path.exists(ep):
+    state_path = os.path.join(concept_dir, cid, "estado.json")
+    if not os.path.exists(state_path):
         return None
     try:
-        with open(ep, encoding="utf-8", errors="replace") as f:
+        with open(state_path, encoding="utf-8", errors="replace") as f:
             data = json.load(f)
     except Exception:
         return "parse_error"

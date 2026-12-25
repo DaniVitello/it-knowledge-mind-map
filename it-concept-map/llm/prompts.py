@@ -1,4 +1,4 @@
-"""Prompts centralizados del pipeline it-concept-map."""
+"""Centralized prompts of the it-concept-map pipeline."""
 from __future__ import annotations
 
 from typing import Any
