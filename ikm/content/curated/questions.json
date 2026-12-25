@@ -1,0 +1,2046 @@
+{
+ "version": 1,
+ "descripcion": "Formas cotidianas de preguntar por cada ficha sin nombrarla. Generadas con gemini-3.5-flash a partir de las notas, sin ver ikm/eval/retrieval.json. Todavia no las usa el release.",
+ "preguntas": {
+  "ai-engineering/AI / ML Fundamentals": [
+   "Como saber si me conviene crear un sistema desde cero o utilizar uno existente",
+   "Por que las respuestas automatizadas fallan cuando los datos de entrada estan desordenados",
+   "Necesito predecir ventas futuras usando planillas de calculo anteriores de mi negocio",
+   "Como elegir entre una formula estadistica simple o un modelo avanzado para clasificar clientes",
+   "Que hacer cuando los resultados del sistema pierden precision al pasar a uso real",
+   "Como reducir el costo de procesar datos en un proyecto automatizado desde el inicio"
+  ],
+  "ai-engineering/Python & Programming": [
+   "Cual es la mejor herramienta de codigo para conectar mi base de datos con servicios web",
+   "Como escribir tareas automatizadas para enviar peticiones web de forma rapida y eficiente",
+   "Que lenguaje se usa habitualmente para unir modelos de datos con servicios de internet",
+   "Como estructurar listas y diccionarios para organizar la informacion antes de enviarla a procesar",
+   "Necesito una forma sencilla de probar funciones informaticas en mi computadora local",
+   "Como empaquetar mi codigo para que funcione exactamente igual en el servidor en la nube"
+  ],
+  "ai-engineering/Linear Algebra & Probability": [
+   "Como representar una tabla con miles de numeros como una sola estructura matematica",
+   "De que manera se calcula la distancia exacta entre dos listas gigantes de valores numericos",
+   "Como medir el grado de certeza o incertidumbre que tiene un programa al dar una respuesta",
+   "Cual es la formula para multiplicar varias grillas de numeros de forma masiva y eficiente",
+   "Como transformar palabras en posiciones numericas dentro de un espacio de muchas dimensiones",
+   "Como calcular la desviacion y el error matematico en predicciones numericas complejas"
+  ],
+  "ai-engineering/Machine Learning Fundamentals": [
+   "Como le enseño a la computadora a clasificar correos entre importantes y basura con ejemplos",
+   "Por que mi programa funciona perfecto en las pruebas pero falla al recibir usuarios reales",
+   "Como dividir un conjunto de datos en partes para practicar y partes para evaluar",
+   "Que columnas de mi planilla de clientes debo elegir para adivinar quien va a cancelar",
+   "Como corregir cuando el sistema memoriza las respuestas en lugar de aprender el patron general",
+   "Como medir si una prediccion de tipo si o no es realmente acertada"
+  ],
+  "ai-engineering/Neural Networks": [
+   "Como lograr que una computadora aprenda a reconocer objetos complejos dentro de imagenes digitales",
+   "Por que mi programa no puede resolver problemas donde los datos no siguen una linea recta",
+   "Que estructura digital procesa informacion en multiples capas interconectadas para encontrar patrones dificiles",
+   "Como ajustar las conexiones internas de un programa cuando comete un error en la respuesta",
+   "Que funcion matematica ayuda a activar o desactivar nodos en un calculo por etapas",
+   "Por que se necesitan muchas capas de calculo para generar texto o reconocer voz humana"
+  ],
+  "ai-engineering/Transformers": [
+   "Como lograr que un sistema entienda el contexto completo de un parrafo muy largo sin olvidar",
+   "Por que los traductores automaticos antiguos traducian palabra por palabra y fallaban en el sentido",
+   "Como relacionar palabras distantes dentro de un escrito extenso para mantener la coherencia",
+   "Que mecanismo permite analizar distintas partes de una frase de manera simultanea",
+   "Como procesar frases completas en paralelo en lugar de leer letra por letra secuencialmente",
+   "Como mejorar la coherencia de un generador de historias para que no cambie de tema"
+  ],
+  "ai-engineering/LLMs": [
+   "Necesito un sistema capaz de redactar correos completos y resumir informes largos en minutos",
+   "Como crear un asistente virtual que responda preguntas complejas en lenguaje natural como un humano",
+   "Como lograr que una aplicacion entienda dialectos y modismos de distintos paises sin reglas fijas",
+   "Por que una herramienta automatica puede mantener una conversacion fluida sobre cualquier tema general",
+   "Como generar automaticamente borradores de articulos periodisticos a partir de unas pocas ideas clave",
+   "Que solucion existe para traducir y reescribir documentos tecnicos manteniendo un tono profesional"
+  ],
+  "ai-engineering/Tokenization": [
+   "Por que al ingresar un texto muy largo el sistema corta la respuesta a la mitad",
+   "Como calcula la plataforma el cobro segun la cantidad de pedacitos de palabras enviados",
+   "De que forma se dividen los textos en fragmentos mas pequenos para que la maquina procese",
+   "Que puedo hacer si mi documento supera el limite de espacio permitido para la consulta",
+   "Por que las palabras con acentos o caracteres especiales consumen mas saldo al procesarse",
+   "Como saber cuantos pedazos de palabras caben en una sola llamada al servicio generativo"
+  ],
+  "ai-engineering/Embeddings": [
+   "Como buscar documentos por su significado exacto aunque no contengan las mismas palabras escritas",
+   "De que manera puedo convertir una frase completa en una serie de posiciones numericas",
+   "Como encontrar productos similares en un catalogo basandome en la descripcion del comprador",
+   "Como medir que tan parecidos son dos parrafos distintos en base a la idea transmitida",
+   "Como agrupar noticias automaticamente segun su tema principal sin usar etiquetas manuales",
+   "Que tecnica permite comparar imagenes y textos dentro de un mismo calculo de similitud"
+  ],
+  "ai-engineering/Prompt Engineering": [
+   "Como redactar las instrucciones para que el asistente responda exactamente en el estilo deseado",
+   "Que palabras debo agregar a mi consulta para evitar que el generador invente cosas",
+   "Como darle un rol especifico y contexto previo a la maquina antes de hacerle preguntas",
+   "Por que obtengo respuestas totalmente distintas al cambiar levemente la forma de pedir las cosas",
+   "Como crear una plantilla reutilizable para ordenar los pedidos de los usuarios de mi aplicacion",
+   "Que tecnicas existen para guiar a la maquina paso a paso en la resolucion de un problema"
+  ],
+  "ai-engineering/Structured Outputs": [
+   "Como hacer que el generador devuelva los datos ordenados en un formato limpio para guardar",
+   "Por que la respuesta automatica a veces viene con texto extra que rompe mi codigo de lectura",
+   "Como obligar al sistema a entregar una lista estricta con campos de texto y numeros fijos",
+   "Necesito extraer nombres y fechas de un correo y recibirlos en una tabla organizada y limpia",
+   "Como evitar que el bot agregue saludos o explicaciones cuando solo necesito datos puros",
+   "Que configuracion asegura que la respuesta cumpla exactamente con una estructura especificada sin errores"
+  ],
+  "ai-engineering/LLM APIs & Model Serving": [
+   "Como conectar la pagina web de mi empresa con un servicio externo de respuestas automatizadas",
+   "Por que me conviene pagar por cada llamada a internet en lugar de comprar equipos costosos",
+   "Como enviar peticiones web para recibir texto generado de forma remota sin instalar nada localmente",
+   "Que servicio me permite hacer consultas mediante una clave secreta y conexiones de red",
+   "Como gestionar las credenciales y limites de velocidad al hacer miles de consultas remotas",
+   "Como poner en linea un servidor dedicado a responder consultas de texto en tiempo real"
+  ],
+  "ai-engineering/Tool Calling": [
+   "Como hacer que el asistente consulte el inventario en la base de datos antes de responder",
+   "De que manera el generador de texto puede enviar un correo electronico de forma automatica",
+   "Como permitir que el sistema ejecute calculos matematicos exactos usando una calculadora externa",
+   "Como conectar el chatbot con la agenda de la empresa para agendar turnos reales",
+   "De que forma el programa decide cuando necesita buscar informacion en un servicio externo",
+   "Como dar acceso al sistema a funciones externas para que las use segun la necesidad del usuario"
+  ],
+  "ai-engineering/RAG": [
+   "Como lograr que el chatbot responda usando unicamente los manuales en pdf de mi propia empresa",
+   "Que hacer para que el generador me diga exactamente de que archivo saco la respuesta",
+   "Como evitar respuestas falsas buscando primero la informacion en nuestros documentos internos",
+   "Necesito un buscador que lea todos los informes recientes y redacte una sintesis citando fuentes",
+   "Como actualizar el conocimiento del asistente agregando archivos nuevos diariamente sin reentrenar",
+   "Como combinar un buscador de documentos de la empresa con la generacion automatica de respuestas"
+  ],
+  "ai-engineering/Vector Databases": [
+   "Donde se guardan millones de textos convertidos a numeros para hacer búsquedas rapidas por sentido",
+   "Que tipo de almacenamiento especializado permite encontrar coordenadas cercanas en grandes volumenes de datos",
+   "Como indexar de forma eficiente millones de archivos representados numericamente para consultar al instante",
+   "Cual es la solucion de almacenamiento adecuada cuando las busquedas tradicionales por palabra no alcanzan",
+   "Por que los sistemas de archivos tradicionales son lentos para comparar similitudes conceptuales",
+   "Como organizar el almacenamiento permanente de representaciones de significado para busquedas instantaneas"
+  ],
+  "ai-engineering/Agents": [
+   "Como crear un programa que resuelva una tarea compleja dividiendola en varios pasos por si solo",
+   "Como construir un asistente autonomo que investigue en internet elija la informacion y redacte reportes",
+   "Que sistema permite tomar decisiones sucesivas corrigiendo sus propios errores sobre la marcha",
+   "Como coordinar un proceso donde la computadora planea ejecuta revisa y entrega el resultado sin ayuda",
+   "Como dotar al sistema de capacidad para elegir que acciones tomar en cada etapa de un objetivo",
+   "Por que un simple chat no basta para automatizar procesos de trabajo con multiples fases"
+  ],
+  "ai-engineering/AI Workflows": [
+   "Como conectar varios pasos de procesamiento donde la salida de uno es la entrada del siguiente",
+   "De que manera organizar una cadena automatizada de tareas que procesa imagenes texto y archivos",
+   "Como manejar los errores cuando un paso intermedio en una secuencia de tareas falla de repente",
+   "Como diseñar un diagrama para coordinar la recepcion de datos y su posterior analisis automatico",
+   "Que estructura usar para ejecutar varias etapas de procesamiento en paralelo para ganar velocidad",
+   "Como controlar la secuencia de informacion entre distintas etapas de una aplicacion automatizada grande"
+  ],
+  "ai-engineering/Context Engineering": [
+   "Como seleccionar solo los parrafos mas relevantes para no saturar la capacidad de la consulta",
+   "De que manera decidir que antecedentes incluir en el mensaje para no pagar costos excesivos",
+   "Como filtrar datos antes de enviarlos a la maquina para evitar confundirla con detalles inutiles",
+   "Que estrategia usar para empaquetar el historial y los documentos importantes dentro del espacio disponible",
+   "Como evitar que el sistema pierda precision cuando se le entrega demasiada informacion junta",
+   "De que forma ordenar y recortar los antecedentes de un pedido para obtener la respuesta ideal"
+  ],
+  "ai-engineering/Memory": [
+   "Como hacer que el chat recuerde el nombre del usuario y lo conversado en visitas anteriores",
+   "De que manera guardar los datos del cliente entre diferentes interacciones dentro de la aplicacion",
+   "Como evitar que el asistente olvide los detalles mencionados al principio de una charla extensa",
+   "Que solucion existe para almacenar el historial de interacciones sin reenviar toda la charla completa",
+   "Como lograr que el programa mantenga un registro persistente de lo que aprende sobre el usuario",
+   "Como separar la informacion del dialogo actual de los datos guardados a largo plazo"
+  ],
+  "ai-engineering/Evaluation": [
+   "Como medir si las respuestas generadas por mi sistema son correctas y utiles antes de publicarlo",
+   "Que pruebas debo hacer para comprobar que el programa no inventa informacion falsa ni falla",
+   "Como comparar el rendimiento y calidad entre dos versiones distintas de soluciones automatizadas",
+   "Que indicadores sirven para verificar si un resumen creado automaticamente contiene todo lo importante",
+   "Como realizar un control de calidad automatico sobre miles de respuestas producidas por la aplicacion",
+   "Como comprobar de forma objetiva si el sistema responde con precision a las preguntas frecuentes"
+  ],
+  "ai-engineering/AI Safety & Security": [
+   "Como evitar que los usuarios engañen al chat para que revele informacion privada de la empresa",
+   "Que hacer para impedir que introduzcan mensajes maliciosos que cambien las reglas internas del sistema",
+   "Como proteger mi aplicacion para que no se filtren datos confidenciales durante las conversaciones",
+   "Que controles aplicar para bloquear contenidos inadecuados o peligrosos en las respuestas generadas",
+   "Como verificar que las frases enviadas por los clientes no contengan trampas para violar las reglas",
+   "Como asegurar que la informacion secreta enviada por mis usuarios no termine expuesta a terceros"
+  ],
+  "ai-engineering/Observability": [
+   "Como monitorear en tiempo real cuanto tarda cada respuesta automatica de mi servidor en produccion",
+   "De que manera ver un mapa detallado del recorrido que hace una peticion a traves del sistema",
+   "Como recibir alertas si los tiempos de respuesta o los consumos se disparan sin explicacion",
+   "Que herramientas sirven para diagnosticar en que paso exacto fallo una consulta en el servidor",
+   "Como llevar un registro detallado de los errores y el volumen de uso diario de mis usuarios",
+   "Como visualizar paneles con el rendimiento continuo y las fallas de mis servicios digitales"
+  ],
+  "ai-engineering/AI Infrastructure": [
+   "Que tipo de equipos y placas de procesamiento grafico necesito para atender miles de consultas simultaneas",
+   "Como configurar la nube para asignarle mas capacidad de calculo a la aplicacion durante picos de trafico",
+   "Como reducir el tiempo de espera procesando peticiones pesadas en servidores dedicados de alto rendimiento",
+   "Que equipamiento informatico se requiere para alojar programas de gran tamano sin que se caiga el servicio",
+   "Como distribuir la carga de trabajo entre varios servidores potentes para mantener la rapidez",
+   "Como optimizar los costos de hardware y energia al mantener activos servidores de calculo intensivo"
+  ],
+  "ai-engineering/Fine-tuning & Adaptation": [
+   "Como reentrenar un programa existente para que aprenda el vocabulario especializado de mi sector profesional",
+   "De que forma puedo ajustar los parametros de una herramienta para cambiar su estilo y tono de respuesta",
+   "Como lograr que un modelo pequeño responda igual de bien que uno grande usando ejemplos de calidad",
+   "Que tecnica me permite especializar un sistema generalista con la terminologia propia de mi empresa",
+   "Como modificar el comportamiento base de un programa usando un conjunto de datos especificos propios",
+   "Como entrenar una version mas ligera manteniendo alta precision en tareas especificas de negocio"
+  ],
+  "ai-engineering/AI System Architecture": [
+   "Como estructurar el diseño completo de una aplicacion que combina base de datos servidor y respuestas generadas",
+   "Que esquema general debo elegir para conectar la pantalla del usuario con los servidores de procesamiento",
+   "Como planificar la integracion entre la logica de mi negocio y los componentes de procesamiento de texto",
+   "Como diseñar un sistema completo escalable y mantenible que soporte miles de usuarios sin caerse",
+   "Cuales son las mejores practicas para organizar las capas de datos servidor e interfaz de usuario",
+   "Como documentar la estructura global de un proyecto informatico complejo antes de empezar a construirlo"
+  ],
+  "backend/Cliente-Servidor": [
+   "Como separar la pantalla del celular de donde se guardan los datos",
+   "Por que mi aplicacion movil necesita conectarse a la red para mostrar fotos",
+   "Como hacer que la pantalla de mi pagina pida informacion a la central",
+   "Forma de organizar una pagina web para que no tenga la base adentro",
+   "Por que se divide la parte visual de la parte que procesa todo",
+   "Como funciona el envio de peticiones desde el telefono hacia la computadora central"
+  ],
+  "backend/HTTP": [
+   "Por que mi pagina devuelve un mensaje con el numero 404 al abrirla",
+   "Como enviar informacion del usuario a traves de internet en una pagina",
+   "Que significan los codigos de tres numeros cuando falla una pagina web",
+   "Por que me sale error 500 al presionar el boton de enviar formulario",
+   "Como viajan las fotos y textos desde el navegador hasta la central",
+   "Por que la pagina dice que la conexion no es segura en la barra"
+  ],
+  "backend/Servidor": [
+   "Donde puedo dejar mi programa encendido para que funcione todo el dia",
+   "Que computadora potente necesito para atender a miles de usuarios a la vez",
+   "Como mantener mi sistema funcionando si mi computadora personal se apaga",
+   "Que maquina fisica se encarga de recibir las visitas de mi pagina web",
+   "Como hacer que una aplicacion responda solicitudes las veinticuatro horas del dia",
+   "Donde debo instalar la parte central de mi pagina para que sea accesible"
+  ],
+  "backend/Lenguaje Backend": [
+   "Con que tecnologia debo escribir las reglas de negocio de mi empresa",
+   "Que opcion de codigo es la mas rapida para procesar millones de compras",
+   "Como elegir con que programar la parte invisible de mi sitio web",
+   "Que herramientas usar para crear programas que funcionan internamente en la nube",
+   "Como decidir si programar mi sistema con herramientas lentas o ultra rapidas",
+   "Con que codigo se construyen los sistemas detras de las aplicaciones bancarias"
+  ],
+  "backend/Runtime": [
+   "Que programa necesito instalar para que mi computadora entienda el codigo escrito",
+   "Por que mi programa no arranca si falta la maquina virtual de apoyo",
+   "Como hace la computadora para traducir y hacer funcionar el texto de codigo",
+   "Que necesita el sistema operativo para procesar programas hechos en otros entornos",
+   "Por que me pide instalar una plataforma base antes de abrir la aplicacion",
+   "Como se llama el motor interno que hace andar los archivos de mi codigo"
+  ],
+  "backend/Routing": [
+   "Como hacer que la informacion viaje de una red local a otra diferente",
+   "Por que los paquetes de datos no encuentran el camino a la otra oficina",
+   "Como decidir por cual camino enviar los datos para que lleguen mas rapido",
+   "Como conectar dos redes distintas para que se puedan enviar mensajes entre si",
+   "Por que las computadoras de un sector no pueden hablar con el otro sector",
+   "Que proceso determina la trayectoria que siguen las transmisiones en la red global"
+  ],
+  "backend/APIs": [
+   "Como conectar dos sistemas diferentes para que intercambien datos de forma automatica",
+   "Como dar permiso a otra empresa para que use las funciones de mi pagina",
+   "Que necesito para que una aplicacion movil hable con mi sistema central",
+   "Como publicar una lista de funciones para que otros programadores las usen",
+   "Forma de conectar el sistema de cobros de un tercero con mi tienda",
+   "Como hacer que dos programas de distintas marcas conversen entre ellos facilmente"
+  ],
+  "backend/Middleware": [
+   "Como revisar la identidad del usuario justo antes de que toque mi sistema",
+   "Forma de interceptar todas las peticiones para anotar quien entra a la pagina",
+   "Como poner un filtro automatico a la entrada de todas mis funciones de red",
+   "Que puedo usar para revisar permisos en cada llamada antes de procesarla",
+   "Como ejecutar un codigo de verificacion centralizado previo a responder cualquier solicitud",
+   "Como bloquear peticiones sospechosas antes de que lleguen a la logica principal"
+  ],
+  "backend/Validación": [
+   "Como revisar que el correo escrito por el cliente tenga un formato correcto",
+   "Forma de impedir que me envien campos vacios o numeros donde van letras",
+   "Como comprobar que la fecha ingresada sea una fecha real antes de guardarla",
+   "Que hacer para asegurarme de que los datos recibidos cumplen el formato pedido",
+   "Como rechazar informacion mal escrita introducida por los usuarios en un formulario",
+   "Como verificar la estructura y longitud de un texto que llega del exterior"
+  ],
+  "backend/Arquitectura de aplicaciones": [
+   "Como organizar las carpetas y archivos de un proyecto para no mezclar todo",
+   "Forma de separar la vista la logica de negocio y el guardado de datos",
+   "Como estructurar un sistema grande para que sea facil de modificar y probar",
+   "Que patron usar para organizar el codigo de mi aplicacion en capas independientes",
+   "Como evitar que cambios en la base de datos rompan toda mi aplicacion",
+   "De que manera ordenar las partes internas de mi codigo para trabajar en equipo"
+  ],
+  "backend/Bases de datos": [
+   "Donde puedo guardar la informacion de mis clientes para que no se borre",
+   "Como almacenar los datos del sistema de forma permanente y estructurada",
+   "Que usar para guardar miles de registros y consultarlos despues de reiniciar",
+   "Como mantener la informacion guardada de forma segura cuando el programa se apaga",
+   "Donde se guardan las compras de los usuarios en una tienda por internet",
+   "Que sistema me permite organizar e inventariar la informacion de mi empresa"
+  ],
+  "backend/SQL": [
+   "Como escribir una orden para buscar a todos los usuarios mayores de edad",
+   "Que comando usar para modificar la direccion de un cliente guardado en tablas",
+   "Como unir dos listas guardadas para sacar un reporte completo de ventas",
+   "Forma de borrar registros antiguos mediante una instruccion de texto simple",
+   "Que lenguaje de consultas usar para pedir datos a mi repositorio relacional",
+   "Como extraer un promedio de ventas mensuales haciendo un pedido directo de texto"
+  ],
+  "backend/Modelado de datos": [
+   "Como diseñar las tablas y relaciones entre la informacion de mi negocio",
+   "Forma de conectar un usuario con muchas compras sin repetir la informacion",
+   "Como organizar las entidades de mi negocio para evitar datos duplicados o inconsistentes",
+   "Que pasos seguir para definir el esquema de como guardare los datos",
+   "Como estructurar la relacion de uno a muchos en el guardado de informacion",
+   "De que manera planificar los elementos de informacion antes de crear las tablas"
+  ],
+  "backend/ORM / Data Access": [
+   "Como guardar objetos de mi codigo directamente en tablas sin escribir consultas manuales",
+   "Que herramienta convierte mis clases de programacion en registros guardados de forma automatica",
+   "Como interactuar con la base guardada usando solo metodos de mi lenguaje preferido",
+   "Como evitar escribir sentencias de texto plano para consultar registros desde mi codigo",
+   "Que programa me ayuda a manejar los datos guardados mediante codigo orientado a objetos",
+   "Forma automatica de transformar filas de informacion guardada en objetos utilizables"
+  ],
+  "backend/Transacciones": [
+   "Como asegurar que si falla la segunda operacion se cancele la primera guardada",
+   "Forma de descontar saldo y acreditarlo a otro usuario sin que nada quede a medias",
+   "Como evitar que un fallo a mitad de proceso deje informacion corrupta o incompleta",
+   "Que hacer para que un grupo de cambios en el sistema se apruebe completo o ninguno",
+   "Como garantizar que el dinero no desaparezca si el servidor se cae al cobrar",
+   "De que manera agrupar varios guardados para que se ejecuten juntos como un solo bloque"
+  ],
+  "backend/Autenticación": [
+   "Como comprobar si el usuario que intenta ingresar es realmente quien dice ser",
+   "Que sistema usar para pedir usuario y contraseña y validar que sean correctos",
+   "Como generar una credencial digital para saber quien me esta haciendo la solicitud",
+   "Forma de verificar la identidad de una persona al iniciar sesion en la aplicacion",
+   "Como hacer que la aplicacion recuerde la identidad del usuario durante su visita",
+   "Que mecanismo me permite validar la firma del usuario despues del inicio de sesion"
+  ],
+  "backend/Autorización": [
+   "Como limitar que los empleados solo vean sus propios datos y no los ajenos",
+   "Forma de impedir que un usuario comun pueda borrar informacion reservada a administradores",
+   "Como asignar permisos y roles distintos a cada tipo de cuenta en la plataforma",
+   "Que hacer para permitir el ingreso pero bloquear la edicion segun el tipo de perfil",
+   "Como controlar que operaciones especificas puede hacer cada persona dentro del sistema",
+   "Como definir quien tiene permiso de lectura y quien puede modificar el contenido"
+  ],
+  "backend/Seguridad": [
+   "Como evitar que atacantes inyecten codigo maligno en los formularios de mi sitio",
+   "Por que el navegador bloquea mi pagina por no tener permisos de origen cruzado",
+   "Como proteger a los usuarios para que no les roben sus claves ni credenciales",
+   "Que hacer para defender mi sistema contra peticiones maliciosas enviadas desde otros sitios",
+   "Como evitar que personas no deseadas intercepten la informacion que viaja por la red",
+   "Como proteger los datos confidenciales de mi negocio contra posibles ciberataques externos"
+  ],
+  "backend/Caching": [
+   "Como guardar respuestas en memoria para no consultar la base de datos a cada rato",
+   "Forma de hacer que una pagina web vuelva a cargar en milesimas de segundo",
+   "Como acelerar las consultas frecuentes guardando una copia temporal de la informacion",
+   "Que hacer si mi sistema colapsa porque miles de personas piden exactamente el mismo dato",
+   "Como evitar procesar de nuevo un resultado complejo que se utilizo recien",
+   "De que manera guardar temporalmente las imagenes y datos pesados para acelerar las respuestas"
+  ],
+  "backend/Asincronía & Concurrencia": [
+   "Como hacer que mi programa atienda varios pedidos simultaneamente sin congelarse",
+   "Forma de enviar un correo pesado de fondo sin hacer esperar al usuario",
+   "Como evitar que un proceso lento bloquee a todas las demas personas conectadas",
+   "Que hacer para ejecutar tareas extensas en segundo plano mientras respondo al instante",
+   "Como procesar miles de solicitudes al mismo tiempo sin que la aplicacion se detenga",
+   "De que manera permitir que mi codigo siga respondiendo mientras espera la respuesta externa"
+  ],
+  "backend/Mensajería": [
+   "Como enviar tareas pendientes a una lista de espera para que se procesen despues",
+   "Que sistema usar para avisar a otros programas cuando ocurre una compra en mi tienda",
+   "Como conectar varios componentes para que se comuniquen mediante avisos sin detenerse",
+   "Forma de organizar una fila de trabajos pendientes para que varios procesadores los atiendan",
+   "Como notificar cambios a diferentes aplicaciones externas sin depender del estado inmediato",
+   "Que herramienta me ayuda a repartir trabajo acumulado de forma ordenada a varias computadoras"
+  ],
+  "backend/Observabilidad": [
+   "Como saber que parte de mi sistema fallo cuando una persona reporta un error",
+   "Forma de monitorear la salud de mi aplicacion en tiempo real con graficos",
+   "Como registrar cada evento o falla que ocurre dentro del codigo durante el dia",
+   "Que hacer para medir cuanto tiempo tarda exactamente cada llamada interna de mi sistema",
+   "Como detectar cuellos de botella y fallos ocultos dentro de mis programas en vivo",
+   "Como rastrear el camino completo de una solicitud que pasa por varios componentes"
+  ],
+  "backend/Testing Backend": [
+   "Como verificar automaticamente que mi codigo funciona bien antes de subirlo a internet",
+   "Forma de simular miles de escenarios para asegurar que las operaciones calculen correctamente",
+   "Como comprobar que los cambios nuevos no rompieron ninguna funcion antigua del sistema",
+   "Que herramientas me ayudan a auditar de forma automatica los resultados de mi codigo",
+   "Como automatizar la revision de las respuestas que entrega mi aplicacion ante entradas falsas",
+   "De que manera confirmar que las conexiones internas del sistema responden como se espera"
+  ],
+  "backend/Deploy & Infraestructura": [
+   "Como pasar el programa de mi computadora personal al servidor de la nube",
+   "Forma de empaquetar mi aplicacion con todas sus dependencias para que funcione en cualquier lado",
+   "Como automatizar la subida de codigo nuevo a internet sin que el sitio se caiga",
+   "Que necesito para montar la instalacion de mi sistema en servidores virtuales de la nube",
+   "Como garantizar que el sistema funcione en produccion exactamente igual que en mi maquina",
+   "De que manera actualizar la version de mi aplicacion en vivo sin interrumpir el servicio"
+  ],
+  "backend/Sistemas distribuidos": [
+   "Como repartir el trafico entre varias computadoras para que ninguna colapse por exceso",
+   "Forma de duplicar mi aplicacion en multiples maquinas para evitar caidas completas del servicio",
+   "Como hacer que muchas computadoras trabajen juntas como si fueran un solo sistema gigante",
+   "Que hacer si una sola maquina ya no soporta la cantidad de visitas diarias",
+   "Como mantener la informacion sincronizada cuando el sistema corre en diferentes servidores lejanos",
+   "Como coordinar un grupo de servidores para atender la demanda si uno de ellos falla"
+  ],
+  "database/Data Fundamentals": [
+   "¿Cómo organizo la información de mis clientes para que no se mezcle ni falten detalles?",
+   "Necesito saber cómo clasificar los datos de mi negocio para que queden ordenados y bien guardados.",
+   "¿Cuál es la forma correcta de separar el nombre, teléfono y dirección al guardar una ficha?",
+   "Mi lista de productos se ve desordenada y no sé qué tipo de dato poner en cada espacio.",
+   "Quiero entender las partes básicas en las que se divide un registro de compras en mi sistema.",
+   "¿Cómo defino qué casilla debe ser solo números y cuál puede llevar texto al registrar ventas?"
+  ],
+  "database/Data Modeling": [
+   "¿Cómo dibujo el mapa completo de cómo se conectan los compradores con sus facturas e inventario?",
+   "Quiero diseñar el esquema previo para organizar la información de mi empresa antes de guardarla.",
+   "¿Cómo organizo los conceptos principales de mi negocio para construir una estructura eficiente desde cero?",
+   "Necesito definir la relación conceptual que existe entre las citas de pacientes y los médicos tratantes.",
+   "¿De qué manera planifico la estructura adecuada para relacionar proveedores, insumos y sucursales en mi sistema?",
+   "¿Cómo transformo los requerimientos de mi tienda en un diseño claro de objetos y conexiones?"
+  ],
+  "database/Relational Databases": [
+   "Necesito un sistema digital estructurado en filas y columnas donde conectar mis ventas con mis clientes.",
+   "¿Qué programa puedo usar para guardar información en cuadrículas interconectadas sin perder la coherencia?",
+   "Busco guardar mis fichas de inventario en casilleros ordenados que se relacionen firmemente entre sí.",
+   "¿Cómo armo un almacén digital de tablas conectadas para consultar datos cruzados de forma segura?",
+   "Quiero un archivo digital bien organizado que me permita juntar datos de varias listas sin errores.",
+   "¿Dónde guardo mis registros organizados por columnas fijas para poder hacer búsquedas precisas entre tablas?"
+  ],
+  "database/SQL": [
+   "¿Qué frase debo escribir para pedirle al sistema que me traiga solo ciertos datos anotados?",
+   "Quiero indicarle a la base mediante instrucciones escritas sencillas que agregue o modifique un registro.",
+   "¿Cómo le pido a mi archivo central que borre los registros viejos usando comandos simples?",
+   "Busco el comando para extraer una lista específica de compradores sin programar una aplicación completa.",
+   "¿Cómo redacto una solicitud de consulta directa para actualizar los precios de toda mi lista?",
+   "Necesito escribir instrucciones de texto para pedir información filtrada a mi sistema de tablas."
+  ],
+  "database/Filtering & Aggregation": [
+   "¿Cómo saco la suma total de dinero vendido este mes separada por cada vendedor?",
+   "Necesito ver solamente las compras mayores a mil dólares y calcular el promedio consumido por cliente.",
+   "¿De qué forma cuento cuántos usuarios registrados pertenecen a cada ciudad eliminando el resto?",
+   "Quiero filtrar únicamente los pedidos de la semana pasada y obtener el precio máximo cobrado.",
+   "¿Cómo agrupo las facturas por mes para saber el total cobrado en cada período?",
+   "Busco descartar los registros incompletos y sumar las unidades en stock de cada categoría."
+  ],
+  "database/JOINs": [
+   "¿Cómo combino en un solo reporte el nombre del cliente con el detalle de su pedido?",
+   "Necesito juntar la tabla de empleados con la tabla de departamentos para ver quién trabaja dónde.",
+   "¿De qué forma emparejo las facturas emitidas con la dirección de envío guardada en otra lista?",
+   "Quiero cruzar la lista de productos con la lista de ventas para saber qué se vendió.",
+   "¿Cómo uno dos listas diferentes usando el número de identificación que comparten ambas fichas?",
+   "Busco mostrar en la misma pantalla la información del usuario junto a sus pagos realizados."
+  ],
+  "database/Keys & Constraints": [
+   "¿Cómo evito que me registren dos clientes con la misma cédula o correo electrónico?",
+   "Quiero exigir que el campo de teléfono sea obligatorio y nunca quede vacío en el registro.",
+   "¿Cómo impido que ingresen compras asociadas a un número de cliente que no existe en el sistema?",
+   "Necesito poner una regla para que los precios registrados siempre sean mayores a cero.",
+   "¿De qué forma me me me aseguro de que cada fila tenga un identificador único que jamás se repita?",
+   "Busco bloquear el ingreso de datos cuando no cumplan con el formato o rango permitido."
+  ],
+  "database/Normalization": [
+   "¿Cómo elimino los datos repetidos en mi lista para que la dirección no se duplique siempre?",
+   "Mi archivo tiene la misma información guardada muchas veces y quiero dividirlo en varias tablas limpias.",
+   "¿De qué manera organizo mis tablas para que al cambiar un teléfono solo deba actualizarlo una vez?",
+   "Quiero reestructurar mis archivos para evitar que al borrar una venta se borre también al cliente.",
+   "¿Cómo separo una lista gigante con información repetida en varias listas más pequeñas sin redundancia?",
+   "Busco arreglar mi tabla para no tener que escribir los datos del proveedor en cada producto nuevo."
+  ],
+  "database/Indexes": [
+   "¿Cómo hago para que las búsquedas en mi lista gigante de usuarios no se demoren tanto?",
+   "Mi sistema tarda mucho en encontrar a un cliente por su documento, ¿cómo lo me acelero?",
+   "Busco una forma de agilizar la lectura de registros viejos sin tener que revisar todo el archivo.",
+   "¿Qué puedo activar en una columna importante para localizar información en segundos en mil millones de filas?",
+   "¿Por qué mi consulta demora minutos en encontrar una fecha y cómo creo un atajo rápido?",
+   "Necesito crear una guía rápida interna para que el motor busque de inmediato por apellido."
+  ],
+  "database/Transactions": [
+   "¿Cómo me aseguro de que si falla el pago, tampoco se descuente el producto del inventario?",
+   "Necesito realizar tres cambios juntos y que si uno falla, se cancelen automáticamente los otros dos.",
+   "¿De qué forma garantizo que la transferencia bancaria descuente de una cuenta y sume a la otra simultáneamente?",
+   "Quiero deshacer todos los cambios recientes en mis fichas si ocurre un error durante el proceso.",
+   "¿Cómo empaqueto varias actualizaciones para que se apliquen todas juntas o no se aplique ninguna?",
+   "Busco evitar que el sistema guarde datos a medias cuando se corta la conexión a mitad de proceso."
+  ],
+  "database/ACID & Isolation": [
+   "¿Cómo evito que dos personas comprando el mismo asiento al mismo tiempo generen una reserva doble?",
+   "Necesito que los datos no se corrompan si varios usuarios modifican el saldo simultáneamente.",
+   "¿De qué forma impido que un reporte lea valores a medio modificar mientras alguien está guardando datos?",
+   "Quiero asegurar que si la luz se corta tras guardar un pago, la información no se pierda.",
+   "¿Cómo protejo la información para que dos procesos paralelos no se pisen ni alteren los resultados?",
+   "Busco garantizar que todas las operaciones mantengan la coherencia absoluta aun con accesos simultáneos masivos."
+  ],
+  "database/Database Architecture": [
+   "¿Cómo se dividen internamente los componentes que reciben las peticiones y los que guardan los archivos?",
+   "Quiero entender cómo funciona por dentro el motor que procesa las solicitudes y administra el disco.",
+   "¿De qué manera se organizan las capas de almacenamiento físico y el cerebro que ejecuta las búsquedas?",
+   "Busco conocer la estructura interna del sistema para distribuir mejor la memoria y las conexiones de usuarios.",
+   "¿Cómo interactúan el módulo que analiza lo que pido con el módulo que escribe en el disco?",
+   "Necesito comprender las partes internas que componen un servidor de datos para optimizar su rendimiento general."
+  ],
+  "database/NoSQL": [
+   "¿Dónde puedo guardar información de productos que cambian constantemente de atributos sin usar tablas fijas?",
+   "Necesito almacenar archivos completos con formatos flexibles y cambiantes para cada usuario sin una cuadrícula rígida.",
+   "¿Qué tipo de depósito digital sirve para conectar redes de amigos sin depender de filas y columnas?",
+   "Busco guardar millones de lecturas de sensores por segundo con esquema libre y respuesta ultra rápida.",
+   "¿Cómo almaceno información variada donde un registro tiene cinco datos y otro tiene veinte totalmente distintos?",
+   "Quiero una alternativa a las tablas tradicionales para guardar fichas sueltas en formato de texto adaptable."
+  ],
+  "database/Data Warehouses": [
+   "¿Dónde reúno los datos de ventas, inventario y finanzas para hacer reportes sin ralentizar el sistema diario?",
+   "Necesito un gran almacén de información histórica que combine varias fuentes para analizar la evolución del negocio.",
+   "¿Cómo separo los datos de operación cotidiana del lugar donde los analistas hacen consultas pesadas de años?",
+   "Busco centralizar todas las bases de mis distintas sucursales en un único sitio especializado en grandes análisis.",
+   "¿Qué estructura utilizo para guardar millones de registros del pasado organizados especialmente para sacar estadísticas corporativas?",
+   "Quiero un depósito consolidado para generar informes gerenciales de largo plazo sin afectar las cajas de cobro."
+  ],
+  "database/OLTP vs OLAP": [
+   "¿Por qué no debo hacer reportes pesados de fin de año en la misma base que cobra compras?",
+   "Necesito entender la diferencia entre atender cobros rápidos al instante y analizar patrones de consumo de diez años.",
+   "¿Cuándo debo usar un sistema pensado para registrar ventas al segundo y cuándo uno para armar gráficos anuales?",
+   "Busco separar el sistema de facturación rápida del sistema de consulta analítica pesada para no saturar ninguno.",
+   "¿Cómo elijo entre una herramienta para transacciones continuas en vivo y una para acumulados históricos de análisis?",
+   "¿Por qué mi sistema de cobros en caja se frena cuando el contador saca un reporte gigante?"
+  ],
+  "database/ETL / ELT": [
+   "¿Cómo programo el viaje automático de información desde mi tienda online hasta mi sistema de reportes?",
+   "Necesito extraer datos de varias páginas, acomodar sus formatos y meterlos limpios en mi base central.",
+   "¿De qué forma muevo y transformo archivos todas las noches para actualizar el tablero de control gerencial?",
+   "Busco un proceso para sacar registros crudos, corregir los errores y depositarlos en el depósito final.",
+   "¿Cómo automatizo la recolección, conversión de monedas y guardado de ventas de distintas plataformas cada hora?",
+   "Quiero llevar los datos de producción a la central convirtiendo textos y fechas al estándar correcto."
+  ],
+  "database/Data Pipelines": [
+   "¿Cómo construyo un flujo automático para que los datos nuevos viajen solos desde el origen al destino?",
+   "Necesito conectar el registro de mi aplicación con mi almacén sin intervención manual y de forma constante.",
+   "¿De qué manera organizo la tubería digital que transporta la información continuamente sin que se rompa?",
+   "Busco automatizar todo el recorrido que hace la información desde que se genera hasta que llega al tablero.",
+   "¿Cómo garantizo que el flujo de datos no se detenga si una fuente falla a medianoche?",
+   "Quiero crear un camino continuo que lleve automáticamente la información fresca a los analistas de negocio."
+  ],
+  "database/Data Quality": [
+   "¿Cómo sé si la información de mi empresa es realmente confiable, completa y no tiene errores graves?",
+   "Necesito medir qué tan exactos y limpios están mis archivos antes de tomar decisiones de inversión importantes.",
+   "¿De qué forma detecto si faltan fechas, hay nombres incompletos o valores fuera de la realidad?",
+   "Busco crear reglas automáticas para verificar que los informes reflejen la verdad y no datos corruptos.",
+   "¿Cómo evalúo el estado de salud de mi información para asegurarme de que no contenga anomalías?",
+   "Quiero un método para auditar constantemente si la información almacenada cumple con los estándares exigidos."
+  ],
+  "database/Data Cleaning": [
+   "¿Cómo quito los espacios de más, corrijo los acentos y estandarizo las fechas en mi lista?",
+   "Necesito rellenar los datos faltantes y borrar los números mal escritos antes de trabajar con ellos.",
+   "¿De qué manera arreglo un archivo de texto desordenado con correos mal formateados y valores nulos?",
+   "Busco limpiar mis registros para eliminar símbolos raros, duplicados y errores tipográficos en las fichas.",
+   "¿Cómo corrijo las inconsistencias de mayúsculas y minúsculas en miles de nombres ingresados por clientes?",
+   "Quiero preparar una tabla ruidosa convirtiendo todos los formatos de texto a un estándar uniforme y limpio."
+  ],
+  "database/Data Analysis": [
+   "¿Cómo examino la información de ventas para descubrir por qué cayeron las compras en cierto mes?",
+   "Necesito explorar mis datos para encontrar patrones de comportamiento de mis clientes más fieles este año.",
+   "¿De qué forma interpreto los números de mi negocio para descubrir qué productos se venden mejor juntos?",
+   "Busco investigar mis registros acumulados para entender el motivo del aumento de devoluciones en la tienda.",
+   "¿Cómo inspecciono el comportamiento histórico de mis usuarios para predecir cuándo van a cancelar su suscripción?",
+   "Quiero analizar el detalle de mis ingresos para identificar oportunidades de mejora en el margen comercial."
+  ],
+  "database/Statistics": [
+   "¿Cómo calculo el valor promedio, la variación típica y los puntos medios de las compras de usuarios?",
+   "Necesito determinar si la diferencia de ventas entre dos meses es estadísticamente significativa o pura casualidad.",
+   "¿De qué manera identifico valores extremadamente raros o alejados de lo normal usando cálculos de probabilidad?",
+   "Busco calcular la desviación de los tiempos de entrega para saber qué tan estable es mi servicio.",
+   "¿Cómo utilizo fórmulas matemáticas para resumir la distribución de las edades de mis compradores principales?",
+   "Quiero comparar dos grupos de clientes usando medidas numéricas de tendencia central y dispersión de datos."
+  ],
+  "database/Analytics Metrics": [
+   "¿Cómo defino el indicador exacto para medir la tasa de cancelación de clientes mes a mes?",
+   "Necesito armar la fórmula numérica precisa que calcule la ganancia neta dividida por el costo total.",
+   "¿De qué forma muevo los números del negocio para crear métricas de rendimiento por cada región?",
+   "Busco diseñar los indicadores clave de desempeño que la directiva necesita monitorear todas las mañanas.",
+   "¿Cómo combino las cantidades vendidas con las zonas geográficas para obtener índices de penetración de mercado?",
+   "Quiero establecer el cálculo porcentual del retorno de inversión publicitaria a partir de las conversiones logradas."
+  ],
+  "database/Data Visualization": [
+   "¿Cómo convierto esta tabla llena de números en un gráfico de barras fácil de entender?",
+   "Necesito representar la evolución del dinero ingresado mediante una línea del tiempo clara para mi jefe.",
+   "¿De qué manera muestro la proporción de mercado usando un dibujo circular sin usar números abstractos?",
+   "Busco transformar mis reportes escritos en mapas de colores e imágenes atractivas para la presentación gerencial.",
+   "¿Cómo creo gráficos interactivos donde al hacer clic en un país se abra el detalle visual?",
+   "Quiero mostrar visualmente la relación entre el precio de un producto y sus ventas con puntos desplegados."
+  ],
+  "database/BI & Reporting": [
+   "¿Cómo armo un tablero interactivo para que los gerentes consulten las ventas diarias por su cuenta?",
+   "Necesito enviar un reporte consolidado automático en imagen o documento cada lunes al equipo directivo.",
+   "¿De qué forma construyo un panel de control con indicadores en tiempo real para tomar decisiones?",
+   "Busco permitir que la gente de ventas arme sus propios cuadros de mando sin pedir ayuda técnica.",
+   "¿Cómo centralizo la información comercial en un panel visual autoservicio para la toma de decisiones empresariales?",
+   "Quiero configurar el envío automático de informes periódicos con los datos clave del rendimiento de la empresa."
+  ],
+  "database/Advanced Data Architecture": [
+   "¿Cómo diseño un sistema único donde guardar datos sin formato junto con archivos de reportes tradicionales?",
+   "Necesito una arquitectura avanzada que procese información en tiempo real y también grandes volúmenes del pasado.",
+   "¿De qué manera integro en un solo lugar mis archivos pesados en crudo con mi plataforma analítica corporativa?",
+   "Busco unificar la infraestructura para análisis inmediato y procesamiento masivo nocturno con seguridad compartida y control.",
+   "¿Cómo combino un lago de archivos flexibles con un depósito relacional manteniendo el mismo control de acceso?",
+   "Quiero diseñar un entorno moderno que permita a científicos y analistas usar el mismo origen de datos."
+  ],
+  "frontend/Internet & Web": [
+   "como hace mi telefono para traer informacion guardada en una computadora lejana",
+   "por que la direccion de la pagina empieza con letras especiales y un candado",
+   "como viajan las imagenes desde una pagina web hasta la pantalla de mi celular",
+   "por que me aparece un error diciendo que la pagina solicitada no fue encontrada",
+   "que significa la direccion web completa que escribo arriba en el navegador para entrar",
+   "como se envia la informacion que escribo en internet hasta la computadora de la empresa"
+  ],
+  "frontend/HTML": [
+   "como organizar los textos titulos y fotos dentro de una pagina sin ponerles colores",
+   "que necesito escribir para crear una lista de productos con enlaces en mi sitio",
+   "por que mi pagina solo muestra texto plano sin formato ni cajas bien acomodadas",
+   "como le indico al navegador donde va la cabecera y el pie de pagina",
+   "como poner un recuadro para escribir texto y un boton de enviar sin estilo",
+   "cual es el archivo basico principal donde se acomoda todo el contenido inicial web"
+  ],
+  "frontend/CSS": [
+   "como cambiar el color de fondo y la letra de los textos en mi pagina",
+   "por que las reglas de color que escribi no cambian la apariencia del boton",
+   "como redondeo los bordes de los botones y les pongo sombra al pasar el mouse",
+   "como cambiar el tipo de tipografia de todos los titulos de mi sitio web",
+   "por que un texto tapa a otro cuando intento cambiarles el margen exterior",
+   "como separo el contenido de los bordes internos de una caja de texto visual"
+  ],
+  "frontend/Layout": [
+   "como acomodar tres tarjetas de productos una al lado de otra horizontalmente",
+   "por que las imagenes se desacomodan todas al abrir la pagina en el celular",
+   "como hacer que el menu se quede fijo arriba mientras bajo en la pagina",
+   "como crear una cuadrícula con varias filas y columnas ordenadas para mis fotos",
+   "como centrar una ventana flotante justo en el medio exacto de la pantalla",
+   "por que los elementos de mi sitio se enciman cuando achico la pantalla"
+  ],
+  "frontend/DOM": [
+   "como seleccionar una caja especifica de la pantalla para cambiarle el texto en vivo",
+   "por que la pagina se limpia completa al intentar modificar una parte del contenido",
+   "como borrar un elemento de la pantalla despues de que la pagina ya cargo",
+   "como leer el valor que una persona escribio dentro de un recuadro de texto",
+   "como agregar una nueva fila a una tabla visual sin recargar toda la ventana",
+   "como encontrar el titulo principal dentro del arbol visible de elementos de mi pantalla"
+  ],
+  "frontend/JavaScript": [
+   "como hacer que al tocar un boton aparezca un mensaje de confirmacion en pantalla",
+   "como calcular el precio total sumando varios productos antes de cobrarle al cliente",
+   "como hacer un contador numérico que aumente cada vez que presiono un icono",
+   "por que mi pagina web no hace nada cuando intento programar una calculadora simple",
+   "como guardar el nombre del usuario en una variable mientras navega en la pantalla",
+   "como verificar si un numero ingresado es mayor a diez antes de continuar"
+  ],
+  "frontend/JavaScript avanzado": [
+   "por que una variable pierde su valor al salir de la funcion donde la cree",
+   "como hacer que una funcion recuerde datos internos despues de haber terminado su ejecucion",
+   "por que la palabra clave de referencia al objeto cambia dentro de un temporizador",
+   "como evitar que la memoria de mi pagina se llene y se vuelva muy lenta",
+   "como compartir funciones y configuraciones entre varios archivos de programacion de mi pantalla",
+   "como crear un molde para generar muchos objetos parecidos con sus propios metodos"
+  ],
+  "frontend/Eventos": [
+   "como detectar cuando el usuario hace doble clic sobre una imagen en la pantalla",
+   "como ejecutar un cambio en la pagina exactamente al momento de bajar la pantalla",
+   "por que cuando presiono una tecla no se activa el buscador de mi sitio",
+   "como hacer que al pasar el puntero sobre una foto cambie la imagen mostrada",
+   "por que al tocar un elemento pequeño dentro de una caja se activan ambos",
+   "como saber que boton especifico de la lista presiono la persona que navega"
+  ],
+  "frontend/Asincronía": [
+   "como evitar que la pantalla se congele por completo mientras espera una respuesta",
+   "como ejecutar un codigo automaticamente despues de esperar tres segundos en pantalla",
+   "por que mi programa intenta usar un dato antes de que termine de descargarse",
+   "como hacer dos tareas largas al mismo tiempo sin que se trabe la navegacion",
+   "como saber cuando termino de procesarse un trabajo pesado para mostrar los resultados",
+   "por que mi aplicacion muestra una lista vacia si la informacion tarda en llegar"
+  ],
+  "frontend/Web APIs": [
+   "como guardar las preferencias de color del sitio para que no se borren al cerrar",
+   "como cambiar la direccion del navegador sin obligar a la pagina a cargar de nuevo",
+   "como obtener la ubicacion geografica del usuario desde el navegador con su permiso",
+   "como guardar el carrito de compras en el navegador de la persona de forma permanente",
+   "como saber si el usuario perdió la conexion a internet mientras navegaba en mi pagina",
+   "como copiar un texto automaticamente al portapapeles de la persona al presionar un icono"
+  ],
+  "frontend/JSON & APIs": [
+   "como convertir un texto estructurado con llaves y comillas en un objeto utilizable",
+   "por que la informacion enviada por el servidor tiene formato de lista de texto",
+   "como enviar los datos de un cliente a un sistema externo en formato universal",
+   "como interpretar la respuesta del sistema central para mostrar la lista de productos",
+   "por que mi aplicacion no puede leer los datos recibidos desde la base remota",
+   "como transformar la respuesta del servidor para poblar los campos de la pantalla"
+  ],
+  "frontend/TypeScript": [
+   "como evitar que por error le pase una palabra a una funcion que calcula numeros",
+   "como definir la estructura exacta que debe tener un usuario en todo el sistema",
+   "por que el editor me marca un error antes de probar la pagina en internet",
+   "como asegurar que una lista solo acepte elementos con cierto formato predeterminado de datos",
+   "como hacer que mi editor me sugiera automaticamente las propiedades de un objeto",
+   "como detectar errores de tipeo en las variables antes de publicar la pagina web"
+  ],
+  "frontend/Componentización": [
+   "como reutilizar el mismo diseño de tarjeta en diez partes distintas de mi sitio",
+   "como dividir una pagina gigante en partes pequeñas e independientes para trabajar mejor",
+   "por que tengo que duplicar el codigo de la barra superior en cada pantalla",
+   "como crear una pieza de pantalla que tenga su propio diseño texto y comportamiento",
+   "como armar una biblioteca con los elementos visuales mas usados de mi empresa",
+   "como actualizar el diseño del encabezado en todo el sitio modificando un solo bloque"
+  ],
+  "frontend/Frameworks UI": [
+   "que herramienta me conviene usar para construir una aplicacion web moderna con componentes",
+   "como hacer que la pantalla se actualice sola cuando cambian los datos de fondo",
+   "por que escribir todo con codigo tradicional se vuelve inmanejable en proyectos muy grandes",
+   "como estructurar una aplicacion completa utilizando librerias modernas para la interfaz de usuario",
+   "como ejecutar codigo en el momento exacto en que una parte visual aparece",
+   "cual es la forma recomendada de sincronizar la vista con los datos del sistema"
+  ],
+  "frontend/Estado": [
+   "como guardar la informacion de si el menu desplegable esta abierto o cerrado",
+   "por que la pantalla no se actualiza cuando cambio el valor de un dato",
+   "como compartir la informacion del usuario conectado entre pantallas que no estan juntas",
+   "como recordar los filtros que eligio el cliente al navegar entre diferentes secciones",
+   "por que pierdo los datos introducidos cuando el usuario navega a otra pantalla interna",
+   "como sincronizar la vista con los datos actuales que tiene el programa en memoria"
+  ],
+  "frontend/Routing": [
+   "como cambiar el contenido de la pantalla al hacer clic sin recargar la pagina",
+   "como mostrar el perfil de un usuario especifico segun la direccion introducida arriba",
+   "por que al presionar el boton de volver del navegador la pagina se rompe",
+   "como evitar que una persona entre a una seccion privada si no inicio sesion",
+   "como cargar el codigo de una seccion de la pagina solo cuando el usuario entra",
+   "como vincular diferentes pantallas internas a distintas direcciones de internet en una sola aplicacion"
+  ],
+  "frontend/Formularios": [
+   "como comprobar que el usuario escribio un correo electronico valido antes de enviar",
+   "por que la pagina se reinicia por completo cada vez que presiono guardar datos",
+   "como mostrar un mensaje en rojo si la contraseña escrita es demasiado corta",
+   "como bloquear el boton de enviar hasta que todos los campos obligatorios esten llenos",
+   "como capturar todo lo que la persona escribio en las casillas de una encuesta",
+   "como limpiar todos los campos de texto automaticamente despues de enviar el mensaje"
+  ],
+  "frontend/Data fetching": [
+   "como pedir una lista de productos a un servidor para mostrarla en pantalla",
+   "como mostrar un icono de cargando mientras llegan los datos desde internet",
+   "como reintentar el pedido de datos si la conexion a la red fallo",
+   "por que mi pantalla se queda en blanco mientras espera la informacion del servidor",
+   "como guardar en memoria temporal la informacion descargada para no pedirla a cada rato",
+   "como actualizar la lista de datos en pantalla automaticamente cada diez segundos"
+  ],
+  "frontend/Autenticación en Frontend": [
+   "como hacer que una persona introduzca usuario y clave para ingresar a su cuenta",
+   "como mantener la sesion iniciada del cliente aunque cierre y abra el navegador",
+   "por que mi pagina me saca de la cuenta cuando expira mi permiso digital",
+   "como enviar una clave secreta de identificacion en cada pedido a la base de datos",
+   "como saber si quien visita mi pagina web tiene permisos para ver esta pantalla",
+   "como cerrar la sesion de un usuario borrando sus credenciales del navegador"
+  ],
+  "frontend/Accesibilidad": [
+   "como hacer que una persona ciega pueda escuchar el contenido de mi pagina web",
+   "por que no se puede navegar por mi sitio usando unicamente la tecla tabulador",
+   "como saber si las letras de mi pagina tienen suficiente contraste para personas con la vista cansada",
+   "como ponerle una descripcion hablada a las imagenes para lectores de pantalla",
+   "como adaptar mi sitio web para personas con discapacidades motrices o visuales",
+   "por que mi boton no es detectado por los sistemas de asistencia para discapacitados"
+  ],
+  "frontend/Tooling": [
+   "como instalar programas y librerias externas necesarias para empezar a programar mi sitio",
+   "como hacer que los cambios en mi codigo se vean reflejados al instante sin refrescar",
+   "como juntar y achicar todos mis archivos de trabajo en uno solo para publicar",
+   "por que me sale un error de dependencias faltantes al intentar abrir mi proyecto",
+   "como revisar automaticamente si todo mi codigo cumple con las reglas de formato establecidas",
+   "que programa necesito para ejecutar un servidor local en mi computadora de desarrollo"
+  ],
+  "frontend/Testing": [
+   "como comprobar automaticamente que un boton funciona bien antes de lanzar la pagina",
+   "como asegurarme de que mis cambios nuevos no rompieron cosas que ya funcionaban",
+   "como simular que un usuario hace clic en una pantalla para probar la respuesta",
+   "por que es importante escribir pruebas automaticas para el codigo visual de mi sitio",
+   "como verificar que una caja de texto acepte solo datos correctos mediante pruebas",
+   "como probar todos los componentes de mi sitio sin tener que tocarlos manualmente uno a uno"
+  ],
+  "frontend/Performance": [
+   "como hacer que mi pagina web cargue mucho mas rapido en celulares lentos",
+   "por que mi sitio web tarda muchos segundos en mostrar la primera imagen principal",
+   "como saber que archivos estan haciendo que mi pagina pesada tarde tanto en abrir",
+   "como evitar que la pantalla de mi sitio pegue tirones cuando el usuario baja",
+   "por que mi sitio web aparece como muy lento en los medidores de velocidad",
+   "como reducir el tamaño de las imagenes y scripts para que la web abra al instante"
+  ],
+  "frontend/Rendering moderno": [
+   "como lograr que los buscadores de internet lean mi sitio sin problemas para aparecer primeros",
+   "por que mi pagina hecha con componentes aparece completamente en blanco al compartir el enlace",
+   "como generar las paginas de mi sitio en el servidor antes de mandarselas al usuario",
+   "cual es la diferencia entre crear las pantallas en la computadora del cliente o en el servidor",
+   "como crear archivos estaticos precalculados de todo mi catalogo para una velocidad de carga maxima",
+   "por que la informacion de mi pantalla tarda unos milisegundos en volverse interactiva al abrir"
+  ],
+  "frontend/Arquitectura Frontend": [
+   "como organizar las carpetas y archivos de un proyecto visual gigante que va a crecer",
+   "como hacer que diez programadores trabajen en la misma pantalla sin desordenar el codigo",
+   "como definir una estructura clara para que todos los elementos sigan las mismas reglas",
+   "por que mi proyecto web se volvio tan desordenado que cuesta mucho agregar pantallas nuevas",
+   "como mantener una coherencia visual y de comportamiento en todas las aplicaciones de la empresa",
+   "como planificar la estructura de un sistema visual para evitar rehacerlo dentro de un año"
+  ],
+  "networking/Internet": [
+   "Por qué mi computadora no carga páginas del mundo exterior pero sí imprime localmente",
+   "Cómo puedo saber si la señal de mi casa sale al resto del mundo exterior",
+   "Puedo mandar un correo a otro país si se cortó el cable internacional",
+   "Por qué puedo chatear con mi vecino pero no ver videos del extranjero",
+   "Qué necesito para que los celulares de mi oficina vean páginas web globales",
+   "Por qué no me abre ningún sitio web fuera de mi casa"
+  ],
+  "networking/IP": [
+   "Qué número identifica exactamente a mi computadora en la red de la casa",
+   "Por qué me pide un código de cuatro números para conectarme al equipo",
+   "Cómo sé cuál es la matrícula digital que tiene asignada mi impresora",
+   "Dónde miro la etiqueta numérica de identificación que tiene mi teléfono conectado",
+   "Por qué dos computadoras no pueden tener la misma identidad de números",
+   "Cómo averiguo la serie de números que ubica a mi PC en la oficina"
+  ],
+  "networking/IPv4 / IPv6": [
+   "Se nos terminaron los números de identificación viejos y necesitamos los nuevos más largos",
+   "Por qué la identificación de mi equipo antes tenía cuatro números y ahora tiene letras",
+   "Cómo cambio la versión antigua de números por la versión moderna con puntos y letras",
+   "Me quedé sin combinaciones numéricas cortas para conectar más dispositivos en la empresa",
+   "Por qué el sistema moderno de identificación usa combinaciones larguísimas de dígitos y letras",
+   "Qué hago si mi equipo usa números cortos y la página requiere números largos"
+  ],
+  "networking/TCP": [
+   "Cómo me aseguro de que el archivo descargado llegó completo y sin errores de orden",
+   "Por qué la descarga de mi programa se pausa para verificar que nada se perdió",
+   "Necesito enviar un documento importante garantizando que no falte ningún pedazo",
+   "Cómo compruebo que la recepción de datos fue confirmada paso a paso por el destinatario",
+   "Por qué mi sistema avisa si se perdió una parte del mensaje para reordenarlo",
+   "Qué sistema garantiza que las fotos enviadas no se corrompan durante la transferencia"
+  ],
+  "networking/UDP": [
+   "Por qué el juego en vivo va rápido pero a veces la imagen da saltos",
+   "Cómo transmitir audio en directo sin pausar la emisión aunque se pierda un segundo",
+   "Necesito enviar datos volando aunque algunas partes se pierdan por el camino",
+   "Por qué las llamadas por voz se escuchan al instante sin esperar paquetes perdidos",
+   "Qué formato de envío rápido se usa para transmisiones de video en vivo sin demoras",
+   "Cómo envío señales continuas a toda velocidad sin esperar que el otro responda recibido"
+  ],
+  "networking/Puertos": [
+   "Cómo sé a qué casilla o ventanilla numérica del equipo debe llegar el correo",
+   "Por qué la app de chat usa el número de puerta ochenta y la otra cuatrocientos",
+   "Qué número de puerta de entrada debo abrir en el equipo para la cámara web",
+   "Por qué no entra la llamada si la puerta numérica del servicio está cerrada",
+   "Cómo comparto dos programas en la misma máquina sin que se mezclen las entradas",
+   "Cuál es la casilla de destino interno que usa la página para atender llamadas"
+  ],
+  "networking/DNS": [
+   "Por qué cuando escribo la palabra de la tienda no la encuentra el navegador",
+   "Cómo traduce la computadora el nombre de una página a su dirección de números",
+   "Escribo el nombre del sitio web pero me dice que no encuentra esa marca",
+   "Por qué si pongo el nombre en letras me da error pero entra con números",
+   "Quién convierte las palabras que tipeo en la barra arriba a números de equipo",
+   "Por qué cambió el nombre de la página y ahora me manda al sitio viejo"
+  ],
+  "networking/DHCP": [
+   "Por qué cuando me conecto me asigna la configuración automáticamente sin tocar nada",
+   "Cómo hago para que los celulares de las visitas reciban números automáticos al entrar",
+   "Mi computadora no agarró los datos automáticos de conexión al prenderse hoy por la mañana",
+   "Por qué me sale un mensaje de que otro equipo ya tiene mi mismo número automático",
+   "Quién reparte las configuraciones de entrada a todos los equipos cuando se encienden",
+   "Por qué no me da línea si el repartidor automático de credenciales no me responde"
+  ],
+  "networking/MAC / Ethernet": [
+   "Cuál es el número físico de fábrica grabado en mi placa para darlo de alta",
+   "Cómo identifico la huella digital física del chip de cable de mi computadora",
+   "Por qué el filtro del cable exige el código de hardware de mi tarjeta interna",
+   "Dónde veo la clave de hardware fija que vino grabada de fábrica en la tarjeta",
+   "Cómo bloqueo un celular en la antena usando la dirección física de su chip",
+   "Por qué no puedo hablar con el equipo que tengo al lado enganchado por cable"
+  ],
+  "networking/ARP": [
+   "Cómo busca mi máquina la dirección de tarjeta física que le corresponde a esa identificación numérica",
+   "Por qué mi equipo pregunta a voz en cuello a quién le pertenece este código de números",
+   "Qué tabla relaciona el número de ubicación con el código físico impreso en la tarjeta",
+   "Mi máquina quiere mandar algo al vecino pero no encuentra su código de hardware local",
+   "Por qué se borró la lista que vincula los números asignados con la placa física",
+   "Cómo se entera la computadora de la dirección física exacta de la impresora del pasillo"
+  ],
+  "networking/Routing": [
+   "Cómo deciden las máquinas cuál es el mejor camino para enviar información a otro edificio",
+   "Por qué la información da tantas vueltas por distintos puntos antes de llegar a destino",
+   "Qué mapa o guía sigue mi mensaje para pasar de una subzona a otra lejana",
+   "Por qué el paquete de datos se queda dando vueltas en círculo y nunca llega",
+   "Cómo elijo la trayectoria más rápida cuando hay varios caminos disponibles para la información",
+   "Por qué si se corta un camino la información empieza a ir por la vía alternativa"
+  ],
+  "networking/Routers": [
+   "Qué aparato debo comprar para unir el grupo de la planta baja con el primer piso",
+   "Por qué la caja receptora no pasa la información hacia la otra sucursal de la empresa",
+   "Qué equipo físico se encarga de dirigir el tráfico entre la oficina y el proveedor",
+   "Por qué el aparatito de las luces no me deja mandar datos a la otra sucursal",
+   "Cuál es la caja que conecta nuestro grupo de computadoras con las de otra ciudad",
+   "Cómo se llama el equipo que reenvía cartas digitales de un grupo de máquinas a otro"
+  ],
+  "networking/NAT": [
+   "Por qué todas las computadoras de mi oficina salen al exterior mostrando la misma dirección única",
+   "Cómo escondo los números de las máquinas internas para que no se vean desde afuera",
+   "Por qué la página externa ve una sola identificación cuando somos cincuenta personas navegando",
+   "Cómo traduzco la identificación interna de mi máquina a la clave visible de salida pública",
+   "Por qué mi cámara de seguridad interna no se puede ver desde el celular fuera de casa",
+   "Qué sistema cambia las etiquetas privadas de los equipos por una sola etiqueta para navegar"
+  ],
+  "networking/Subnetting / CIDR": [
+   "Cómo divido mi grupo grande de computadoras en varios sectores más pequeños aislados",
+   "Por qué la máscara indica cuántos equipos entran en el bloque del departamento de ventas",
+   "Necesito recortar la cantidad de números asignados a un grupo para que no se desperdicien",
+   "Cómo calculo el tamaño de la subzona según la cantidad de empleados en cada piso",
+   "Por qué la barra con el número al final me limita cuántas máquinas entran aquí",
+   "De qué forma separo la contabilidad de los clientes usando rangos de números ajustados"
+  ],
+  "networking/OSI / TCP-IP Model": [
+   "En qué nivel de la pirámide de fallas se encuentra la falla si el cable anda bien",
+   "Cómo ordeno por capas los pasos que sigue una carta digital desde la pantalla al cable",
+   "Qué esquema de niveles me ayuda a saber si el problema es físico o de la aplicación",
+   "Por qué se divide el proceso de comunicación en siete peldaños para encontrar errores",
+   "En qué capa del sistema estructurado está ocurriendo el fallo al abrir la ventana del programa",
+   "Cómo diagnostico un error separando los cables de las direcciones y de las aplicaciones"
+  ],
+  "networking/HTTP": [
+   "Por qué el navegador me muestra un mensaje de solicitud enviada y esperando respuesta del sitio",
+   "Qué lenguaje estándar de mensajes usa mi pantalla para pedir fotos y textos a la web",
+   "Por qué me aparece una orden de consulta cuando el programa intenta traer datos a la pantalla",
+   "Cómo viajan las peticiones de ver páginas sin ningún tipo de candado o protección especial",
+   "Por qué cuando presiono el botón en la página se envía una petición de consulta normal",
+   "Qué formato simple de pregunta y respuesta usa el explorador para mostrar información en pantalla"
+  ],
+  "networking/HTTPS / TLS": [
+   "Por qué aparece un candadito verde al lado de la página donde voy a poner la tarjeta",
+   "Cómo sé si la información que pongo en el formulario viaja encriptada y segura de espías",
+   "Por qué me salta un aviso de certificado no válido al querer entrar al banco",
+   "Qué protección evita que alguien en el café lea las contraseñas que escribo en mi pantalla",
+   "Por qué el navegador me advierte que este sitio no es seguro y me pueden espiar",
+   "Cómo aseguro que los datos bancarios de mis clientes no sean leídos por extraños durante el viaje"
+  ],
+  "networking/Request / Response": [
+   "Por qué el cliente manda la orden y el equipo remoto responde traído con éxito",
+   "Cómo sé si la petición que mandé ya fue contestada por el equipo de destino",
+   "Por qué mi pantalla se queda colgada esperando a que el otro equipo le responda",
+   "Qué pasa si envío una orden de compra pero no me llega la confirmación de vuelta",
+   "Por qué el ciclo de enviar la pregunta y recibir el resultado tarda varios segundos en completarse",
+   "Cómo confirmo que el mensaje de solicitud tuvo su mensaje de contestación del otro lado"
+  ],
+  "networking/HTTP Methods": [
+   "Qué botón de acción estoy usando al subir una foto en lugar de solo mirarla",
+   "Por qué el sistema me da error cuando intento borrar o modificar un registro mediante un envío",
+   "Cuál es la diferencia entre pedir información de una lista y enviar un formulario nuevo creado",
+   "Por qué el filtro de seguridad bloquea el envío de cambios pero sí permite consultar la pantalla",
+   "Qué instrucción indica que quiero reemplazar por completo los datos guardados en la ficha remota",
+   "Por qué la acción de consultar datos sí funciona pero la de subir registros es rechazada"
+  ],
+  "networking/HTTP Status Codes": [
+   "Por qué me sale una pantalla con un número cuatrocientos cuatro al buscar la foto",
+   "Qué significa cuando la pantalla da un error con el código quinientos al presionar guardar",
+   "Por qué la página me devuelve un código de redirección trescientos uno al hacer clic",
+   "Cómo interpreto la respuesta numérica doscientos cuando una petición se completó sin fallas",
+   "Por qué me aparece un número indicando que la página fue movida a otra ubicación",
+   "Qué quiere decir el número de error cuatrocientos tres al intentar entrar al sistema"
+  ],
+  "networking/Headers / Cookies": [
+   "Por qué la página recuerda mi usuario sin que tenga que iniciar sesión cada vez que entro",
+   "Dónde se guarda el archivo diminuto de rastro que mantiene abierta mi cuenta en el sitio",
+   "Por qué al borrar el historial y los rastros guardados se me cerraron todas las sesiones abiertas",
+   "Qué datos de encabezado escondidos manda el navegador para indicar el idioma que prefiero usar",
+   "Por qué la página guarda mi carrito de compras aunque cierre el navegador y vuelva más tarde",
+   "Cómo evito que los datos de sesión y preferencia guardados en mi equipo expiren tan rápido"
+  ],
+  "networking/WebSockets": [
+   "Cómo hago para que los mensajes del chat aparezcan al instante sin tener que refrescar la pantalla",
+   "Por qué la cotización de la bolsa sube y baja en vivo sin recargar el navegador",
+   "Necesito un canal abierto de ida y vuelta constante para ver actualizaciones de la partida en tiempo real",
+   "Por qué el tablero de control muestra los cambios de inmediato sin apretar el botón actualizar",
+   "Qué tecnología mantiene la línea abierta permanente entre el usuario y la pantalla para avisos al momento",
+   "Por qué la aplicación mantiene la comunicación constante en vivo en lugar de consultar cada cinco segundos"
+  ],
+  "networking/Proxies / Reverse Proxies": [
+   "Qué intermediario puedo poner adelante para que nadie sepa la dirección real de mis equipos internos",
+   "Por qué las peticiones de los clientes pasan por un equipo del frente antes de tocar la base de datos",
+   "Cómo filtro el contenido no deseado que los empleados intentan abrir desde la oficina",
+   "Por qué los usuarios externos hablan con una máquina del frente y no con el sistema de fondo",
+   "Qué equipo intermedio recibe todas las entradas de afuera y las reparte hacia adentro de forma segura",
+   "Cómo oculto mi servidor verdadero detrás de un escudo que atiende primero las peticiones externas"
+  ],
+  "networking/Firewalls": [
+   "Qué sistema me sirve para bloquear la entrada de conexiones extrañas que vienen de afuera de la empresa",
+   "Por qué el sistema de defensa de la computadora no me deja entrar al juego en red",
+   "Cómo creo una regla para impedir que las computadoras del personal abran aplicaciones de juegos peligrosas",
+   "Por qué la pared de protección bloquea el tráfico extraño hacia mi máquina",
+   "Qué filtro debo poner en la entrada de la compañía para que solo pasen las visitas autorizadas",
+   "Por qué me salta una alerta del escudo de seguridad preguntando si acepto la nueva conexión recibida"
+  ],
+  "networking/CDN / Load Balancing": [
+   "Por qué los videos cargan súper rápido si se guardan en copias cercanas a mi ciudad",
+   "Cómo hago para que mi página no se caiga si entran un millón de personas al mismo tiempo",
+   "Por qué si un equipo falló los visitantes ni se enteraron y fueron enviados al otro de reserva",
+   "Qué sistema reparte los visitantes entre diez computadoras para que ninguna se sature o colapse",
+   "Por qué las fotos de la tienda cargan velozmente desde cualquier país sin demorarse tanto",
+   "Cómo distribuyo las visitas que entran a mi tienda online para que no traben el equipo principal"
+  ],
+  "os-linux/Operating System": [
+   "por que mi computadora necesita un programa principal para encender y controlar los componentes",
+   "como se llama el sistema maestro que administra la pantalla el teclado y las aplicaciones",
+   "que programa organiza todo el equipo para que los programas no se choquen entre si",
+   "como funciona el programa base que permite usar las partes fisicas de la maquina",
+   "por que se congela todo el equipo cuando falla el programa principal de control",
+   "como coordinar las piezas de la computadora con las aplicaciones que abro a diario"
+  ],
+  "os-linux/Kernel": [
+   "cual es la parte invisible del sistema que habla directamente con los chips",
+   "como hace el centro de la maquina para traducir ordenes a los componentes fisicos",
+   "por que una falla en el motor interno del sistema apaga la computadora",
+   "como se comunica el cerebro del software con la memoria y la placa madre",
+   "que pieza intermedia maneja el paso directo de datos entre partes fisicas y aplicaciones",
+   "por que un error en el nucleo del sistema causa la pantalla negra de fallo"
+  ],
+  "os-linux/Processes": [
+   "como cerrar una aplicacion abierta que no responde y consume recursos en mi equipo",
+   "por que aparece una lista de programas funcionando al mismo tiempo en el administrador",
+   "como saber que tareas estan abiertas ahora mismo gastando potencia en mi computadora",
+   "por que al abrir un programa este aparece como un elemento independiente en la lista",
+   "como detener una tarea individual sin tener que apagar toda la computadora completa",
+   "por que se abren varias instancias de la misma aplicacion en el administrador de tareas"
+  ],
+  "os-linux/Threads": [
+   "como hace una sola aplicacion para realizar varias tareas a la vez sin trabarse",
+   "por que un programa divide su trabajo interno en varias partes simultaneas",
+   "como evita un programa congelarse mientras descarga un archivo y muestra la pantalla",
+   "por que un solo juego usa varios nucleos haciendo minitareas dentro de si mismo",
+   "como funciona el trabajo en paralelo dentro de una sola ventana o programa abierto",
+   "por que una tarea lenta dentro de la aplicacion no frena las otras acciones"
+  ],
+  "os-linux/CPU & Scheduling": [
+   "como decide la maquina cual programa atender primero cuando hay muchos esperando",
+   "por que el procesador le da mas tiempo de atencion a unas tareas que a otras",
+   "como repartir el turno de calculo entre varios programas sin que ninguno se detenga",
+   "por que se frena mi equipo cuando dos programas pesados piden atencion al mismo tiempo",
+   "como cambiar la prioridad para que una tarea termine antes que las demas",
+   "que regla usa la computadora para turnar los programas en el cerebro del equipo"
+  ],
+  "os-linux/Memory Management": [
+   "por que sale un cartel diciendo que se agoto el espacio de trabajo temporal",
+   "como limpia la computadora los datos guardados mientras trabajo para no quedarse sin sitio",
+   "por que se alenta el equipo cuando abro muchas ventanas al mismo tiempo",
+   "como repartir el espacio de guardado rapido entre las aplicaciones que estan abiertas",
+   "que pasa cuando un programa no devuelve el espacio temporal que ya no usa",
+   "como evitar que una aplicacion ocupe todo el espacio de trabajo rapido del equipo"
+  ],
+  "os-linux/Stack & Heap": [
+   "como organiza un programa sus datos sencillos inmediatos frente a la informacion grande",
+   "por que se llena la lista de datos del programa produciendo un desbordamiento repentino",
+   "como diferencia un codigo las variables breves de los datos que crecen sin limite",
+   "por que falla una aplicacion al pedir mas espacio dinamico durante su ejecucion",
+   "como se reparten las tareas internas pequeñas y los bloques grandes dentro del programa",
+   "por que ocurre un error de memoria cuando una funcion se llama a si misma"
+  ],
+  "os-linux/File Systems": [
+   "como se organizan los documentos y carpetas dentro del disco de la computadora",
+   "por que no puedo guardar un archivo si el formato del disco esta dañado",
+   "como encuentra la maquina la ubicacion exacta de una foto guardada en el disco",
+   "que estructura usa el equipo para ordenar nombres de carpetas rutas y datos guardados",
+   "por que debo elegir un formato diferente al preparar un disco de almacenamiento nuevo",
+   "como recuperar el orden de los archivos guardados despues de un apagón inesperado"
+  ],
+  "os-linux/File Permissions": [
+   "por que la computadora me dice acceso denegado al intentar abrir un documento",
+   "como evitar que otros usuarios modifiquen o borren un archivo de mi propiedad",
+   "por que no puedo guardar los cambios en un archivo de texto que descargue",
+   "como dar permiso a un compañero para que lea pero no edite mi carpeta",
+   "por que me pide clave especial para ejecutar un programa que acabo de guardar",
+   "como quitar la proteccion a un archivo que aparece bloqueado para mi usuario"
+  ],
+  "os-linux/Users & Groups": [
+   "como crear perfiles separados para que varias personas usen la misma computadora",
+   "por que necesito una cuenta con clave distinta para entrar al equipo de trabajo",
+   "como agrupar a varios empleados para que compartan los mismos accesos en el sistema",
+   "por que mi cuenta personal no puede ver las carpetas del administrador del equipo",
+   "como separar la cuenta de quien administra el equipo de los usuarios comunes",
+   "como dar los mismos accesos a un equipo entero de trabajo sin configurarlos uno por uno"
+  ],
+  "os-linux/System Calls": [
+   "como hace un programa para pedirle permiso al sistema cuando quiere guardar un archivo",
+   "por que las aplicaciones no pueden tocar el disco directamente sin pedir ayuda al sistema",
+   "como se llama la solicitud que hace un juego para pedir mas espacio o datos",
+   "que mecanismo usa un programa para pedirle a la maquina que envie informacion",
+   "por que el sistema interrumpe a un programa cuando este pide leer una carpeta",
+   "como se comunican las aplicaciones con las funciones protegidas de la computadora"
+  ],
+  "os-linux/I/O": [
+   "por que se frena el sistema al transferir un archivo grande a un disco externo",
+   "como fluyen los datos entre el teclado el monitor y los discos de almacenamiento",
+   "por que se congela la maquina cuando intenta leer un disco que responde despacio",
+   "como saber si el envio y recepcion de informacion esta saturando mi equipo",
+   "por que tarda tanto un programa en mostrar en pantalla los datos ingresados",
+   "como controlar la entrada de teclas y la salida de datos hacia la impresora"
+  ],
+  "os-linux/Processes IPC": [
+   "como se pasan informacion dos programas distintos que estan abiertos en el mismo equipo",
+   "por que un programa reproductor necesita enviarle datos al mezclador de sonido del equipo",
+   "como conectar la salida de un programa con la entrada de otro en la misma maquina",
+   "por que dos tareas independientes necesitan hablar entre si para coordinar un trabajo",
+   "como compartir datos al instante entre dos aplicaciones instaladas en la misma computadora",
+   "que metodo usan dos programas abiertos para enviarse avisos sin usar archivos temporales"
+  ],
+  "os-linux/Sockets": [
+   "como se abre un canal de comunicacion para que un programa escuche peticiones externas",
+   "por que una aplicacion necesita un punto de enchufe digital para enviar datos por red",
+   "como conectar el navegador web con un programa de destino usando una puerta digital",
+   "por que me sale un error de puerto o enchufe bloqueado al iniciar un servidor",
+   "como se comunican dos partes de un programa mediante un canal virtual con direccion",
+   "que conector usa la computadora para transmitir flujos continuos de datos hacia otra maquina"
+  ],
+  "os-linux/Environment Variables": [
+   "como cambiar las rutas ocultas donde los programas buscan sus archivos por defecto",
+   "por que una aplicacion no encuentra su carpeta si falta la configuracion del sistema",
+   "como definir una clave o ajuste global que le sirva a todas las herramientas",
+   "por que mi programa se comporta distinto segun las palabras clave guardadas en el sistema",
+   "como crear una regla de entorno para que el sistema sepa donde estan las ordenes",
+   "donde guardar datos de configuracion simples que cualquier aplicacion abierta pueda leer"
+  ],
+  "os-linux/Shell": [
+   "como usar la pantalla de texto negro para controlar el sistema escribiendo instrucciones",
+   "por que prefieren usar una ventana de texto en lugar de hacer clic en iconos",
+   "como abrir la consola de comandos para interactuar directamente con la computadora",
+   "que ventana debo usar si quiero administrar la maquina mediante texto sin raton",
+   "como enviar instrucciones directas a la maquina desde una pantalla sin interfaz grafica",
+   "por que aparece una pantalla con cursor parpadeante esperando que escriba una orden"
+  ],
+  "os-linux/Linux CLI": [
+   "cuales son las palabras y comandos breves que debo escribir para borrar o mover archivos",
+   "como ver la lista de archivos escribiendo ordenes cortas sin usar el explorador grafico",
+   "que texto debo tipear para ver el estado del equipo en la consola de comandos",
+   "como encadenar dos instrucciones escritas para que el resultado de una pase a la otra",
+   "por que es mas rapido buscar un documento tipeando un comando corto que usando carpetas",
+   "como ejecutar ordenes mediante texto escrito para administrar la maquina sin usar el mouse"
+  ],
+  "os-linux/Bash / Shell Scripting": [
+   "como crear un archivo con varias instrucciones ordenadas para que se ejecuten solas",
+   "por que escribir un documento de texto automatizado para no repetir tareas todos los dias",
+   "como programar una lista de comandos para que se hagan solos a la madrugada",
+   "como hacer un guion de texto ejecutable que realice la limpieza de carpetas automaticamente",
+   "por que es util guardar una secuencia de frases de comando en un solo archivo",
+   "como automatizar el copiado de archivos mediante un listado de ordenes guardado en texto"
+  ],
+  "os-linux/Signals": [
+   "como enviarle una orden de parada inmediata a un programa que se ha quedado colgado",
+   "por que al presionar la combinacion de teclas para cancelar se cierra la tarea activa",
+   "como mandar un aviso de interrupcion para que un programa guarde antes de cerrar",
+   "que señal de aviso se usa para pedirle educadamente a un proceso que se apague",
+   "por que mi programa no reacciona cuando intento enviarle el mensaje de cierre forzado",
+   "como notificar a una tarea que debe reiniciar su configuracion sin apagar la computadora"
+  ],
+  "os-linux/Daemons / Services": [
+   "por que hay programas trabajando en silencio de fondo desde que enciendo la computadora",
+   "como hacer que una tarea se inicie sola al arrancar sin mostrar ninguna ventana",
+   "por que el reloj o la red siguen funcionando sin que abra ninguna aplicacion",
+   "como revisar los programas silenciosos que se ejecutan siempre por detras en el sistema",
+   "como detener un proceso en segundo plano que no tiene icono ni ventana visible",
+   "por que una aplicacion servidora se mantiene activa aunque ningun usuario haya iniciado sesion"
+  ],
+  "os-linux/Package Management": [
+   "como instalar actualizar o desinstalar programas de forma segura desde una tienda central",
+   "por que la computadora descarga sola todos los componentes necesarios al instalar un programa",
+   "como actualizar todo el software instalado a la vez sin ir pagina por pagina",
+   "por que me avisa el sistema que faltan complementos antes de instalar una aplicacion",
+   "como buscar y bajar herramientas comprobadas sin peligro de descargar cosas con virus",
+   "por que es mas facil borrar un programa usando el gestor de software del equipo"
+  ],
+  "os-linux/Networking en Linux": [
+   "como conectar dos computadoras entre si para transferir archivos a traves de un cable",
+   "por que mi equipo no puede hablar con otras maquinas de la misma oficina",
+   "como saber si los datos estan viajando correctamente de mi computadora a otra",
+   "por que no puedo acceder a una carpeta compartida en la red local de mi casa",
+   "como configurar la direccion de la maquina para que se comunique con la red",
+   "por que falla la comunicacion entre mi equipo y el servidor de la empresa"
+  ],
+  "os-linux/Logs & System Monitoring": [
+   "donde buscar el libro de registro donde se anotan los errores y fallas del equipo",
+   "como ver en tiempo real si el equipo esta trabajando al limite de sus fuerzas",
+   "por que mi computadora guardo un archivo con el historial de todo lo que paso ayer",
+   "como revisar los mensajes del sistema para saber por que se apago la computadora",
+   "como monitorear la salud de mi equipo y recibir alertas si algo sale mal",
+   "donde ver el listado de eventos sucedidos durante la ultima hora en la maquina"
+  ],
+  "os-linux/Containers": [
+   "como empaquetar una aplicacion con todo lo que necesita para llevarla a otra computadora",
+   "por que mi programa funciona en mi maquina pero no en la de mi compañero",
+   "como meter una herramienta en una caja aislada para probarla sin ensuciar el sistema",
+   "por que es mejor usar una capsula liviana para mi programa en lugar de una maquina simulada",
+   "como ejecutar una aplicacion sin instalar nada directamente en el sistema de mi equipo",
+   "como mover un entorno de trabajo completo de un servidor a otro sin reconfigurar nada"
+  ],
+  "os-linux/Virtualization & Infrastructure": [
+   "como crear una computadora simulada completa dentro de mi propio equipo para hacer pruebas",
+   "por que necesito simular otro sistema operativo entero dentro de una ventana de mi pantalla",
+   "como repartir los componentes reales de mi maquina entre varios equipos creados por software",
+   "como probar un programa en un sistema distinto sin necesidad de comprar otra maquina fisica",
+   "por que es util tener servidores simulados que se pueden borrar y rehacer en minutos",
+   "como dividir una maquina fisica potente en varias computadoras independientes virtuales"
+  ],
+  "product-management/Product Thinking": [
+   "Cómo saber si lo que queremos armar realmente le sirve al cliente y al negocio.",
+   "Siento que creamos herramientas sin entender qué necesidad real queremos resolver primero.",
+   "Qué paso debo dar antes de ponerme a diseñar la solución a un problema.",
+   "Cómo evitar gastar recursos en cosas que nadie pidió ni necesita en su día a día.",
+   "De qué manera puedo justificar por qué elegimos resolver este problema y no otro.",
+   "Cómo enfocar a mi equipo para que piensen en la necesidad antes que en el diseño."
+  ],
+  "product-management/Problem Discovery": [
+   "Cómo descubro qué cosas le molestan a mis clientes cuando usan nuestro servicio.",
+   "Sospecho que la gente tiene dificultades al usar la página pero no sé exactamente cuáles.",
+   "De qué forma puedo encontrar fallas o dolores en la experiencia del usuario antes de inventar algo.",
+   "Cómo priorizar entre todas las quejas que recibimos diariamente para enfocarnos en la peor.",
+   "Qué técnicas puedo usar para notar en qué momento el cliente se traba o frustra.",
+   "Cómo comprobar si la molestia que detectamos en unos pocos clientes la sufren muchos más."
+  ],
+  "product-management/User Research": [
+   "De qué manera puedo hablar con los clientes para entender cómo usan nuestra plataforma.",
+   "Cómo organizar entrevistas para sacarle información útil a las personas que usan la aplicación.",
+   "Qué preguntas hacerle a los usuarios reales para saber qué les gusta y qué no.",
+   "Cómo observar a alguien usando nuestro sistema sin sesgar sus respuestas o comportamiento.",
+   "De qué forma confirmo si la idea que tenemos responde al comportamiento real de la gente.",
+   "Qué método sirve para recopilar opiniones directas de las personas sobre sus hábitos diarios."
+  ],
+  "product-management/Market Research": [
+   "Cómo averiguar qué están haciendo otras empresas similares para vender lo mismo que nosotros.",
+   "Qué pasos seguir para saber si hay suficiente gente dispuesta a pagar por este servicio.",
+   "De qué manera analizo los precios y ofertas que ya existen en el mercado actual.",
+   "Cómo descubrir qué alternativas usan hoy mis clientes potenciales para resolver su necesidad.",
+   "Qué debo investigar para saber si conviene lanzar este servicio en un país nuevo.",
+   "Cómo identificar a quiénes les conviene venderles y qué competidores ya están en ese sector."
+  ],
+  "product-management/User Personas": [
+   "Cómo resumir los diferentes tipos de clientes que tenemos en ejemplos concretos de personas.",
+   "Necesito una forma clara de representar los hábitos y frustraciones de nuestros distintos compradores.",
+   "De qué manera muestro al equipo a quién le estamos diseñando esta solución específica.",
+   "Cómo ponerle cara y hábitos típicos al cliente ideal para no tomar decisiones a ciegas.",
+   "Qué herramienta uso para describir los objetivos y dolores de cada tipo de usuario.",
+   "Cómo ponernos de acuerdo sobre las características de la gente a la que atendemos."
+  ],
+  "product-management/Value Proposition": [
+   "Cómo explicar de forma sencilla por qué un cliente preferiría nuestro producto sobre otros.",
+   "Qué mensaje debo usar para transmitir claramente el beneficio principal que ofrecemos a la gente.",
+   "Cómo definir en pocas palabras lo que nos hace únicos y útiles frente a la competencia.",
+   "De qué manera comunicamos la razón por la cual alguien debería pagar por lo nuestro.",
+   "Cómo aclarar cuál es el beneficio más grande que le damos a quien nos compra.",
+   "Qué debo escribir para resguardar la promesa central que le hacemos al cliente."
+  ],
+  "product-management/Product Vision": [
+   "Cómo transmitirle a todos hacia dónde queremos que evolucione este proyecto a largo plazo.",
+   "De qué forma mantengo al equipo entusiasmado con una meta grande a varios años vista.",
+   "Qué puedo usar como guía principal para que las decisiones futuras tengan un rumbo fijo.",
+   "Cómo definir el estado al que queremos llegar con nuestra aplicación en el futuro.",
+   "Qué mensaje une a toda la empresa en torno al propósito final del sistema.",
+   "Cómo redactar la aspiración máxima de lo que nuestro servicio llegará a ser un día."
+  ],
+  "product-management/Product Strategy": [
+   "Cómo trazar el plan paso a paso para pasar de donde estamos hoy a la meta futura.",
+   "Qué camino debemos seguir para conectar nuestros objetivos comerciales con las necesidades de los clientes.",
+   "De qué forma elijo los pasos clave a dar durante el año sin perder el rumbo principal.",
+   "Cómo decidir qué batallas pelear y cuáles ignorar para hacer crecer nuestro servicio digital.",
+   "Qué estructura nos ayuda a alinear el trabajo diario con los planes de negocio principales.",
+   "Cómo definir el camino táctico que guiará las grandes decisiones de los próximos meses."
+  ],
+  "product-management/Goals & Outcomes": [
+   "Cómo saber si los cambios que hicimos produjeron un impacto positivo real en el negocio.",
+   "Qué método me ayuda a definir metas concretas y medir los resultados que esperamos obtener.",
+   "De qué forma paso de pedir tareas a exigir cambios medibles en la conducta del cliente.",
+   "Cómo fijar objetivos claros para que todo el equipo sepa exactamente qué resultado alcanzar.",
+   "Qué debo mirar para confirmar que cumplimos con los logros de negocio propuestos este mes.",
+   "Cómo diferenciar la simple entrega de un trabajo del valor real que generó en la gente."
+  ],
+  "product-management/Product Roadmap": [
+   "Cómo mostrarle a los jefes en qué fechas planeamos entregar las próximas mejoras del sistema.",
+   "De qué manera organizo visualmente la lista de lanzamientos previstos para los próximos seis meses.",
+   "Qué puedo usar para comunicar el calendario de avances sin prometer entregas exactas e inflexibles.",
+   "Cómo mantener alineados a todos sobre el orden cronológico de las cosas que vamos a construir.",
+   "De qué forma presento el plan de trabajo futuro a las diferentes áreas de la empresa.",
+   "Qué herramienta visual me sirve para explicar cuándo se abordará cada tema importante del proyecto."
+  ],
+  "product-management/Prioritization": [
+   "Tengo mil pedidos de tareas y poco tiempo cómo elijo qué hacer primero y qué después.",
+   "De qué manera decido cuál pedido es más importante cuando dos áreas piden cosas urgentes.",
+   "Cómo justificar ordenadamente por qué pospusimos la idea de un jefe para la semana que viene.",
+   "Qué criterio me ayuda a ordenar una lista enorme de pendientes según su valor y esfuerzo.",
+   "Cómo organizar el trabajo pendiente para aprovechar al máximo las pocas manos que tenemos disponibles.",
+   "Qué método uso para saber qué tareas generan mayor impacto con el menor gasto posible."
+  ],
+  "product-management/Requirements": [
+   "Cómo redactar el detalle de lo que la herramienta debe hacer para que no haya malentendidos.",
+   "Qué debo dejar por escrito antes de enviar a construir algo para evitar cambios a mitad de camino.",
+   "De qué forma limito las expectativas del cliente para que sepa exactamente qué va a recibir.",
+   "Cómo especificar las reglas de funcionamiento de una pantalla para que la entreguen tal cual queremos.",
+   "Qué documento nos ayuda a definir el alcance cerrado de lo que el equipo va a fabricar.",
+   "Cómo ponerme de acuerdo con el cliente sobre el listado de condiciones que debe cumplir el trabajo."
+  ],
+  "product-management/User Stories": [
+   "Cómo escribir un pedido desde la perspectiva de la persona que va a usar la función.",
+   "De qué forma redacto lo que necesita el cliente para que lo entiendan diseñadores y programadores.",
+   "Qué formato me ayuda a detallar qué quiere hacer el usuario y para qué lo necesita.",
+   "Cómo dividir un problema grande en breves solicitudes enfocadas completamente en el beneficio del cliente.",
+   "Qué método me ayuda a contar una necesidad del usuario sin ponerme a redactar textos técnicos.",
+   "Cómo expresar en pocas frases lo que un cliente busca lograr dentro de nuestra plataforma."
+  ],
+  "product-management/Product Discovery": [
+   "Cómo probar una idea antes de mandar a programarla para no malgastar tiempo y dinero.",
+   "De qué manera valido si a la gente realmente le interesaría una función completamente nueva.",
+   "Qué pasos dar para comprobar que nuestra hipótesis es correcta sin necesidad de construir la aplicación completa.",
+   "Cómo investigar si vale la pena invertir dinero en una nueva opción para los usuarios.",
+   "Qué proceso nos ayuda a descartar rápidamente ideas malas antes de ponernos a desarrollar la solución.",
+   "De qué forma confirmo con pruebas sencillas que existe interés en el mercado por mi proyecto."
+  ],
+  "product-management/MVP": [
+   "Cómo armar la versión más simple posible de nuestro servicio para probarlo rápido en la calle.",
+   "Qué es lo mínimo indispensable que debe tener nuestro sistema para lanzarlo al público sin gastar mucho.",
+   "Cómo lanzar un producto básico pero funcional para empezar a recibir opiniones de usuarios reales.",
+   "De qué manera recortamos funciones secundarias para sacar al aire lo esencial lo antes posible.",
+   "Qué estrategia nos permite salir al mercado hoy mismo con algo funcional para evaluar el interés.",
+   "Cómo definir el prototipo inicial que nos permita comprobar si el modelo de negocio funciona realmente."
+  ],
+  "product-management/Experimentation": [
+   "Cómo comparar dos diseños distintos para ver cuál de los dos convence a más clientes.",
+   "De qué forma pruebo un cambio pequeño en la página para saber si aumenta las ventas.",
+   "Qué puedo hacer para tomar decisiones basadas en pruebas reales en lugar de corazonadas de la gerencia.",
+   "Cómo montar un ensayo rápido con un grupo reducido de usuarios antes de cambiarlo para todos.",
+   "Qué pasos debo seguir para realizar pruebas controladas y medir qué opción da mejores resultados.",
+   "De qué manera compruebo empíricamente si modificar un botón hace que más gente complete el formulario."
+  ],
+  "product-management/Product Metrics": [
+   "Qué números o indicadores debo mirar para saber si nuestra aplicación está teniendo éxito o no.",
+   "Cómo medir de forma exacta el valor que les estamos aportando a las personas que nos usan.",
+   "De qué manera elijo los números clave que me dirán si el proyecto va bien o mal.",
+   "Qué datos cuantitativos debo mostrarle a los directores para comprobar el impacto de las últimas mejoras.",
+   "Cómo evaluar matemáticamente si los usuarios están logrando sus objetivos dentro de la página web.",
+   "Qué indicadores debo seguir semanalmente para tomar decisiones sobre qué corregir o potenciar en el sistema."
+  ],
+  "product-management/Funnels": [
+   "En qué paso exacto del proceso de compra la gente abandona la página web y no vuelve.",
+   "Cómo ver de forma gráfica cuántas personas entran a la tienda y cuántas terminan pagando realmente.",
+   "De qué manera descubro en qué momento del registro los usuarios se cansan y cierran la ventana.",
+   "Qué herramienta me sirve para analizar las pérdidas de clientes paso a paso durante el cobro.",
+   "Cómo identificar el punto ciego donde la mayoría de los visitantes se pierde antes de contratar.",
+   "De qué forma mido la cantidad de gente que avanza de una pantalla a otra en el proceso."
+  ],
+  "product-management/Retention": [
+   "Qué puedo hacer para lograr que los clientes sigan usando la aplicación meses después de instalarla.",
+   "Cómo averiguar cuántos usuarios de los que abrieron cuenta la semana pasada volvieron a entrar hoy.",
+   "De qué manera medimos si la gente adopta nuestro servicio como un hábito frecuente en su vida.",
+   "Qué estrategia sirve para evitar que las personas dejen de usar nuestra herramienta con el tiempo.",
+   "Cómo calcular qué porcentaje de compradores regresa a hacernos un segundo pedido el mes siguiente.",
+   "Qué datos demuestran si nuestra plataforma logra enganchar a los usuarios a lo largo de varias semanas."
+  ],
+  "product-management/Product Analytics": [
+   "Cómo saber exactamente qué botones presiona la gente cuando navega por nuestro sitio de compras.",
+   "Qué herramienta registra los clics y movimientos que hacen los usuarios dentro del sistema digital.",
+   "De qué manera analizo los rastros de comportamiento digital que dejan los clientes en la aplicación.",
+   "Cómo descubrir qué secciones de la pantalla reciben más atención y cuáles son totalmente ignoradas.",
+   "Qué sistema me permite ver el recorrido preciso que hace un visitante por toda la plataforma.",
+   "Cómo recopilar datos de uso interno para tomar decisiones fundamentadas sobre cambios en la experiencia."
+  ],
+  "product-management/Product-Market Fit": [
+   "Cómo saber si nuestro servicio realmente encontró un grupo grande de clientes apasionados que lo necesitan.",
+   "De qué forma confirmo que tenemos la solución ideal para la demanda actual del mercado antes de escalar.",
+   "Qué señales indican que la gente ama tanto la herramienta que sufriría mucho si dejara de existir.",
+   "Cómo verificar si ya estamos listos para invertir masivamente en publicidad porque el producto gusta mucho.",
+   "De qué manera compruebo que la oferta encaja perfectamente con las expectativas reales de los compradores.",
+   "Qué pruebas buscar para estar seguro de que la necesidad del mercado queda totalmente satisfecha con lo nuestro."
+  ],
+  "product-management/Product Lifecycle": [
+   "En qué etapa de su vida útil se encuentra nuestro servicio y qué inversiones le corresponden hoy.",
+   "Cómo planificar la evolución del sistema desde su nacimiento hasta que llegue a ser un producto maduro.",
+   "De qué manera decido cuándo es momento de renovar la plataforma o dejarla en mantenimiento sin cambios.",
+   "Qué acciones tomar cuando un servicio digital deja de crecer y empieza a perder clientes viejos.",
+   "Cómo administrar los recursos del equipo según la madurez actual de la aplicación en el mercado.",
+   "De qué forma identificamos el momento justo para retirar del mercado una herramienta que quedó obsoleta."
+  ],
+  "product-management/Stakeholder Management": [
+   "Cómo mantener informados y satisfechos a los gerentes de distintas áreas sobre los avances del proyecto.",
+   "De qué manera manejo las opiniones contradictorias de los directores para ponernos todos de acuerdo.",
+   "Qué estrategia usar para comunicar malas noticias sobre retrasos a las personas influyentes de la empresa.",
+   "Cómo identificar a todas las partes interesadas dentro de la compañía para que nadie se sienta excluido.",
+   "De qué forma negocio las expectativas de los líderes cuando piden cambios a último momento.",
+   "Qué plan de comunicación armar para tener el apoyo continuo de los jefes durante todo el año."
+  ],
+  "product-management/Go-to-Market": [
+   "Cómo planificar la salida al mercado para venderle el nuevo servicio al cliente correcto desde el primer día.",
+   "Qué canales de comunicación y venta debemos activar para el lanzamiento de nuestra nueva herramienta digital.",
+   "De qué forma organizo el trabajo entre ventas comercial y comunicación para presentar un servicio al público.",
+   "Cómo definir el precio estratégico y el mensaje comercial adecuado antes de abrir las ventas oficiales.",
+   "Qué pasos seguir para conseguir los primeros mil compradores el mismo día que salimos a la luz.",
+   "De qué manera estructuramos la campaña inicial para captar la atención de nuestros potenciales usuarios de entrada."
+  ],
+  "product-management/Product Strategy at Scale": [
+   "Cómo coordinar la estrategia de varios sistemas diferentes dentro de una gran empresa sin cruzarnos.",
+   "De qué forma organizo la inversión entre diez herramientas digitales distintas para hacer crecer toda la empresa.",
+   "Cómo evitar que los diferentes equipos dentro de la corporación hagan trabajos duplicados o contradictorios.",
+   "Qué rumbo darle a todo el paquete de aplicaciones de la compañía a largo plazo para ser eficientes.",
+   "De qué manera agrupamos plataformas compartidas para sostener la expansión de múltiples líneas de negocio a la vez.",
+   "Cómo priorizar el presupuesto entre proyectos gigantes de alcance corporativo cuando todas las marcas piden recursos."
+  ],
+  "project-management/Project Fundamentals": [
+   "¿Cómo organizo una idea nueva para saber exactamente qué tenemos que lograr y qué no?",
+   "Necesito definir las reglas básicas antes de empezar a trabajar en este nuevo pedido del cliente.",
+   "¿Qué datos principales debo dejar por escrito antes de arrancar con un trabajo importante?",
+   "Mi equipo no sabe exactamente cuál es el objetivo final ni qué límites tenemos al trabajar.",
+   "¿Cómo aclaro con mi jefe lo que se incluye y las limitaciones de este nuevo trabajo?",
+   "No sé cómo sentar las bases de una iniciativa importante para que todos estén alineados."
+  ],
+  "project-management/Scope": [
+   "El cliente me pide cosas extra que no habíamos acordado al principio y no sé frenarlo.",
+   "¿Cómo dejo bien en claro por escrito qué tareas están incluidas y cuáles quedan afuera?",
+   "Mi trabajo se está agrandando cada semana y nadie me paga por las tareas adicionales.",
+   "¿De qué manera me protejo para que no me sumen más pedidos a mitad de camino?",
+   "Necesito una lista oficial de todo lo que vamos a entregar para evitar confusiones futuras.",
+   "¿Cómo defino exactamente los límites de lo que le voy a hacer al cliente?"
+  ],
+  "project-management/Requirements": [
+   "¿Cómo le saco al cliente toda la información detallada sobre lo que realmente necesita?",
+   "El cliente me dio una idea vaga y necesito saber los detalles exactos antes de construir.",
+   "¿Cómo anoto todo lo que me pide el usuario para que el equipo no olvide nada?",
+   "Terminamos el trabajo pero el cliente dice que falta algo porque no lo entendimos bien.",
+   "¿Qué preguntas debo hacerle a la empresa antes de ponerme a diseñar la solución?",
+   "Necesito reunir todas las necesidades de la gente antes de calcular cuánto va a tardar."
+  ],
+  "project-management/Deliverables": [
+   "¿Cómo organizo los productos finales concretos que le tengo que entregar al cliente al terminar?",
+   "Necesito saber exacto qué archivos o documentos físicos le vamos a dar a la empresa.",
+   "¿Cómo defino los resultados finales que confirman que el trabajo realmente ya se terminó?",
+   "El cliente quiere ver cosas tangibles cada mes pero no sé qué presentarle como resultado.",
+   "¿Qué criterios debo pactar para que el cliente me acepte el trabajo sin ponerme peros?",
+   "¿Cómo hago para que cada resultado pactado tenga un dueño y una fecha de presentación?"
+  ],
+  "project-management/Work Breakdown Structure": [
+   "El encargo es demasiado grande y no sé cómo dividirlo en partes más pequeñas y manejables.",
+   "¿Cómo desarmo una tarea gigante en pedacitos pequeños para poder repartirlos entre el personal?",
+   "Necesito organizar visualmente todas las partes que componen un trabajo complejo antes de empezar a calendarizar.",
+   "¿De qué forma ordeno en niveles o categorías todas las entregas que debemos armar?",
+   "Tengo un lío en la cabeza con todo lo que hay que hacer para este evento.",
+   "¿Cómo estructuro un proyecto enorme en bloques de trabajo que se entiendan fácilmente?"
+  ],
+  "project-management/Task Management": [
+   "¿Cómo llevo el control diario de quién está haciendo qué en la oficina?",
+   "Se me traspapelan los pendientes diarios y la gente no sabe qué le toca hacer hoy.",
+   "¿Qué sistema me sirve para repartir los trabajos del día a día y ver si avanzan?",
+   "Necesito una forma simple de saber si las tareas individuales se completaron o están frenadas.",
+   "¿Cómo me aseguro de que nadie en el equipo se olvide de su trabajo encomendado?",
+   "Quiero ver el estado de cada pequeña actividad que tiene asignada mi personal hoy."
+  ],
+  "project-management/Dependencies": [
+   "Un grupo no puede avanzar porque está esperando a que otro termine su parte primero.",
+   "¿Cómo organizo el orden de las tareas si algunas no se pueden empezar sin otras?",
+   "Se me frenó todo el equipo porque el paso previo no se terminó a tiempo.",
+   "¿Cómo identifico qué actividades dependen directamente de que otras concluyan con éxito?",
+   "Queremos pintar la pared pero todavía no terminaron de construirla y nos retrasa todo.",
+   "¿Cómo evito embotellamientos cuando varios departamentos se pasan el trabajo entre sí?"
+  ],
+  "project-management/Estimation": [
+   "¿Cómo calculo cuánto tiempo y esfuerzo nos va a llevar hacer esta tarea compleja?",
+   "Mi jefe me pide una fecha exacta de entrega pero no sé cómo calcular la duración.",
+   "¿Qué métodos existen para adivinar las horas de trabajo que requiere cada actividad?",
+   "Siempre le erro a los tiempos de entrega y prometo fechas que son imposibles de cumplir.",
+   "¿Cómo mido la dificultad de un pedido antes de comprometerme con el cliente?",
+   "Necesito saber cuántas personas y días me va a tomar completar este nuevo encargo."
+  ],
+  "project-management/Planning": [
+   "Tenemos una meta clara pero no sabemos cuáles son los pasos ordenados para llegar a ella.",
+   "¿Cómo diseño la hoja de ruta inicial para llevar a cabo una propuesta de trabajo?",
+   "Necesito organizar el camino completo de trabajo antes de mandar a la gente a ejecutar.",
+   "¿Qué pasos debo seguir para estructurar toda la estrategia operativa de un nuevo trabajo?",
+   "No queremos improvisar sobre la marcha y busco cómo armar una buena guía previa.",
+   "¿De qué manera organizo las fases y los momentos clave de todo nuestro próximo proyecto?"
+  ],
+  "project-management/Scheduling": [
+   "¿Cómo creo un calendario con fechas fijas de inicio y fin para cada actividad?",
+   "Necesito ubicar todas las tareas del equipo en una línea de tiempo con días específicos.",
+   "¿Cómo organizo los días de entrega en la agenda para no encimar los compromisos?",
+   "Se nos vencen los plazos y necesito armar un cronograma visible para todo el mundo.",
+   "¿Qué herramienta me ayuda a ponerle fecha en el almanaque a cada parte del proyecto?",
+   "Necesito un calendario de trabajo detallado para que todos sepan qué vence cada semana."
+  ],
+  "project-management/Prioritization": [
+   "Tenemos demasiadas cosas para hacer a la vez y no sabemos por cuál empezar primero.",
+   "¿Cómo decido qué tareas son más urgentes e importantes cuando el tiempo no alcanza?",
+   "Mi equipo está desbordado de trabajo y necesito ordenar la lista de lo indispensable a lo secundario.",
+   "¿Qué criterio me ayuda a saber qué pedido genera más valor para atenderlo de inmediato?",
+   "El cliente quiere todo ya pero tengo que obligarlo a elegir qué hacer primero.",
+   "¿Cómo clasifico los trabajos para solucionar primero lo crítico y dejar lo otro para después?"
+  ],
+  "project-management/Resource Management": [
+   "Tengo empleados con demasiado trabajo y otros sin hacer nada durante la semana.",
+   "¿Cómo distribuyo a las personas y las herramientas para que rindan al máximo sin agotarse?",
+   "Necesito coordinar la disponibilidad de personal y máquinas para no sobrecargar a nadie.",
+   "¿Cómo controlo que no nos gastemos todas las herramientas ni el dinero antes de tiempo?",
+   "Se nos cruzaron los equipos de trabajo y nos faltan personas para cubrir las tareas.",
+   "¿De qué forma organizo el personal asignado a cada tarea según sus habilidades disponibles?"
+  ],
+  "project-management/Risk Management": [
+   "¿Cómo identifico los problemas que podrían salir mal en el futuro antes de que pasen?",
+   "Quiero tener un plan de respaldo por si ocurre algún inconveniente grave en el camino.",
+   "¿De qué manera analizo los peligros potenciales que amenazan con retrasar o arruinar nuestro trabajo?",
+   "Necesito prevenir imprevistos antes de que nos cuesten dinero o arruinen la calidad del trabajo.",
+   "¿Cómo preparo a mi equipo para reaccionar rápido ante posibles fallas o imprevistos futuros?",
+   "Queremos hacer una lista de las cosas negativas que podrían suceder y cómo evitarlas."
+  ],
+  "project-management/Issue Management": [
+   "Ocurrió una falla grave hoy en el trabajo y no sabemos a quién asignársela para resolverla.",
+   "¿Cómo registro y hago seguimiento a los problemas reales que ya explotaron en el equipo?",
+   "Se nos acumulan las quejas y fallas del día sin que nadie se haga responsable de arreglarlas.",
+   "Necesito un lugar para anotar los inconvenientes actuales y ver cuáles ya se arreglaron.",
+   "¿Cómo priorizo los fallos que están pasando en este instante y bloquean la producción?",
+   "Se interrumpió el servicio por un error y necesito gestionar su solución de forma ordenada."
+  ],
+  "project-management/Change Management": [
+   "¿Cómo controlo y evalúo las modificaciones que el cliente me pide a mitad del trabajo?",
+   "El cliente quiere cambiar las condiciones iniciales y no sé cómo medir el impacto antes de aceptar.",
+   "¿Qué pasos debo seguir para aprobar o rechazar ajustes en lo que ya habíamos acordado?",
+   "La empresa cambió de opinión a mitad del proyecto y necesito reorganizar el trato de forma oficial.",
+   "¿Cómo evito que los cambios continuos desarmen todo nuestro plan sin la aprobación adecuada?",
+   "Necesito un formulario o proceso para que cualquier modificación pedida sea revisada antes de hacerse."
+  ],
+  "project-management/Agile": [
+   "¿Cómo hago para trabajar en ciclos breves y adaptarme rápido si las necesidades cambian constantemente?",
+   "El mercado cambia todo el tiempo y necesito un método de trabajo muy flexible y dinámico.",
+   "¿De qué forma organizo las entregas periódicas para mostrar avances rápidos y recibir comentarios del cliente?",
+   "Queremos dejar de hacer planes rígidos a largo plazo y trabajar con entregas cortas ajustables.",
+   "¿Cómo mejoro la velocidad de respuesta del equipo ante los cambios continuos de los clientes?",
+   "Necesito un enfoque operativo que priorice la adaptación constante antes que seguir un plan estricto."
+  ],
+  "project-management/Scrum": [
+   "¿Cómo organizo el trabajo de mi equipo en bloques de dos semanas con metas fijas?",
+   "Queremos hacer reuniones breves todos los días para revisar lo que cada uno hizo ayer y hará hoy.",
+   "¿De qué forma dividimos un proyecto en etapas cortas de un mes para entregar avances parciales útiles?",
+   "Necesito una rutina de trabajo en equipo estructurada en períodos de tiempo fijos y repetitivos.",
+   "¿Cómo revisamos los resultados al final de cada ciclo de tres semanas para planificar el siguiente?",
+   "Queremos trabajar en tramos fijos de tiempo donde nadie agregue cosas nuevas hasta terminar el tramo."
+  ],
+  "project-management/Kanban": [
+   "¿Cómo armo un tablero visual con tarjetas para ver qué tareas están pendientes, en proceso y terminadas?",
+   "La gente empieza muchas cosas a la vez pero no termina ninguna, ¿cómo limito el trabajo en curso?",
+   "Necesito ver en una pizarra el recorrido que hace cada pedido desde que entra hasta que se entrega.",
+   "¿De qué manera puedo detectar cuellos de botella mirando una pared con notas adhesivas de colores?",
+   "Queremos organizar nuestras actividades en columnas visuales de estado sin tener reuniones complicadas ni calendarios rígidos.",
+   "¿Cómo evito la sobrecarga visualizando claramente cuántas cosas está haciendo cada persona al mismo tiempo?"
+  ],
+  "project-management/Milestones & Releases": [
+   "¿Cómo marco fechas importantes de control en el calendario para festejar grandes avances del proyecto?",
+   "Necesitamos acordar momentos clave en el año donde se le entrega un gran paquete listo al usuario.",
+   "¿De qué manera defino las metas intermedias de revisión para saber si vamos a buen ritmo?",
+   "El cliente quiere que le entreguemos versiones funcionales de la solución cada tres meses puntualmente.",
+   "¿Cómo separo los grandes hitos de verificación de las pequeñas tareas de todos los días?",
+   "Queremos agrupar varias mejoras para lanzarlas juntas a los usuarios en un día específico de presentación."
+  ],
+  "project-management/Status & Reporting": [
+   "Mi jefe me pide un resumen semanal para saber cómo va el proyecto y cuáles son los avances.",
+   "¿Cómo preparo un informe claro que muestre el estado de salud de nuestro trabajo sin aburrir?",
+   "Necesito comunicarle a los ejecutivos si vamos a tiempo, atrasados o si hay algún problema grave.",
+   "¿De qué forma presento un reporte sencillo del porcentaje completado de todas las actividades?",
+   "Me piden dar explicaciones del avance de la obra y no sé qué datos mostrar para ser claro.",
+   "¿Cómo hago un documento periódico que avise los logros alcanzados y las trabas actuales del equipo?"
+  ],
+  "project-management/Stakeholder Management": [
+   "Hay directivos y clientes presionando con distintas expectativas y no sé cómo mantener a todos tranquilos.",
+   "¿Cómo identifico a las personas influyentes que pueden apoyar o bloquear mi proyecto dentro de la empresa?",
+   "Necesito una estrategia para comunicarme de forma personalizada con cada jefe o cliente interesado en la obra.",
+   "¿Cómo gestiono a un grupo de personas poderosas que tienen ideas totalmente opuestas sobre nuestro trabajo?",
+   "Hay gente fuera de mi equipo que se queja porque no los tenemos en cuenta en las decisiones.",
+   "¿De qué manera mantengo alineados a todos los involucrados clave para que no pongan trabas al avance?"
+  ],
+  "project-management/Team Coordination": [
+   "¿Cómo hago para que los diseñadores y los constructores conversen y no se pisen en su trabajo diario?",
+   "Necesito sincronizar a distintas áreas de la empresa para que trabajen unidas sin perder tiempo en malentendidos.",
+   "¿Cómo organizo la colaboración entre varios sectores cuando el trabajo de uno depende de lo que hace el otro?",
+   "Se generan roces y desinformación entre las distintas personas del equipo al momento de pasarse las tareas.",
+   "¿Qué canales de comunicación y reuniones breves me sirven para mantener alineados a diez especialistas diferentes?",
+   "Necesito que dos equipos diferentes se pongan de acuerdo en los horarios de entrega de su trabajo cruzado."
+  ],
+  "project-management/Budget & Cost": [
+   "¿Cómo controlo los gastos del trabajo para no gastarme más dinero del que me autorizaron?",
+   "Nos estamos quedando sin fondos antes de terminar el proyecto y necesito controlar las finanzas urgentemente.",
+   "¿De qué forma armo el cálculo de dinero total necesario antes de empezar a comprar y contratar?",
+   "Necesito llevar la cuenta exacta de las facturas gastadas comparadas contra el monto máximo pactado.",
+   "¿Cómo sé si el costo real de las tareas se ajusta a lo que habíamos presupuestado al inicio?",
+   "Mi jefe me exige rendir cuentas del dinero utilizado hasta el momento en esta iniciativa corporativa."
+  ],
+  "project-management/Project Metrics": [
+   "¿Cómo mido numéricamente la velocidad y productividad real de mi grupo de trabajo durante las semanas?",
+   "Necesito calcular cuánto tarda en promediar una tarea desde que la empezamos hasta que se termina del todo.",
+   "¿Qué indicadores matemáticos me ayudan a saber si el rendimiento del equipo está mejorando o empeorando?",
+   "Queremos obtener datos cuantitativos claros para predecir cuántos pedidos podremos completar el mes que viene.",
+   "¿Cómo mido la eficiencia operativa del personal con números en vez de opiniones o sensaciones subjetivas?",
+   "Necesito cifras concretas para demostrarle a la gerencia el ritmo de producción que alcanzamos en cada etapa."
+  ],
+  "project-management/Retrospectives & Improvement": [
+   "¿Cómo organizo una reunión con el equipo para analizar qué cosas salieron mal y qué podemos mejorar?",
+   "Cometimos varios errores durante este trabajo y quiero evitar que los volvamos a repetir en el futuro.",
+   "¿De qué forma evaluamos lo aprendido al terminar una entrega para ajustar nuestra manera de trabajar?",
+   "Necesito un espacio de conversación donde el grupo reflexione sobre sus fallas sin buscar culpables individuales.",
+   "¿Cómo detectamos las costumbres de trabajo que nos atrasan para modificarlas antes de la siguiente fase?",
+   "Queremos hacer una pausa al final del ciclo para anotar lecciones aprendidas y acordar mejoras concretas."
+  ],
+  "software-engineering/Programming Fundamentals": [
+   "Cómo dar instrucciones paso a paso a una computadora para resolver un cálculo",
+   "De qué manera puedo guardar información temporalmente para volver a usarla más adelante",
+   "Cómo crear reglas donde el sistema decida qué hacer según la respuesta del usuario",
+   "Qué hacer para empaquetar una secuencia de acciones y no repetirla diez veces",
+   "Cómo indicar si un dato ingresado es una frase un número o una fecha",
+   "De qué forma traducir una necesidad de negocio en pasos entendibles por la máquina"
+  ],
+  "software-engineering/Data Structures": [
+   "Cómo organizar miles de nombres en la memoria para encontrarlos de forma casi instantánea",
+   "Manera más rápida de agregar y quitar elementos de una lista sin ralentizar la aplicación",
+   "Cómo conectar elementos entre sí cuando tienen una relación de jerarquía como carpetas",
+   "Cuál es la forma más eficiente de almacenar una cola de espera en un sistema",
+   "Cómo guardar información para buscar por clave directamente sin recorrer toda la lista",
+   "De qué forma estructurar una gran cantidad de datos para reducir el consumo de recursos"
+  ],
+  "software-engineering/Algorithms": [
+   "Cuál es la secuencia de pasos ideal para ordenar un catálogo de menor a mayor precio",
+   "Cómo encontrar el camino más corto entre dos puntos en un mapa digital",
+   "Qué método me conviene usar para filtrar miles de registros en pocos pasos",
+   "Cómo calcular automáticamente todas las combinaciones posibles de un menú de opciones",
+   "De qué manera procesar una lista grande sin que la computadora se quede colgada",
+   "Cómo resolver un problema matemático complejo dividiéndolo en partes más pequeñas"
+  ],
+  "software-engineering/Complexity Analysis": [
+   "Cómo saber de antemano cuánto tiempo tardará un proceso al recibir millones de datos",
+   "De qué forma medir si un cambio consumirá demasiada memoria antes de enviarlo a producción",
+   "Cómo comparar dos formas de resolver un problema para elegir la más rápida",
+   "Qué método sirve para calcular cuánto aumenta el trabajo al duplicar los usuarios",
+   "Cómo predecir si mi solución se volverá insostenible cuando crezca la cantidad de información",
+   "De qué manera justificar técnicamente que una solución requiere menos capacidad de cómputo"
+  ],
+  "software-engineering/Object-Oriented Programming": [
+   "Cómo representar clientes productos y compras en un sistema agrupando sus datos y acciones",
+   "De qué forma crear un elemento base y derivar otros más específicos a partir de él",
+   "Cómo evitar que partes externas modifiquen información interna sensible de un componente",
+   "Manera de organizar el sistema imitando elementos del mundo real con sus propiedades y comportamientos",
+   "Cómo hacer que un solo método responda de formas distintas según el tipo de elemento",
+   "Cómo estructurar una aplicación grande en piezas modulares que se comunican de forma clara"
+  ],
+  "software-engineering/Functional Programming": [
+   "Cómo modificar una lista de elementos garantizando que los datos originales permanezcan totalmente intactos",
+   "De qué manera escribir instrucciones que siempre devuelvan el mismo resultado para las mismas entradas",
+   "Cómo procesar información encadenando transformaciones consecutivas de manera clara y limpia",
+   "Cómo evitar efectos secundarios indeseados al realizar operaciones matemáticas o filtrados complejos",
+   "Qué técnica me ayuda a trabajar con datos sin alterar el estado global de la aplicación",
+   "De qué forma simplificar procesos complejos tratando las operaciones como valores que se pueden pasar"
+  ],
+  "software-engineering/Abstraction": [
+   "Cómo hacer que un componente sea fácil de usar ocultando su funcionamiento interno tan complejo",
+   "De qué forma definir lo que hace una parte del sistema sin detallar cómo lo logra",
+   "Cómo permitir que un equipo trabaje en una pantalla sin saber cómo funciona la base",
+   "Qué método usar para exponer únicamente los botones indispensables y esconder la lógica difícil",
+   "Cómo separar la intención de uso de los detalles técnicos de implementación en mi proyecto",
+   "De qué manera evitar que los usuarios de un módulo dependan de sus engranajes internos"
+  ],
+  "software-engineering/Modularity": [
+   "Cómo dividir un proyecto grande en piezas independientes que se puedan desarrollar por separado",
+   "De qué forma actualizar una parte del sistema sin correr el riesgo de romper otra",
+   "Cómo organizar las carpetas del proyecto para que cada una tenga una sola responsabilidad bien delimitada",
+   "Qué hacer para reutilizar un bloque completo de código en otra aplicación diferente",
+   "Cómo identificar y limitar las dependencias directas entre las distintas partes de mi programa",
+   "De qué manera lograr que varios programadores trabajen simultáneamente en diferentes secciones sin estorbarse"
+  ],
+  "software-engineering/API Design": [
+   "Cómo definir las reglas claras para que una aplicación externa consulte mi base de datos",
+   "De qué manera estructurar el envío y recepción de mensajes entre dos sistemas distintos",
+   "Cómo asegurar que las peticiones de datos contengan los campos exactos y en el formato adecuado",
+   "Qué norma seguir al diseñar las rutas mediante las cuales otros programas solicitarán información",
+   "Cómo actualizar la forma de entregar datos a clientes sin romper las aplicaciones de versiones anteriores",
+   "De qué manera especificar qué respuestas enviará el servidor ante cada solicitud recibida"
+  ],
+  "software-engineering/Error Handling": [
+   "Cómo evitar que la aplicación se cierre de golpe cuando falla la conexión a internet",
+   "De qué forma capturar un problema inesperado y mostrar un mensaje amigable al usuario",
+   "Qué hacer si un dato obligatorio viene vacío para que el programa no se detenga",
+   "Cómo guardar un registro de las fallas que ocurren en el sistema para revisarlas después",
+   "De qué manera definir caminos alternativos cuando un servicio secundario deja de responder",
+   "Cómo clasificar los imprevistos en un programa para saber cuáles son graves y cuáles no"
+  ],
+  "software-engineering/Concurrency": [
+   "Cómo hacer que mi aplicación realice tres tareas al mismo tiempo para no hacer esperar al usuario",
+   "De qué manera procesar peticiones de miles de clientes simultáneamente sin bloquear el servidor",
+   "Cómo evitar conflictos cuando dos procesos intentan modificar exactamente el mismo dato a la vez",
+   "Qué técnica usar para descargar varios archivos en segundo plano mientras la pantalla sigue respondiendo",
+   "Cómo sincronizar distintos hilos de trabajo para que se esperen antes de dar un resultado final",
+   "De qué forma aprovechar todos los núcleos del procesador para acelerar un cálculo pesado"
+  ],
+  "software-engineering/Git / Version Control": [
+   "Cómo guardar el historial de cambios de mis archivos para poder volver atrás si me equivoco",
+   "De qué manera combinar el trabajo de dos personas en la misma carpeta sin borrar nada",
+   "Cómo crear un espacio de trabajo separado para probar cosas nuevas sin alterar lo funcional",
+   "Qué herramienta me ayuda a saber quién modificó una línea específica y en qué fecha",
+   "De qué forma llevar la cuenta exacta de todas las modificaciones hechas en el proyecto",
+   "Cómo recuperar una versión de la semana pasada si la actualización de hoy arruinó todo"
+  ],
+  "software-engineering/Code Quality": [
+   "Cómo evaluar si el trabajo realizado por mi equipo es fácil de mantener en el futuro",
+   "De qué forma medir si las instrucciones escritas son claras ordenadas y libres de redundancias",
+   "Cómo evitar que el proyecto acumule desorden que haga cada vez más lento agregar funciones",
+   "Qué buenas prácticas seguir para que cualquier integrante del equipo entienda el proyecto rápidamente",
+   "Cómo garantizar que el trabajo entregado sea estable duradero y fácil de adaptar a cambios",
+   "De qué manera revisar que se cumplan las reglas y estándares visuales acordados por el equipo"
+  ],
+  "software-engineering/Clean Code": [
+   "Cómo elegir nombres de variables tan claros que no haga falta escribir ningún comentario explicativo",
+   "De qué forma hacer funciones muy cortas que realicen únicamente una tarea y la hagan bien",
+   "Cómo organizar el texto del programa para que se lea de arriba abajo como un libro",
+   "Qué reglas seguir para eliminar líneas innecesarias y hacer el contenido completamente transparente",
+   "Cómo evitar escribir lógica duplicada y mantener las instrucciones lo más simples posible",
+   "De qué manera nombrar procesos y datos para que la intención sea evidente a simple vista"
+  ],
+  "software-engineering/Design Patterns": [
+   "Existe algún plano estándar para resolver el problema clásico de notificar a múltiples componentes sobre cambios",
+   "Cuáles son las soluciones típicas y probadas para crear objetos complejos sin complicar la estructura",
+   "Cómo aplicar plantillas de diseño reconocidas para estructurar la comunicación dentro de mi aplicación",
+   "Qué guía arquitectónica bien conocida me sirve para adaptar la interfaz de una librería antigua",
+   "Dónde consultar recetas de diseño reutilizables para problemas comunes al organizar un sistema",
+   "De qué forma utilizar esquemas comprobados por la industria para gestionar los estados del sistema"
+  ],
+  "software-engineering/SOLID & Design Principles": [
+   "Cómo asegurarme de que cada parte de mi sistema cambie únicamente por un solo motivo",
+   "De qué manera diseñar componentes abiertos para agregar funciones pero cerrados a modificaciones internas",
+   "Cómo lograr que los módulos dependan de abstracciones en lugar de implementaciones concretas y rígidas",
+   "Qué reglas me ayudan a reemplazar una pieza por otra derivada sin romper nada",
+   "De qué forma dividir interfaces gigantes en pequeñas guías específicas para cada tipo de uso",
+   "Cómo evitar que las clases principales estén excesivamente acopladas a detalles secundarios"
+  ],
+  "software-engineering/Testing": [
+   "Cómo simular el clic de un usuario en un botón para verificar si abre el formulario",
+   "De qué manera comprobar automáticamente que los componentes visuales de mi pantalla se muestren bien",
+   "Cómo verificar que al presionar enviar en una pantalla los datos del formulario se validen correctamente",
+   "Qué método me permite saber si una actualización arruinó el diseño de la vista principal",
+   "De qué forma probar si una función individual devuelve la respuesta correcta ante datos de entrada específicos",
+   "Cómo automatizar las revisiones de mi interfaz gráfica para no tener que probar todo manualmente"
+  ],
+  "software-engineering/Debugging": [
+   "Cómo recrear exactamente el comportamiento donde la pantalla se congela para descubrir la causa",
+   "De qué manera pausar la ejecución paso a paso para inspeccionar qué valores tienen las variables",
+   "Qué hacer cuando el sistema da un resultado equivocado pero no muestra ningún tipo de mensaje",
+   "Cómo rastrear el origen de una falla que solo ocurre cuando un usuario hace una combinación rara",
+   "De qué forma aislar la instrucción exacta que está corrompiendo la información en el sistema",
+   "Cómo investigar un fallo esporádico analizando el estado interno en el momento justo en que ocurre"
+  ],
+  "software-engineering/Code Review": [
+   "Cómo organizar una sesión para que mis compañeros examinen mi trabajo antes de juntarlo con el resto",
+   "De qué manera dejar comentarios constructivos sobre las instrucciones hechas por otro miembro del equipo",
+   "Qué lista de cotejo usar para revisar que los cambios de un compañero no tengan fallas",
+   "Cómo solicitar correcciones en el trabajo de un colega respetando los estándares de calidad del proyecto",
+   "De qué forma validar entre pares que una solución propuesta sea óptima antes de lanzarla",
+   "Cómo coordinar la aprobación obligatoria de otro programador para poder subir una nueva funcionalidad"
+  ],
+  "software-engineering/Refactoring": [
+   "Cómo reorganizar un texto técnico confuso para hacerlo más legible sin cambiar lo que hace",
+   "De qué manera simplificar un código desordenado asegurándome de que todo siga funcionando exactamente igual",
+   "Cómo extraer un bloque largo de pasos en subprocesos pequeños sin modificar la salida final",
+   "Qué pasos seguir para limpiar la estructura interna de una función sin alterar sus resultados",
+   "Cómo reducir la duplicación de instrucciones en un sistema sin cambiar las características observadas por usuarios",
+   "De qué manera renovar la arquitectura de un archivo viejo garantizando que continúe cumpliendo los requisitos"
+  ],
+  "software-engineering/Documentation": [
+   "Cómo redactar una guía clara para que un nuevo integrante sepa instalar y usar el proyecto",
+   "De qué forma registrar los motivos detrás de decisiones importantes para que no se olviden con el tiempo",
+   "Cómo armar un catálogo accesible donde se explique qué hace cada parte del sistema",
+   "Qué estructura usar al redactar el manual de usuario y las especificaciones técnicas del software",
+   "De qué manera mantener explicaciones claras dentro y fuera del proyecto para facilitar su adopción",
+   "Cómo centralizar las instrucciones de funcionamiento para evitar depender del conocimiento en la cabeza de una persona"
+  ],
+  "software-engineering/Architecture": [
+   "Cómo definir el esquema general y la organización de capas de un proyecto desde cero",
+   "De qué forma planificar cómo se conectará la pantalla con el servidor y la base de datos",
+   "Cómo elegir la estructura general adecuada para que un sistema soporte el crecimiento del negocio",
+   "De qué manera organizar los cimientos de una aplicación para que sus piezas se comuniquen sin desorden",
+   "Qué diseño global conviene elegir para garantizar que la plataforma sea escalable y fácil de mantener",
+   "Cómo dibujar el mapa de componentes y sus límites antes de empezar a escribir la aplicación"
+  ],
+  "software-engineering/Design Trade-offs": [
+   "Cómo decidir si me conviene una solución más rápida de construir o una más fácil de mantener",
+   "De qué forma equilibrar la velocidad de respuesta del sistema frente al costo financiero de alojarlo",
+   "Cómo elegir entre una herramienta simple pero limitada o una compleja con infinitas posibilidades",
+   "De qué manera evaluar qué beneficios pierdo al priorizar la simplicidad sobre el máximo rendimiento",
+   "Cómo justificar al cliente la decisión de sacrificar cierta flexibilidad inmediata a cambio de menor costo",
+   "Qué criterios analizar al evaluar los pros y contras de dos tecnologías para un proyecto"
+  ],
+  "software-engineering/Security Engineering": [
+   "Cómo blindar mi aplicación web para que usuarios malintencionados no roben las contraseñas de mis clientes",
+   "De qué manera proteger las bases de datos contra accesos no autorizados e inyecciones dañinas",
+   "Cómo garantizar que la información sensible viaje de forma encriptada y totalmente privada",
+   "Qué prácticas aplicar durante la construcción del sistema para evitar huecos por donde puedan entrar atacantes",
+   "De qué forma validar que solo los usuarios autenticados con permisos puedan ver información confidencial",
+   "Cómo revisar mi plataforma en busca de puntos débiles antes de que sean aprovechados por desconocidos"
+  ],
+  "software-engineering/CI/CD": [
+   "Cómo hacer que mis actualizaciones suban automáticamente a internet apenas termine de escribir mi trabajo",
+   "De qué manera configurar un flujo que pruebe valide y publique mi software sin intervención humana",
+   "Cómo lograr que las correcciones de mi equipo se integren y desplieguen de forma continua cada día",
+   "Qué herramienta me sirve para empaquetar y enviar una aplicación al servidor de pruebas automáticamente",
+   "De qué forma evitar publicar software con fallas usando un sistema automatizado de revisión previa al despliegue",
+   "Cómo agilizar las entregas de funciones reduciendo al mínimo los pasos manuales para subir cambios"
+  ],
+  "software-engineering/Observability": [
+   "Cómo saber en tiempo real cuánto tiempo tarda mi modelo de inteligencia artificial en responder",
+   "De qué forma llevar la cuenta de las llamadas y el consumo de recursos de mi asistente virtual",
+   "Cómo rastrear el trayecto de una consulta desde que el usuario pregunta hasta que recibe la respuesta",
+   "Qué métricas me permiten detectar si las respuestas automatizadas se están volviendo lentas o fallidas",
+   "De qué manera visualizar el rendimiento en vivo de los componentes de procesamiento de texto",
+   "Cómo enterarme de inmediato si un servicio automatizado empieza a dar errores inesperados a los usuarios"
+  ],
+  "software-engineering/Reliability": [
+   "Cómo asegurar que mi sitio web esté accesible el noventa y nueve por ciento del tiempo",
+   "De qué forma hacer que el servicio siga funcionando aunque uno de los servidores sufra un corte",
+   "Cómo evitar caídas del sistema cuando ocurre un pico masivo e inesperado de usuarios conectados",
+   "Qué medidas tomar para que la plataforma sea altamente estable ante cualquier contingencia física o de red",
+   "De qué manera garantizar que los procesos críticos de la empresa no se detengan por fallas técnicas",
+   "Cómo diseñar una infraestructura tolerante a imprevistos que se recupere automáticamente sin perder datos"
+  ],
+  "software-engineering/Distributed Systems": [
+   "Cómo conectar diez computadoras distintas para que procesen la carga de un sitio como una sola",
+   "De qué forma sincronizar los datos de usuarios cuando se guardan en servidores de distintos países",
+   "Cómo coordinar tareas pesadas dividiéndolas entre varios equipos conectados en red",
+   "Qué hacer para que la caída de un centro de datos no afecte el servicio global",
+   "De qué manera manejar mensajes y comunicaciones entre servicios independientes repartidos por la nube",
+   "Cómo garantizar que todos los nodos de mi red tengan la misma información en todo momento"
+  ],
+  "software-engineering/Technical Leadership": [
+   "Cómo guiar y orientar al equipo técnico en la toma de decisiones sobre qué tecnologías conviene usar",
+   "De qué forma establecer reglas comunes para que todo el equipo trabaje con estándares alineados al negocio",
+   "Cómo actuar como puente entre las metas del producto y las decisiones de construcción de los desarrolladores",
+   "Qué funciones debe cumplir la persona encargada de resolver dudas técnicas complejas dentro del grupo",
+   "De qué manera mentorizar a los integrantes con menos experiencia para elevar el nivel técnico general",
+   "Cómo asegurar la coherencia tecnológica de la empresa alineando los esfuerzos de varios programadores"
+  ],
+  "software-engineering/Engineering Processes": [
+   "Cómo calcular el tiempo necesario para construir una nueva función y definir cuándo estará lista",
+   "De qué manera organizar las etapas de un proyecto desde la idea inicial hasta el lanzamiento",
+   "Cómo definir las metas sprints y fechas de entrega para un equipo de desarrollo de software",
+   "Qué metodología usar para planificar tareas hacer seguimiento de avances y responder a cambios de prioridades",
+   "De qué forma gestionar los imprevistos y bloqueos que retrasan la entrega de una solución",
+   "Cómo estructurar el flujo de trabajo diario de mi equipo para entregar valor de forma ordenada"
+  ],
+  "ux-ui/Human-Centered Design": [
+   "¿Cómo evito crear una aplicación hermosa que al final a nadie le sirva para su vida real?",
+   "Mi equipo quiere agregar funciones sin preguntarle primero a quienes van a usar el programa",
+   "¿Qué pasos debo seguir para que toda mi idea gire en torno a las personas?",
+   "Siento que diseñamos mirando nuestra propia pantalla sin entender cómo vive la gente afuera",
+   "¿Cómo organizo talleres para resolver problemas basándome solo en el contexto del usuario?",
+   "Quiero que cada decisión de mi proyecto responda a lo que la gente siente y hace"
+  ],
+  "ux-ui/User Research": [
+   "¿Cómo descubro lo que la gente realmente necesita antes de ponerme a programar funciones?",
+   "Necesito hablar con clientes reales para saber qué les molesta de mi servicio actual",
+   "¿Cómo hago entrevistas para entender el comportamiento de quienes usan mi plataforma web?",
+   "Quiero justificar con datos reales de la gente por qué debemos cambiar esta herramienta",
+   "¿Dónde puedo averiguar qué problemas tienen las personas al usar nuestro sitio de compras?",
+   "¿Cómo indago la razón por la cual los clientes abandonan el registro a mitad de camino?"
+  ],
+  "ux-ui/User Needs & Problems": [
+   "¿Cuáles son los verdaderos obstáculos que frustran a mis clientes cuando buscan una solución?",
+   "Quiero enlistar las motivaciones principales que hacen que alguien quiera comprar mi producto",
+   "¿Cómo identifico lo que el cliente intenta lograr versus lo que le impide hacerlo?",
+   "Mi sistema tiene muchas herramientas pero no resuelve lo que la gente de verdad busca",
+   "¿Cómo distingo una queja pasajera de una exigencia profunda en mi plataforma digital?",
+   "Necesito saber qué le duele exactamente a la gente cuando intenta pedir un turno"
+  ],
+  "ux-ui/Personas & User Models": [
+   "¿Cómo creo perfiles ficticios pero realistas que representen a los diferentes tipos de clientes?",
+   "Necesito darle cara, nombre y hábitos a los grupos que usan mi aplicación móvil",
+   "Mi equipo no se pone de acuerdo sobre a quién le estamos vendiendo este servicio",
+   "¿De qué manera agrupo a los clientes según su edad, costumbres y metas diarias?",
+   "Quiero una ficha descriptiva para recordar siempre el tipo de cliente que nos compra",
+   "¿Cómo creo un personaje típico para que los desarrolladores entiendan a quién ayudan?"
+  ],
+  "ux-ui/User Journeys": [
+   "¿Cómo dibujo la ruta paso a paso de lo que vive el cliente desde que entra?",
+   "Quiero ver todas las etapas y momentos de contacto por los que pasa el comprador",
+   "¿En qué punto exacto del proceso la gente pierde la paciencia al hacer un pedido?",
+   "Necesito graficar las emociones del cliente desde que descubre la página hasta que paga",
+   "¿Cómo identifico los momentos más importantes que atraviesa la persona durante su trámite digital?",
+   "Quiero entender la secuencia completa de pasos que hace un cliente para cancelar su cuenta"
+  ],
+  "ux-ui/Information Architecture": [
+   "¿Cómo clasifico los temas de mi página para que nada quede escondido en rincones?",
+   "Tengo demasiada información guardada y la gente no encuentra lo que busca en el sitio",
+   "¿De qué manera ordeno las categorías principales y secundarias de una tienda virtual gigante?",
+   "Mis clientes dicen que todo está desordenado y no saben en qué sección buscar",
+   "¿Cómo agrupo las pestañas y subtemas para reducir el esfuerzo de lectura al mínimo?",
+   "Necesito armar un mapa con la estructura interna de todo el contenido de mi web"
+  ],
+  "ux-ui/Navigation": [
+   "¿Cómo hago para que la gente se mueva entre pantallas sin perderse en la web?",
+   "Los usuarios no saben cómo regresar al inicio ni cómo ir a la tienda",
+   "¿Qué botones o barras debo colocar para indicar en qué parte del sitio están?",
+   "Mi aplicación no tiene una forma clara de saltar de una sección a otra",
+   "¿Cómo diseño el menú superior para que ir de un lado a otro sea fácil?",
+   "Las personas se quedan atrapadas en una vista y no encuentran el camino de vuelta"
+  ],
+  "ux-ui/Interaction Design": [
+   "¿Cómo defino qué pasa en la pantalla cuando la persona toca o desliza el dedo?",
+   "Quiero que la respuesta al hacer clic en un icono sea clara y predecible",
+   "¿Qué gestos debe hacer el usuario en su teléfono para borrar un elemento guardado?",
+   "Necesito especificar cómo reacciona cada casilla o botón cuando alguien presiona sobre ellos",
+   "¿De qué forma evito que la gente se equivoque al tocar elementos en la pantalla?",
+   "¿Cómo hago para que deslizar una tarjeta se sienta natural en una app móvil?"
+  ],
+  "ux-ui/User Flows": [
+   "¿Cómo grafico el camino exacto de pantallas que sigue alguien para pagar una cuenta?",
+   "Quiero diagramar todos los pasos sucesivos que toma un usuario para subir una foto",
+   "¿Cuántas pantallas debe atravesar una persona desde que se registra hasta que recibe confirmación?",
+   "Necesito un esquema con las decisiones que toma el usuario en cada paso del proceso",
+   "¿Cómo me aseguro de no olvidar ningún paso intermedio al pedir un préstamo online?",
+   "Deseo planificar la secuencia de pantallas que hace el cliente antes de completar su reserva"
+  ],
+  "ux-ui/Wireframing": [
+   "¿Cómo dibujo el borrador en blanco y negro de la estructura de mi pantalla?",
+   "Necesito acomodar las cajas de texto y botones antes de ponerme a elegir estilos",
+   "¿De qué manera hago un esquema rápido del plano sin perder tiempo en detalles decorativos?",
+   "Quiero presentarle al cliente un boceto simple del contenido para aprobar la distribución primero",
+   "¿Cómo organizo los bloques de contenido de una pantalla en un dibujo básico?",
+   "Busco una forma económica de mostrar dónde irá cada elemento antes de diseñar lindo"
+  ],
+  "ux-ui/Prototyping": [
+   "¿Cómo armo una versión interactiva simulada de mi aplicación para mostrar cómo va a funcionar?",
+   "Quiero que mi equipo pueda hacer clic en botones simulados antes de programar la app",
+   "¿De qué forma creo una maqueta simulada para comprobar si las pantallas se conectan bien?",
+   "Necesito mostrar a los inversores un modelo simulado pero sin escribir una línea de código",
+   "¿Cómo enlazo varias vistas dibujadas para que parezca un sistema real en funcionamiento?",
+   "Quiero validar si la experiencia de uso se siente fluida usando una simulación dinámica"
+  ],
+  "ux-ui/Visual Hierarchy": [
+   "¿Cómo hago para que lo más importante en la pantalla llame la atención de inmediato?",
+   "La gente no sabe a dónde mirar primero porque todo tiene el mismo tamaño",
+   "¿De qué forma uso tamaños y posiciones para guiar la lectura de mis usuarios?",
+   "Mi página se ve amontonada y el aviso principal se pierde entre el texto",
+   "¿Cómo destaco el botón de compra por encima de todos los demás elementos de la vista?",
+   "Necesito organizar el orden en que los ojos del lector escanean el contenido"
+  ],
+  "ux-ui/Typography": [
+   "¿Cómo elijo las letras y sus tamaños para que los textos sean legibles?",
+   "La gente se cansa la vista leyendo las noticias en mi sitio por la fuente",
+   "¿Qué combinación de estilos de letras debo usar para diferenciar títulos y párrafos grandes?",
+   "Necesito definir los tamaños del texto desde los encabezados hasta la letra chica",
+   "¿Cómo logro que la lectura en pantallas pequeñas de celular sea limpia y clara?",
+   "Mis usuarios dicen que los trazos de las letras son muy delgados y difíciles"
+  ],
+  "ux-ui/Color": [
+   "¿Cómo selecciono los tonos de mi pantalla para indicar qué botón está activo?",
+   "La combinación de tintes en mi web hace que el texto no se distinga bien",
+   "¿Qué tonos visuales debo usar para alertar sobre un error sin asustar al usuario?",
+   "Quiero crear una paleta visual armoniosa que además represente a mi marca comercial",
+   "¿De qué manera uso el contraste de tonos para resaltar información importante?",
+   "Mis botones deshabilitados se ven idénticos a los activos por culpa de los tonos elegidos"
+  ],
+  "ux-ui/Spacing & Layout": [
+   "¿Cómo distribuyo los márgenes y espacios vacíos para que la pantalla no luzca apretada?",
+   "Los botones y textos están demasiado pegados entre sí y se ven muy desordenados",
+   "¿De qué forma organizo las grillas para acomodar bloques de información en la pantalla?",
+   "Necesito un sistema de distancias constantes entre los bloques de mi aplicación web",
+   "¿Cómo calculo el espacio libre alrededor de un formulario para que respire la vista?",
+   "Mi pantalla se desacomoda toda cuando agrego un nuevo bloque de información al lado"
+  ],
+  "ux-ui/Design Systems": [
+   "¿Cómo organizo una librería central de reglas y piezas para que todos diseñen igual?",
+   "Cada programador usa botones de diferente tamaño y mi marca se ve muy desarticulada",
+   "¿De qué manera mantengo la coherencia visual cuando varios equipos trabajan en el producto?",
+   "Quiero guardar todos los estilos y piezas estándar en un solo lugar compartido",
+   "¿Cómo evito rehacer desde cero las casillas y menús cada vez que creo pantallas?",
+   "Necesito un catálogo unificado de reglas para que la apariencia no se rompa al crecer"
+  ],
+  "ux-ui/UI Components": [
+   "¿Cómo creo bloques reutilizables como botones o casillas para armar mis pantallas rápidamente?",
+   "Necesito crear una tarjeta estándar para mostrar productos con foto, precio y botón de compra",
+   "¿De qué forma construyo una ventana emergente reutilizable para pedir confirmación de borrado?",
+   "Mi sistema tiene diez tipos de campos de texto distintos y quiero estandarizarlos todos",
+   "¿Cómo defino la apariencia y comportamiento de los desplegables en mi aplicación?",
+   "Quiero guardar piezas individuales en un catálogo para usarlas en diferentes vistas digitales"
+  ],
+  "ux-ui/States & Feedback": [
+   "¿Cómo le aviso al usuario que el pago se está procesando y debe esperar?",
+   "La pantalla se queda vacía sin avisos cuando no hay datos y el cliente se confunde",
+   "¿Qué mensaje o aviso debo mostrar cuando la persona completa un formulario con éxito?",
+   "El cliente hace clic varias veces porque la página no muestra ninguna respuesta inmediata",
+   "¿Cómo aviso de forma clara que falló la conexión a internet durante un proceso?",
+   "Necesito mostrar una ilustración simpática cuando la bandeja de entrada del usuario no tenga contenido"
+  ],
+  "ux-ui/Responsive Design": [
+   "¿Cómo logro que mi sitio web se acomode automáticamente si lo abren en celular o computadora?",
+   "En la pantalla de mi laptop se ve bien pero en el teléfono se corta el contenido",
+   "¿De qué forma cambio la disposición de los bloques según el tamaño de la pantalla?",
+   "Mi menú de escritorio no cabe en una pantalla pequeña y necesito transformarlo para móviles",
+   "¿Cómo defino los puntos exactos donde la pantalla debe cambiar según el dispositivo usado?",
+   "Quiero que los botones se adapten automáticamente si la pantalla es táctil o de monitor"
+  ],
+  "ux-ui/Accessibility": [
+   "¿Cómo aseguro que las personas ciegas puedan usar mi aplicación mediante lectores de voz?",
+   "Mi sitio web debe ser utilizable por personas con limitaciones visuales o motoras",
+   "¿De qué forma diseño para que alguien que solo usa el teclado pueda realizar todo?",
+   "Las personas con visión reducida no logran distinguir los textos sobre el fondo gris",
+   "¿Cómo hago para que mi formulario sea fácil de usar para adultos mayores o temblorosos?",
+   "Quiero incluir descripciones en las imágenes para que los programas parlantes las lean bien"
+  ],
+  "ux-ui/Usability": [
+   "¿Cómo logro que la gente entienda mi aplicación al instante sin necesitar explicaciones previas?",
+   "Mis usuarios cometen muchos errores al llenar la solicitud y se sienten muy frustrados",
+   "¿De qué manera hago que completar un trámite tome la menor cantidad de tiempo posible?",
+   "Quiero reducir los clics innecesarios y las tramas difíciles al momento de pagar una suscripción",
+   "¿Cómo evalúo si una pantalla resulta sencilla e intuitiva para alguien sin experiencia?",
+   "La aplicación es muy enredada y la gente tarda demasiado en hacer tareas simples"
+  ],
+  "ux-ui/Usability Testing": [
+   "¿Cómo organizo una sesión donde observo a personas reales intentando usar mi aplicación?",
+   "Quiero grabar la pantalla y rostro de un usuario mientras cumple tareas en mi web",
+   "¿Qué consignas debo darle a un voluntario para evaluar cómo se desenvuelve en mi app?",
+   "Necesito detectar dónde tropieza la gente en vivo antes de lanzar el producto final",
+   "¿Cómo mido cuántas personas logran completar la compra durante un ensayo en vivo con usuarios?",
+   "Quiero anotar las dificultades que surgen cuando alguien interactúa con mi sistema frente a mí"
+  ],
+  "ux-ui/UX Metrics": [
+   "¿Cómo mido numéricamente el porcentaje de personas que logran terminar un registro con éxito?",
+   "Quiero calcular cuánto tiempo exacto le toma a un cliente completar su compra en promedio",
+   "¿De qué forma mido con datos si los cambios en el sitio redujeron las equivocaciones cometidas?",
+   "Necesito cifras e indicadores para demostrar a los jefes que la nueva pantalla funciona mejor",
+   "¿Cómo calculo la frecuencia con la que los usuarios vuelven a usar mi aplicación semanalmente?",
+   "Busco estadísticas numéricas para saber qué porcentaje de usuarios abandona el formulario a la mitad"
+  ],
+  "ux-ui/Behavior & Psychology": [
+   "¿Cómo evito saturar la memoria del usuario con demasiadas opciones en la pantalla juntas?",
+   "Quiero comprender cómo funciona el cerebro humano para que las personas decidan más rápido",
+   "¿De qué forma reduzco la fatiga mental que hace alguien para procesar mi formulario?",
+   "Mi aplicación abruma a los usuarios porque les exige recordar datos de la pantalla anterior",
+   "¿Cómo aprovecho la forma en que el ojo percibe los grupos visuales para ordenar elementos?",
+   "Necesito entender cómo captar la atención de la gente sin distraerla del objetivo principal"
+  ],
+  "ux-ui/Product Design": [
+   "¿Cómo combino las metas comerciales de mi empresa con la comodidad del usuario final?",
+   "Necesito equilibrar lo que quiere el cliente, lo que puede programarse y las ganancias",
+   "¿De qué manera alineo la estrategia del negocio con las pantallas y el valor entregado?",
+   "Quiero dirigir el desarrollo digital resolviendo aspectos de tecnología, uso y rentabilidad del negocio",
+   "¿Cómo defino qué construir primero considerando costos, facilidad de uso e impacto comercial futuro?",
+   "Mi proyecto falla porque los desarrolladores y los gerentes de ventas no coordinan sus prioridades"
+  ]
+ }
+}
