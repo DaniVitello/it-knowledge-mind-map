@@ -1,2 +1,2 @@
 # -*- coding: utf-8 -*-
-"""L5 — Piloto y calibracion (capa 22)."""
+"""L5 — Pilot and calibration (layer 22)."""

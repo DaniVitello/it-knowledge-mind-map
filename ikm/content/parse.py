@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""C1 — Parseo de la Knowledge Base (capa L1).
+"""C1 — Knowledge Base parsing (layer L1).
 
-Entrada: notas de la lista de inclusion. Salida: parsed/concepts/*.json
-(frontmatter, zonas, secciones, WikiLinks con posicion y oracion, marcas de
-verificacion, fuentes). No resuelve links ni asigna identidades (C2/C3).
+Input: notes from the include list. Output: parsed/concepts/*.json
+(frontmatter, zones, sections, WikiLinks with position and sentence,
+verification marks, sources). Does not resolve links or assign identities (C2/C3).
 
-Aborta: frontmatter invalido; titulo no resoluble.
-Reporta: secciones del contrato ausentes; marcas de verificacion.
-No hace: decidir publicacion, resolver destinos, tocar el vault.
+Aborts: invalid frontmatter; title that cannot be resolved.
+Reports: missing contract sections; verification marks.
+Does not: decide publication, resolve targets, touch the vault.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ HEADING_TO_ZONE = {
     "relacionados": ZoneKind.related,
 }
 
-# Prioridad al decidir a que zona pertenece un offset (la mas especifica gana).
+# Priority when deciding which zone an offset belongs to (the most specific wins).
 PRIORITY = {
     ZoneKind.related: 0,
     ZoneKind.scope: 1,
@@ -61,7 +61,7 @@ def _norm(s: str) -> str:
 
 
 def _canonical_section(title: str) -> Optional[str]:
-    """Mapea variantes reales ('Esqueleto (el 20% esencial)') a la seccion canonica."""
+    """Maps real variants ('Esqueleto (el 20% esencial)') to the canonical section."""
     n = _norm(re.sub(r"\s*\(.*?\)\s*", "", title))
     for canonical, variants in CONTRACT_SECTIONS.items():
         for v in variants:
@@ -71,7 +71,7 @@ def _canonical_section(title: str) -> Optional[str]:
 
 
 def _extract_frontmatter(text: str) -> Tuple[Dict, str, int]:
-    """Devuelve (frontmatter, cuerpo, offset del cuerpo)."""
+    """Returns (frontmatter, body, body offset)."""
     if not text.startswith("---"):
         return {}, text, 0
     end = text.find("\n---", 3)
@@ -101,10 +101,10 @@ def _extract_title(frontmatter: Dict, body: str) -> str:
 
 
 def _find_zones(body: str, config: PublishConfig) -> List[Zone]:
-    """Clasifica la nota en zonas. Fuente de verdad para C3 (que links cuentan).
+    """Classifies the note into zones. Source of truth for C3 (which links count).
 
-    El bloque AI es una zona unica y publicable; los encabezados `##` que caen
-    dentro de el NO generan zonas propias (se resuelven por seccion en el link).
+    The AI block is a single, publishable zone; the `##` headings inside it do
+    NOT create zones of their own (they are resolved per section in the link).
     """
     zones: List[Zone] = []
 
@@ -167,7 +167,7 @@ def _zone_at_offset(zones: List[Zone], offset: int) -> Optional[Zone]:
 
 
 def _section_at_offset(body: str, offset: int) -> str:
-    """Nombre del `##` que contiene el offset (seccion semantica del link/marca)."""
+    """Name of the `##` that contains the offset (semantic section of the link/mark)."""
     best = ""
     for m in H2.finditer(body):
         if m.end() <= offset:
@@ -178,7 +178,7 @@ def _section_at_offset(body: str, offset: int) -> str:
 
 
 def _sentence_at_offset(text: str, offset: int) -> str:
-    """La oracion (o linea) que contiene el offset."""
+    """The sentence (or line) that contains the offset."""
     line_start = text.rfind("\n", 0, offset) + 1
     line_end = text.find("\n", offset)
     if line_end == -1:
@@ -196,7 +196,7 @@ def _sentence_at_offset(text: str, offset: int) -> str:
 
 
 def _find_wikilinks(text: str, zones: List[Zone], config: PublishConfig) -> List[WikiLink]:
-    """Solo zonas publicables; ignora bloques de codigo."""
+    """Publishable zones only; ignores code blocks."""
     out: List[WikiLink] = []
     exit_code = [(m.start(), m.end()) for m in CODE_BLOCK.finditer(text)]
     for m in WIKILINK.finditer(text):
@@ -225,7 +225,7 @@ def _find_wikilinks(text: str, zones: List[Zone], config: PublishConfig) -> List
 
 
 def _find_marks(body: str, zones: List[Zone], config: PublishConfig) -> List[VerificationMark]:
-    """Registra 'sin verificar' y '⚠️ verificar' por seccion. Nunca los stripea."""
+    """Records 'sin verificar' and '⚠️ verificar' per section. Never strips them."""
     out: List[VerificationMark] = []
     for m in UNVERIFIED.finditer(body):
         zone = _zone_at_offset(zones, m.start())
@@ -239,15 +239,15 @@ def _find_marks(body: str, zones: List[Zone], config: PublishConfig) -> List[Ver
 
 
 def _extract_sections(ai_block: str) -> Tuple[ConceptSections, List[str]]:
-    """Extrae las 10 secciones del contrato del bloque AI. Reporta ausentes.
+    """Extracts the 10 contract sections from the AI block. Reports missing ones.
 
-    Solo los encabezados que mapean a una seccion canonica ABREN una seccion.
-    Los subtitulos `##` internos (ej. "Uso", "Metricas", ejemplos de codigo)
-    quedan dentro del texto de la seccion vigente: no la truncan.
+    Only headings that map to a canonical section OPEN a section. Inner `##`
+    subtitles (e.g. "Uso", "Metricas", code examples) stay inside the text of
+    the current section: they do not truncate it.
     """
     heads = [(m.start(), m.end(), _canonical_section(m.group(1))) for m in H2.finditer(ai_block)]
     sources = [m.start() for m in H2.finditer(ai_block) if _norm(m.group(1)) == "fuentes"]
-    if sources:  # va al final y no es una seccion del contrato: no debe sumarse a la ultima
+    if sources:  # goes at the end and is not a contract section: it must not be added to the last one
         ai_block = ai_block[:sources[0]]
     canonical = [(s, e, c) for s, e, c in heads if c and s < len(ai_block)]
     by_canonical: Dict[str, str] = {}
@@ -295,5 +295,5 @@ def parse_note(path: Path, config: PublishConfig, temporary_id: str) -> ParsedCo
 
 
 def parse_vault(notes: List[Tuple[Path, str]], config: PublishConfig) -> List[ParsedConcept]:
-    """Parsea cada nota de la lista de inclusion. No resuelve links ni asigna uids."""
+    """Parses each note in the include list. Does not resolve links or assign uids."""
     return [parse_note(path, config, temporary_id) for path, temporary_id in notes]

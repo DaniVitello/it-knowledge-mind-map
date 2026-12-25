@@ -1,8 +1,8 @@
 ﻿# -*- coding: utf-8 -*-
-"""C5 â€” Journey: validacion y evidencias (L1, capa 7).
+"""C5 — Journey: validation and evidence (L1, layer 7).
 
-Valida registros curados y procesa evidencias (imagen/video/documento/enlace).
-No redacta registros.
+Validates curated records and processes evidence (image/video/document/link).
+Does not write records.
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ class UnresolvedSignalError(JourneyError):
 
 
 def _scan_text(text: str) -> List[str]:
-    """Escanea texto en busca de secretos, emails, telefonos. Devuelve lista de senales."""
+    """Scans text for secrets, emails and phone numbers. Returns a list of signals."""
     signals = []
     for pat in SECRET_PATTERNS:
         for m in re.finditer(pat, text):
@@ -56,7 +56,7 @@ def _scan_text(text: str) -> List[str]:
 
 
 def _process_image(path: Path, storage_dir: Path) -> Evidence:
-    """Procesa una imagen: elimina EXIF, redimensiona, genera WebP."""
+    """Processes an image: strips EXIF, resizes, generates WebP."""
     try:
         from PIL import Image
     except ImportError as exc:
@@ -70,35 +70,35 @@ def _process_image(path: Path, storage_dir: Path) -> Evidence:
     raw = path.read_bytes()
     sha = sha256_bytes(raw)
 
-    # Abrir y eliminar EXIF (re-encode sin metadatos)
+    # Open and strip EXIF (re-encode without metadata)
     img = Image.open(path)
-    # Convertir a RGB si es necesario (para WebP)
+    # Convert to RGB if needed (for WebP)
     if img.mode not in ("RGB", "RGBA"):
         img = img.convert("RGB")
 
-    # Redimensionar si es muy grande (max 1920px en el lado mayor)
+    # Resize if it is too large (max 1920px on the longer side)
     max_side = 1920
     if max(img.size) > max_side:
         ratio = max_side / max(img.size)
         new_size = (int(img.size[0] * ratio), int(img.size[1] * ratio))
         img = img.resize(new_size, Image.LANCZOS)
 
-    # Generar WebP
+    # Generate WebP
     storage_dir.mkdir(parents=True, exist_ok=True)
     storage_key = f"{sha[:16]}-{path.stem}.webp"
     dest = storage_dir / storage_key
     img.save(dest, format="WEBP", quality=85, method=6)
 
-    # OCR: escanear texto alternativo (si hay) para marcar tokens
-    # (El OCR real se diferencia; aca solo escaneamos el nombre del archivo)
+    # OCR: scan the alternative text (if any) to flag tokens
+    # (Real OCR is deferred; here we only scan the file name)
     signals = _scan_text(path.name)
     if signals:
-        # SeÃ±al: decide el autor
+        # Signal: the author decides
         pass
 
     return Evidence(
         uid=f"e_{sha[:10].upper()}",
-        record_uid="",  # se asigna despues
+        record_uid="",  # assigned later
         kind=EvidenceKind.image,
         storage_key=storage_key,
         sha256=sha,
@@ -110,7 +110,7 @@ def _process_image(path: Path, storage_dir: Path) -> Evidence:
 
 
 def _process_document(path: Path) -> List[str]:
-    """Escanea un documento/codigo en busca de secretos y datos personales."""
+    """Scans a document/code for secrets and personal data."""
     if not path.exists():
         raise MissingEvidenceError("missing_evidence", stage="C5",
                                   detail={"archivo": str(path)})
@@ -123,7 +123,7 @@ def _process_document(path: Path) -> List[str]:
 
 
 def _check_link(url: str) -> bool:
-    """Verifica que un enlace responde (sin bloquear)."""
+    """Checks that a link responds (without blocking)."""
     try:
         import urllib.request
         req = urllib.request.Request(url, method="HEAD")
@@ -134,25 +134,25 @@ def _check_link(url: str) -> bool:
 
 
 def validate_record(record: JourneyRecord, concept_uids: set, original_hash: Optional[str] = None) -> JourneyRecord:
-    """Valida un registro curado.
+    """Validates a curated record.
 
-    Aborta si: registro approved con hash cambiado; evidencia faltante;
-    senal de escaneo sin resolver.
+    Aborts on: approved record with a changed hash; missing evidence;
+    unresolved scan signal.
     """
-    # Verificar hash si es approved
+    # Check the hash if it is approved
     if record.publication == "approved" and original_hash and record.content_hash != original_hash:
         raise ApprovedRecordChangedError(
             "approved_record_changed", stage="C5",
             detail={"uid": record.uid, "hash_original": original_hash, "hash_actual": record.content_hash},
         )
 
-    # Verificar que los concept_uids existen
+    # Check that the concept_uids exist
     for cuid in record.concept_uids:
         if cuid not in concept_uids:
             raise JourneyError("invalid_concept_uid", stage="C5",
                                detail={"record": record.uid, "uid_inexistente": cuid})
 
-    # Verificar que las evidencias existen (si hay)
+    # Check that the evidence exists (if any)
     for evidence in record.evidence_uids:
         if not evidence:
             raise MissingEvidenceError("missing_evidence", stage="C5",
@@ -162,27 +162,27 @@ def validate_record(record: JourneyRecord, concept_uids: set, original_hash: Opt
 
 
 def process_evidence(ev: Evidence, storage_dir: Path) -> Evidence:
-    """Procesa una evidencia segun su tipo.
+    """Processes a piece of evidence according to its type.
 
-    Imagen: elimina EXIF, redimensiona, genera WebP.
-    Video: revision manual (no se procesa automaticamente).
-    Documento/codigo: escaneo de secretos.
-    Enlace: se verifica que responde.
+    Image: strips EXIF, resizes, generates WebP.
+    Video: manual review (not processed automatically).
+    Document/code: secret scan.
+    Link: checked for a response.
     """
-    # Para imagenes, el procesamiento ya se hizo en _procesar_imagen.
-    # Esta funcion valida y retorna la evidencia.
+    # For images, the processing was already done in _process_image.
+    # This function validates and returns the evidence.
     if ev.kind == EvidenceKind.image:
         if not ev.storage_key:
             raise MissingEvidenceError("missing_storage_key", stage="C5",
                                       detail={"evidence": ev.uid})
     elif ev.kind in (EvidenceKind.document, EvidenceKind.code):
-        # Escaneo ya hecho en el flujo de curacion
+        # Already scanned in the curation flow
         pass
     elif ev.kind == EvidenceKind.link:
-        # Verificacion de enlace se hace en el flujo de curacion
+        # Links are checked in the curation flow
         pass
     elif ev.kind == EvidenceKind.video:
-        # Revision manual obligatoria: no se procesa automaticamente
+        # Mandatory manual review: not processed automatically
         if ev.review != EvidenceReview.manually_reviewed:
             raise UnresolvedSignalError("video_not_reviewed", stage="C5",
                                         detail={"evidence": ev.uid})
@@ -192,23 +192,23 @@ def process_evidence(ev: Evidence, storage_dir: Path) -> Evidence:
 def build_journey(records: List[JourneyRecord], concept_uids: set,
                evidence_items: Optional[List[Evidence]] = None,
                storage_dir: Optional[Path] = None) -> List[JourneyRecord]:
-    """Valida registros curados y procesa evidencias.
+    """Validates curated records and processes evidence.
 
-    Aborta si: registro approved con hash cambiado; evidencia faltante;
-    senal de escaneo sin resolver.
+    Aborts on: approved record with a changed hash; missing evidence;
+    unresolved scan signal.
     """
     if storage_dir is None:
         storage_dir = Path(".")
 
     validated = []
     for record in records:
-        # Solo los approved entran al release; los demas se saltan
+        # Only approved ones enter the release; the rest are skipped
         if record.publication not in ("approved",):
             continue
         validate_record(record, concept_uids)
         validated.append(record)
 
-    # Procesar evidencias si se proporcionan
+    # Process evidence if provided
     if evidence_items:
         for ev in evidence_items:
             process_evidence(ev, storage_dir)
@@ -216,6 +216,6 @@ def build_journey(records: List[JourneyRecord], concept_uids: set,
     return validated
 
 
-# Excepciones adicionales
+# Additional exceptions
 class JourneyValidationError(JourneyError):
     pass

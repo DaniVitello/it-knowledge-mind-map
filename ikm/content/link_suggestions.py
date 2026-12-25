@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Conexiones que faltan: propone pares parecidos sin enlazar.
+"""Missing connections: proposes similar pairs that are not linked.
 
-La similitud (TF-IDF) solo SUGIERE. Nada se publica hasta que una persona lo
-aprueba en `curated/links.yml` con un texto que lo explique.
+Similarity (TF-IDF) only SUGGESTS. Nothing is published until a person approves
+it in `curated/links.yml` with a text that explains it.
 """
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def save(path: Path, links: List[Dict[str, Any]]) -> None:
 
 
 def review(path: Path, source: str, target: str, status: str, relation_type: str = "untyped", text: str = "") -> Dict[str, Any]:
-    """Aprueba o rechaza una sugerencia. Aprobar un par nuevo lo agrega."""
+    """Approves or rejects a suggestion. Approving a new pair adds it."""
     if status == "approved" and (relation_type not in VALID_TYPES or not text.strip()):
         raise AbortStage("curated_link_invalid", stage="links",
                          detail={"motivo": "aprobar exige --text y un --type valido", "tipos": sorted(VALID_TYPES)})

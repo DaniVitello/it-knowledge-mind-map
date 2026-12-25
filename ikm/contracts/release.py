@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Entidades del release: contenido publico (L0.2).
+"""Release entities: public content (L0.2).
 
-Son los esquemas que validan `releases/<release_id>/` y la API.
+These are the schemas that validate `releases/<release_id>/` and the API.
 """
 from __future__ import annotations
 
@@ -96,7 +96,7 @@ class Explanation(_Base):
 
 
 class Relation(_Base):
-    """Dirigida: A->B y B->A son dos relaciones."""
+    """Directed: A->B and B->A are two relations."""
 
     uid: str = Field(pattern=r"^r_[0-9a-f]{64}$")
     source_uid: str = Field(pattern=r"^c_[0-9A-Z]{10}$")
@@ -231,7 +231,7 @@ class Camera(_Base):
 
 
 class ExplorationState(_Base):
-    """Vive en el cliente; versionado junto al release."""
+    """Lives in the client; versioned along with the release."""
 
     version: int = Field(ge=1)
     release_id: str = Field(min_length=1)

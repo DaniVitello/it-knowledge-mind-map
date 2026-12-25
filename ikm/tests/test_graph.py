@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Tests de C3 â€” Grafo."""
+"""Tests of C3 — Graph."""
 from __future__ import annotations
 
 import sys
@@ -24,13 +24,13 @@ def _make_parsed(note_id, path, title, wikilinks=None):
     return pc
 
 
-def test_normalizar_nombre():
+def test_normalize_name():
     assert _normalize_name("01 - Programming Fundamentals.md") == "programming fundamentals"
     assert _normalize_name("HTTP") == "http"
     assert _normalize_name("03 - IPv4 - IPv6.md") == "ipv4 - ipv6"
 
 
-def test_resolver_links_basico():
+def test_resolve_links_basic():
     with tempfile.TemporaryDirectory() as tmp:
         record = Path(tmp) / "reg.yml"
         parsed = [
@@ -46,7 +46,7 @@ def test_resolver_links_basico():
         assert len(broken) == 0
 
 
-def test_resolver_links_roto():
+def test_resolve_links_broken():
     with tempfile.TemporaryDirectory() as tmp:
         record = Path(tmp) / "reg.yml"
         parsed = [
@@ -61,7 +61,7 @@ def test_resolver_links_roto():
         assert broken[0] == "NoExiste"
 
 
-def test_resolver_links_self_link_ignorado():
+def test_resolve_links_ignores_self_link():
     with tempfile.TemporaryDirectory() as tmp:
         record = Path(tmp) / "reg.yml"
         parsed = [

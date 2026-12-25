@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Revision humana de borradores de relaciones (Batch 2, §4.3).
+"""Human review of relation drafts (Batch 2, §4.3).
 
-Promueve borradores `derived` a `reviewed` en
-`ikm/content/curated/relation-explanations.yml` (escritura atomica).
-Nada llega al release como documentado/revisado sin pasar por aca.
+Promotes `derived` drafts to `reviewed` in
+`ikm/content/curated/relation-explanations.yml` (atomic write).
+Nothing reaches the release as documented/reviewed without going through here.
 """
 from __future__ import annotations
 

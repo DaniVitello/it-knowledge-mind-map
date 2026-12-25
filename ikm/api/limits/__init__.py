@@ -1,2 +1,2 @@
 # -*- coding: utf-8 -*-
-"""L2 — Limites de consumo: cupos, presupuestos, concurrencia, IP (capa 15)."""
+"""L2 — Usage limits: quotas, budgets, concurrency, IP (layer 15)."""

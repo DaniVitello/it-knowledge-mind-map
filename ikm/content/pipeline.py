@@ -1,13 +1,13 @@
 ﻿# -*- coding: utf-8 -*-
-"""Reglas comunes a TODO el pipeline de contenido (L1.0).
+"""Rules common to the WHOLE content pipeline (L1.0).
 
-1. Solo lectura sobre el vault: hash del arbol antes y despues; si cambia, aborta.
-2. Idempotencia: clave_cache(entrada, version_etapa, hash_config); si no cambio, se omite.
-3. Ejecucion: salida validada contra el esquema de la etapa.
-4. Solo lectura verificada: compara el hash del vault.
-5. Determinismo: ordenamiento estable, semillas fijas, sin marcas de tiempo.
-6. Guardado atomico + registro en run.json.
-Una etapa que falla conserva las salidas de las anteriores.
+1. Read-only on the vault: tree hash before and after; if it changes, abort.
+2. Idempotence: cache_key(input, stage_version, config_hash); if unchanged, skip.
+3. Execution: output validated against the stage schema.
+4. Verified read-only: compares the vault hash.
+5. Determinism: stable ordering, fixed seeds, no timestamps.
+6. Atomic save + record in run.json.
+A stage that fails keeps the outputs of the previous ones.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ STAGE_VERSION = {"C0": 1, "C1": 1, "C2": 1, "C3": 1, "C4": 1, "C5": 1, "C9": 1}
 
 
 class Stage:
-    """Resultado de una etapa de contenido: salida validada + registro."""
+    """Result of a content stage: validated output + record."""
 
     def __init__(self, name: str, output: Any, input_hash: str, duration_s: float,
                  cache_hit: bool = False, warnings: Optional[List[str]] = None,
@@ -54,7 +54,7 @@ class Stage:
 def run_stage(name: str, entry: Any, config: Config, workdir: Path,
                    run: Callable[[], Any], validator: Callable[[Any], Any],
                    cache: Optional[Dict[str, Any]] = None) -> Stage:
-    """Ejecuta una etapa con las reglas comunes. Conserva salidas previas si falla."""
+    """Runs a stage under the common rules. Keeps previous outputs if it fails."""
     vault_root = getattr(config, "_vault_root", None)
     vault_hash_before = vault_tree_hash(vault_root) if vault_root else None
 
@@ -79,7 +79,7 @@ def run_stage(name: str, entry: Any, config: Config, workdir: Path,
 
 
 class ContentRunner:
-    """Orquesta etapas de contenido con workdir, run.json y reanudacion."""
+    """Orchestrates content stages with workdir, run.json and resume."""
 
     def __init__(self, workdir: Path, config: Config, vault_root: str) -> None:
         self.workdir = Path(workdir)
@@ -105,7 +105,7 @@ class ContentRunner:
         write_json_atomic(self._runlog_path(), self.runlog.model_dump())
 
     def save_output(self, name: str, output: Any) -> Path:
-        """Guarda la salida de una etapa de forma atomica (determinista)."""
+        """Saves a stage's output atomically (deterministic)."""
         if hasattr(output, "model_dump"):
             data = output.model_dump()
         elif isinstance(output, list):

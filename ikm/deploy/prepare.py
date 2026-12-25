@@ -1,4 +1,4 @@
-"""Arma el directorio de deploy para HF Spaces: subset de ikm + release completo."""
+"""Assembles the deploy directory for HF Spaces: a subset of ikm + the full release."""
 import json, shutil
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -6,7 +6,7 @@ ROOT = HERE.parent  # ikm/
 dst_ikm = HERE / "ikm"
 if dst_ikm.exists(): shutil.rmtree(dst_ikm)
 dst_ikm.mkdir()
-(dst_ikm / "__init__.py").write_text("")  # ikm es namespace package en el repo; package regular en el deploy
+(dst_ikm / "__init__.py").write_text("")  # ikm is a namespace package in the repo; a regular package in the deployment
 for sub in ("contracts", "api"):
     shutil.copytree(ROOT / sub, dst_ikm / sub, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 rel_src = ROOT / "web" / "public" / "release"

@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Tests de chat (L3)."""
+"""Chat tests (L3)."""
 from __future__ import annotations
 
 import sys
@@ -15,17 +15,17 @@ from ikm.api.limits.abuse import AbuseTracker
 from ikm.api.chat.orchestrator import ChatOrchestrator
 
 
-def test_scope_gano_no_es_go():
-    # "ganó" contiene "go" como substring: no debe contar como termino SE.
+def test_scope_gano_is_not_go():
+    # "ganó" contains "go" as a substring: it must not count as a software engineering term.
     assert classify_scope("¿quién ganó el partido?", []) == "out"
 
 
-def test_scope_go_como_palabra_sigue_en_alcance():
+def test_scope_go_as_a_word_stays_in_scope():
     assert classify_scope("que es go", []) == "in_general_se"
 
 
-def test_scope_substrings_no_cuentan():
-    # "sociales" contiene "ci" y "redes" contiene "red": sin boundaries, out.
+def test_scope_substrings_do_not_count():
+    # "sociales" contains "ci" and "redes" contains "red": without boundaries, out.
     assert classify_scope("quiero publicar en redes sociales", []) == "out"
 
 
@@ -38,7 +38,7 @@ def test_scope_out():
     assert classify_scope("receta de cocina", None) in ("out", "in_general_se")
 
 
-def test_scope_se():
+def test_scope_software_engineering():
     assert classify_scope("que es HTTP", None) == "in_general_se"
 
 
@@ -75,7 +75,7 @@ def _orch_with_concurrency_1():
     return ChatOrchestrator(cfg, None, qm, bm, at), qm, bm
 
 
-def test_orchestrator_smalltalk_dos_veces_sin_bloqueo_por_concurrencia():
+def test_orchestrator_smalltalk_twice_is_not_blocked_by_concurrency():
     orch, qm, _bm = _orch_with_concurrency_1()
     r1 = orch.process_query("u1", "127.0.0.1", "hola", "r1")
     r2 = orch.process_query("u1", "127.0.0.1", "hola", "r1")
@@ -84,7 +84,7 @@ def test_orchestrator_smalltalk_dos_veces_sin_bloqueo_por_concurrencia():
     assert qm._user_concurrency.get("u1", 0) == 0
 
 
-def test_orchestrator_sin_llm_libera_concurrencia_y_reserva():
+def test_orchestrator_without_llm_releases_concurrency_and_reservation():
     orch, qm, bm = _orch_with_concurrency_1()
     r1 = orch.process_query("u1", "127.0.0.1", "que es HTTP", "r1")
     assert r1.get("degraded") is True
@@ -95,7 +95,7 @@ def test_orchestrator_sin_llm_libera_concurrencia_y_reserva():
     assert r2.get("error") is None
 
 
-def test_orchestrator_reusa_indice_bm25_entre_consultas():
+def test_orchestrator_reuses_bm25_index_between_queries():
     orch, _qm, _bm = _orch_with_concurrency_1()
     orch.set_chunks([
         {"chunk_id": "c1#objetivo#0", "text": "HTTP es un protocolo web", "entity_uid": "c1"},

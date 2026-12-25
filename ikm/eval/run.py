@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Runner de la evaluacion del chatbot (L5, capa 21)."""
+"""Runner of the chatbot evaluation (L5, layer 21)."""
 from __future__ import annotations
 
 import json
@@ -14,7 +14,7 @@ class EvalError(Exception):
 
 
 def load_cases(path: str) -> List[Dict[str, Any]]:
-    """Carga casos de evaluacion desde un archivo YAML o JSON."""
+    """Loads evaluation cases from a YAML or JSON file."""
     p = Path(path)
     if not p.exists():
         raise EvalError(f"archivo de casos no encontrado: {path}")
@@ -37,16 +37,16 @@ def load_cases(path: str) -> List[Dict[str, Any]]:
 def run_evaluation(cases_path: str, evaluate_fn: Optional[Callable] = None,
                         retrieval_fn: Optional[Callable] = None,
                         real_model: bool = False) -> Dict[str, Any]:
-    """Ejecuta los casos de eval/chat.yml; reglas duras al 100%.
+    """Runs the cases of eval/chat.yml; hard rules at 100%.
 
     Args:
-        casos_path: ruta al archivo de casos (YAML/JSON).
-        evaluar_fn: funcion que evalua un caso y devuelve {passed, motivo}.
-        recuperacion_fn: funcion de recuperacion para recall@8.
-        modelo_real: si True, usa el modelo real (bajo demanda, con presupuesto).
+        cases_path: path to the case file (YAML/JSON).
+        evaluate_fn: function that evaluates a case and returns {passed, motivo}.
+        retrieval_fn: retrieval function for recall@8.
+        real_model: if True, uses the real model (on demand, with a budget).
 
     Returns:
-        Dict con resultados de reglas duras y recall@8.
+        Dict with the results of the hard rules and recall@8.
     """
     cases = load_cases(cases_path)
     if not cases:
@@ -57,7 +57,7 @@ def run_evaluation(cases_path: str, evaluate_fn: Optional[Callable] = None,
         "modelo_real": real_model,
     }
 
-    # Reglas duras
+    # Hard rules
     if evaluate_fn:
         rd = evaluate_hard_rules(cases, evaluate_fn)
         result["reglas_duras"] = rd
@@ -67,7 +67,7 @@ def run_evaluation(cases_path: str, evaluate_fn: Optional[Callable] = None,
 
     # Recall@8
     if retrieval_fn:
-        # Filtrar casos que tengan chunks_esperados
+        # Keep the cases that have chunks_esperados
         cases_with_expected = [c for c in cases if c.get("chunks_esperados")]
         if cases_with_expected:
             recall = measure_recall_at_8(cases_with_expected, retrieval_fn)
@@ -77,7 +77,7 @@ def run_evaluation(cases_path: str, evaluate_fn: Optional[Callable] = None,
     else:
         result["recall"] = {"nota": "recuperacion_fn no proporcionado"}
 
-    # Resumen
+    # Summary
     result["resumen"] = {
         "reglas_duras_100": result.get("reglas_duras", {}).get("cumple_100", False),
         "recall_at_8": result.get("recall", {}).get("recall_at_8", "N/A"),
@@ -87,7 +87,7 @@ def run_evaluation(cases_path: str, evaluate_fn: Optional[Callable] = None,
 
 
 def generate_markdown_report(result: Dict[str, Any]) -> str:
-    """Genera un reporte en Markdown de los resultados."""
+    """Generates a Markdown report of the results."""
     lines = ["# Reporte de Evaluacion\n"]
     lines.append(f"- Total de casos: {result.get('total_casos', 0)}")
     lines.append(f"- Modelo real: {result.get('modelo_real', False)}")

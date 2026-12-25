@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Expansion por grafo (L3, capa 16)."""
+"""Graph expansion (L3, layer 16)."""
 from __future__ import annotations
 
 from collections import deque
@@ -15,7 +15,7 @@ def _get_field(obj: Any, name: str, default: Any = None) -> Any:
 
 
 def _shortest_path(adjacency: Dict[str, List[str]], source: str, target: str) -> List[str]:
-    """Camino mas corto de hasta MAX_SALTOS; [] si no hay."""
+    """Shortest path of up to MAX_HOPS; [] if there is none."""
     queue = deque([[source]])
     seen = {source}
     while queue:
@@ -33,12 +33,12 @@ def _shortest_path(adjacency: Dict[str, List[str]], source: str, target: str) ->
 
 def expand_by_graph(entities: List[str], relations: List[Any],
                        chunks: List[Any]) -> List[Dict[str, Any]]:
-    """Contexto que aporta el grafo a los conceptos nombrados.
+    """Context that the graph adds to the named concepts.
 
-    Devuelve primero `{"type": "chunk", "chunk"}` (lo esencial de cada concepto
-    nombrado y el objetivo de los intermedios del camino) y despues
-    `{"type": "relation", source_uid, target_uid, explanation}`: las del camino
-    entre los dos primeros conceptos y luego las propias de cada uno.
+    Returns `{"type": "chunk", "chunk"}` first (the essentials of each named
+    concept and the objective of the intermediate ones on the path) and then
+    `{"type": "relation", source_uid, target_uid, explanation}`: those on the path
+    between the first two concepts, followed by each one's own.
     """
     if not entities:
         return []

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Taxonomia de errores (L0.4).
+"""Error taxonomy (L0.4).
 
-Cada clase es un resultado definido: aborta, reporta, limita, degrada o falla
-cerrado. Ninguna capa improvisa un comportamiento ante el fallo.
+Each class is a defined outcome: aborts, reports, limits, degrades or fails
+closed. No layer improvises a behavior when something fails.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ class RateLimitReason(str, Enum):
 
 
 class IkmError(Exception):
-    """Base de todos los errores del sistema."""
+    """Base of every error in the system."""
 
     taxon = "IkmError"
 
@@ -39,7 +39,7 @@ class IkmError(Exception):
 
 
 class AbortStage(IkmError):
-    """Etapa de contenido fallida. Detiene la etapa; conserva salidas previas."""
+    """Failed content stage. Stops the stage; keeps previous outputs."""
 
     taxon = "AbortStage"
 
@@ -50,7 +50,7 @@ class AbortStage(IkmError):
 
 
 class Warning(IkmError):
-    """Senal registrada; NO detiene la etapa."""
+    """Recorded signal; does NOT stop the stage."""
 
     taxon = "Warning"
 
@@ -60,7 +60,7 @@ class Warning(IkmError):
 
 
 class RateLimited(IkmError):
-    """Rechazo por limite. Mapea a 429 con reason + retry_after."""
+    """Rejected by a limit. Maps to 429 with reason + retry_after."""
 
     taxon = "RateLimited"
 
@@ -72,7 +72,7 @@ class RateLimited(IkmError):
 
 
 class DegradeResponse(IkmError):
-    """Recuperacion sin modelo: reduce funcionalidad, no confiabilidad."""
+    """Retrieval without a model: reduces functionality, not reliability."""
 
     taxon = "DegradeResponse"
 
@@ -82,7 +82,7 @@ class DegradeResponse(IkmError):
 
 
 class FailClosed(IkmError):
-    """Servicio indispensable caido -> 503; el sitio estatico sigue."""
+    """An essential service is down -> 503; the static site keeps working."""
 
     taxon = "FailClosed"
 

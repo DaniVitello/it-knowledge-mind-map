@@ -1,2 +1,2 @@
 # -*- coding: utf-8 -*-
-"""L3 — Adaptador de proveedor de modelos (capa 18)."""
+"""L3 — Model provider adapter (layer 18)."""

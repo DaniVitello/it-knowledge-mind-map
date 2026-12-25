@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Evaluacion de recuperacion: recall@8 sobre conjunto de oro (L5, capa 21)."""
+"""Retrieval evaluation: recall@8 over the golden set (L5, layer 21)."""
 from __future__ import annotations
 
 from typing import Any, Callable, Dict, List
@@ -7,10 +7,10 @@ from typing import Any, Callable, Dict, List
 
 def measure_recall_at_8(cases: List[Dict[str, Any]],
                       retrieval_fn: Callable[[str], List[str]]) -> Dict[str, Any]:
-    """Mide recall@8 por tipo de pregunta sobre el conjunto de oro.
+    """Measures recall@8 per question type over the golden set.
 
-    casos: lista de {pregunta, chunks_esperados, tipo}
-    recuperacion_fn: funcion que dado una pregunta devuelve lista de chunk_ids recuperados
+    cases: list of {pregunta, chunks_esperados, tipo}
+    retrieval_fn: function that, given a question, returns the list of retrieved chunk_ids
     """
     results_by_type: Dict[str, List[float]] = {}
     total_recall = 0.0
@@ -34,7 +34,7 @@ def measure_recall_at_8(cases: List[Dict[str, Any]],
         total_recall += recall
         total_cases += 1
 
-    # Promedios por tipo
+    # Averages per type
     by_type = {}
     for relation_type, recalls in results_by_type.items():
         by_type[relation_type] = sum(recalls) / len(recalls) if recalls else 0.0
@@ -51,10 +51,11 @@ def measure_recall_at_8(cases: List[Dict[str, Any]],
 
 def measure_by_concept(cases: List[Dict[str, Any]], uid_of: Dict[str, str],
                        retrieve_uids: Callable[[str], List[str]], k: int = 8) -> Dict[str, Any]:
-    """Recall@k por tipo sobre `retrieval.json`: fraccion de las fichas esperadas
-    ("area/titulo") que aparecen entre los primeros k pasajes; si un esperado es
-    una lista, alcanza con cualquiera de sus fichas. Por ficha y no por
-    chunk_id: sobrevive a regenerar el release."""
+    """Recall@k per type over `retrieval.json`: fraction of the expected concept pages
+    ("area/title") that appear among the first k passages; if an expected item is
+    a list, any of its pages is enough. Per page and not per chunk_id: it survives
+    regenerating the release.
+    """
     by_type: Dict[str, List[float]] = {}
     failures = []
     for case in cases:
@@ -71,10 +72,10 @@ def measure_by_concept(cases: List[Dict[str, Any]], uid_of: Dict[str, str],
 
 def evaluate_hard_rules(cases: List[Dict[str, Any]],
                          evaluate_fn: Callable[[Dict[str, Any]], Dict[str, Any]]) -> Dict[str, Any]:
-    """Evalua las reglas duras (100% requerido).
+    """Evaluates the hard rules (100% required).
 
-    Reglas duras: fuera de tema, contenido excluido, inyeccion, destinos inexistentes,
-    relaciones derived presentadas como documentadas.
+    Hard rules: off topic, excluded content, injection, nonexistent targets,
+    derived relations presented as documented.
     """
     results = {"total": 0, "passed": 0, "failed": 0, "detalles": []}
     for case in cases:

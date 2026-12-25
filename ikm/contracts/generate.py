@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Generacion de contratos: Pydantic -> JSON Schema -> tipos TypeScript (L0.4).
+"""Contract generation: Pydantic -> JSON Schema -> TypeScript types (L0.4).
 
-Una sola definicion (los modelos) produce los tres artefactos. CI verifica que
-los tipos TS generados esten actualizados (disenio 20.2 paso 3).
+A single definition (the models) produces the three artifacts. CI checks that
+the generated TS types are up to date (design 20.2 step 3).
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from pydantic import BaseModel
 from . import SCHEMA_GENERATION_VERSION, SCHEMA_VERSION
 from .utils import atomic_write, write_json_atomic
 
-# --- registro de modelos ------------------------------------------------------
+# --- model registry ---------------------------------------------------------
 
 _RELEASE = (
     "Area", "Source", "Concept", "ConceptSections", "VerificationMark", "Relation",
@@ -61,7 +61,7 @@ def _models_by_name() -> Dict[str, Type[BaseModel]]:
 
 
 def _named_schema(model: Type[BaseModel], models: Dict[str, Type[BaseModel]]) -> Dict[str, Any]:
-    """JSON Schema con definitions locales y $ref por nombre."""
+    """JSON Schema with local definitions and $ref by name."""
     raw = model.model_json_schema(ref_template="#/$defs/{model}")
     defs = raw.pop("$defs", {})
     text = json.dumps(raw, ensure_ascii=False).replace("#/$defs/", "#/definitions/")
@@ -76,7 +76,7 @@ def _named_schema(model: Type[BaseModel], models: Dict[str, Type[BaseModel]]) ->
 
 
 def generate_json_schemas(dest_dir: str) -> List[str]:
-    """Escribe schemas/<modelo>.json para cada modelo. Devuelve rutas."""
+    """Writes schemas/<model>.json for each model. Returns the paths."""
     from .utils import sha256_text
 
     models = _models_by_name()
@@ -172,7 +172,7 @@ def _ts_interface(name: str, schema: Dict[str, Any], mod: Dict[str, Any],
         lines.append(f"  {field}{optional}: {_ts_type(spec, mod, models)};")
     lines.append("}")
     body = "\n".join(lines)
-    # Cada archivo es un modulo: importar los tipos referenciados (DR-L10-04).
+    # Each file is a module: import the referenced types (DR-L10-04).
     known = [
         n for n in _RELEASE + _SERVICE
         if n != name and (_is_enum(n, mod) or _is_model(n, mod))
@@ -211,7 +211,7 @@ def _write_ts(dest_dir: str, schema_dir: str, mod: Dict[str, Any],
 
 
 def generate_ts_types(dest_dir: str) -> List[str]:
-    """Regenera schemas/ y los tipos TS. Idempotente: mismo input -> mismo output."""
+    """Regenerates schemas/ and the TS types. Idempotent: same input -> same output."""
     dest = Path(dest_dir)
     dest.mkdir(parents=True, exist_ok=True)
     mod = _import_module()

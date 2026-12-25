@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""C9 — Empaquetado (L1, capa 11).
+"""C9 — Packaging (L1, layer 11).
 
-Escribe los archivos del release de forma atomica, genera manifest.json
-con hashes REALES de los bytes en disco y el release_id. No publica.
+Writes the release files atomically, generates manifest.json with the ACTUAL
+hashes of the bytes on disk, and the release_id. Does not publish.
 
-Fail-closed: si un archivo falta o su hash no coincide, aborta.
+Fail-closed: if a file is missing or its hash does not match, it aborts.
 """
 from __future__ import annotations
 
@@ -27,24 +27,24 @@ class HashMismatchError(PackageError):
 
 
 def compute_release_id(files: List[Dict[str, Any]]) -> str:
-    """release_id = fecha UTC + prefijo del hash de contenido (sin fecha)."""
+    """release_id = UTC date + prefix of the content hash (which has no date)."""
     content_hash = _release_content_hash(files)
     date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return f"{date}-{content_hash[:8]}"
 
 
 def compute_content_hash(files: List[Dict[str, Any]]) -> str:
-    """Hash estable y completo del contenido del release (sin fecha).
+    """Stable, complete hash of the release content (no date).
 
-    Es el identificador para comparar releases: mismo contenido => mismo
-    content_hash, aunque el release_id (que incluye la fecha) difiera.
-    Se calcula solo sobre los archivos de payload, nunca sobre el manifest.
+    It is the identifier for comparing releases: same content => same
+    content_hash, even if the release_id (which includes the date) differs.
+    Computed only over the payload files, never over the manifest.
     """
     return _release_content_hash(files)
 
 
 def _release_content_hash(files: List[Dict[str, Any]]) -> str:
-    """Hash del contenido del release (orden estable por path, sin fecha)."""
+    """Hash of the release content (stable order by path, no date)."""
     h = hashlib.sha256()
     for a in sorted(files, key=lambda x: x["path"]):
         h.update(a["path"].encode("utf-8"))
@@ -54,7 +54,7 @@ def _release_content_hash(files: List[Dict[str, Any]]) -> str:
 
 
 def list_release_files(release_dir: Path) -> List[Dict[str, str]]:
-    """Lista todos los archivos del release con su sha256 real en disco."""
+    """Lists every release file with its actual sha256 on disk."""
     files: List[Dict[str, str]] = []
     if not release_dir.exists():
         return files
@@ -67,10 +67,10 @@ def list_release_files(release_dir: Path) -> List[Dict[str, str]]:
 
 def write_release_files(release_dir: Path,
                               payloads: Dict[str, Any]) -> List[Dict[str, str]]:
-    """Escribe cada payload JSON de forma atomica y devuelve path+sha256 real.
+    """Writes each JSON payload atomically and returns path + actual sha256.
 
-    Los paths pueden ser anidados (concepts/<uid>.json). El directorio se
-    crea si no existe; cada archivo se escribe tmp+rename (nunca a medias).
+    Paths may be nested (concepts/<uid>.json). The directory is created if it
+    does not exist; each file is written as tmp+rename (never half-written).
     """
     release_dir = Path(release_dir)
     release_dir.mkdir(parents=True, exist_ok=True)
@@ -86,10 +86,10 @@ def package_release(workdir: Path, concepts: int, areas: int, relations: int,
                journey_records: int, evidence_items: int, chunks: int,
                files: List[Dict[str, str]],
                release_dir: Optional[Path] = None) -> Dict[str, Any]:
-    """Genera el manifest con counts, files (path + sha256) y release_id.
+    """Generates the manifest with counts, files (path + sha256) and release_id.
 
-    Si `release_dir` se provee, verifica contra disco que cada archivo
-    exista y su hash coincida (fail-closed). Aborta ante entradas invalidas.
+    If `release_dir` is given, checks against disk that each file exists and
+    its hash matches (fail-closed). Aborts on invalid input.
     """
     for a in files:
         if not a.get("path") or not a.get("sha256") or len(a["sha256"]) != 64:
@@ -114,7 +114,7 @@ def package_release(workdir: Path, concepts: int, areas: int, relations: int,
         "release_id": compute_release_id(files),
         "content_hash": compute_content_hash(files),
         "pipeline_version": "0.1.0",
-        "vault_hash": "",  # se llena desde el runner
+        "vault_hash": "",  # filled in by the runner
         "counts": {
             "concepts": concepts,
             "areas": areas,
@@ -129,7 +129,7 @@ def package_release(workdir: Path, concepts: int, areas: int, relations: int,
 
 
 def save_manifest(workdir: Path, manifest: Dict[str, Any]) -> Path:
-    """Guarda manifest.json de forma atomica y actualiza latest.json."""
+    """Saves manifest.json atomically and updates latest.json."""
     release_dir = workdir / "releases" / manifest["release_id"]
     release_dir.mkdir(parents=True, exist_ok=True)
     dest = release_dir / "manifest.json"

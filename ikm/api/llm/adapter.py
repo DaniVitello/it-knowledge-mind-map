@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Adaptador Groq para el chat (L8). OpenAI-compatible via urllib (sin SDK).
+"""Groq adapter for the chat (L8). OpenAI-compatible through urllib (no SDK).
 
-Reusa las mismas keys de la etapa de sintesis: GROQ_API_KEYS (coma-separadas)
-o GROQ_API_KEY, con rotacion automatica ante 429. Modelo openai/gpt-oss-120b.
-Portable a Hugging Face Spaces (las keys van como secrets del Space).
+Reuses the keys of the synthesis stage: GROQ_API_KEYS (comma-separated) or
+GROQ_API_KEY, with automatic rotation on 429. Model openai/gpt-oss-120b.
+Portable to Hugging Face Spaces (the keys are set as Space secrets).
 """
 from __future__ import annotations
 
@@ -37,8 +37,9 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
 def _read_env_var(var: str) -> List[str]:
-    """User env fresco (Windows) + env del proceso. El proceso en marcha puede
-    tener valores viejos; el User env es la fuente que actualiza el usuario."""
+    """Fresh User env (Windows) + process env. The running process may hold old
+    values; the User env is the source the user updates.
+    """
     vals: List[str] = []
     if sys.platform == "win32":
         try:
@@ -59,8 +60,9 @@ def _read_env_var(var: str) -> List[str]:
 
 
 def _load_groq_keys() -> List[str]:
-    """Keys de GROQ_API_KEY, GROQ_API_KEY_2 y GROQ_API_KEYS, deduplicadas.
-    Lee el User env fresco para captar las keys nuevas aunque el proceso tenga viejas."""
+    """Keys from GROQ_API_KEY, GROQ_API_KEY_2 and GROQ_API_KEYS, deduplicated.
+    Reads the fresh User env to pick up new keys even if the process has old ones.
+    """
     keys: List[str] = []
     for var in ("GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEYS"):
         for raw in _read_env_var(var):
@@ -72,7 +74,7 @@ def _load_groq_keys() -> List[str]:
 
 
 class LLMAdapter:
-    """Adaptador Groq con rotacion de keys y modo JSON."""
+    """Groq adapter with key rotation and JSON mode."""
 
     def __init__(self, config: PlanModelo):
         self.config = config
@@ -103,8 +105,8 @@ class LLMAdapter:
         if not self.keys:
             raise LLMError("no_keys", stage="llm", detail={"motivo": "GROQ_API_KEY(S) no configuradas"})
 
-        # gpt-oss es un modelo de razonamiento: necesita headroom de salida.
-        max_tokens = 1500  # gpt-oss: headroom para razonamiento + respuesta
+        # gpt-oss is a reasoning model: it needs output headroom.
+        max_tokens = 1500  # gpt-oss: headroom for reasoning + answer
         payload: Dict[str, Any] = {
             "model": self.model,
             "messages": messages,

@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""FastAPI del plano de servicio (L5-L9): chat real sobre el release.
+"""FastAPI app of the service plane (L5-L9): real chat over the release.
 
-Chat ABIERTO con rate-limit por IP (QuotaManager). Google auth OIDC disponible
-como base (flag IKM_REQUIRE_AUTH=0 por ahora: no se exige login). El LLM es Groq
-(openai/gpt-oss-120b) con las keys de la sintesis. Portable a HF Spaces.
+OPEN chat with a per-IP rate limit (QuotaManager). Google OIDC auth is available
+as a base (flag IKM_REQUIRE_AUTH=0 for now: login is not required). The LLM is
+Groq (openai/gpt-oss-120b) with the synthesis keys. Portable to HF Spaces.
 
-Limitacion de despliegue: las sesiones y los intentos OIDC pendientes viven en
-memoria del proceso (SessionManager, _pending_oidc). Correcto para UNA
-instancia; con varias replicas o reinicios se pierden las sesiones abiertas.
-Para multi-instancia hace falta un almacen compartido (no implementado).
+Deployment limitation: sessions and pending OIDC attempts live in process memory
+(SessionManager, _pending_oidc). That is right for ONE instance; with several
+replicas or restarts, open sessions are lost. Multi-instance needs a shared
+store (not implemented).
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ log = logging.getLogger("ikm.api")
 
 app = FastAPI(title="IT Knowledge Map API", version="2.0.0")
 
-# --- Configuracion por entorno ---------------------------------------------
+# --- Environment configuration ---------------------------------------------
 _DEFAULT_ORIGINS = (
     "https://it-knowledge-map-v2.vercel.app,"
     "http://localhost:5173,http://localhost:3000,"
@@ -63,20 +63,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- Estado global ----------------------------------------------------------
+# --- Global state -----------------------------------------------------------
 _config: Optional[Config] = None
 _release: Any = None
 _orchestrator: Optional[ChatOrchestrator] = None
 _sessions = SessionManager(SESSION_SECRET)
-# Intentos OIDC incompletos, con TTL: sin expiracion crecen para siempre
-# porque solo se consumen en el callback.
+# Incomplete OIDC attempts, with a TTL: without expiration they grow forever,
+# because they are only consumed in the callback.
 PENDING_OIDC_TTL_SECONDS = 600
 OIDC_COOKIE = "ikm_oidc_state"
 _pending_oidc: Dict[str, Dict[str, Any]] = {}
 
 
 def _pending_oidc_prune(now: Optional[float] = None) -> None:
-    """Descarta intentos OIDC pendientes vencidos (mas de TTL)."""
+    """Discards expired pending OIDC attempts (older than the TTL)."""
     current_time = time.monotonic() if now is None else now
     expired = [
         state for state, entry in _pending_oidc.items()
@@ -88,7 +88,7 @@ def _pending_oidc_prune(now: Optional[float] = None) -> None:
 
 
 def _pending_oidc_put(state: str, nonce: str, verifier: str) -> None:
-    """Registra un intento OIDC, podando primero los vencidos."""
+    """Records an OIDC attempt, pruning the expired ones first."""
     _pending_oidc_prune()
     _pending_oidc[state] = {
         "nonce": nonce, "verifier": verifier,
@@ -97,7 +97,7 @@ def _pending_oidc_put(state: str, nonce: str, verifier: str) -> None:
 
 
 def _pending_oidc_pop(state: str) -> Optional[Dict[str, Any]]:
-    """Consume un intento OIDC si existe y no vencio; poda los vencidos."""
+    """Consumes an OIDC attempt if it exists and has not expired; prunes the expired ones."""
     _pending_oidc_prune()
     return _pending_oidc.pop(state, None)
 
@@ -113,7 +113,7 @@ def get_release() -> Any:
     global _release
     if _release is None:
         try:
-            # IKM_RELEASE_DIR apunta a un release o a una carpeta con varios.
+            # IKM_RELEASE_DIR points to a release or to a folder with several.
             mp = RELEASES_DIR / "manifest.json"
             if mp.exists():
                 rid = json.loads(mp.read_text(encoding="utf-8")).get("release_id")
@@ -125,7 +125,7 @@ def get_release() -> Any:
                 else:
                     log.error("no hay ningun release en %s", RELEASES_DIR)
         except Exception as exc:
-            # Sin release se sigue vivo pero /health lo informa: nunca en silencio.
+            # Without a release the app stays up but /health reports it: never silently.
             log.error("no se pudo cargar el release de %s: %s", RELEASES_DIR, exc)
     return _release
 
@@ -135,7 +135,7 @@ def get_orchestrator() -> ChatOrchestrator:
     if _orchestrator is None:
         cfg = get_config()
         release = get_release()
-        # Sin release no se cachea: puede estar disponible en el proximo intento.
+        # Without a release nothing is cached: it may be available on the next attempt.
         adapter = LLMAdapter(cfg.plan_modelo)
         orch = ChatOrchestrator(
             cfg, release,
@@ -176,13 +176,13 @@ def _is_internal_ip(ip: str) -> bool:
 
 
 def client_ip(request: Request) -> str:
-    """IP del cliente para limites por IP.
+    """Client IP for the per-IP limits.
 
-    Los headers solo se leen con IKM_TRUST_PROXY=1; sin esa marca vale la IP
-    del socket. Orden de confianza:
-    1. IKM_CLIENT_IP_HEADER: el header que el proxy del deploy sobreescribe.
-    2. `X-Forwarded-For` de DERECHA a izquierda, salteando saltos internos:
-       el proxy agrega al final; lo de la izquierda lo escribe el cliente.
+    Headers are only read with IKM_TRUST_PROXY=1; without that flag the socket's
+    IP is used. Order of trust:
+    1. IKM_CLIENT_IP_HEADER: the header that the deployment's proxy overwrites.
+    2. `X-Forwarded-For` from RIGHT to left, skipping internal hops: the proxy
+       appends at the end; whatever is on the left was written by the client.
     """
     if os.environ.get("IKM_TRUST_PROXY", "0") == "1":
         header = os.environ.get("IKM_CLIENT_IP_HEADER", "")
@@ -194,7 +194,7 @@ def client_ip(request: Request) -> str:
         for part in reversed(",".join(lines).split(",")):
             ip = _is_valid_ip(re.sub(r"^\[(.+)\](:\d+)?$|^([\d.]+):\d+$", r"\1\3", part.strip()))
             if not ip:
-                break  # un salto que no se entiende corta la cadena: antes solo hay datos del cliente
+                break  # a hop that cannot be parsed breaks the chain: before it there is only client data
             if not _is_internal_ip(ip):
                 return ip
     return request.client.host if request.client else "unknown"
@@ -213,7 +213,7 @@ def health(response: Response) -> Dict[str, Any]:
     rel = get_release()
     orch = get_orchestrator()
     if rel is None:
-        # El health check del hosting debe rechazar un deploy sin contenido.
+        # The hosting health check must reject a deployment without content.
         response.status_code = 503
     return {
         "status": "ok" if rel else "degraded",
@@ -257,7 +257,7 @@ def get_graph() -> Dict[str, Any]:
         raise HTTPException(status_code=404, detail="graph not found")
 
 
-# --- Chat (abierto, rate-limit por IP) --------------------------------------
+# --- Chat (open, per-IP rate limit) -----------------------------------------
 @app.post("/api/chat")
 def chat_endpoint(payload: Dict[str, Any], request: Request) -> Any:
     message = payload.get("message")
@@ -286,7 +286,7 @@ def chat_endpoint(payload: Dict[str, Any], request: Request) -> Any:
     return result
 
 
-# --- Google auth OIDC (base, no exigido por ahora) --------------------------
+# --- Google OIDC auth (base, not required for now) --------------------------
 def _redirect_uri(request: Request) -> str:
     explicit = os.environ.get("GOOGLE_REDIRECT_URI")
     if explicit:
@@ -307,8 +307,8 @@ def google_login(request: Request) -> Any:
         GOOGLE_CLIENT_ID, _redirect_uri(request), state, nonce, challenge
     )
     resp = RedirectResponse(url)
-    # El intento queda atado a este navegador: sin la cookie, un enlace de
-    # callback ajeno abriria la sesion de otra persona (login CSRF).
+    # The attempt is bound to this browser: without the cookie, someone else's
+    # callback link would open another person's session (login CSRF).
     resp.set_cookie(
         OIDC_COOKIE, state, httponly=True, secure=True, samesite="lax",
         max_age=PENDING_OIDC_TTL_SECONDS, path="/api/auth/google",
@@ -331,7 +331,7 @@ def google_callback(request: Request, code: str = "", state: str = "") -> Any:
         )
         claims = oidc.verify_signed_id_token(tokens["id_token"], GOOGLE_CLIENT_ID, pending["nonce"])
     except Exception as exc:
-        # Solo el tipo: el mensaje puede traer datos del intercambio.
+        # Only the type: the message may carry data from the exchange.
         log.warning("fallo el login con Google: %s", type(exc).__name__)
         raise HTTPException(status_code=401, detail="auth_failed") from exc
     user_id = claims.get("sub")

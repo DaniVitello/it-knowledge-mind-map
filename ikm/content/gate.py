@@ -1,7 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
-"""C7 â€” Compuerta de publicacion (L1, capa 9).
+"""C7 — Publication gate (L1, layer 9).
 
-Ejecuta los controles bloqueantes y los reportes (diff, links rotos).
+Runs the blocking checks and the reports (diff, broken links).
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ class GateBlockedError(GateError):
 
 
 def _check_approval(items: List[Any]) -> Tuple[bool, str]:
-    """Verifica que todo elemento del release este approved o sea KB incluida por config."""
+    """Checks that every release element is approved or is KB content included by config."""
     for item in items:
         pub = getattr(item, "publication", None) or (item.get("publication") if isinstance(item, dict) else None)
         if pub is not None and pub not in ("approved", None):
@@ -30,7 +30,7 @@ def _check_approval(items: List[Any]) -> Tuple[bool, str]:
 
 
 def _check_canary(concepts: List[Any], relations: List[Any]) -> Tuple[bool, str]:
-    """Verifica que no aparezca CANARY-NO-PUBLICAR ni relacion hacia ella."""
+    """Checks that neither CANARY-NO-PUBLICAR nor a relation to it appears."""
     for c in concepts:
         title = getattr(c, "title", None) or (c.get("title") if isinstance(c, dict) else "")
         if CANARY.lower() in (title or "").lower():
@@ -48,7 +48,7 @@ def _check_canary(concepts: List[Any], relations: List[Any]) -> Tuple[bool, str]
 
 def _check_references(concepts: List[Any], relations: List[Any],
                        records: List[Any], evidence_items: List[Any]) -> Tuple[bool, str]:
-    """Verifica que todo uid citado exista."""
+    """Checks that every cited uid exists."""
     concept_uids = {getattr(c, "uid", None) or (c.get("uid") if isinstance(c, dict) else None) for c in concepts}
     concept_uids.discard(None)
     for r in relations:
@@ -67,7 +67,7 @@ def _check_references(concepts: List[Any], relations: List[Any],
 
 
 def _check_schemas(concepts: List[Any], relations: List[Any]) -> Tuple[bool, str]:
-    """Verifica que los artefactos validan contra el contrato (basico)."""
+    """Checks that the artifacts validate against the contract (basic)."""
     for c in concepts:
         uid = getattr(c, "uid", None) or (c.get("uid") if isinstance(c, dict) else None)
         if not uid or not str(uid).startswith("c_"):
@@ -80,8 +80,8 @@ def _check_schemas(concepts: List[Any], relations: List[Any]) -> Tuple[bool, str
 
 
 def _check_counts(concepts: List[Any], inventory: Any) -> Tuple[bool, str]:
-    """Verifica que los conceptos por area coincidan con el inventario (si disponible)."""
-    # Comparacion basica: numero de conceptos > 0
+    """Checks that the concepts per area match the inventory (if available)."""
+    # Basic comparison: number of concepts > 0
     if not concepts:
         return False, "sin conceptos en el release"
     return True, "ok"
@@ -103,10 +103,10 @@ def run_gate(
     vault_hash_after: str = "",
     unresolved_signals: int = 0,
 ) -> Dict[str, Any]:
-    """Ejecuta todos los checks bloqueantes y reportes.
+    """Runs every blocking check and report.
 
-    Lanza GateBlockedError si algun check bloqueante falla.
-    Devuelve un reporte con el resultado de cada check.
+    Raises GateBlockedError if any blocking check fails.
+    Returns a report with the result of each check.
     """
     records = records or []
     evidence_items = evidence_items or []
@@ -130,7 +130,7 @@ def run_gate(
                 detail={"check": name, "motivo": detail},
             )
 
-    # Check de senales sin resolver
+    # Check for unresolved signals
     if unresolved_signals > 0:
         raise GateBlockedError(
             "gate_blocked:scan_signals", stage="C7",
@@ -138,10 +138,10 @@ def run_gate(
         )
     report["scan_signals"] = {"ok": True, "detalle": "sin senales sin resolver"}
 
-    # Reportes (no bloqueantes)
+    # Reports (non-blocking)
     broken_links = []
     for r in relations:
-        # Los links rotos ya se reportaron en C3; aca solo contamos
+        # Broken links were already reported in C3; here we only count them
         pass
     report["diff"] = {"ok": True, "detalle": "ver ikm release diff"}
     report["links_rotos"] = {"ok": True, "detalle": f"{len(broken_links)} links rotos"}
@@ -150,6 +150,6 @@ def run_gate(
     return report
 
 
-# Excepciones adicionales
+# Additional exceptions
 class GateValidationError(GateError):
     pass

@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Armado de los archivos del release (C9, capa 11).
+"""Assembly of the release files (C9, layer 11).
 
-Funciones puras que construyen los payloads JSON del release estatico:
-release.json (bootstrap), areas.json, graph.json y la ficha de cada
-concepto. El release es autocontenido: el frontend y el backend consumen
-exactamente estos archivos (diseno v3, seccion 15.2).
+Pure functions that build the JSON payloads of the static release:
+release.json (bootstrap), areas.json, graph.json and the page of each concept.
+The release is self-contained: the frontend and the backend consume exactly
+these files (design v3, section 15.2).
 """
 from __future__ import annotations
 
@@ -25,12 +25,12 @@ CONTRACT_SECTIONS = [
 
 
 def serialize_json(obj: Any) -> bytes:
-    """Serializacion canonica del release (misma forma que escribir_json_atomico)."""
+    """Canonical serialization of the release (same form as write_json_atomic)."""
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
 
 
 def _read_area_yaml(areas_dir: Path) -> Dict[str, Dict[str, Any]]:
-    """Lee el framing de cada area desde ikm/areas/<slug>.yaml (best-effort)."""
+    """Reads the framing of each area from ikm/areas/<slug>.yaml (best-effort)."""
     out: Dict[str, Dict[str, Any]] = {}
     if not areas_dir.exists():
         return out
@@ -46,7 +46,7 @@ def _read_area_yaml(areas_dir: Path) -> Dict[str, Dict[str, Any]]:
 def build_areas_json(catalog: List[Dict[str, Any]],
                          release_concepts: List[Dict[str, Any]],
                          areas_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
-    """areas.json: contrato Area + conteo + framing profesional."""
+    """areas.json: Area contract + count + professional framing."""
     count: Dict[str, int] = {}
     for c in release_concepts:
         a = c.get("area_uid")
@@ -69,11 +69,11 @@ def build_areas_json(catalog: List[Dict[str, Any]],
 
 
 def build_concept_page(ic: Any, catalog: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Ficha publicable de un concepto (concepts/<uid>.json).
+    """Publishable page of a concept (concepts/<uid>.json).
 
-    Campos del contrato Concept + meta de navegacion (numero, tags,
-    sections_missing, related_uids). Las marcas de verificacion se
-    conservan SIEMPRE: son senales de integridad, no ruido.
+    Fields of the Concept contract + navigation metadata (numero, tags,
+    sections_missing, related_uids). Verification marks are ALWAYS kept: they
+    are integrity signals, not noise.
     """
     parsed = ic.parsed
     fm = parsed.frontmatter if isinstance(parsed.frontmatter, dict) else {}
@@ -106,7 +106,7 @@ def build_concept_page(ic: Any, catalog: List[Dict[str, Any]]) -> Dict[str, Any]
 
 def add_neighbors(concept_pages: Dict[str, Dict[str, Any]],
                     relations: List[Any]) -> None:
-    """Agrega related_uids a cada ficha (ambas direcciones, orden estable)."""
+    """Adds related_uids to each concept page (both directions, stable order)."""
     neighbors: Dict[str, set] = {uid: set() for uid in concept_pages}
     for r in relations:
         su = r.source_uid if hasattr(r, "source_uid") else r.get("source_uid")
@@ -120,10 +120,10 @@ def add_neighbors(concept_pages: Dict[str, Dict[str, Any]],
 
 def build_graph_json(positions: Dict[str, Any],
                          relations: List[Any]) -> Dict[str, Any]:
-    """graph.json: nodos con posicion + aristas con uid de relacion.
+    """graph.json: nodes with position + edges with the relation uid.
 
-    Las aristas carry el uid para abrir la explicacion quoted en <300 ms
-    sin recomputar identidad (criterio 15.3).
+    Edges carry the uid so the quoted explanation opens in <300 ms without
+    recomputing the identity (criterion 15.3).
     """
     by_pair: Dict[tuple, Any] = {}
     for r in relations:
@@ -155,10 +155,10 @@ def build_graph_json(positions: Dict[str, Any],
 def build_release_json(release_concepts: List[Dict[str, Any]],
                            areas_json: List[Dict[str, Any]],
                            counts: Dict[str, int]) -> Dict[str, Any]:
-    """release.json: bootstrap del frontend (indice liviano de conceptos).
+    """release.json: frontend bootstrap (lightweight concept index).
 
-    No incluye release_id: vive en manifest.json y en el nombre del
-    directorio (evita referencia circular con el hash de contenido).
+    Does not include release_id: it lives in manifest.json and in the directory
+    name (avoids a circular reference with the content hash).
     """
     index = []
     for c in sorted(release_concepts, key=lambda x: (x.get("area_uid") or "", x.get("numero") or 0, x["uid"])):

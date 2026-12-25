@@ -62,7 +62,7 @@
       "type": "string"
     }
   },
-  "description": "Dirigida: A->B y B->A son dos relaciones.",
+  "description": "Directed: A->B and B->A are two relations.",
   "properties": {
     "cross_area": {
       "default": false,

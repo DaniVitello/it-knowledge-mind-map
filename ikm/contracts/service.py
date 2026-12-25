@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Entidades del servicio: tablas de base de datos (L0.3).
+"""Service entities: database tables (L0.3).
 
-Solo definen contratos. El acceso a datos y las migraciones son L5.
+They only define contracts. Data access and migrations belong to L5.
 """
 from __future__ import annotations
 

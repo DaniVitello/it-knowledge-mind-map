@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Que le falta al mapa: huecos por nota, conceptos por crear y plan de trabajo.
+"""What the map is missing: gaps per note, concepts to create and work plan.
 
-`knowledge.json` viaja en el release, asi que el sitio le muestra al lector lo
-mismo que usa el orquestador para decidir que completar.
+`knowledge.json` travels in the release, so the site shows the reader the same
+thing the orchestrator uses to decide what to complete.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from ikm.content.vocabulary import Vocabulary, name_key, read_yaml
 from ikm.contracts.errors import AbortStage
 from ikm.contracts.utils import atomic_write
 
-# De mas a menos grave. `conexiones` lo resuelve una persona (`links`), no la investigacion.
+# From most to least serious. `conexiones` is solved by a person (`links`), not by research.
 WEIGHT = {"secciones": 4, "sin_verificar": 2, "fuentes": 1}
 MIN_NEIGHBORS = 2
 HEADER = ("# Conceptos que faltan en el mapa. status: approved | rejected.\n"
@@ -48,7 +48,7 @@ def _find_gaps(concept_page: Dict[str, Any]) -> List[str]:
 
 def build_knowledge(payloads: Dict[str, Any], voc: Vocabulary, mentioned: Dict[str, List[str]],
                         curated: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """`mencionados`: nombre que las notas citan y no existe -> uids que lo citan."""
+    """`mentioned`: name that the notes cite and does not exist -> uids that cite it."""
     index = payloads["release.json"]["concepts"]
     areas = {a["uid"] for a in payloads["areas.json"]}
     gaps, total, with_sources, complete_items = {}, Counter(), Counter(), Counter()
@@ -81,8 +81,9 @@ def build_knowledge(payloads: Dict[str, Any], voc: Vocabulary, mentioned: Dict[s
 
 
 def plan_jobs(payloads: Dict[str, Any], area: Optional[str] = None) -> List[Dict[str, Any]]:
-    """Trabajos en orden: primero crear lo aprobado; despues lo mas grave y, a
-    igual gravedad, lo que mas conceptos necesitan para poder estudiarse."""
+    """Jobs in order: first create what was approved; then the most serious and, for
+    equal seriousness, whatever more concepts need before they can be studied.
+    """
     k = payloads["knowledge.json"]
     area_name = {a["uid"]: a["name"] for a in payloads["areas.json"]}
     concepts = {c["uid"]: c for c in payloads["release.json"]["concepts"]}
@@ -103,7 +104,7 @@ def plan_jobs(payloads: Dict[str, Any], area: Optional[str] = None) -> List[Dict
 
 
 def compare_knowledge(before: Dict[str, Any], now: Dict[str, Any]) -> List[str]:
-    """Notas que perdieron fuentes o secciones respecto de lo publicado."""
+    """Notes that lost sources or sections compared with what is published."""
     if "knowledge.json" not in before or "knowledge.json" not in now:
         return []
     a, b = before["knowledge.json"]["gaps"], now["knowledge.json"]["gaps"]

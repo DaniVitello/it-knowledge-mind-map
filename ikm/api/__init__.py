@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Plano de servicio de IT Knowledge Map v2 (capas L2-L3).
+"""Service plane of IT Knowledge Map v2 (layers L2-L3).
 
-Consumidor del release inmutable: auth, limites, recuperacion, chat, llm, verify.
+Consumes the immutable release: auth, limits, retrieval, chat, llm, verify.
 """

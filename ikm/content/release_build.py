@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Release build: encadena C0-C9 sobre el vault real y produce un release
-estatico autocontenido (diseno v3, seccion 15.2).
+"""Release build: chains C0-C9 over the real vault and produces a self-contained
+static release (design v3, section 15.2).
 
-Salida: workdir/releases/<release_id>/ con manifest.json, release.json,
+Output: workdir/releases/<release_id>/ with manifest.json, release.json,
 areas.json, graph.json, relations.json, client-index.json, chunks.json,
-graph-positions.json y concepts/<uid>.json. Hashes verificados contra disco.
+graph-positions.json and concepts/<uid>.json. Hashes verified against disk.
 """
 from __future__ import annotations
 
@@ -41,9 +41,9 @@ WORKDIR = Path(os.environ.get("IKM_WORKDIR", str(Path(__file__).resolve().parent
 
 def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = None,
                   curated_dir: Path = CURATED_DIR) -> Dict[str, Any]:
-    """Ejecuta C0-C9 sobre el vault y produce un release. Devuelve el manifest.
+    """Runs C0-C9 over the vault and produces a release. Returns the manifest.
 
-    Determinista: nunca llama al modelo; lo humano entra por `curado_dir`.
+    Deterministic: never calls the model; human input comes through `curated_dir`.
     """
     cfg = Config()
     pc = pc or PublishConfig.load()
@@ -51,12 +51,12 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     if not Path(pc.vault_root).is_dir():
         raise AbortStage("vault_not_found", stage="C0", detail={
             "vault_root": pc.vault_root, "motivo": "definir IKM_VAULT_ROOT o usar `release enrich` sobre lo publicado"})
-    # Antes de leer nada: la compuerta compara contra el estado final.
+    # Before reading anything: the gate compares against the final state.
     hash_before = vault_tree_hash(pc.vault_root)
     runner = ContentRunner(WORKDIR, cfg, pc.vault_root)
     catalog = area_catalog(pc.vault_root)
 
-    # C0: Inventario
+    # C0: Inventory
     print("[C0] Inventario...")
     def run_inventory():
         return build_inventory(pc)
@@ -67,7 +67,7 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     runner.record(inventory_stage)
     print(f"  -> {inventory_stage.output.summary.total} elementos")
 
-    # C1: Parseo
+    # C1: Parsing
     print("[C1] Parseo...")
     paths = _iter_files([pc.vault_root], pc)
     notes = [(r, sha256_text(r.as_posix())[:16]) for r in paths]
@@ -84,7 +84,7 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     runner.record(parse_stage)
     print(f"  -> {len(parsed)} notas parseadas")
 
-    # C2: Identidad
+    # C2: Identity
     print("[C2] Identidad...")
     registry_path = WORKDIR / "identity-registry.yml"
     def run_identity():
@@ -105,7 +105,7 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     runner.record(identity_stage)
     print(f"  -> {len(concepts)} conceptos con uid")
 
-    # C3: Grafo
+    # C3: Graph
     print("[C3] Grafo...")
     reg_data = yaml.safe_load(registry_path.read_text(encoding="utf-8")) if registry_path.exists() else {"entries": []}
     uid_to_path = {e["uid"]: e["ruta"] for e in reg_data.get("entries", [])}
@@ -123,7 +123,7 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     runner.record(links_stage)
     print(f"  -> {len(rels)} relaciones, {len(broken)} links rotos")
 
-    # C4: Relaciones tipadas + explicacion quoted
+    # C4: Typed relations + quoted explanation
     print("[C4] Relaciones...")
     targets = TargetIndex(concepts)
     wikilinks_info = []
@@ -145,7 +145,7 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
                 })
 
     def run_relations():
-        # Lo curado se aplica en C4b, cuando la direccion ya es definitiva.
+        # Curated data is applied in C4b, when the direction is already final.
         return collapse_reciprocal(enrich_relations(list(rels), wikilinks_info))
     def validate_relations(x):
         return x
@@ -157,11 +157,11 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     typed = sum(1 for r in enriched if r.type.value != "untyped")
     print(f"  -> {len(enriched)} conexiones únicas (de {len(rels)} dirigidas) | quoted={quoted} | tipificadas={typed}")
 
-    # C5/C6: Journey (sin registros curados por ahora)
+    # C5/C6: Journey (no curated records for now)
     print("[C5] Journey: sin registros curados, skip")
     print("[C6] Links: sin registros, skip")
 
-    # C7: Compuerta
+    # C7: Gate
     print("[C7] Compuerta...")
     from ikm.content.gate import run_gate
     hash_after = vault_tree_hash(pc.vault_root)
@@ -176,7 +176,7 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     runner.save_output("gate-report", gate_report)
     print("  -> compuerta PASSED")
 
-    # C8: Derivados (con area real por concepto)
+    # C8: Derived data (with the actual area of each concept)
     print("[C8] Derivados...")
     release_concepts = []
     for ic in concepts:
@@ -209,7 +209,7 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     write_json_atomic(derived_dir / "graph-positions.json", positions)
     print(f"  -> {len(chunks)} chunks, {len(positions.get('nodes', []))} nodos")
 
-    # C9: Empaquetado — release autocontenido con hashes reales
+    # C9: Packaging — self-contained release with actual hashes
     print("[C9] Empaquetado...")
     areas_json = build_areas_json(catalog, release_concepts, Path(__file__).resolve().parent.parent / "areas")
     graph_json = build_graph_json(positions, enriched)
@@ -235,7 +235,7 @@ def release_build(pc: Optional[PublishConfig] = None, workdir: Optional[Path] = 
     for uid, concept_page in concept_pages.items():
         payloads[f"concepts/{uid}.json"] = concept_page
 
-    # C4b: necesita los chunks para citar evidencia, por eso corre sobre los archivos.
+    # C4b: it needs the chunks to cite evidence, so it runs on the files.
     print("[C4b] Conexiones...")
     payloads, report = enrich(payloads, curated_dir)
     runner.save_output("enrich-report", report)

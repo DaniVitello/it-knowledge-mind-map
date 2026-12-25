@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Pipeline de contenido de IT Knowledge Map v2 (capas L1-L4).
+"""Content pipeline of IT Knowledge Map v2 (layers L1-L4).
 
-Plano de contenido: lee el vault y el material del Journey (solo lectura),
-asigna identidades, resuelve relaciones, aplica la politica de publicacion,
-genera derivados y empaqueta el release inmutable.
+Content plane: reads the vault and the Journey material (read-only), assigns
+identities, resolves relations, applies the publication policy, generates the
+derived data and packages the immutable release.
 """

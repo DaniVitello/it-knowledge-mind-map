@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Que cuenta como fuente de una nota.
+"""What counts as a source of a note.
 
-La URL de un ejemplo de codigo no respalda nada: solo valen las de la seccion
-`## Fuentes` y las citadas en la prosa que apuntan a un sitio real.
+The URL of a code example backs nothing up: only those in the `## Fuentes`
+section and those cited in the prose that point to a real site count.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def is_real_url(url: str) -> bool:
 
 
 def extract_sources(markdown: str) -> List[SourceRef]:
-    """Fuentes en orden, sin repetir: primero la seccion Fuentes, despues la prosa."""
+    """Sources in order, without repeats: first the Fuentes section, then the prose."""
     seen = {}
     for section in _SECTION.findall(markdown):
         for title, url in _LINK.findall(section):

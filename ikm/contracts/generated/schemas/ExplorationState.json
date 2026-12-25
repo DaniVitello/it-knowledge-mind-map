@@ -45,7 +45,7 @@
       "type": "string"
     }
   },
-  "description": "Vive en el cliente; versionado junto al release.",
+  "description": "Lives in the client; versioned along with the release.",
   "properties": {
     "camera": {
       "anyOf": [

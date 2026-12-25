@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""C2 â€” Identidad estable (L1, capa 4).
+"""C2 — Stable identity (L1, layer 4).
 
-Asigna uid desde un registro externo al vault; detecta renombres.
-No modifica el vault ni escribe uid en las notas.
+Assigns uids from a registry external to the vault; detects renames.
+Does not modify the vault or write uids into the notes.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ REGISTRY_VERSION = 1
 
 
 class IdentityConflictError(AbortStage):
-    """Conflicto de identidad (rename ambiguo o uid duplicado)."""
+    """Identity conflict (ambiguous rename or duplicate uid)."""
     pass
 
 
@@ -51,7 +51,7 @@ def _save_registry(path: Path, data: Dict[str, Any]) -> None:
 
 
 def detect_rename(old: Dict[str, Any], new: ParsedConcept) -> bool:
-    """Misma ruta con igual hash o titulo -> mismo concepto (rename detectado)."""
+    """Same path with equal hash or title -> same concept (rename detected)."""
     if old.get("ruta") and new.ruta and old["ruta"] == new.ruta:
         return True
     same_hash = old.get("content_hash") and old["content_hash"] == new.content_hash
@@ -60,9 +60,9 @@ def detect_rename(old: Dict[str, Any], new: ParsedConcept) -> bool:
 
 
 def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[IdentifiedConcept]:
-    """Lee identity-registry; asigna uid a cada concepto; detecta renombres.
+    """Reads identity-registry; assigns a uid to each concept; detects renames.
 
-    Aborta si: conflicto de renombre sin resolver; uid duplicado.
+    Aborts on: unresolved rename conflict; duplicate uid.
     """
     registry = _load_registry(registry_path)
     original_entries = list(registry.get("entries", []))
@@ -76,8 +76,8 @@ def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Identi
 
     result: List[IdentifiedConcept] = []
     entries = list(original_entries)
-    # Una entrada cuya nota sigue en su lugar no es candidata a renombre: la
-    # nota nueva es otra con el mismo titulo, no la misma movida.
+    # An entry whose note is still in place is not a rename candidate: the new
+    # note is another one with the same title, not the same one moved.
     current_paths = {getattr(pc, "ruta", None) for pc in parsed}
     consumed: set[str] = {e["uid"] for e in original_entries if e.get("ruta") in current_paths}
     new_entries: List[Dict[str, Any]] = []
@@ -87,18 +87,18 @@ def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Identi
         title = getattr(pc, "titulo", "") or ""
         content_hash = getattr(pc, "content_hash", "") or ""
 
-        # 1. Misma ruta -> reusar uid
+        # 1. Same path -> reuse the uid
         if path and path in by_path:
             entry = by_path[path]
             uid = entry["uid"]
-            # actualizar hash/titulo si cambiaron
+            # update hash/title if they changed
             entry["content_hash"] = content_hash
             entry["titulo"] = title
             identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=path)
             result.append(identified)
             continue
 
-        # 2. Ruta nueva: buscar en entradas ORIGINALES por hash o titulo
+        # 2. New path: search the ORIGINAL entries by hash or title
         candidates = []
         seen_uids = set()
         for e in original_entries:
@@ -114,7 +114,7 @@ def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Identi
         if len(candidates) == 1:
             entry = candidates[0]
             uid = entry["uid"]
-            # rename: actualizar ruta
+            # rename: update the path
             entry["ruta"] = path
             entry["content_hash"] = content_hash
             entry["titulo"] = title
@@ -133,7 +133,7 @@ def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Identi
                 },
             )
 
-        # 3. Sin match -> nuevo uid
+        # 3. No match -> new uid
         uid = new_uid("concept")
         if uid in used_uids:
             raise IdentityConflictError(
@@ -154,7 +154,7 @@ def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Identi
         identified = IdentifiedConcept(uid=uid, parsed=pc, ruta=path)
         result.append(identified)
 
-    # Verificar uids duplicados en el resultado
+    # Check for duplicate uids in the result
     result_uids = [ic.uid for ic in result]
     if len(result_uids) != len(set(result_uids)):
         raise IdentityConflictError(
@@ -162,7 +162,7 @@ def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Identi
             detail={"uids": [u for u in result_uids if result_uids.count(u) > 1]},
         )
 
-    # Guardar registry actualizado
+    # Save the updated registry
     registry["entries"] = entries
     _save_registry(registry_path, registry)
 
@@ -170,6 +170,6 @@ def assign_uids(parsed: List[ParsedConcept], registry_path: Path) -> List[Identi
 
 
 def assign_uids_simple(parsed: List[ParsedConcept], registry_path: Path) -> List[IdentifiedConcept]:
-    """Alias para compatibilidad con el stub original."""
+    """Alias kept for compatibility with the original stub."""
     return assign_uids(parsed, registry_path)
 

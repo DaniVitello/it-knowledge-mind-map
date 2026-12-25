@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Enlace de entidades contra titulos y alias (L3, capa 16)."""
+"""Entity linking against titles and aliases (L3, layer 16)."""
 from __future__ import annotations
 
 from typing import Any, List, Tuple
@@ -12,10 +12,10 @@ def _get_field(obj: Any, name: str, default: Any = None) -> Any:
 
 
 def link_entities(question: str, concepts: List[Any]) -> List[str]:
-    """uids de los conceptos nombrados por titulo o alias, como palabra completa.
+    """uids of the concepts named by title or alias, as a whole word.
 
-    El nombre mas especifico va primero ("Testing Backend" antes que "Testing");
-    a igual largo, el orden en que aparecen en la pregunta.
+    The most specific name goes first ("Testing Backend" before "Testing");
+    for equal length, the order in which they appear in the question.
     """
     normalized_question = normalize(question)
     hits: List[Tuple[int, int, str]] = []

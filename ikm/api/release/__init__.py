@@ -1,2 +1,2 @@
 # -*- coding: utf-8 -*-
-"""L2 — Carga y validacion del release en el backend (capa 13)."""
+"""L2 — Release loading and validation in the backend (layer 13)."""

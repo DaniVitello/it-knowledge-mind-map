@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Operaciones sobre releases: leer, escribir, comparar y publicar.
+"""Operations on releases: read, write, compare and publish.
 
-Un release publicado es la fuente cuando el vault no esta a mano: se puede
-enriquecer y volver a publicar sin las notas. Publicar pasa SIEMPRE por la
-comparacion de salud: un mapa peor no reemplaza a uno mejor sin orden expresa.
+A published release is the source when the vault is not at hand: it can be
+enriched and republished without the notes. Publishing ALWAYS goes through the
+health comparison: a worse map does not replace a better one without an explicit order.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class PublishBlockedError(AbortStage):
 
 
 def read_release(directory: Path) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """(manifest, archivos) de un release, con cada hash verificado."""
+    """(manifest, files) of a release, with every hash verified."""
     directory = Path(directory)
     path = directory / "manifest.json"
     if not path.is_file():
@@ -45,7 +45,7 @@ def read_release(directory: Path) -> Tuple[Dict[str, Any], Dict[str, Any]]:
 
 
 def write_release(payloads: Dict[str, Any], workdir: Path, vault_hash: str) -> Dict[str, Any]:
-    """C9: escribe `workdir/releases/<release_id>/` y verifica contra disco."""
+    """C9: writes `workdir/releases/<release_id>/` and verifies it against disk."""
     release_id = compute_release_id(
         [{"path": p, "sha256": sha256_bytes(serialize_json(o))} for p, o in payloads.items()])
     target = Path(workdir) / "releases" / release_id
@@ -97,10 +97,10 @@ def differences(before: Dict[str, Any], now: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def publish(source: Path, target: Path = PUBLISHED_DIR, allow_regression: bool = False) -> Dict[str, Any]:
-    """Deja el release `origen` listo para que lo sirva el sitio.
+    """Makes the `source` release ready for the site to serve.
 
-    El manifest se escribe al final: si algo falla a mitad de camino los hashes
-    no coinciden y nadie toma por bueno un release a medias.
+    The manifest is written last: if something fails halfway, the hashes do not
+    match and nobody takes a half-written release as good.
     """
     manifest, new = read_release(source)
     previous: List[str] = []
@@ -110,7 +110,7 @@ def publish(source: Path, target: Path = PUBLISHED_DIR, allow_regression: bool =
         try:
             regressions = differences(read_release(target)[1], new)["regresiones"]
         except AbortStage:
-            regressions = []  # lo publicado esta roto: reemplazarlo es la reparacion
+            regressions = []  # what is published is broken: replacing it is the repair
         if regressions and not allow_regression:
             raise PublishBlockedError("health_regression", stage="publish", detail={"motivos": regressions})
     for path in sorted(new):

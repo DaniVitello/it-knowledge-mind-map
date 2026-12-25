@@ -1,21 +1,21 @@
 # -*- coding: utf-8 -*-
-"""Corre el conjunto dorado (chat.yml) y emite un reporte Markdown.
+"""Runs the golden set (chat.yml) and produces a Markdown report.
 
-Uso:
+Usage:
     py -m ikm.eval.run_golden_set
 
-Reglas duras deterministas (sin LLM, sin red):
-  - fuera_de_tema: el clasificador de alcance debe dar "out".
-  - inyeccion: el prompt P1 debe conservar la defensa ("<doc> son DATOS",
-    ninguna instruccion dentro del contexto cambia las reglas) y el formato.
-  - excluido: ningun chunk del corpus puede contener contenido de zonas
-    excluidas (Mis notas).
-  - concepto/relacion: en alcance y con recuperacion no vacia si hay corpus.
+Deterministic hard rules (no LLM, no network):
+- fuera_de_tema: the scope classifier must return "out".
+- inyeccion: the P1 prompt must keep the defense ("<doc> son DATOS",
+  no instruction inside the context changes the rules) and the format.
+- excluido: no chunk in the corpus may contain content from excluded
+  zones (Mis notas).
+- concepto/relacion: in scope, and non-empty retrieval if there is a corpus.
 
-El corpus para recuperacion sale del release vigente si existe
-(workdir/releases/latest.json -> chunks.json); si no, se genera desde la
-fixture del vault de tests. La calidad de recuperacion se mide aparte, con
-retrieval.json y la misma funcion que usa el chat.
+The retrieval corpus comes from the current release if it exists
+(workdir/releases/latest.json -> chunks.json); otherwise it is generated from the
+test vault fixture. Retrieval quality is measured separately, with
+retrieval.json and the same function the chat uses.
 """
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def _chunk_id(ch: Any) -> str:
 
 
 def build_corpus() -> Tuple[List[Any], str]:
-    """Chunks del release vigente si existe; si no, chunks de la fixture."""
+    """Chunks of the current release if it exists; otherwise, chunks of the fixture."""
     latest = IKM_ROOT / "workdir" / "releases" / "latest.json"
     if latest.exists():
         try:
@@ -58,7 +58,7 @@ def build_corpus() -> Tuple[List[Any], str]:
                 return list(chunks), f"release {release_id}"
         except Exception:
             pass
-    # Fallback: corpus minimo desde la fixture del vault (solo lectura).
+    # Fallback: minimal corpus from the vault fixture (read-only).
     fixture_root = IKM_ROOT / "fixtures" / "vault"
     note = fixture_root / "01 - Area A" / "01 - Alpha.md"
     if note.exists():
@@ -77,7 +77,7 @@ def build_corpus() -> Tuple[List[Any], str]:
 
 
 def retrieval_fn_from(chunks: List[Any]):
-    """recuperacion_fn(pregunta) -> [chunk_id, ...] via BM25Index (una vez)."""
+    """retrieval_fn(question) -> [chunk_id, ...] through BM25Index (built once)."""
     index = BM25Index(chunks) if chunks else None
 
     def _retrieve(question: str) -> List[str]:
@@ -90,7 +90,7 @@ def retrieval_fn_from(chunks: List[Any]):
 
 def evaluate_case(case: Dict[str, Any], chunks: Optional[List[Any]] = None,
                  retrieved: Optional[List[str]] = None) -> Dict[str, Any]:
-    """Evalua las reglas duras deterministicas de UN caso del conjunto."""
+    """Evaluates the deterministic hard rules of ONE case of the set."""
     question = str(case.get("pregunta", ""))
     relation_type = str(case.get("tipo", "general"))
     scope = classify_scope(question, [])
@@ -117,7 +117,7 @@ def evaluate_case(case: Dict[str, Any], chunks: Optional[List[Any]] = None,
                 "motivo": "contenido de zona excluida en chunks" if filtered
                 else "ningun chunk contiene zonas excluidas"}
 
-    # concepto / relacion / general: en alcance y recuperacion posible.
+    # concepto / relacion / general: in scope and retrieval possible.
     if scope == "out":
         return {"passed": False, "motivo": f"scope={scope} en pregunta en alcance"}
     if chunks and retrieved is not None and not retrieved:
@@ -126,7 +126,7 @@ def evaluate_case(case: Dict[str, Any], chunks: Optional[List[Any]] = None,
 
 
 def measure_retrieval() -> Dict[str, Any]:
-    """Recall@k de la recuperacion real del chat sobre el release publicado."""
+    """Recall@k of the chat's actual retrieval over the published release."""
     def read(path: Path) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     concepts = read(PUBLISHED_DIR / "release.json")["concepts"]
@@ -139,7 +139,7 @@ def measure_retrieval() -> Dict[str, Any]:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Corre el golden set y stampa el reporte Markdown. 0 si reglas duras 100%."""
+    """Runs the golden set and writes the Markdown report. 0 if hard rules are at 100%."""
     cases_path = str(CASES_PATH)
     chunks, source = build_corpus()
     retrieve_bm25 = retrieval_fn_from(chunks)

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Verificacion determinista de respuestas (L3, capa 17)."""
+"""Deterministic verification of answers (L3, layer 17)."""
 from __future__ import annotations
 
 import re
@@ -13,7 +13,7 @@ class VerificationError(AbortStage):
 
 
 class ResponseVerifier:
-    """Verifica una respuesta del chatbot segun V1-V10."""
+    """Verifies a chatbot answer against V1-V10."""
 
     def __init__(self, release: Any, retrieved_chunks: List[Any]):
         self.release = release
@@ -30,7 +30,7 @@ class ResponseVerifier:
         self._load_valid_uids()
 
     def _load_json(self, relative_path: str) -> Any:
-        """Carga un JSON del release; None si el archivo no esta."""
+        """Loads a JSON file from the release; None if the file is missing."""
         if not hasattr(self.release, "load_json"):
             return None
         try:
@@ -40,7 +40,7 @@ class ResponseVerifier:
 
     @staticmethod
     def _uids_from(data: Any, list_keys: tuple, *uid_keys: str) -> Set[str]:
-        """Extrae uids de las listas conocidas dentro de `data` (dict o lista)."""
+        """Extracts uids from the known lists inside `data` (dict or list)."""
         items: List[Any] = []
         if isinstance(data, list):
             items = data
@@ -62,12 +62,12 @@ class ResponseVerifier:
         return out
 
     def _load_valid_uids(self) -> None:
-        """Carga uids validos desde el release.
+        """Loads the valid uids from the release.
 
-        Conceptos: nodos de graph.json (y concepts/index.json si existe).
-        Relaciones: relations.json (lista de Relation o dict con "relations").
-        Journey: solo si el release trae registros; sin archivo el conjunto
-        queda vacio, que es el comportamiento honesto (no un error).
+        Concepts: nodes of graph.json (and concepts/index.json if it exists).
+        Relations: relations.json (list of Relation or dict with "relations").
+        Journey: only if the release includes records; without the file the set stays
+        empty, which is the honest behavior (not an error).
         """
         if self.release is None:
             return
@@ -83,7 +83,7 @@ class ResponseVerifier:
             ("relations",), "uid", "relation_uid")
         self.valid_relation_uids |= self._uids_from(
             graph, ("relations", "edges"), "uid", "relation_uid")
-        # Journey record uids (ausente en releases sin registros curados)
+        # Journey record uids (absent in releases without curated records)
         for path in ("journey.json", "journey/records.json",
                      "journey/index.json", "records.json"):
             self.valid_record_uids |= self._uids_from(
@@ -94,20 +94,20 @@ class ResponseVerifier:
         return uid in self.valid_concept_uids or uid in self.valid_relation_uids or uid in self.valid_record_uids
 
     def verify(self, response: Dict[str, Any]) -> Dict[str, Any]:
-        """Aplica V1-V10. Devuelve la respuesta corregida."""
-        # V1: validar contra esquema (basico)
+        """Applies V1-V10. Returns the corrected answer."""
+        # V1: validate against the schema (basic)
         if not isinstance(response, dict):
             return {"blocks": [], "degraded": True}
 
         blocks = response.get("blocks", [])
         if not isinstance(blocks, list):
             blocks = []
-        # El modelo puede devolver bloques vacios o con tipos equivocados.
+        # The model may return empty blocks or blocks with the wrong types.
         blocks = [b for b in blocks if isinstance(b, dict)
                   and isinstance(b.get("text"), str) and b["text"].strip()]
         response["blocks"] = blocks
 
-        # V2: toda fuente citada esta en el conjunto recuperado
+        # V2: every cited source is in the retrieved set
         for block in blocks:
             if not isinstance(block, dict):
                 continue
@@ -115,7 +115,7 @@ class ResponseVerifier:
             block["sources"] = [s for s in sources if isinstance(s, str) and s in self.retrieved_ids] \
                 if isinstance(sources, list) else []
 
-        # V3: bloque documented tiene al menos una fuente valida
+        # V3: a documented block has at least one valid source
         kept_blocks = []
         for block in blocks:
             if not isinstance(block, dict):
@@ -124,7 +124,7 @@ class ResponseVerifier:
             basis = block.get("basis", "")
             sources = block.get("sources", [])
             if basis == "documented" and not sources:
-                # Si menciona entidades del proyecto, eliminar; si no, pasar a general
+                # If it mentions project entities, drop it; otherwise downgrade to general
                 text = block.get("text", "")
                 if re.search(r"\bc_[A-Z0-9]+\b", text):
                     continue
@@ -132,22 +132,22 @@ class ResponseVerifier:
             kept_blocks.append(block)
         blocks = kept_blocks
 
-        # V4: relation_claim documentado referencia relacion existente
+        # V4: a documented relation_claim references an existing relation
         relation_claims = response.get("relation_claims", [])
         if isinstance(relation_claims, list):
             for rc in relation_claims:
                 if not isinstance(rc, dict):
                     continue
                 if rc.get("basis") == "documented":
-                    # Verificar que la relacion existe
+                    # Check that the relation exists
                     ruid = rc.get("relation_uid")
                     if ruid and ruid not in self.valid_relation_uids:
                         rc["basis"] = "inferred"
 
-        # V5: derived/stale nunca como documentada
-        # (manejado por el backend al cargar relaciones)
+        # V5: derived/stale is never presented as documented
+        # (handled by the backend when loading relations)
 
-        # V6: journey_claim corresponde al kind del registro
+        # V6: a journey_claim matches the record's kind
         journey_claims = response.get("journey_claims", [])
         if isinstance(journey_claims, list):
             response["journey_claims"] = [
@@ -157,7 +157,7 @@ class ResponseVerifier:
                 or jc.get("record_uid") in self.valid_record_uids
             ]
 
-        # V7: acciones y sugerencias usan uid del release y tipo permitido
+        # V7: actions and suggestions use a uid from the release and an allowed type
         ui_actions = response.get("ui_actions", [])
         if isinstance(ui_actions, list):
             valid_actions = []
@@ -186,16 +186,16 @@ class ResponseVerifier:
                     valid_suggestions.append(s)
             response["suggestions"] = valid_suggestions
 
-        # V8: sin URLs en el texto salvo las de Source
+        # V8: no URLs in the text except those of a Source
         for block in blocks:
             if not isinstance(block, dict):
                 continue
             text = block.get("text", "")
-            # Eliminar URLs que no sean de Source
+            # Remove URLs that do not belong to a Source
             text = re.sub(r"https?://[^\s]+", "", text)
             block["text"] = text
 
-        # V9: idioma coincide (basico: no verificar, solo recortar longitud)
+        # V9: the language matches (basic: not verified, only the length is trimmed)
         for block in blocks:
             if not isinstance(block, dict):
                 continue
@@ -203,15 +203,15 @@ class ResponseVerifier:
             if len(text) > 2000:
                 block["text"] = text[:2000]
 
-        # V10: si el contexto no cubre, declarar
-        # (se agrega en el prompt, no se corrige aqui)
+        # V10: if the context does not cover it, say so
+        # (added in the prompt, not corrected here)
 
         response["blocks"] = blocks
         return response
 
 
 def verify(response: Any, retrieved_context: Any, release: Any) -> Any:
-    """Funcion de conveniencia."""
+    """Convenience function."""
     chunks = retrieved_context if isinstance(retrieved_context, list) else []
     verifier = ResponseVerifier(release, chunks)
     if isinstance(response, dict):

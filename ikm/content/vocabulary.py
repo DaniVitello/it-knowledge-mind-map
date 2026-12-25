@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Vocabulario del mapa: de un nombre escrito en una nota al uid del concepto.
+"""Vocabulary of the map: from a name written in a note to the concept's uid.
 
-Un nombre que puede ser dos conceptos no se adivina: se informa como ambiguo.
+A name that could be two concepts is not guessed: it is reported as ambiguous.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from ikm.contracts.text import normalize
 
 
 def name_key(s: str) -> str:
-    """'Subnetting / CIDR:' y 'subnetting/cidr' son el mismo nombre."""
+    """'Subnetting / CIDR:' and 'subnetting/cidr' are the same name."""
     return re.sub(r"\s*/\s*", "/", normalize(s)).strip(" :.,;")
 
 
@@ -61,8 +61,9 @@ class Vocabulary:
         return sorted({name_key(n) for n in [self.title(uid), *self.alias[uid]]}, key=lambda n: (-len(n), n))
 
     def search(self, name: str, source: str) -> Tuple[Optional[str], bool]:
-        """(uid, ambiguo). Titulo antes que alias; despues, la misma area que la
-        nota de origen; despues, el canonico curado."""
+        """(uid, ambiguous). Title before alias; then the same area as the source note;
+        then the curated canonical one.
+        """
         key = name_key(name)
         candidates = self._by_name.get(key) or self._by_name.get(
             name_key(re.sub(r"\([^)]*\)", "", key))) or []
@@ -79,7 +80,7 @@ class Vocabulary:
         return (canonical[0], False) if len(canonical) == 1 else (None, True)
 
     def mentions(self, text: str, source: str) -> List[str]:
-        """uids de los conceptos nombrados en un texto libre, sin el propio."""
+        """uids of the concepts named in a free text, without its own."""
         if self._regex is None:
             return []
         area = self.concepts.get(source, {}).get("area_uid")

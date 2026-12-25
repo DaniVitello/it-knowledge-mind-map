@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""C3 — Grafo: resolucion de links (L1, capa 5).
+"""C3 — Graph: link resolution (L1, layer 5).
 
-Resuelve WikiLinks con las reglas de Obsidian, crea relaciones dirigidas
-y calcula cross_area. No tipifica ni explica.
+Resolves WikiLinks with Obsidian's rules, creates directed relations and
+computes cross_area. Does not assign types or explanations.
 """
 from __future__ import annotations
 
@@ -14,16 +14,16 @@ from ikm.contracts.errors import AbortStage
 from ikm.contracts.ids import relation_uid
 from ikm.contracts.release import Relation
 
-# Mapeo de area (nombre de carpeta) a uid de area. Se asigna en tiempo de build.
+# Maps area (folder name) to area uid. Assigned at build time.
 AREA_NAME_TO_UID: Dict[str, str] = {}
 
 
 def _normalize_name(s: str) -> str:
-    """Normaliza para matching case-insensitive, sin numero ni extension."""
+    """Normalizes for case-insensitive matching, without number or extension."""
     s = s.strip()
-    # quitar numero inicial "01 - "
+    # remove the leading number "01 - "
     s = re.sub(r"^\d+\s*-\s*", "", s)
-    # quitar extension
+    # remove the extension
     s = re.sub(r"\.[a-zA-Z0-9]+$", "", s)
     return s.lower().strip()
 
@@ -34,14 +34,14 @@ def _folder_key(name: str) -> str:
 
 
 class TargetIndex:
-    """Resuelve el destino textual de un WikiLink a un uid.
+    """Resolves the textual target of a WikiLink to a uid.
 
-    Hay titulos repetidos entre areas: manda la carpeta escrita en el link;
-    sin carpeta, la nota de la misma carpeta que el origen.
+    Some titles repeat across areas: the folder written in the link decides;
+    without a folder, the note in the same folder as the source.
     """
 
     def __init__(self, concepts: List[Any]):
-        self._by_name: Dict[str, Dict[str, str]] = {}  # nombre -> {carpeta: uid}
+        self._by_name: Dict[str, Dict[str, str]] = {}  # name -> {folder: uid}
         for ic in sorted(concepts, key=lambda c: getattr(c.parsed, "ruta", "") or ""):
             path = Path(getattr(ic.parsed, "ruta", "") or "")
             folder = _folder_key(path.parent.name)
@@ -62,15 +62,15 @@ class TargetIndex:
 
 def resolve_links(parsed_list: List[Any], concepts: List[Any],
                    registry: Dict[str, str]) -> Tuple[List[Relation], List[str]]:
-    """Resuelve WikiLinks -> relaciones dirigidas.
+    """Resolves WikiLinks -> directed relations.
 
     Args:
-        parsed_list: lista de ParsedConcept (con wikilinks).
-        conceptos: lista de IdentifiedConcept (con uid).
-        registry: mapeo uid -> ruta (para area).
+        parsed_list: list of ParsedConcept (with wikilinks).
+        concepts: list of IdentifiedConcept (with uid).
+        registry: maps uid -> path (for the area).
 
     Returns:
-        (relaciones, links_rotos): lista de Relation y lista de destinos no resueltos.
+        (relations, broken_links): list of Relation and list of unresolved targets.
     """
     index = TargetIndex(concepts)
     uid_to_area: Dict[str, str] = {}
@@ -93,7 +93,7 @@ def resolve_links(parsed_list: List[Any], concepts: List[Any],
                 broken_links.append(target)
                 continue
             if target_uid == source_uid:
-                continue  # self-link, ignorar
+                continue  # self-link, ignore
             pair = (source_uid, target_uid)
             if pair in seen_pairs:
                 continue
@@ -113,11 +113,11 @@ def resolve_links(parsed_list: List[Any], concepts: List[Any],
 
 
 def compute_cross_area(rel: Relation, uid_to_area: Dict[str, str]) -> bool:
-    """True si source y target pertenecen a areas distintas."""
+    """True if source and target belong to different areas."""
     return uid_to_area.get(rel.source_uid, "") != uid_to_area.get(rel.target_uid, "")
 
 
-# Excepciones
+# Exceptions
 class GraphError(AbortStage):
     pass
 

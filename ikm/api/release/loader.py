@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Carga y validacion del release en el backend (L2, capa 13)."""
+"""Release loading and validation in the backend (L2, layer 13)."""
 from __future__ import annotations
 
 import json
@@ -10,7 +10,7 @@ from ikm.contracts.utils import sha256_file
 
 
 class ReleaseError(Exception):
-    """Error base del release loader."""
+    """Base error of the release loader."""
     pass
 
 
@@ -27,7 +27,7 @@ class ReleaseSchemaError(ReleaseError):
 
 
 class Release:
-    """Release cargado en memoria."""
+    """Release loaded in memory."""
 
     def __init__(self, release_id: str, manifest: Dict[str, Any],
                  base_path: Path):
@@ -54,9 +54,10 @@ class Release:
 
 
 def load_release(release_id: str, release_path: Path) -> Release:
-    """Carga manifest.json, valida hashes, verifica schema_version soportado.
+    """Loads manifest.json, validates hashes, checks that schema_version is supported.
 
-    Aborta si: manifest no existe, hash no coincide, schema_version no soportado.
+    Aborts if: the manifest does not exist, a hash does not match, or schema_version
+    is not supported.
     """
     release_path = Path(release_path)
     if not release_path.exists():
@@ -71,20 +72,20 @@ def load_release(release_id: str, release_path: Path) -> Release:
     except (json.JSONDecodeError, OSError) as exc:
         raise ReleaseSchemaError(f"manifest invalido: {exc}") from exc
 
-    # Validar schema_version
+    # Validate schema_version
     schema_version = manifest.get("schema_version")
     if schema_version not in (1, "1", "2.0.0", 2):
         raise ReleaseSchemaError(f"schema_version no soportado: {schema_version}")
 
-    # Validar release_id
+    # Validate release_id
     if manifest.get("release_id") != release_id and release_id:
-        # Permitir si el release_id del manifest es el que se pide
+        # Allow it if the manifest's release_id is the requested one
         if manifest.get("release_id") != release_id:
             raise ReleaseSchemaError(
                 f"release_id no coincide: manifest={manifest.get('release_id')}, pedido={release_id}"
             )
 
-    # Validar hashes de archivos
+    # Validate file hashes
     files = manifest.get("files", [])
     for f in files:
         path = f.get("path")
@@ -109,16 +110,16 @@ def load_release(release_id: str, release_path: Path) -> Release:
 
 
 def validate_compatibility(frontend_release_id: str, backend_release_id: str) -> bool:
-    """El backend soporta la actual y la anterior (schema_version)."""
-    # Simplificado: si ambos tienen el mismo release_id, son compatibles
+    """The backend supports the current and the previous version (schema_version)."""
+    # Simplified: if both have the same release_id, they are compatible
     if frontend_release_id == backend_release_id:
         return True
-    # Si difieren, el backend informa su release_id y el frontend ofrece recargar
+    # If they differ, the backend reports its release_id and the frontend offers a reload
     return False
 
 
 def list_releases(releases_dir: Path) -> List[str]:
-    """Lista los release_id disponibles en el directorio de releases."""
+    """Lists the release_ids available in the releases directory."""
     releases_dir = Path(releases_dir)
     if not releases_dir.exists():
         return []

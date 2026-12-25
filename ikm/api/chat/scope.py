@@ -1,11 +1,11 @@
 ﻿# -*- coding: utf-8 -*-
-"""Clasificacion de alcance tematico (L3, capa 19)."""
+"""Topic scope classification (L3, layer 19)."""
 from __future__ import annotations
 
 import re
 from typing import Any, Literal
 
-# Terminos de ingenieria de software para clasificacion determinista
+# Software engineering terms for deterministic classification
 SE_TERMS = {
     "software", "codigo", "programacion", "algoritmo", "estructura de datos",
     "patron", "arquitectura", "api", "http", "tcp", "udp", "dns", "ip",
@@ -18,7 +18,7 @@ SE_TERMS = {
     "kiss", "clean code", "refactoring", "debug", "profiling",
 }
 
-# Vocabulario de las demas areas del mapa (UX/UI, Product, Project, AI, datos, SO, redes)
+# Vocabulary of the other map areas (UX/UI, Product, Project, AI, data, OS, networking)
 OTHER_TERMS = {
     "ux", "ui", "experiencia de usuario", "interfaz", "diseno", "design",
     "usabilidad", "accesibilidad", "jerarquia", "visual", "prototipo", "wireframe",
@@ -41,10 +41,10 @@ SMALLTALK_TERMS = {
 
 
 def _contains_term(normalized_text: str, term_text: str) -> bool:
-    """True si `termino` aparece como palabra/frase completa en el texto.
+    """True if `term_text` appears in the text as a whole word or phrase.
 
-    Boundaries de palabra: "go" no matchea dentro de "gano". Los terminos
-    de varias palabras aceptan cualquier whitespace entre palabras.
+    Word boundaries: "go" does not match inside "gano". Terms with several
+    words accept any whitespace between them.
     """
     pattern = r"\b" + r"\s+".join(re.escape(p) for p in term_text.split()) + r"\b"
     return re.search(pattern, normalized_text) is not None
@@ -59,21 +59,21 @@ def _normalize(s: str) -> str:
 
 def classify_scope(question: str, retrieval: Any) -> Literal[
         "in_project", "in_general_se", "meta", "smalltalk", "out"]:
-    """Primero determinista; en zona ambigua el modelo declara scope_verdict.
+    """Deterministic first; in the ambiguous zone the model declares scope_verdict.
 
-    Reglas:
-    - smalltalk: saludos y cortesias.
-    - out: sin coincidencias ni terminos tecnicos.
-    - in_project: contiene terminos del proyecto o entidades enlazadas.
-    - in_general_se: ingenieria de software sin nota especifica.
-    - meta: sobre la plataforma o los recorridos.
+    Rules:
+    - smalltalk: greetings and courtesies.
+    - out: no matches and no technical terms.
+    - in_project: contains project terms or linked entities.
+    - in_general_se: software engineering without a specific note.
+    - meta: about the platform or the tours.
     """
     normalized_question = _normalize(question)
 
     # Smalltalk
     for term in SMALLTALK_TERMS:
         if _contains_term(normalized_question, term):
-            # Solo si la pregunta es corta (saludo)
+            # Only if the question is short (a greeting)
             if len(normalized_question.split()) <= 4:
                 return "smalltalk"
 
@@ -83,14 +83,14 @@ def classify_scope(question: str, retrieval: Any) -> Literal[
         if _contains_term(normalized_question, term):
             return "meta"
 
-    # Buscar terminos SE
+    # Look for software engineering terms
     has_se_term = False
     for term in SE_TERMS:
         if _contains_term(normalized_question, term):
             has_se_term = True
             break
 
-    # Entidades del proyecto enlazadas (lista de uids) -> in_project
+    # Linked project entities (list of uids) -> in_project
     if isinstance(retrieval, (list, tuple)) and len(retrieval) > 0:
         return "in_project"
     if retrieval is not None:
@@ -99,9 +99,9 @@ def classify_scope(question: str, retrieval: Any) -> Literal[
             return "in_project"
 
     if has_se_term:
-        # Si la pregunta menciona un concepto especifico del proyecto
-        # (se detectaria por enlace de entidades), es in_project
+        # If the question mentions a specific project concept
+        # (detected through entity linking), it is in_project
         return "in_general_se"
 
-    # Sin terminos tecnicos ni SE -> out
+    # No technical or software engineering terms -> out
     return "out"

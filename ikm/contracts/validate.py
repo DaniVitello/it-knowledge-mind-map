@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Validacion contra esquema (L0.4): validar_contra_esquema aborta si no valida."""
+"""Schema validation (L0.4): validate_against_schema aborts if it does not validate."""
 from __future__ import annotations
 
 from typing import Any, Type
@@ -10,7 +10,7 @@ from .errors import AbortStage
 
 
 def validate_against_schema(obj: Any, schema: Type[BaseModel], stage: str = "") -> BaseModel:
-    """Valida y devuelve el modelo tipado. Si no valida, ABORTA (schema_invalid)."""
+    """Validates and returns the typed model. If it does not validate, it ABORTS (schema_invalid)."""
     try:
         if isinstance(obj, schema):
             return obj

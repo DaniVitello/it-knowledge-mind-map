@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""C4 — Relaciones: tipo y explicacion (L1, capa 6).
+"""C4 — Relations: type and explanation (L1, layer 6).
 
-Asigna tipo (8 + untyped) y explicacion (quoted/authored/derived/reviewed/stale).
-El tipo nunca se infiere sin revision.
+Assigns type (8 + untyped) and explanation (quoted/authored/derived/reviewed/stale).
+The type is never inferred without review.
 """
 from __future__ import annotations
 
@@ -16,13 +16,13 @@ from ikm.contracts.release import Explanation, ExplanationStatus, Relation, Rela
 from ikm.contracts.ids import relation_uid
 from ikm.contracts.text import normalize, phrase_position
 
-# Tipos validos (seccion 6.3 de la spec)
+# Valid types (section 6.3 of the spec)
 VALID_TYPES = {
     "depends_on", "uses", "implements", "communicates_with",
     "complements", "prerequisite", "specializes", "applied_in", "untyped",
 }
 
-# Marcas explicitas en el vault que indican tipo de relacion
+# Explicit markers in the vault that indicate a relation type
 TYPE_MARKERS = {
     "depends_on": ["depende de", "depends on", "depende"],
     "uses": ["usa", "uses", "utiliza"],
@@ -36,9 +36,9 @@ TYPE_MARKERS = {
 
 
 def _detect_explicit_type(sentence: str) -> Optional[str]:
-    """Detecta tipo de relacion desde marca explicita en la oracion del link.
+    """Detects the relation type from an explicit marker in the link's sentence.
 
-    Nunca infiere sin revision: solo asigna tipo si hay marca explicita.
+    Never infers without review: only assigns a type if there is an explicit marker.
     """
     normalized_sentence = normalize(sentence)
     for relation_type, markers in TYPE_MARKERS.items():
@@ -49,7 +49,7 @@ def _detect_explicit_type(sentence: str) -> Optional[str]:
 
 
 def _extract_quoted_sentences(sentence: str, section: str) -> str:
-    """Captura la oracion y seccion donde aparece el link como explicacion quoted."""
+    """Captures the sentence and section where the link appears as a quoted explanation."""
     text = (sentence or "").strip()
     if section:
         return f"[{section}] {text}"
@@ -57,7 +57,7 @@ def _extract_quoted_sentences(sentence: str, section: str) -> str:
 
 
 def assign_type(rel: Relation, sentence: str) -> Relation:
-    """Asigna tipo desde marca explicita o 'untyped'. Nunca infiere sin revision."""
+    """Assigns the type from an explicit marker, or 'untyped'. Never infers without review."""
     relation_type = _detect_explicit_type(sentence)
     if relation_type:
         rel.type = RelationType(relation_type)
@@ -69,7 +69,7 @@ def assign_type(rel: Relation, sentence: str) -> Relation:
 
 
 def extract_quoted(rel: Relation, sentence: str, section: str) -> Relation:
-    """Asigna explicacion quoted desde la oracion del link."""
+    """Assigns a quoted explanation from the link's sentence."""
     text = _extract_quoted_sentences(sentence, section)
     if text:
         rel.explanation = Explanation(
@@ -81,18 +81,18 @@ def extract_quoted(rel: Relation, sentence: str, section: str) -> Relation:
 
 
 def generate_draft(rel: Relation, concepts: dict) -> Relation:
-    """Diferido/priorizado: borrador con modelo (P2). Stub por ahora."""
-    # Se implementara cuando haya presupuesto de revision humana.
+    """Deferred/prioritized: draft with a model (P2). Stub for now."""
+    # To be implemented when there is budget for human review.
     return rel
 
 
 def enrich_relations(relations: List[Relation],
                           wikilinks_info: List[dict]) -> List[Relation]:
-    """Enriquece cada relacion con tipo y explicacion quoted.
+    """Enriches each relation with its type and quoted explanation.
 
-    wikilinks_info: lista de dicts con keys: source_uid, target_uid, oracion, seccion.
+    wikilinks_info: list of dicts with keys: source_uid, target_uid, oracion, seccion.
     """
-    # Indexar info de wikilinks por par (source, target)
+    # Index the wikilink info by pair (source, target)
     info_index: Dict[Tuple[str, str], dict] = {}
     for info in wikilinks_info:
         key = (info.get("source_uid", ""), info.get("target_uid", ""))
@@ -111,18 +111,18 @@ def enrich_relations(relations: List[Relation],
 
 
 def collapse_reciprocal(relations: List[Relation]) -> List[Relation]:
-    """Colapsa pares reciprocos (A->B y B->A) en una conexion unica.
+    """Collapses reciprocal pairs (A->B and B->A) into a single connection.
 
-    Los links de 'Relacionados' son simetricos: si A lista B y B lista A, es una
-    sola conexion mutua, no dos. Un tipo tiene direccion ("A usa B"), asi que se
-    conserva la de la relacion tipada; sin tipo, uid menor -> uid mayor.
-    Reduce el grafo a conexiones unicas sin perder provenance: la explicacion
-    quoted se mantiene.
+    'Relacionados' links are symmetric: if A lists B and B lists A, it is a single
+    mutual connection, not two. A type has a direction ("A uses B"), so the typed
+    relation's direction is kept; without a type, lower uid -> higher uid.
+    Reduces the graph to unique connections without losing provenance: the quoted
+    explanation is kept.
     """
     by_pair: Dict[Tuple[str, str], List[Relation]] = {}
     for r in relations:
         if r.source_uid == r.target_uid:
-            continue  # self-loop defensivo
+            continue  # defensive self-loop check
         key = tuple(sorted((r.source_uid, r.target_uid)))
         by_pair.setdefault(key, []).append(r)
 
@@ -132,11 +132,11 @@ def collapse_reciprocal(relations: List[Relation]) -> List[Relation]:
         a, b = key
         base = next((r for r in group if r.source_uid == a), group[0])
         other = next((r for r in group if r is not base), None)
-        # tipo: preferir tipado sobre untyped
+        # type: prefer typed over untyped
         relation_type = base
         if base.type == RelationType.untyped and other is not None and other.type != RelationType.untyped:
             relation_type = other
-        # explicacion: preferir la que tiene texto (base primero)
+        # explanation: prefer the one that has text (base first)
         explanation = base.explanation
         if (explanation is None or not explanation.text) and other is not None and other.explanation is not None:
             explanation = other.explanation
@@ -156,12 +156,12 @@ def collapse_reciprocal(relations: List[Relation]) -> List[Relation]:
 
 def apply_curated_explanations(relations: List[Relation],
                                   curated_path) -> List[Relation]:
-    """Aplica el archivo curado de explicaciones revisadas por humanos.
+    """Applies the curated file of human-reviewed explanations.
 
-    Se llama DESPUES de `colapsar_reciprocas`: solo entonces los uid son
-    canonicos. Si el archivo no existe, no-op (el build sigue determinista).
-    Un uid curado que ya no existe es un bug de curaduria: aborta la etapa,
-    no se ignora en silencio.
+    Called AFTER `collapse_reciprocal`: only then are the uids canonical. If the
+    file does not exist, it is a no-op (the build stays deterministic).
+    A curated uid that no longer exists is a curation bug: it aborts the stage,
+    it is not silently ignored.
     """
     path = Path(curated_path)
     if not path.exists():
@@ -172,7 +172,7 @@ def apply_curated_explanations(relations: List[Relation],
         raise AbortStage("curated_explanations_invalid", stage="C4",
                          detail={"motivo": "`explanations` debe ser un mapa uid -> entrada"})
 
-    # La direccion puede cambiar al enriquecer; el par es el mismo.
+    # The direction may change when enriching; the pair is the same.
     by_uid = {relation_uid(r.target_uid, r.source_uid): r for r in relations}
     by_uid.update({r.uid: r for r in relations})
     for uid in sorted(curated):
@@ -208,7 +208,7 @@ def apply_curated_explanations(relations: List[Relation],
     return relations
 
 
-# Excepciones
+# Exceptions
 class RelationError(AbortStage):
     pass
 

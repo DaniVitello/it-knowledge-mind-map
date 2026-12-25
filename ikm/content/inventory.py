@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""C0 — Inventario y clasificacion (capa L1).
+"""C0 — Inventory and classification (layer L1).
 
-Entrada: rutas del vault y del material crudo del Journey; publish.config.
-Salida: inventory.json. Todo elemento nace `private`. Los escaneos producen
-SENALES, nunca decisiones. No parsea contenido ni decide publicacion.
+Input: vault paths and raw Journey material; publish.config.
+Output: inventory.json. Every element starts as `private`. Scans produce
+SIGNALS, never decisions. Does not parse content or decide publication.
 
-Aborta: configuracion invalida; archivo ilegible; hash que cambia durante la corrida.
-Reporta: cobertura por origen; senales halladas; elementos sin clasificar.
+Aborts: invalid configuration; unreadable file; hash that changes during the run.
+Reports: coverage by origin; signals found; unclassified elements.
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ PRIVATE_URL_RE = re.compile(r"(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(?:1[
 
 
 def _text_signals(text: str, config: PublishConfig) -> List[ScanSignal]:
-    """Escaneos que producen senales, no decisiones."""
+    """Scans that produce signals, not decisions."""
     out: List[ScanSignal] = []
     for pattern in config.scan_patterns:
         for m in re.finditer(pattern, text):
@@ -71,7 +71,7 @@ def _iter_files(roots: List[str], config: PublishConfig) -> List[Path]:
             rel = p.relative_to(base).as_posix()
             if any(Path(rel).match(pat) for pat in config.exclude):
                 continue
-            # include: si no coincide con ninguno, se excluye
+            # include: if it matches none, it is excluded
             if config.include and not any(Path(rel).match(pat) for pat in config.include):
                 continue
             key = str(p.resolve())
@@ -83,7 +83,7 @@ def _iter_files(roots: List[str], config: PublishConfig) -> List[Path]:
 
 
 def build_inventory(config: PublishConfig) -> Inventory:
-    """Inventaria y clasifica. Todo nace private. Solo lectura."""
+    """Inventories and classifies. Everything starts private. Read-only."""
     if not config.vault_root:
         raise AbortStage("invalid_config", stage="C0", detail={"motivo": "vault_root vacio"})
 

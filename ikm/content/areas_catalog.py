@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Catalogo de areas: mapeo directorio del vault -> area del release.
+"""Area catalog: maps a vault directory -> release area.
 
-El uid de area es el slug del catalogo (estable y legible). El orden sale
-del prefijo numerico del directorio del vault. `color_token` es la clave
-que el frontend usa para su paleta (DR-L10-01).
+The area uid is the catalog slug (stable and readable). The order comes from
+the numeric prefix of the vault directory. `color_token` is the key the
+frontend uses for its palette (DR-L10-01).
 """
 from __future__ import annotations
 
 import re
 from typing import Any, Dict, List, Optional
 
-# (nombre de directorio normalizado, slug/uid, nombre canonico) en orden 01-10.
+# (normalized directory name, slug/uid, canonical name) in order 01-10.
 _AREAS: List[tuple] = [
     ("software engineering", "software-engineering", "Software Engineering"),
     ("frontend", "frontend", "Frontend"),
@@ -26,15 +26,15 @@ _AREAS: List[tuple] = [
 
 
 def _normalize_directory(name: str) -> str:
-    """Quit el prefijo numerico ('05 - ') y normaliza a minusculas."""
+    """Removes the numeric prefix ('05 - ') and lowercases."""
     return re.sub(r"^\d+\s*-\s*", "", name or "").strip().lower()
 
 
 def area_catalog(vault_root: Any = None) -> List[Dict[str, Any]]:
-    """Catalogo determinista de las 10 areas, en orden del vault.
+    """Deterministic catalog of the 10 areas, in vault order.
 
-    `vault_root` se acepta por compatibilidad de firma; el catalogo es
-    fijo porque el vault tiene un directorio por area (relevamiento L1).
+    `vault_root` is accepted to keep the signature compatible; the catalog is
+    fixed because the vault has one directory per area (L1 survey).
     """
     catalog: List[Dict[str, Any]] = []
     for order, (directory, slug, name) in enumerate(_AREAS, start=1):
@@ -49,7 +49,7 @@ def area_catalog(vault_root: Any = None) -> List[Dict[str, Any]]:
 
 
 def area_uid_from_path(path: str, catalog: List[Dict[str, Any]]) -> Optional[str]:
-    """Devuelve el uid de area de una nota segun su directorio en el vault."""
+    """Returns the area uid of a note from its directory in the vault."""
     for part in (path or "").replace("\\", "/").split("/"):
         normalized = _normalize_directory(part)
         for area in catalog:

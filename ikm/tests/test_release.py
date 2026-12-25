@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Tests de release loader (L2)."""
+"""Release loader tests (L2)."""
 from __future__ import annotations
 
 import json
@@ -25,14 +25,14 @@ def _create_release(tmp: Path, release_id: str) -> Path:
     return rdir
 
 
-def test_cargar_release_ok():
+def test_load_release_ok():
     with tempfile.TemporaryDirectory() as tmp:
         rdir = _create_release(Path(tmp), "rel-001")
         release = load_release("rel-001", rdir)
         assert release.release_id == "rel-001"
 
 
-def test_cargar_release_no_existe():
+def test_load_release_that_does_not_exist():
     with tempfile.TemporaryDirectory() as tmp:
         try:
             load_release("no-existe", Path(tmp) / "no-existe")
@@ -41,7 +41,7 @@ def test_cargar_release_no_existe():
             pass
 
 
-def test_manifest_content_hash_estable_y_release_carga(tmp_path):
+def test_manifest_content_hash_is_stable_and_release_loads(tmp_path):
     from ikm.content.package import (
         compute_content_hash,
         compute_release_id,
@@ -62,29 +62,29 @@ def test_manifest_content_hash_estable_y_release_carga(tmp_path):
         workdir=tmp_path / "workdir", concepts=0, areas=0, relations=0,
         journey_records=0, evidence_items=0, chunks=0,
         files=actual, release_dir=rdir)
-    # content_hash: completo, estable (sin fecha) y sufijo del release_id.
+    # content_hash: complete, stable (no date) and suffix of the release_id.
     assert manifest["content_hash"] == compute_content_hash(actual)
     assert len(manifest["content_hash"]) == 64
     assert manifest["release_id"] == rid
     assert rid.endswith(manifest["content_hash"][:8])
-    # Mismo contenido en otro orden de archivos => mismo content_hash.
+    # Same content with the files in another order => same content_hash.
     manifest2 = package_release(
         workdir=tmp_path / "workdir", concepts=0, areas=0, relations=0,
         journey_records=0, evidence_items=0, chunks=0,
         files=list(reversed(actual)))
     assert manifest2["content_hash"] == manifest["content_hash"]
-    # El release sigue cargando con el campo nuevo en el manifest.
+    # The release still loads with the new field in the manifest.
     save_manifest(tmp_path / "workdir", manifest)
     rel = load_release(rid, rdir)
     assert rel.manifest["content_hash"] == manifest["content_hash"]
 
 
-def test_validar_compatibilidad():
+def test_validate_compatibility():
     assert validate_compatibility("r1", "r1") is True
     assert validate_compatibility("r1", "r2") is False
 
 
-def test_listar_releases():
+def test_list_releases():
     with tempfile.TemporaryDirectory() as tmp:
         _create_release(Path(tmp), "rel-001")
         _create_release(Path(tmp), "rel-002")

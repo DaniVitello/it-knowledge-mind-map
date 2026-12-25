@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Configuracion de publicacion (C0/C1).
+"""Publication configuration (C0/C1).
 
-`publish.config.yml` vive en el repositorio PRIVADO. Define la lista de
-inclusion, la de exclusion y qué zonas de la nota se publican. Todo elemento
-nace `private`; la publicacion se decide en C5/C7, no aca.
+`publish.config.yml` lives in the PRIVATE repository. It defines the include
+list, the exclude list and which zones of the note are published. Every element
+starts as `private`; publication is decided in C5/C7, not here.
 """
 from __future__ import annotations
 
@@ -16,10 +16,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ikm.contracts.errors import AbortStage
 
-# Zonas que NUNCA se publican (decision de disenio, no configurable).
+# Zones that are NEVER published (design decision, not configurable).
 ALWAYS_EXCLUDED_ZONES = ("navegacion", "pie", "mis_notas", "frontmatter", "titulo")
 
-# Secciones del contrato de v1 y sus variantes ortograficas reales.
+# Sections of the v1 contract and their real spelling variants.
 CONTRACT_SECTIONS = {
     "objetivo": ("objetivo",),
     "ideas_clave": ("ideas clave", "esqueleto"),
@@ -33,14 +33,14 @@ CONTRACT_SECTIONS = {
     "preguntas_repaso": ("preguntas de repaso",),
 }
 
-# Zonas publicables por defecto (configurable).
+# Zones published by default (configurable).
 DEFAULT_PUBLISHABLE_ZONES = ("bloque_ai", "relacionados", "que_abarca")
 
 
 class PublishConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    # El vault vive junto al repo (gitignored); IKM_VAULT_ROOT lo cambia.
+    # The vault lives next to the repo (gitignored); IKM_VAULT_ROOT changes it.
     vault_root: str = Field(default_factory=lambda: os.environ.get(
         "IKM_VAULT_ROOT", str(Path(__file__).resolve().parents[2] / "IT-Mind-Map")))
     journey_raw_roots: List[str] = Field(default_factory=list)

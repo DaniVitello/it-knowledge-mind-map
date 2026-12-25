@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Tests de la capa L1 (C0 inventario + C1 parseo).
+"""Tests of layer L1 (C0 inventory + C1 parsing).
 
-Criterios de aceptacion (disenio 22.2 KB):
-  * cada concepto del release proviene de una nota del inventario;
-  * el vault no cambia (hashes);
-  * marcas de verificacion registradas por seccion;
-  * WikiLinks con posicion y oracion.
+Acceptance criteria (design 22.2 KB):
+* every concept in the release comes from a note in the inventory;
+* the vault does not change (hashes);
+* verification marks recorded per section;
+* WikiLinks with position and sentence.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ def cfg():
 
 # --- C0 ----------------------------------------------------------------------
 
-def test_c0_inventaria_y_clasifica_private(cfg):
+def test_c0_inventories_and_classifies_as_private(cfg):
     inv = build_inventory(cfg)
     assert inv.summary.total == 6
     assert inv.summary.por_tipo == {"markdown": 6}
@@ -42,17 +42,17 @@ def test_c0_inventaria_y_clasifica_private(cfg):
     assert all(i.clasificacion == "private" for i in inv.items)
 
 
-def test_c0_no_modifica_el_vault(cfg):
+def test_c0_does_not_modify_the_vault(cfg):
     before = vault_tree_hash(cfg.vault_root)
     build_inventory(cfg)
     assert vault_tree_hash(cfg.vault_root) == before
 
 
-def test_c0_detecta_senales(cfg):
+def test_c0_detects_signals(cfg):
     inv = build_inventory(cfg)
     gamma = next(i for i in inv.items if "Gamma" in i.hash_de_ruta or i.id_temporal)
     by_file = {i.sha256: i for i in inv.items}
-    # localizar Gamma por su contenido
+    # locate Gamma by its content
     kinds = set()
     for i in inv.items:
         kinds |= {s.kind for s in i.signals}
@@ -62,19 +62,19 @@ def test_c0_detecta_senales(cfg):
     assert "private_url" in kinds
 
 
-def test_c0_excluye_indices(cfg):
+def test_c0_excludes_indexes(cfg):
     inv = build_inventory(cfg)
-    assert inv.summary.total == 6     # 7 notas - 2 indices
+    assert inv.summary.total == 6     # 7 notes - 2 indexes
 
 
-def test_c0_config_invalida():
+def test_c0_invalid_config():
     with pytest.raises(AbortStage):
         PublishConfig.load("/ruta/que/no/existe.yml")
 
 
 # --- C1 ----------------------------------------------------------------------
 
-def test_c1_parsea_nota_completa(cfg):
+def test_c1_parses_a_complete_note(cfg):
     note = FIX / "01 - Area A" / "01 - Alpha.md"
     parsed = parse_vault([(note, "t1")], cfg)[0]
     assert parsed.titulo == "Alpha"
@@ -83,14 +83,14 @@ def test_c1_parsea_nota_completa(cfg):
     assert parsed.sections_missing == []
 
 
-def test_c1_reporta_secciones_ausentes(cfg):
+def test_c1_reports_missing_sections(cfg):
     note = FIX / "01 - Area A" / "02 - Beta.md"
     parsed = parse_vault([(note, "t2")], cfg)[0]
     assert parsed.sections_missing == list(PublishConfig().secciones_contrato)
     assert parsed.sections.objetivo is None
 
 
-def test_c1_variantes_de_titulo(cfg):
+def test_c1_title_variants(cfg):
     assert _canonical_section("Ideas clave") == "ideas_clave"
     assert _canonical_section("Como funciona") == "como_funciona"
     assert _canonical_section("Ejemplo minimo") == "ejemplo_minimo"
@@ -98,38 +98,38 @@ def test_c1_variantes_de_titulo(cfg):
     assert _canonical_section("Esto no es una seccion") is None
 
 
-def test_c1_wikilinks_con_oracion_y_exclusiones(cfg):
+def test_c1_wikilinks_with_sentence_and_exclusions(cfg):
     note = FIX / "01 - Area A" / "01 - Alpha.md"
     parsed = parse_vault([(note, "t3")], cfg)[0]
     targets = {w.destino_textual for w in parsed.wikilinks}
-    # incluye los de Relacionados y los del bloque AI
+    # includes those in Relacionados and those in the AI block
     assert any("02 - Beta" in d for d in targets)
     assert any("CANARY" in d for d in targets)
-    # excluye navegacion (blockquote, pie) y Mis notas
+    # excludes navigation (blockquote, footer) and Mis notas
     for w in parsed.wikilinks:
         assert "Indice" not in w.destino_textual
         assert w.zona != "mis_notas"
         assert w.zona != "navegacion"
         assert w.zona != "pie"
-    # el wikilink dentro del bloque de codigo NO cuenta
+    # the wikilink inside the code block does NOT count
     assert not any("Oculto" in d for d in targets)
-    # cada wikilink tiene oracion
+    # every wikilink has a sentence
     assert all(w.oracion for w in parsed.wikilinks)
 
 
-def test_c1_marcas_por_seccion(cfg):
+def test_c1_marks_per_section(cfg):
     alpha = parse_vault([(FIX / "01 - Area A" / "01 - Alpha.md", "t4")], cfg)[0]
     assert any(m.kind == "sin_verificar" for m in alpha.marks)
     gamma = parse_vault([(FIX / "01 - Area A" / "03 - Gamma.md", "t5")], cfg)[0]
     assert any(m.kind == "verificar" for m in gamma.marks)
 
 
-def test_c1_fuentes(cfg):
+def test_c1_sources(cfg):
     gamma = parse_vault([(FIX / "01 - Area A" / "03 - Gamma.md", "t6")], cfg)[0]
-    assert gamma.sources == []  # solo cita un localhost: no es una fuente
+    assert gamma.sources == []  # it only cites a localhost: that is not a source
 
 
-def test_c1_zonas_publicables_y_excluidas(cfg):
+def test_c1_publishable_and_excluded_zones(cfg):
     note = FIX / "01 - Area A" / "01 - Alpha.md"
     text = note.read_text(encoding="utf-8")
     _, body, _ = __import__("ikm.content.parse", fromlist=["_extract_frontmatter"])._extract_frontmatter(text)
@@ -142,7 +142,7 @@ def test_c1_zonas_publicables_y_excluidas(cfg):
     assert "mis_notas" in ALWAYS_EXCLUDED_ZONES
 
 
-def test_c1_frontmatter_invalido_revienta(tmp_path, cfg):
+def test_c1_invalid_frontmatter_raises(tmp_path, cfg):
     bad = tmp_path / "mala.md"
     bad.write_text("---\ntitle: [sin cerrar\n---\n# Hola\n", encoding="utf-8")
     with pytest.raises(AbortStage) as ei:
@@ -150,7 +150,7 @@ def test_c1_frontmatter_invalido_revienta(tmp_path, cfg):
     assert ei.value.cause == "invalid_frontmatter"
 
 
-def test_c1_titulo_no_resoluble_revienta(tmp_path, cfg):
+def test_c1_unresolvable_title_raises(tmp_path, cfg):
     odd = tmp_path / "rara.md"
     odd.write_text("---\narea: X\n---\n## Que abarca\n- nada\n", encoding="utf-8")
     with pytest.raises(AbortStage) as ei:
@@ -165,7 +165,7 @@ def test_c1_round_trip(cfg):
     assert round_trip == parsed
 
 
-def test_c1_ideas_clave_es_seccion_canonica(cfg):
+def test_c1_ideas_clave_is_a_canonical_section(cfg):
     note = FIX / "01 - Area A" / "04 - Ideas.md"
     parsed = parse_vault([(note, "t10")], cfg)[0]
     assert parsed.sections.ideas_clave is not None
@@ -173,17 +173,17 @@ def test_c1_ideas_clave_es_seccion_canonica(cfg):
     assert parsed.sections_missing == []
 
 
-def test_c1_subtitulos_no_truncan_secciones(cfg):
+def test_c1_subtitles_do_not_truncate_sections(cfg):
     note = FIX / "01 - Area A" / "04 - Ideas.md"
     parsed = parse_vault([(note, "t11")], cfg)[0]
-    # los subtitulos ## Uso / ## Metricas quedan dentro de Detalles
+    # the ## Uso / ## Metricas subtitles stay inside Detalles
     assert "Subtitulo interno" in parsed.sections.detalles
     assert "Otro subtitulo" in parsed.sections.detalles
-    # el codigo con # comentario no abre seccion
+    # code with a # comment does not open a section
     assert "Variables y tipos" in parsed.sections.ejemplo_minimo
     assert parsed.sections.errores_comunes is not None
 
 
-def test_c1_canon_ideas_clave():
+def test_c1_canonical_ideas_clave():
     assert _canonical_section("Ideas clave") == "ideas_clave"
     assert _canonical_section("Ideas Clave") == "ideas_clave"

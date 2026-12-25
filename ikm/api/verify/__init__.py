@@ -1,2 +1,2 @@
 # -*- coding: utf-8 -*-
-"""L3 — Verificacion determinista de respuestas (capa 17)."""
+"""L3 — Deterministic verification of answers (layer 17)."""

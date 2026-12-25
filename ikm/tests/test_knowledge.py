@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Orquestador de conocimiento: detectar huecos, planear, completar y publicar."""
+"""Knowledge orchestrator: detect gaps, plan, complete and publish."""
 from __future__ import annotations
 
 import json
@@ -30,7 +30,7 @@ def _build_map(**concept_pages):
     return p
 
 
-def test_un_ejemplo_de_codigo_no_es_una_fuente():
+def test_a_code_example_is_not_a_source():
     md = ("Ver https://developer.mozilla.org/docs/Web/HTTP.\n```bash\ncurl https://api.github.com/x\n```\n"
           "Pedir `https://esm.sh/react`, http://example.com, http://localhost:80/a y http://10.0.0.1/x\n"
           "## Fuentes\n- [RFC [HTTP]](https://www.rfc-editor.org/rfc9110_(v2))\n")
@@ -38,7 +38,7 @@ def test_un_ejemplo_de_codigo_no_es_una_fuente():
         ("https://www.rfc-editor.org/rfc9110_(v2)", "RFC [HTTP]"), ("https://developer.mozilla.org/docs/Web/HTTP", None)]
 
 
-def test_el_release_dice_que_le_falta_a_cada_nota(curated):  # noqa: F811
+def test_the_release_says_what_each_note_is_missing(curated):  # noqa: F811
     p = _build_map(c1={"sources": ["http://example.com"], "sources_detail": [{"url": "http://example.com", "title": None}]},
               c3={"sections_missing": ["detalles"], "verification_marks": [{"section": "detalles", "kind": "verificar"}]})
     out, _ = enrich(p, curated)
@@ -53,7 +53,7 @@ def test_el_release_dice_que_le_falta_a_cada_nota(curated):  # noqa: F811
     assert loose["knowledge.json"]["gaps"] == {_uid(9): ["fuentes", "conexiones"]}
 
 
-def test_el_plan_prioriza_lo_mas_grave_y_lo_que_otros_necesitan(curated):  # noqa: F811
+def test_the_plan_prioritizes_the_most_serious_and_what_others_need(curated):  # noqa: F811
     without = {"sources": [], "sources_detail": []}
     out, _ = enrich(_build_map(c1=without, c2=without, c3={"sections_missing": ["detalles"]}), curated)
     jobs = plan_jobs(out)
@@ -63,7 +63,7 @@ def test_el_plan_prioriza_lo_mas_grave_y_lo_que_otros_necesitan(curated):  # noq
     assert [t["title"] for t in plan_jobs(out, area="networking")] == ["DNS"]
 
 
-def test_un_concepto_que_falta_se_crea_solo_si_alguien_lo_aprueba(curated, monkeypatch, capsys):  # noqa: F811
+def test_a_missing_concept_is_created_only_if_someone_approves_it(curated, monkeypatch, capsys):  # noqa: F811
     monkeypatch.setattr(cli, "CURATED_DIR", curated)
     d = curated / "w"
     r = write_release(_build_map(), d, "h")
@@ -101,7 +101,7 @@ class V1:
         return self.exit_codes.get(key, 0)
 
 
-def test_completar_delega_en_el_pipeline_y_frena_si_queda_en_pausa():
+def test_complete_delegates_to_the_pipeline_and_stops_if_it_pauses():
     v1 = V1(HTTP=2)
     r = complete(JOBS, v1)
     assert (r["done"], r["failed"], r["pending"]) == (["SEO"], [], ["HTTP", "DNS"]) and r["paused"]
@@ -110,22 +110,22 @@ def test_completar_delega_en_el_pipeline_y_frena_si_queda_en_pausa():
                            ("run", "--concept", "HTTP", "--area", "Backend", "--redo")]
 
 
-def test_completar_sigue_ante_un_fallo_y_separa_lo_que_espera_revision():
+def test_complete_continues_after_a_failure_and_separates_what_awaits_review():
     r = complete(JOBS, V1(add=1, HTTP=1, DNS=3))
     assert (r["done"], r["failed"], r["review"], r["paused"]) == (["SEO"], ["HTTP"], ["DNS"], False)
 
 
-def test_si_el_pipeline_no_esta_listo_no_empieza():
+def test_does_not_start_if_the_pipeline_is_not_ready():
     v1 = V1(check=1)
     r = complete(JOBS, v1)
     assert r["paused"] and v1.calls == [("check",)] and len(r["pending"]) == 3
 
 
-def test_publicar_no_acepta_perder_fuentes_ni_secciones(tmp_path, curated):  # noqa: F811
+def test_publish_does_not_accept_losing_sources_or_sections(tmp_path, curated):  # noqa: F811
     before, _ = enrich(_build_map(), curated)
     now, _ = enrich(_build_map(c1={"sources": [], "sources_detail": []}, c2={"sections_missing": ["detalles"]}), curated)
     assert len(compare_knowledge(before, now)) == 2 and compare_knowledge(now, before) == []
-    # Un release anterior a esta medicion no tiene con que compararse.
+    # A release from before this measurement has nothing to be compared with.
     assert compare_knowledge({}, now) == []
     a = write_release(before, tmp_path / "w", "h")["release_id"]
     b = write_release(now, tmp_path / "w", "h")["release_id"]
@@ -134,7 +134,7 @@ def test_publicar_no_acepta_perder_fuentes_ni_secciones(tmp_path, curated):  # n
         publish(tmp_path / "w/releases" / b, tmp_path / "sitio")
 
 
-def test_knowledge_run_completa_reconstruye_y_publica(tmp_path, curated, monkeypatch, capsys):  # noqa: F811
+def test_knowledge_run_completes_rebuilds_and_publishes(tmp_path, curated, monkeypatch, capsys):  # noqa: F811
     before = _build_map(c1={"sources": [], "sources_detail": []})
     r = write_release(enrich(before, curated)[0], tmp_path / "w", "h")
     site = tmp_path / "sitio"

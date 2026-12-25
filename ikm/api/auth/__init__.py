@@ -1,2 +1,2 @@
 # -*- coding: utf-8 -*-
-"""L2 — Autenticacion: OIDC con PKCE, sesiones, CSRF (capa 14)."""
+"""L2 — Authentication: OIDC with PKCE, sessions, CSRF (layer 14)."""

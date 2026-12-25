@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""CLI del plano de contenido: ikm <cmd>.
+"""CLI of the content plane: ikm <cmd>.
 
-Comandos: inventory (C0), parse (C1), identity (C2), graph (C3),
+Commands: inventory (C0), parse (C1), identity (C2), graph (C3),
 package (C9), release (build|enrich|diff|health|publish), links
 (suggest|list|approve|reject), knowledge (status|plan|add|reject|run).
 """
@@ -206,7 +206,7 @@ def cmd_package(args: argparse.Namespace) -> int:
     registry_path = WORKDIR / "identity-registry.yml"
     reg_data = yaml.safe_load(registry_path.read_text(encoding="utf-8")) if registry_path.exists() else {"entries": []}
 
-    # Leer graph si existe
+    # Read the graph if it exists
     graph_path = WORKDIR / "graph.json"
     graph_data = {}
     if graph_path.exists():
@@ -294,7 +294,7 @@ def cmd_links(args: argparse.Namespace) -> int:
 
 
 def cmd_knowledge(args: argparse.Namespace) -> int:
-    """Que falta en el mapa, y completarlo."""
+    """What the map is missing, and how to complete it."""
     payloads, report = enrich(read_release(PUBLISHED_DIR)[1], CURATED_DIR)
     k, sub = payloads["knowledge.json"], args.knowledge_cmd
     areas = {a["uid"]: a["name"] for a in payloads["areas.json"]}

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Flujo OIDC con PKCE gestionado por el backend (L2, capa 14)."""
+"""OIDC flow with PKCE, handled by the backend (L2, layer 14)."""
 from __future__ import annotations
 
 import base64
@@ -24,22 +24,22 @@ class UserNotFoundError(AuthError):
 
 
 def generate_state() -> str:
-    """Genera un state aleatorio para CSRF protection."""
+    """Generates a random state for CSRF protection."""
     return secrets.token_urlsafe(32)
 
 
 def generate_nonce() -> str:
-    """Genera un nonce para el ID token."""
+    """Generates a nonce for the ID token."""
     return secrets.token_urlsafe(32)
 
 
 def generate_pkce_verifier() -> str:
-    """Genera el code_verifier para PKCE (43-128 chars)."""
+    """Generates the PKCE code_verifier (43-128 chars)."""
     return secrets.token_urlsafe(64)
 
 
 def generate_pkce_challenge(verifier: str) -> str:
-    """Genera el code_challenge (S256) a partir del verifier."""
+    """Generates the code_challenge (S256) from the verifier."""
     digest = hashlib.sha256(verifier.encode("ascii")).digest()
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
 
@@ -47,7 +47,7 @@ def generate_pkce_challenge(verifier: str) -> str:
 def build_authorization_url(client_id: str, redirect_uri: str,
                                 state: str, nonce: str,
                                 code_challenge: str) -> str:
-    """Construye la URL de autorizacion de Google."""
+    """Builds the Google authorization URL."""
     params = {
         "client_id": client_id,
         "redirect_uri": redirect_uri,
@@ -64,19 +64,18 @@ def build_authorization_url(client_id: str, redirect_uri: str,
 
 
 def verify_id_token_TESTS_ONLY(id_token: str, client_id: str, nonce: str) -> Dict[str, Any]:
-    """SOLO TESTS — NUNCA usar en produccion.
+    """TESTS ONLY — NEVER use in production.
 
-    Stub que valida solo la estructura/claims del JWT SIN verificar la firma:
-    aceptaria tokens falsificados por cualquiera. El unico camino de
-    produccion es verify_signed_id_token (google-auth/JWKS o tokeninfo).
+    Stub that checks only the structure and claims of the JWT WITHOUT verifying
+    the signature: it would accept tokens forged by anyone. The only production
+    path is verify_signed_id_token (google-auth/JWKS or tokeninfo).
     """
-    # Stub SOLO TESTS: en produccion, verificar con google.oauth2.id_token
-    # Stub: en produccion, verificar con google.oauth2.id_token
-    # Aqui solo validamos que no este vacio
+    # TESTS ONLY stub: in production, verify with google.oauth2.id_token
+    # Here we only check that it is not empty
     if not id_token:
         raise InvalidTokenError("token_vacio", stage="auth",
                                 detail={"motivo": "id_token vacio"})
-    # Parsear JWT (sin verificar firma en stub)
+    # Parse the JWT (the stub does not verify the signature)
     try:
         parts = id_token.split(".")
         if len(parts) != 3:
@@ -88,7 +87,7 @@ def verify_id_token_TESTS_ONLY(id_token: str, client_id: str, nonce: str) -> Dic
         raise InvalidTokenError("token_invalido", stage="auth",
                                 detail={"motivo": str(exc)}) from exc
 
-    # Validar claims basicos
+    # Validate the basic claims
     if data.get("aud") != client_id:
         raise InvalidTokenError("aud_invalido", stage="auth",
                                 detail={"aud": data.get("aud"), "expected": client_id})
@@ -104,14 +103,14 @@ def verify_id_token_TESTS_ONLY(id_token: str, client_id: str, nonce: str) -> Dic
 
 
 def find_or_create_user(sub: str, email: str, email_verified: bool) -> str:
-    """Busca o crea un usuario por sub (no por correo). Devuelve user_id."""
-    # Stub: en produccion, consultar Postgres
-    # Por ahora, generar un user_id determinista a partir del sub
+    """Finds or creates a user by sub (not by email). Returns user_id."""
+    # Stub: in production, query Postgres
+    # For now, derive a deterministic user_id from the sub
     return f"u_{hashlib.sha256(sub.encode()).hexdigest()[:12]}"
 
 
 def start() -> Dict[str, Any]:
-    """GET /api/auth/google/start: genera state, nonce, verificador PKCE."""
+    """GET /api/auth/google/start: generates state, nonce and PKCE verifier."""
     state = generate_state()
     nonce = generate_nonce()
     verifier = generate_pkce_verifier()
@@ -126,18 +125,18 @@ def start() -> Dict[str, Any]:
 
 def callback(code: str, state: str, expected_state: str, nonce: str,
             client_id: str) -> Dict[str, Any]:
-    """GET /api/auth/google/callback: verifica y crea sesion."""
+    """GET /api/auth/google/callback: verifies and creates the session."""
     if state != expected_state:
         raise AuthError("state_mismatch", stage="auth")
-    # En produccion: intercambiar code por tokens con Google
-    # id_token = intercambiar_code(code, client_id, code_verifier)
+    # In production: exchange the code for tokens with Google
+    # id_token = exchange_code(code, client_id, code_verifier)
     # data = verify_signed_id_token(id_token, client_id, nonce)
-    # user_id = buscar_o_crear_usuario(data["sub"], data["email"], data["email_verified"])
+    # user_id = find_or_create_user(data["sub"], data["email"], data["email_verified"])
     return {"user_id": "stub", "session_token": secrets.token_urlsafe(32)}
 
 def exchange_code(code: str, client_id: str, client_secret: str,
                       redirect_uri: str, verifier: str) -> Dict[str, Any]:
-    """Intercambia el authorization code por tokens (Google OAuth2 + PKCE)."""
+    """Exchanges the authorization code for tokens (Google OAuth2 + PKCE)."""
     import urllib.request, urllib.parse, json
     data = urllib.parse.urlencode({
         "code": code, "client_id": client_id, "client_secret": client_secret,
@@ -152,7 +151,7 @@ def exchange_code(code: str, client_id: str, client_secret: str,
 
 
 def verify_signed_id_token(id_token: str, client_id: str, nonce: str) -> Dict[str, Any]:
-    """Verifica firma/aud/exp con google-auth (JWKS); fallback al tokeninfo de Google."""
+    """Verifies signature/aud/exp with google-auth (JWKS); falls back to Google's tokeninfo."""
     try:
         from google.oauth2 import id_token as gid
         from google.auth.transport import requests as grequests

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Lleva el plan de `gaps` al pipeline que investiga y redacta (it-concept-map).
+"""Takes the plan from `gaps` to the pipeline that researches and writes (it-concept-map).
 
-Los dos proyectos se hablan solo por la linea de comandos y el vault: el
-pipeline guarda su propio estado, asi que repetir la corrida retoma.
+The two projects talk only through the command line and the vault: the pipeline
+keeps its own state, so repeating the run resumes it.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Any, Callable, Dict, List
 
 PIPELINE = Path(__file__).resolve().parents[2] / "it-concept-map"
 
-# Codigos de salida de it-concept-map/cli.py
+# Exit codes of it-concept-map/cli.py
 OK, PAUSED, NEEDS_REVIEW = 0, 2, 3
 
 
@@ -25,14 +25,14 @@ def v1_runner(vault: Path) -> Callable[..., int]:
 
 
 def complete(jobs: List[Dict[str, Any]], run_command: Callable[..., int]) -> Dict[str, Any]:
-    """Ejecuta los trabajos en orden. Un fallo no frena al resto; una pausa si."""
+    """Runs the jobs in order. A failure does not stop the rest; a pause does."""
     r: Dict[str, Any] = {"done": [], "failed": [], "review": [], "pending": [], "paused": False}
     if jobs and run_command("check") != OK:
         return {**r, "paused": True, "pending": [t["title"] for t in jobs]}
     for i, t in enumerate(jobs):
         if t["action"] == "create":
             ideas = [x for idea in t.get("ideas") or [] for x in ("--idea", idea)]
-            # Si la nota ya existe (una corrida anterior llego a crearla), alcanza con completarla.
+            # If the note already exists (an earlier run got to create it), completing it is enough.
             run_command("add", t["title"], "--area", t["area"], *ideas)
         exit_code = run_command("run", "--concept", t["title"], "--area", t["area"], "--redo")
         if exit_code == PAUSED:

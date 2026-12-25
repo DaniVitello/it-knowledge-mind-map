@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""BM25 sobre los chunks (L3, capa 16)."""
+"""BM25 over the chunks (L3, layer 16)."""
 from __future__ import annotations
 
 import math
@@ -9,12 +9,12 @@ from ikm.contracts.text import tokenize as _tokenizar
 
 
 class BM25Index:
-    """Indice BM25 sobre una lista de chunks.
+    """BM25 index over a list of chunks.
 
-    Puede construirse desde los chunks (tokeniza todo, una vez) o desde el
-    indice precomputado del release (`lexical-index.json`: doc_count, avg_dl,
-    idf, postings, chunk_ids). Si el precomputado no calza con los chunks
-    dados, se cae a la construccion en memoria: degradar, no inventar.
+    It can be built from the chunks (tokenizes everything, once) or from the
+    release's precomputed index (`lexical-index.json`: doc_count, avg_dl, idf,
+    postings, chunk_ids). If the precomputed one does not match the given chunks,
+    it falls back to building in memory: degrade, do not make things up.
     """
 
     def __init__(self, chunks: List[Any], precomputed: Any = None):
@@ -29,7 +29,7 @@ class BM25Index:
         self._build()
 
     def _load_precomputed(self, data: Any) -> bool:
-        """Carga el indice precomputado; False si no calza con los chunks."""
+        """Loads the precomputed index; False if it does not match the chunks."""
         try:
             chunk_ids = data["chunk_ids"]
             postings = data["postings"]
@@ -50,7 +50,7 @@ class BM25Index:
             self._postings_map = {}
             self.doc_lengths = [0] * len(ranked)
             for term, entries in postings.items():
-                # Releases viejos indexaron con tildes: se pliegan al cargar.
+                # Old releases were indexed with accents: they are folded on load.
                 for t in _tokenizar(str(term)):
                     mapping = self._postings_map.setdefault(t, {})
                     for doc_i, tf in entries:
@@ -88,7 +88,7 @@ class BM25Index:
             self.idf[t] = math.log((n - d + 0.5) / (d + 0.5) + 1)
 
     def score(self, query: str, doc_index: int) -> float:
-        """Calcula el score BM25 de un documento para una query."""
+        """Computes the BM25 score of a document for a query."""
         if doc_index >= len(self.chunks):
             return 0.0
         k1 = 1.5
@@ -115,11 +115,11 @@ class BM25Index:
         return score
 
     def search(self, query: str, top_k: int = 20) -> List[Dict[str, Any]]:
-        """Devuelve los top_k chunks por BM25."""
+        """Returns the top_k chunks by BM25."""
         scores = []
         if self._postings_map is not None:
-            # Solo candidatos con algun termino de la query (orden por
-            # indice de documento, igual que el recorrido completo).
+            # Only candidates with some query term (ordered by document
+            # index, same as the full scan).
             candidates = set()
             for qt in set(_tokenizar(query)):
                 candidates.update(self._postings_map.get(qt, {}).keys())
@@ -145,7 +145,7 @@ class BM25Index:
 
 
 def search_bm25(question: str, chunks: List[Any], top_k: int = 20) -> List[Any]:
-    """Funcion de conveniencia: busca en chunks por BM25."""
+    """Convenience function: searches the chunks with BM25."""
     index = BM25Index(chunks)
     return index.search(question, top_k)
 

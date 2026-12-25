@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Utilidades compartidas (L0.4): hashes, escritura atomica, clave de cache."""
+"""Shared utilities (L0.4): hashes, atomic write, cache key."""
 from __future__ import annotations
 
 import hashlib
@@ -31,7 +31,7 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def atomic_write(path: PathLike, data: bytes) -> None:
-    """Escribe a un temporal y renombra: nunca queda un archivo a medias."""
+    """Writes to a temporary file and renames it: a half-written file never remains."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=str(target.parent), prefix=target.name + ".", suffix=".tmp")
@@ -50,15 +50,15 @@ def atomic_write(path: PathLike, data: bytes) -> None:
 
 
 def write_json_atomic(path: PathLike, obj: Any) -> None:
-    """JSON determinista: claves ordenadas, sin marcas de tiempo."""
+    """Deterministic JSON: sorted keys, no timestamps."""
     text = json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2)
     atomic_write(path, text.encode("utf-8"))
 
 
 def cache_key(entry: Any, stage_version: Union[int, str], config_hash: str) -> str:
-    """clave = hash(entrada) + version_etapa + hash_config.
+    """key = hash(input) + stage_version + config_hash.
 
-    Si la clave no cambio, la etapa se omite (idempotencia, 6.1).
+    If the key did not change, the stage is skipped (idempotence, 6.1).
     """
     if isinstance(entry, (dict, list)):
         raw = json.dumps(entry, ensure_ascii=False, sort_keys=True)
@@ -68,7 +68,7 @@ def cache_key(entry: Any, stage_version: Union[int, str], config_hash: str) -> s
 
 
 def vault_tree_hash(root: PathLike) -> str:
-    """Hash estable de un arbol (ruta relativa + sha256 de cada archivo)."""
+    """Stable hash of a tree (relative path + sha256 of each file)."""
     root = Path(root)
     h = hashlib.sha256()
     if not root.exists():

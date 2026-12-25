@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Esquemas Pydantic de las salidas de C0 y C1 (contratos de etapa)."""
+"""Pydantic schemas of the C0 and C1 outputs (stage contracts)."""
 from __future__ import annotations
 
 from enum import Enum

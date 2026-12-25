@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Contratos de IT Knowledge Map v2 (capa L0).
+"""Contracts of IT Knowledge Map v2 (layer L0).
 
-Fuente unica de verdad para los esquemas de datos del release y del servicio.
-Los esquemas Pydantic generan JSON Schema y los tipos TypeScript (L0.4);
-ninguna capa posterior redefine identificadores ni hashes.
+Single source of truth for the data schemas of the release and the service.
+The Pydantic schemas generate JSON Schema and the TypeScript types (L0.4);
+no later layer redefines identifiers or hashes.
 """
 
 __all__ = [

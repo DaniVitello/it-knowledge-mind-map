@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Sesiones por cookie (L2, capa 14)."""
+"""Cookie sessions (L2, layer 14)."""
 from __future__ import annotations
 
 import hashlib
@@ -23,12 +23,12 @@ class SessionRevokedError(SessionError):
 
 
 class SessionManager:
-    """Gestiona sesiones de usuario por cookie.
+    """Manages user sessions identified by a cookie.
 
-    Limitacion: las sesiones viven en memoria de UN proceso. Correcto para
-    una sola instancia; con varias replicas las sesiones no se comparten y
-    un reinicio las pierde a todas. Multi-instancia requiere un almacen
-    compartido (no implementado; no construir una DB solo para esto).
+    Limitation: sessions live in the memory of ONE process. That is right for a
+    single instance; with several replicas sessions are not shared, and a restart
+    loses them all. Multi-instance needs a shared store (not implemented; do not
+    build a database just for this).
     """
 
     def __init__(self, secret_key: str, sliding_days: int = 14, max_days: int = 30):
@@ -44,7 +44,7 @@ class SessionManager:
 
     def create_session(self, user_id: str, ip_hash: Optional[str] = None,
                      ua_hash: Optional[str] = None) -> Dict[str, Any]:
-        """Crea una sesion con vencimiento deslizante."""
+        """Creates a session with sliding expiration."""
         session_id = secrets.token_urlsafe(32)
         session_hash = self._hash_session_id(session_id)
         now = datetime.now(timezone.utc)
@@ -63,7 +63,7 @@ class SessionManager:
         return {"session_id": session_id, "session_hash": session_hash, "expires_at": session["expires_at"]}
 
     def validate_session(self, session_id: str) -> Dict[str, Any]:
-        """Valida una sesion. Lanza excepcion si expiro o fue revocada."""
+        """Validates a session. Raises if it expired or was revoked."""
         session_hash = self._hash_session_id(session_id)
         session = self._sessions.get(session_hash)
         if not session:
@@ -79,20 +79,20 @@ class SessionManager:
         if now > expires:
             raise SessionExpiredError("session_expired", stage="auth",
                                      detail={"motivo": "sliding expiry"})
-        # Renovar vencimiento deslizante
+        # Renew the sliding expiration
         session["expires_at"] = (now + timedelta(days=self.sliding_days)).isoformat()
         session["last_seen_at"] = now.isoformat()
         return session
 
     def revoke_session(self, session_id: str) -> None:
-        """Revoca la sesion."""
+        """Revokes the session."""
         session_hash = self._hash_session_id(session_id)
         session = self._sessions.get(session_hash)
         if session:
             session["revoked_at"] = datetime.now(timezone.utc).isoformat()
 
     def revoke_all_sessions(self, user_id: str) -> int:
-        """Revoca todas las sesiones de un usuario. Devuelve cantidad revocada."""
+        """Revokes every session of a user. Returns how many were revoked."""
         count = 0
         for session in self._sessions.values():
             if session["user_id"] == user_id and not session.get("revoked_at"):
@@ -101,7 +101,7 @@ class SessionManager:
         return count
 
     def get_user(self, session_id: str) -> Optional[str]:
-        """Devuelve el user_id de la sesion o None si invalida."""
+        """Returns the session's user_id, or None if it is invalid."""
         try:
             session = self.validate_session(session_id)
             return session["user_id"]

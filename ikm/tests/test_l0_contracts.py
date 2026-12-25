@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Tests de la capa L0 (contratos y nucleo compartido).
+"""Tests of layer L0 (contracts and shared core).
 
-Criterios de aceptacion L0:
-  * los esquemas validan un release y la API de ejemplo;
-  * los tipos TS se generan de la misma definicion;
-  * round-trip modelo -> JSON -> modelo;
-  * ninguna capa futura redefine identificadores/hashes por su cuenta.
+L0 acceptance criteria:
+* the schemas validate a release and the sample API;
+* the TS types are generated from the same definition;
+* round trip model -> JSON -> model;
+* no future layer redefines identifiers/hashes on its own.
 """
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ from ikm.contracts import SCHEMA_VERSION, config, errors, ids, release, service,
 from ikm.contracts import generate, validate
 
 
-# --- identificadores ----------------------------------------------------------
+# --- identifiers --------------------------------------------------------------
 
-def test_prefijos_y_uid():
+def test_prefixes_and_uid():
     for relation_type, pref in (("concept", "c_"), ("area", "a_"), ("relation", "r_"),
                        ("journey", "j_"), ("evidence", "e_"), ("source", "s_"),
                        ("tour", "t_")):
@@ -33,28 +33,28 @@ def test_prefijos_y_uid():
         assert ids.is_valid_uid(uid)
 
 
-def test_uid_relacion_dirigida_y_estable():
+def test_relation_uid_is_directed_and_stable():
     a, b = ids.new_uid("concept"), ids.new_uid("concept")
     assert ids.relation_uid(a, b) == ids.relation_uid(a, b)
     assert ids.relation_uid(a, b) != ids.relation_uid(b, a)
     assert ids.is_valid_relation_uid(ids.relation_uid(a, b))
 
 
-def test_uid_invalido():
+def test_invalid_uid():
     assert not ids.is_valid_uid("c_corto")
     assert not ids.is_valid_uid("x_ABCDEFGHIJ")
     assert not ids.is_valid_uid("")
 
 
-def test_slug_cosmetico():
+def test_cosmetic_slug():
     assert ids.slugify("Base de Datos & Analitica") == "base-de-datos-analitica"
     assert ids.slugify("  HTTP/2  ") == "http-2"
     assert ids.slugify("") == "sin-slug"
 
 
-# --- config y limites --------------------------------------------------------
+# --- config and limits --------------------------------------------------------
 
-def test_config_valores_propuestos():
+def test_config_proposed_values():
     c = config.Config()
     assert c.feature_flags.embeddings_habilitados is False      # DR-09
     assert c.feature_flags.grafo_3d_habilitado is True          # DR-14
@@ -65,7 +65,7 @@ def test_config_valores_propuestos():
     assert c.plan_modelo.modelo == "openai/gpt-oss-120b"
 
 
-def test_hash_config_determinista_y_sensible():
+def test_config_hash_is_deterministic_and_sensitive():
     c = config.Config()
     assert c.config_hash() == config.Config().config_hash()
     other = config.Config()
@@ -73,31 +73,31 @@ def test_hash_config_determinista_y_sensible():
     assert other.config_hash() != c.config_hash()
 
 
-# --- utilidades --------------------------------------------------------------
+# --- utilities ---------------------------------------------------------------
 
-def test_sha256_texto_y_archivo(tmp_path):
+def test_sha256_of_text_and_file(tmp_path):
     assert utils.sha256_text("hola") == utils.sha256_bytes(b"hola")
     p = tmp_path / "a.txt"
     p.write_bytes(b"hola")
     assert utils.sha256_file(p) == utils.sha256_text("hola")
 
 
-def test_escritura_atomica(tmp_path):
+def test_atomic_write(tmp_path):
     p = tmp_path / "sub" / "x.json"
     utils.atomic_write(p, b"{" + b"1" + b"}")
     assert p.read_bytes() == b"{1}"
     assert not list(p.parent.glob("*.tmp"))
 
 
-def test_clave_cache():
+def test_cache_key():
     h = config.Config().config_hash()
     k1 = utils.cache_key({"a": 1, "b": [2]}, 1, h)
     k2 = utils.cache_key({"b": [2], "a": 1}, 1, h)
-    assert k1 == k2                      # orden de claves no importa
+    assert k1 == k2                      # key order does not matter
     assert utils.cache_key({"a": 1}, 2, h) != k1
 
 
-def test_hash_arbol_vault_ignora_orden(tmp_path):
+def test_vault_tree_hash_ignores_order(tmp_path):
     (tmp_path / "b").mkdir()
     (tmp_path / "a.txt").write_text("A")
     (tmp_path / "b" / "c.md").write_text("C")
@@ -106,7 +106,7 @@ def test_hash_arbol_vault_ignora_orden(tmp_path):
     assert utils.vault_tree_hash(tmp_path) != h1
 
 
-# --- round-trip de modelos ---------------------------------------------------
+# --- model round trips -------------------------------------------------------
 
 def test_round_trip_concept():
     c = release.Concept(
@@ -122,7 +122,7 @@ def test_round_trip_concept():
     assert round_trip.sections.objetivo == "hacer X"
 
 
-def test_round_trip_relacion_dirigida():
+def test_round_trip_directed_relation():
     a, b = ids.new_uid("concept"), ids.new_uid("concept")
     r = release.Relation(uid=ids.relation_uid(a, b), source_uid=a, target_uid=b,
                          type=release.RelationType.depends_on,
@@ -132,14 +132,14 @@ def test_round_trip_relacion_dirigida():
     assert r.resolve_uid() == r.uid
 
 
-def test_relacion_cross_area_se_calcula_no_se_declara():
+def test_cross_area_relation_is_computed_not_declared():
     r = release.Relation(uid=ids.relation_uid(ids.new_uid("concept"), ids.new_uid("concept")),
                          source_uid=ids.new_uid("concept"), target_uid=ids.new_uid("concept"))
     assert "cross_area" in r.model_dump()
-    # el modelo lo acepta, pero la regla de negocio es calcularlo (C3)
+    # the model accepts it, but the business rule is to compute it (C3)
 
 
-def test_enums_de_relacion():
+def test_relation_enums():
     types = {t.value for t in release.RelationType}
     assert {"depends_on", "uses", "implements", "communicates_with", "complements",
             "prerequisite", "specializes", "applied_in", "untyped"} == types
@@ -147,22 +147,22 @@ def test_enums_de_relacion():
         "quoted", "authored", "derived", "reviewed", "stale"}
 
 
-def test_journey_record_solo_approved_en_release():
+def test_journey_record_only_approved_in_release():
     rec = release.JourneyRecord(uid=ids.new_uid("journey"), slug="s", title="T",
                                 publication=release.Publication.approved, content_hash="h")
     assert rec.publication == release.Publication.approved
     assert release.JourneyRecord.model_validate(json.loads(rec.model_dump_json())) == rec
 
 
-def test_service_user_unico_por_sub():
+def test_service_user_is_unique_by_sub():
     u = service.User(id="1", google_sub="sub", email="a@b.c", email_verified=True,
                      created_at="2026-01-01T00:00:00Z")
     assert service.User.model_validate(json.loads(u.model_dump_json())) == u
 
 
-# --- validacion contra esquema ----------------------------------------------
+# --- schema validation ------------------------------------------------------
 
-def test_validar_contra_esquema_aborta():
+def test_validate_against_schema_aborts():
     with pytest.raises(errors.AbortStage) as ei:
         validate.validate_against_schema({"uid": "malo"}, release.Area, stage="L0.test")
     assert ei.value.cause == "schema_invalid"
@@ -174,9 +174,9 @@ def test_extra_forbid():
         release.Area(uid=ids.new_uid("area"), name="A", order=0, campo_Extra="no")
 
 
-# --- release y API de ejemplo ------------------------------------------------
+# --- sample release and API --------------------------------------------------
 
-def test_release_de_ejemplo_valida():
+def test_sample_release_validates():
     sample = json.loads(Path(__file__).with_name("fixtures_l0.json").read_text(encoding="utf-8"))
     release.Area.model_validate(sample["area"])
     for c in sample["concepts"]:
@@ -189,7 +189,7 @@ def test_release_de_ejemplo_valida():
     release.ExplorationState.model_validate(sample["exploration_state"])
 
 
-def test_api_de_ejemplo_valida():
+def test_sample_api_validates():
     sample = json.loads(Path(__file__).with_name("fixtures_l0.json").read_text(encoding="utf-8"))
     for u in sample["users"]:
         service.User.model_validate(u)
@@ -202,17 +202,17 @@ def test_api_de_ejemplo_valida():
     service.IpWindow.model_validate(sample["ip_window"])
 
 
-# --- generacion de tipos -----------------------------------------------------
+# --- type generation ---------------------------------------------------------
 
-def test_generacion_schema_y_ts(tmp_path):
+def test_schema_and_ts_generation(tmp_path):
     info = generate.regenerate(str(tmp_path))
     assert info["schemas"] > 0 and info["ts"] > 0
     ts = (tmp_path / "ts" / "Concept.ts").read_text(encoding="utf-8")
     assert "export interface Concept {" in ts
     assert "export interface Relation {" in (tmp_path / "ts" / "Relation.ts").read_text(encoding="utf-8")
-    # mismo input -> mismo output
+    # same input -> same output
     assert generate.regenerate(str(tmp_path))["hash"] == info["hash"]
 
 
-def test_schema_version_declarado():
+def test_schema_version_is_declared():
     assert SCHEMA_VERSION == "2.0.0"

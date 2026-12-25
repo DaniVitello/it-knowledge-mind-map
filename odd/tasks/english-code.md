@@ -14,7 +14,7 @@ Engram mirror pending (server not connected).
 ## Tasks
 
 - [x] T1 (S1-S4) inline: `ikm` Python names (test names follow in T2)
-- [ ] T2 (S1, S4) inline: `ikm` Python comments and docstrings, regenerated contracts
+- [x] T2 (S1, S4) inline: `ikm` Python comments and docstrings, regenerated contracts
 - [ ] T3 (S1-S4) inline: `ikm/web` names and comments
 - [ ] T4 (S1-S4) inline: `it-concept-map` names, comments and docstrings
 - [ ] T5 (S2) differential check against `c5883c4`, docs that name renamed files or functions
@@ -25,3 +25,4 @@ Engram mirror pending (server not connected).
 - L2 (baseline at `c5883c4`): `ikm/tests` green in three parts, `it-concept-map` 58 + 7 passed, web 156 passed in 32 files, `tsc` clean. The web suite fails 32 tests when started from a path whose letter case differs from the real folder (`proyectos` instead of `Proyectos`); that is the environment, not the code.
 - L3 (isolation): another session is open on the main checkout, so the work happens in a worktree.
 - L4 (T1): 93 files, about 5100 name edits through the syntax tree, `content/derivados.py` is now `content/derived_data.py`. Fields of the data models keep their names because they are the keys of saved JSON (S3). `ikm/tests` green in four parts. `verify_signed_id_token` is the real verifier; a test forbids the ambiguous `verify_id_token`.
+- L5 (T2): 93 files translated by a tool that compares the syntax tree before and after, so only comments, docstrings and test names changed. Contracts regenerated: three descriptions changed. `ikm/tests` green.

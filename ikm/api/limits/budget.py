@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Presupuestos de tokens: por usuario/dia, global/dia, por minuto del proveedor (L2, capa 15)."""
+"""Token budgets: per user/day, global/day, per provider minute (L2, layer 15)."""
 from __future__ import annotations
 
 import threading
@@ -17,7 +17,7 @@ class BudgetExceededError(AbortStage):
 
 
 class BudgetReservation:
-    """Representa una reserva de presupuesto."""
+    """A budget reservation."""
 
     def __init__(self, user_id: str, estimated_tokens: int, reservation_id: str):
         self.user_id = user_id
@@ -28,15 +28,15 @@ class BudgetReservation:
 
 
 class BudgetManager:
-    """Gestiona presupuestos de tokens por usuario y global."""
+    """Manages token budgets, per user and global."""
 
     def __init__(self, config: LimitsConfig):
         self.config = config
         self._user_tokens: Dict[str, Dict[str, int]] = {}  # user_id -> {day: tokens}
         self._global_tokens: Dict[str, int] = {}  # day -> tokens
-        self._provider_tpm: List = []  # (timestamp, tokens reales) del proveedor
+        self._provider_tpm: List = []  # (timestamp, actual tokens) from the provider
         self._reservations: Dict[str, BudgetReservation] = {}
-        # FastAPI atiende en varios hilos: comprobar y reservar es un solo paso.
+        # FastAPI serves from several threads: checking and reserving is a single step.
         self._lock = threading.Lock()
 
     def _today(self) -> str:
@@ -50,17 +50,17 @@ class BudgetManager:
         return self._global_tokens.get(self._today(), 0)
 
     def estimate_tokens(self, message: str, context_tokens: int = 2200) -> int:
-        """Estima tokens para una consulta (entrada + salida estimada)."""
-        # ~4 chars por token
+        """Estimates the tokens of a query (input + estimated output)."""
+        # ~4 chars per token
         input_tokens = len(message) // 4 + context_tokens
         output_tokens = self.config.max_output_tokens
         return input_tokens + output_tokens
 
     def reserve_budget(self, user_id: str, token_estimate: int) -> BudgetReservation:
-        """Reserva tokens. Lanza BudgetExceededError si no alcanza.
+        """Reserves tokens. Raises BudgetExceededError if there are not enough.
 
-        Lo reservado y todavia no contabilizado cuenta como gastado: si no,
-        varias consultas simultaneas pasan todas por el mismo hueco.
+        What is reserved but not yet accounted for counts as spent: otherwise,
+        several simultaneous queries would all pass through the same gap.
         """
         with self._lock:
             return self._reserve(user_id, token_estimate)
@@ -68,7 +68,7 @@ class BudgetManager:
     def _reserve(self, user_id: str, token_estimate: int) -> BudgetReservation:
         pending = list(self._reservations.values())
         pending_total = sum(r.estimated_tokens for r in pending)
-        # Verificar presupuesto por usuario
+        # Check the per-user budget
         user_used = self._user_tokens_today(user_id) + sum(
             r.estimated_tokens for r in pending if r.user_id == user_id)
         if user_used + token_estimate > self.config.user_tokens_per_day:
@@ -82,8 +82,8 @@ class BudgetManager:
                 },
             )
 
-        # Verificar presupuesto global: ratio sobre la base explicita de
-        # config (global_tokens_per_day), no un numero magico local.
+        # Check the global budget: a ratio over the explicit config base
+        # (global_tokens_per_day), not a local magic number.
         global_used = self._global_tokens_today() + pending_total
         global_limit = int(self.config.global_tokens_per_day_ratio
                            * self.config.global_tokens_per_day)
@@ -93,8 +93,8 @@ class BudgetManager:
                 detail={"retry_after": "tomorrow"},
             )
 
-        # Verificar TPM del proveedor: suma de tokens REALES contabilizados
-        # en la ventana de 60s, contra el tope de config con su margen.
+        # Check the provider's TPM: sum of the ACTUAL tokens recorded in the
+        # 60s window, against the config cap with its margin.
         now = time.monotonic()
         window = [(t, tok) for t, tok in self._provider_tpm if t > now - 60]
         self._provider_tpm = window
@@ -112,7 +112,7 @@ class BudgetManager:
         return reservation
 
     def record_actual_usage(self, reservation: BudgetReservation, tokens_used: int) -> None:
-        """Reemplaza la reserva por el uso real."""
+        """Replaces the reservation with the actual usage."""
         with self._lock:
             self._record_usage(reservation, tokens_used)
 
@@ -120,25 +120,25 @@ class BudgetManager:
         if reservation.released:
             return
         day = self._today()
-        # Actualizar contador por usuario
+        # Update the per-user counter
         user_data = self._user_tokens.setdefault(reservation.user_id, {})
         user_data[day] = user_data.get(day, 0) + tokens_used
-        # Actualizar contador global
+        # Update the global counter
         self._global_tokens[day] = self._global_tokens.get(day, 0) + tokens_used
-        # Registrar TPM del proveedor (tokens reales, no requests)
+        # Record the provider's TPM (actual tokens, not requests)
         self._provider_tpm.append((time.monotonic(), tokens_used))
         reservation.actual_tokens = tokens_used
         reservation.released = True
         self._reservations.pop(reservation.reservation_id, None)
 
     def release_reservation(self, reservation: BudgetReservation) -> None:
-        """Libera una reserva sin contabilizar (en caso de error)."""
+        """Releases a reservation without recording usage (on error)."""
         if not reservation.released:
             reservation.released = True
             self._reservations.pop(reservation.reservation_id, None)
 
     def get_remaining_budget(self, user_id: str) -> Dict[str, int]:
-        """Devuelve el presupuesto restante del usuario."""
+        """Returns the user's remaining budget."""
         used = self._user_tokens_today(user_id)
         return {
             "remaining_tokens": max(0, self.config.user_tokens_per_day - used),

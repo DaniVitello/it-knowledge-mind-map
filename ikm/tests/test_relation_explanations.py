@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Batch 2 (§4.6): borradores con modelo fake + merge curado post-colapso.
+"""Batch 2 (§4.6): drafts with a fake model + curated merge after the collapse.
 
-Sin red en todo el archivo: el adaptador es fake y un fixture bloquea
-urllib.request.urlopen por si algo intentara salir.
+No network in the whole file: the adapter is fake and a fixture blocks
+urllib.request.urlopen in case anything tries to go out.
 """
 import urllib.request
 
@@ -79,7 +79,7 @@ def _concepts():
 AREAS = {"backend": "Backend"}
 
 
-def test_borrador_se_escribe_una_vez_y_la_segunda_es_cache(tmp_path):
+def test_draft_is_written_once_and_the_second_time_is_cache(tmp_path):
     rel = _rel_dict()
     adapter = FakeAdapter()
 
@@ -97,7 +97,7 @@ def test_borrador_se_escribe_una_vez_y_la_segunda_es_cache(tmp_path):
     assert entry["prompt_version"]
     assert entry["input_hash"]
 
-    # El prompt incluye secciones de ambas notas, la cita y las areas.
+    # The prompt includes sections of both notes, the quote and the areas.
     content = adapter.messages[0][-1]["content"]
     assert "Protocolo de transferencia" in content
     assert "Transporte confiable" in content
@@ -115,7 +115,7 @@ def test_borrador_se_escribe_una_vez_y_la_segunda_es_cache(tmp_path):
     assert draft2[rel["uid"]]["input_hash"] == entry["input_hash"]
 
 
-def test_curado_sobreescribe_despues_del_colapso(tmp_path):
+def test_curated_overrides_after_the_collapse(tmp_path):
     quoted_a = Explanation(text="[Relacionados] A cita a B",
                            status=ExplanationStatus.quoted)
     quoted_b = Explanation(text="[Relacionados] B cita a A",
@@ -148,7 +148,7 @@ def test_curado_sobreescribe_despues_del_colapso(tmp_path):
     assert rel.type_basis.value == "reviewed"
 
 
-def test_curado_con_uid_inexistente_aborta(tmp_path):
+def test_curated_with_nonexistent_uid_aborts(tmp_path):
     path = tmp_path / "relation-explanations.yml"
     path.write_text(yaml.safe_dump({
         "version": 1,
@@ -163,7 +163,7 @@ def test_curado_con_uid_inexistente_aborta(tmp_path):
     assert excinfo.value.cause == "curated_relation_missing"
 
 
-def test_sin_archivo_curado_es_noop(tmp_path):
+def test_without_curated_file_it_is_a_noop(tmp_path):
     rel = Relation(uid=relation_uid(A, B), source_uid=A, target_uid=B)
     result = apply_curated_explanations([rel], tmp_path / "no-existe.yml")
     assert result == [rel]

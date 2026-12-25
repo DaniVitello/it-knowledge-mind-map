@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""C4b — Conexiones: enlaces por carpeta, evidencia citada, tipos y salud del grafo."""
+"""C4b — Connections: links by folder, cited evidence, types and graph health."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -25,7 +25,7 @@ def _uid(n: int) -> str:
 
 
 def _release(concepts, relations=()):
-    """conceptos: (n, titulo, area, conexiones, prerequisitos)."""
+    """concepts: (n, title, area, connections, prerequisites)."""
     concept_pages, index, chunks = {}, [], []
     for n, title, area, connections, pre in concepts:
         uid = _uid(n)
@@ -60,7 +60,7 @@ def _rels(payloads):
     return {(r["source_uid"], r["target_uid"]): r for r in payloads["relations.json"]}
 
 
-def test_repara_el_enlace_que_apuntaba_al_homonimo_de_otra_area(curated):
+def test_repairs_the_link_that_pointed_to_the_same_name_in_another_area(curated):
     p = _release([(1, "APIs", "backend", None, None), (2, "HTTP", "backend", None, None),
                   (3, "HTTP", "networking", None, None)],
                  [_link(1, 2, "[Relacionados] - [[05 - Networking & Internet/16 - HTTP|HTTP]]")])
@@ -70,7 +70,7 @@ def test_repara_el_enlace_que_apuntaba_al_homonimo_de_otra_area(curated):
     assert out[f"concepts/{_uid(2)}.json"]["related_uids"] == []
 
 
-def test_la_frase_de_conexiones_es_la_explicacion_citada(curated):
+def test_the_connections_sentence_is_the_quoted_explanation(curated):
     p = _release([(1, "HTTP", "networking", "- **TCP**: HTTP se apoya en TCP para entregar en orden.", None),
                   (2, "TCP", "networking", None, None)])
     out, _ = enrich(p, curated)
@@ -90,25 +90,25 @@ def test_la_frase_de_conexiones_es_la_explicacion_citada(curated):
     ("- **TCP** complementa HTTP con entrega ordenada.", "complements", 2),
     ("- **TCP**: HTTP se implementa como TCP extendido.", "untyped", 1),
 ])
-def test_solo_se_tipa_con_marca_explicita_entre_los_dos_conceptos(curated, phrase, relation_type, source):
+def test_only_typed_with_an_explicit_marker_between_the_two_concepts(curated, phrase, relation_type, source):
     p = _release([(1, "HTTP", "networking", phrase, None), (2, "TCP", "networking", None, None)])
     (r,) = enrich(p, curated)[0]["relations.json"]
     assert r["type"] == relation_type and r["source_uid"] == _uid(source)
 
 
-def test_los_prerequisitos_son_relaciones_dirigidas(curated):
+def test_prerequisites_are_directed_relations(curated):
     (curated / "aliases.yml").write_text(yaml.safe_dump({"aliases": {"database/SQL": ["consultas sql"]}}), encoding="utf-8")
     p = _release([(1, "Transactions", "database", "- **SQL**: agrupa sentencias.", "Consultas SQL y paciencia."),
                   (2, "SQL", "database", None, None)])
     out, _ = enrich(p, curated)
-    r = _rels(out)[(_uid(2), _uid(1))]  # SQL es prerequisito de Transactions
+    r = _rels(out)[(_uid(2), _uid(1))]  # SQL is a prerequisite of Transactions
     assert r["type"] == "prerequisite"
     assert r["explanation"]["evidence_chunk_ids"] == [f"{_uid(1)}#ruta_estudio#0", f"{_uid(1)}#conexiones#0"]
     assert out["release.json"]["concepts"][1]["aliases"] == ["consultas sql"]
     assert len(out["relations.json"]) == 1
 
 
-def test_una_palabra_local_no_enlaza_desde_otra_area(curated):
+def test_a_local_word_does_not_link_from_another_area(curated):
     (curated / "aliases.yml").write_text("local: [eventos]\n", encoding="utf-8")
     p = _release([(1, "Colas", "backend", None, "programación orientada a eventos"), (2, "Eventos", "networking", None, None),
                   (3, "Sockets", "networking", None, "manejo de eventos")])
@@ -116,14 +116,14 @@ def test_una_palabra_local_no_enlaza_desde_otra_area(curated):
     assert list(_rels(out)) == [(_uid(2), _uid(3))]
 
 
-def test_prerequisitos_contradictorios_no_se_afirman(curated):
+def test_contradictory_prerequisites_are_not_asserted(curated):
     p = _release([(1, "TCP", "networking", None, "IP"), (2, "IP", "networking", None, "TCP")])
     out, report = enrich(p, curated)
     assert [r["type"] for r in out["relations.json"]] == ["untyped"]
     assert report["prerequisitos_contradictorios"] == [["IP", "TCP"]]
 
 
-def test_un_nombre_ambiguo_no_se_enlaza(curated):
+def test_an_ambiguous_name_is_not_linked(curated):
     p = _release([(1, "Cache", "database", "- **HTTP**: algo.\n- **Kubernetes**: algo.", None),
                   (2, "HTTP", "backend", None, None), (3, "HTTP", "networking", None, None)])
     out, report = enrich(p, curated)
@@ -132,7 +132,7 @@ def test_un_nombre_ambiguo_no_se_enlaza(curated):
     assert report["conceptos_faltantes"] == {"Kubernetes": ["Cache"]}
 
 
-def test_lo_revisado_por_una_persona_manda(curated):
+def test_what_a_person_reviewed_takes_priority(curated):
     p = _release([(1, "HTTP", "networking", "- **TCP**: HTTP depende de TCP.", None), (2, "TCP", "networking", None, None)])
     (curated / "relation-explanations.yml").write_text(yaml.safe_dump({"explanations": {
         relation_uid(_uid(2), _uid(1)): {"text": "Revisada.", "type": "uses"}}}), encoding="utf-8")
@@ -140,7 +140,7 @@ def test_lo_revisado_por_una_persona_manda(curated):
     assert (r["type"], r["type_basis"], r["explanation"]["text"]) == ("uses", "reviewed", "Revisada.")
 
 
-def test_sugerencias_aprobadas_se_publican_y_las_rechazadas_no_vuelven(curated):
+def test_approved_suggestions_are_published_and_rejected_ones_do_not_return(curated):
     base = [(1, "HTTP", "networking", None, None), (2, "TCP", "networking", None, None), (3, "UDP", "networking", None, None)]
     (curated / "links.yml").write_text(yaml.safe_dump({"links": [
         {"source": "networking/HTTP", "target": "networking/TCP", "status": "approved", "type": "depends_on", "text": "HTTP viaja sobre TCP."},
@@ -151,20 +151,20 @@ def test_sugerencias_aprobadas_se_publican_y_las_rechazadas_no_vuelven(curated):
     assert (r["type"], r["type_basis"], r["explanation"]["status"]) == ("depends_on", "reviewed", "authored")
 
 
-def test_alias_de_un_concepto_inexistente_aborta(curated):
+def test_alias_of_a_nonexistent_concept_aborts(curated):
     (curated / "aliases.yml").write_text("aliases: {backend/Nada: [x]}\n", encoding="utf-8")
     with pytest.raises(AbortStage):
         enrich(_release([(1, "HTTP", "networking", None, None)]), curated)
 
 
-def test_enriquecer_es_idempotente_y_no_muta_la_entrada(curated):
+def test_enrich_is_idempotent_and_does_not_mutate_the_input(curated):
     p = _release([(1, "HTTP", "networking", "- **TCP**: HTTP usa TCP.", None), (2, "TCP", "networking", None, "HTTP")])
     first, _ = enrich(p, curated)
     assert p["relations.json"] == []
     assert enrich(first, curated)[0] == first
 
 
-def test_la_salud_del_grafo_bloquea_regresiones():
+def test_graph_health_blocks_regressions():
     good = measure([_uid(1), _uid(2)], [_link(1, 2, "HTTP usa TCP.")])
     worse = measure([_uid(1), _uid(2)], [])
     assert good["aislados"] == 0 and good["explicadas"] == 1 and good["componentes"] == 1
@@ -173,13 +173,13 @@ def test_la_salud_del_grafo_bloquea_regresiones():
     assert any("conceptos" in m for m in compare(good, measure([_uid(1)], [])))
 
 
-# --- Build desde el vault ----------------------------------------------------
+# --- Build from the vault ----------------------------------------------------
 def _note(n, path, title, links=(), h=None):
     return ParsedConcept(note_id=f"n{n}", ruta=path, titulo=title, content_hash=h or f"h{n}", wikilinks=[
         WikiLink(destino_textual=d, seccion="Relacionados", oracion=d, offset=0, zona="relacionados") for d in links])
 
 
-def test_el_build_resuelve_por_carpeta_y_por_cercania(tmp_path):
+def test_build_resolves_by_folder_and_by_proximity(tmp_path):
     notes = [_note(1, "/v/03 - Backend/02 - HTTP.md", "HTTP"), _note(2, "/v/05 - Networking/16 - HTTP.md", "HTTP"),
              _note(3, "/v/03 - Backend/07 - APIs.md", "APIs", ["05 - Networking/16 - HTTP"]),
              _note(4, "/v/03 - Backend/08 - Middleware.md", "Middleware", ["HTTP"])]
@@ -190,7 +190,7 @@ def test_el_build_resuelve_por_carpeta_y_por_cercania(tmp_path):
     assert broken == []
 
 
-def test_una_nota_nueva_homonima_no_roba_la_identidad(tmp_path):
+def test_a_new_note_with_the_same_name_does_not_steal_the_identity(tmp_path):
     record = tmp_path / "reg.yml"
     old = _note(1, "/v/A/HTTP.md", "HTTP")
     (uid,) = [c.uid for c in assign_uids([old], record)]
@@ -198,7 +198,7 @@ def test_una_nota_nueva_homonima_no_roba_la_identidad(tmp_path):
     assert r["/v/A/HTTP.md"] == uid and r["/v/B/HTTP.md"] != uid
 
 
-def test_colapsar_conserva_la_direccion_del_tipo():
+def test_collapsing_keeps_the_direction_of_the_type():
     a, b = _uid(1), _uid(2)
     ida = Relation(uid=relation_uid(a, b), source_uid=a, target_uid=b)
     round_trip = Relation(uid=relation_uid(b, a), source_uid=b, target_uid=a, type=RelationType.uses, type_basis=TypeBasis.explicit)

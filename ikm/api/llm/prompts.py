@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Prompts P1 (chatbot) y P2 (borrador de explicacion) con prompt_version (L3, capa 18)."""
+"""Prompts P1 (chatbot) and P2 (explanation draft) with prompt_version (L3, layer 18)."""
 from __future__ import annotations
 
 from typing import List
@@ -8,9 +8,9 @@ PROMPT_VERSION = "1.0.0"
 
 
 def render_p1(context: str, allowed_uids: List[str], history: str, question: str) -> str:
-    """Renderiza el esqueleto de P1 (seccion 7.6 del diseÃ±o).
+    """Renders the P1 skeleton (section 7.6 of the design).
 
-    ROL: Asistente de IT Knowledge Map (ingenieria de software).
+    ROLE: IT Knowledge Map assistant (software engineering).
     """
     uids_str = ", ".join(allowed_uids) if allowed_uids else "(ninguno)"
     return f"""ROL: Asistente de IT Knowledge Map (ingenieria de software).
@@ -45,7 +45,7 @@ PREGUNTA: {question}
 
 def render_p2(note_a: str, note_b: str, cited_fragments: str,
               chunk_ids: List[str]) -> str:
-    """Renderiza P2: borrador de explicacion de relacion (diferido)."""
+    """Renders P2: draft explanation of a relation (deferred)."""
     chunks_str = ", ".join(chunk_ids) if chunk_ids else "(ninguno)"
     return f"""ROL: Generador de explicaciones de relaciones para IT Knowledge Map.
 

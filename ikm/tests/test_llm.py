@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Tests de LLM (L3)."""
+"""LLM tests (L3)."""
 from __future__ import annotations
 
 import sys
@@ -20,7 +20,7 @@ def test_render_p1():
     assert "que es HTTP?" in prompt
 
 
-def test_render_p1_incluye_contexto():
+def test_render_p1_includes_context():
     p = render_p1('<doc id="x">HOLA</doc>', [], "", "q")
     assert "HOLA" in p
 
@@ -43,10 +43,10 @@ def test_llm_adapter_init():
     assert isinstance(adapter.keys, list)
 
 
-def test_llm_adapter_chat_sin_keys():
+def test_llm_adapter_chat_without_keys():
     cfg = PlanModelo()
     adapter = LLMAdapter(cfg)
-    adapter.keys = []  # sin keys: debe fallar sin llamar a la red
+    adapter.keys = []  # without keys: it must fail without calling the network
     try:
         adapter.chat([{"role": "user", "content": "hi"}])
         assert False, "should raise"

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Salud del grafo: metricas de un conjunto de relaciones y comparacion entre
-dos versiones. La compuerta usa `comparar` para no publicar un mapa peor."""
+"""Graph health: metrics of a set of relations and comparison between two
+versions. The gate uses `compare` to avoid publishing a worse map.
+"""
 from __future__ import annotations
 
 from typing import Any, Dict, List, Sequence
@@ -27,7 +28,7 @@ def _connected_components(uids: Sequence[str], pairs: List[tuple]) -> List[int]:
 
 
 def has_explanation(rel: Dict[str, Any]) -> bool:
-    """Una linea cruda de 'Relacionados' ([[...]]) nombra el enlace, no lo explica."""
+    """A raw line from 'Relacionados' ([[...]]) names the link, it does not explain it."""
     text = (rel.get("explanation") or {}).get("text") or ""
     return bool(text) and "[[" not in text
 
@@ -56,7 +57,7 @@ def measure(uids: Sequence[str], relations: List[Dict[str, Any]]) -> Dict[str, A
 
 
 def compare(before: Dict[str, Any], now: Dict[str, Any]) -> List[str]:
-    """Motivos por los que `ahora` es una regresion frente a `antes`; [] si no lo es."""
+    """Reasons why `now` is a regression compared with `before`; [] if it is not."""
     reasons = []
     if now["conceptos"] < before["conceptos"]:
         reasons.append(f"conceptos: {before['conceptos']} -> {now['conceptos']}")

@@ -1,8 +1,8 @@
 ﻿# -*- coding: utf-8 -*-
-"""C6 â€” Vinculos KB <-> Journey (L1, capa 8).
+"""C6 — KB <-> Journey links (L1, layer 8).
 
-Genera journey/links.json desde el campo concepts de cada registro.
-No infiere vinculos.
+Generates journey/links.json from the concepts field of each record.
+Does not infer links.
 """
 from __future__ import annotations
 
@@ -19,9 +19,9 @@ class LinksError(AbortStage):
 
 
 def generate_links(records: List[Any], concept_uids: set) -> Dict[str, List[str]]:
-    """Mapea concept_uid -> list[record_uid]. Valida que cada uid exista.
+    """Maps concept_uid -> list[record_uid]. Checks that each uid exists.
 
-    Aborta si: vinculo a un uid inexistente.
+    Aborts on: link to a uid that does not exist.
     """
     links: Dict[str, List[str]] = {}
     for record in records:
@@ -40,7 +40,7 @@ def generate_links(records: List[Any], concept_uids: set) -> Dict[str, List[str]
 
 
 def save_links(links: Dict[str, List[str]], workdir: Path) -> Path:
-    """Guarda journey/links.json de forma atomica."""
+    """Saves journey/links.json atomically."""
     journey_dir = workdir / "journey"
     journey_dir.mkdir(parents=True, exist_ok=True)
     dest = journey_dir / "links.json"

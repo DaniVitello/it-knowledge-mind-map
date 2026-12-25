@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""C4b — Enriquecimiento determinista de las conexiones.
+"""C4b — Deterministic enrichment of the connections.
 
-Trabaja sobre los archivos de un release (recien construido o ya publicado) y
-usa solo lo que las notas dicen: cada tipo y cada explicacion cita el chunk del
-que sale. Sin modelo y sin red. Lo aprobado por una persona tiene prioridad:
-revisado > prerequisito > tipado > sin tipo. Queda una relacion por par.
+Works on the files of a release (just built or already published) and uses only
+what the notes say: every type and every explanation cites the chunk it comes
+from. No model and no network. What a person approved takes priority:
+reviewed > prerequisite > typed > untyped. One relation remains per pair.
 
-`A prerequisite B` se lee "A es prerequisito de B".
+`A prerequisite B` reads "A is a prerequisite of B".
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ class RelationEvidence(NamedTuple):
 
 
 def _starts_with(text: str, names: List[str], hops: int) -> bool:
-    """`texto` nombra a uno de `nombres` tras `saltos` palabras como mucho."""
+    """`text` names one of `names` after at most `hops` words."""
     for _ in range(hops + 1):
         text = text.lstrip(" ,:`*\"(")
         for n in names:
@@ -83,10 +83,10 @@ def _ends_with(text: str, names: List[str], hops: int) -> bool:
 
 
 def _explicit_type(phrase: str, a: List[str], b: List[str], a_is_subject: bool) -> Optional[str]:
-    """Tipo de `a -> b` si la frase dice "A <verbo> B"; nunca por aproximacion.
+    """Type of `a -> b` if the phrase says "A <verb> B"; never by approximation.
 
-    `a_es_sujeto`: la frase habla de A, asi que puede empezar por el verbo.
-    El impersonal ("se implementa como") invierte el sentido: no cuenta.
+    `a_is_subject`: the phrase talks about A, so it may start with the verb.
+    The impersonal form ("se implementa como") reverses the meaning: it does not count.
     """
     for relation_type, verbs in _VERBS_RE.items():
         for m in verbs.finditer(phrase):
@@ -148,7 +148,7 @@ def _mine_evidence(concept_pages: Dict[str, Dict[str, Any]], voc: Vocabulary, ch
 
 
 def _clean_sources(concept_page: Dict[str, Any]) -> None:
-    """Saca lo que un release viejo tomo por fuente y era un ejemplo de codigo."""
+    """Removes what an old release took for a source and was a code example."""
     cited = {f.url for f in extract_sources("\n".join(t for t in (concept_page.get("sections") or {}).values() if t))}
     detail = [f for f in concept_page.get("sources_detail") or []
                if is_real_url(f["url"]) and (f.get("title") or f["url"] in cited)]
@@ -156,7 +156,7 @@ def _clean_sources(concept_page: Dict[str, Any]) -> None:
 
 
 def _repair_links(rel: Dict[str, Any], voc: Vocabulary, by_folder: Dict[Tuple[str, str], str]) -> Tuple[str, str]:
-    """Extremos correctos de un enlace: la carpeta citada dice de que area es."""
+    """Correct endpoints of a link: the cited folder tells which area it belongs to."""
     su, tu = rel["source_uid"], rel["target_uid"]
     m = _LINK.search((rel.get("explanation") or {}).get("text") or "")
     if not m or "/" not in m.group(1):
@@ -190,7 +190,7 @@ def _load_curated_links(data: Dict[str, Any], voc: Vocabulary) -> Dict[frozenset
 
 
 def _pick_best(previous: Optional[Dict[str, Any]], evs: List[RelationEvidence], pair: Tuple[str, str]) -> Dict[str, Any]:
-    """Una relacion a partir de todo lo que se sabe del par."""
+    """One relation built from everything known about the pair."""
     if previous and (previous.get("type_basis") == "reviewed"
                    or (previous.get("explanation") or {}).get("status") in ("reviewed", "authored")):
         return previous
@@ -201,7 +201,7 @@ def _pick_best(previous: Optional[Dict[str, Any]], evs: List[RelationEvidence], 
     typed_relations = [e for e in evs if e.relation_type not in ("prerequisite", "untyped")]
     main_evidence = (pre or typed_relations or evs or [None])[0]
     if main_evidence is None:
-        # Solo figura en 'Relacionados': el enlace existe, la explicacion no.
+        # It only appears in 'Relacionados': the link exists, the explanation does not.
         exp = previous.get("explanation") if has_explanation(previous) else None
         return {"source_uid": pair[0], "target_uid": pair[1], "type": "untyped", "type_basis": "none", "explanation": exp}
     chunks = [e.chunk for e in [main_evidence, *evs] if e.chunk]
@@ -213,7 +213,7 @@ def _pick_best(previous: Optional[Dict[str, Any]], evs: List[RelationEvidence], 
 
 
 def enrich(payloads: Dict[str, Any], curated_dir: Path = CURATED_DIR) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """(archivos nuevos del release, informe). No modifica la entrada."""
+    """(new release files, report). Does not modify the input."""
     out = copy.deepcopy(payloads)
     curated_dir = Path(curated_dir)
     index = out["release.json"]["concepts"]

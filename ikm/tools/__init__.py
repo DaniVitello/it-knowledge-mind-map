@@ -1,2 +1,2 @@
 # -*- coding: utf-8 -*-
-"""Herramientas de autoria (fuera del build determinista):Batch 2, §4.2-4.3."""
+"""Authoring tools (outside the deterministic build): Batch 2, §4.2-4.3."""

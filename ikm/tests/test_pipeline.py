@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Tests de reglas comunes del pipeline (L1.0)."""
+"""Tests of the common pipeline rules (L1.0)."""
 from __future__ import annotations
 
 import sys
@@ -12,7 +12,7 @@ from ikm.content.pipeline import ContentRunner, run_stage, Stage
 from ikm.contracts.config import Config
 
 
-def test_ejecutar_etapa_cache_hit():
+def test_run_stage_cache_hit():
     cfg = Config()
     workdir = Path(tempfile.mkdtemp())
     runner = ContentRunner(workdir, cfg, str(workdir))
@@ -31,10 +31,10 @@ def test_ejecutar_etapa_cache_hit():
 
     e2 = run_stage("C0", {"input": "test"}, cfg, workdir, run, validate, runner.cache)
     assert e2.cache_hit is True
-    assert calls["n"] == 1  # no se re-ejecuto
+    assert calls["n"] == 1  # it was not run again
 
 
-def test_ejecutar_etapa_diferente_entrada():
+def test_run_stage_with_different_input():
     cfg = Config()
     workdir = Path(tempfile.mkdtemp())
     runner = ContentRunner(workdir, cfg, str(workdir))
@@ -54,7 +54,7 @@ def test_ejecutar_etapa_diferente_entrada():
     assert calls["n"] == 2
 
 
-def test_content_runner_guardar_salida():
+def test_content_runner_save_output():
     cfg = Config()
     workdir = Path(tempfile.mkdtemp())
     runner = ContentRunner(workdir, cfg, str(workdir))
@@ -65,7 +65,7 @@ def test_content_runner_guardar_salida():
     assert data == {"hello": "world"}
 
 
-def test_content_runner_registrar():
+def test_content_runner_record():
     cfg = Config()
     workdir = Path(tempfile.mkdtemp())
     runner = ContentRunner(workdir, cfg, str(workdir))
@@ -82,26 +82,26 @@ def test_content_runner_registrar():
     assert (workdir / "run.json").exists()
 
 
-def test_division_chunks_preserva_puntuacion_y_saltos():
+def test_chunk_split_preserves_punctuation_and_line_breaks():
     from ikm.content.derived_data import _split_into_chunks
     text = "Hola, mundo.\n\nSegundo parrafo (con parentesis): ¿que tal?\n"
     chunks = _split_into_chunks(text)
     assert chunks == [text.strip()]
 
 
-def test_division_chunks_largos_solapa_y_preserva():
+def test_long_chunk_split_overlaps_and_preserves():
     from ikm.content.derived_data import _split_into_chunks
     text = " ".join([f"palabra-{i}." for i in range(900)])
     chunks = _split_into_chunks(text, max_tokens=400, overlap=50)
     assert len(chunks) == 3
     assert chunks[0].startswith("palabra-0.")
     assert chunks[0].endswith("palabra-399.")
-    # El segundo chunk empieza en la zona de solapamiento (token 350).
+    # The second chunk starts in the overlap zone (token 350).
     assert chunks[1].startswith("palabra-350.")
     assert "palabra-899." in chunks[-1]
 
 
-def test_generar_chunks_acepta_modelo_pydantic():
+def test_generate_chunks_accepts_a_pydantic_model():
     from ikm.content.derived_data import generate_chunks
     from ikm.content.schemas import ConceptSections
     concept = {
@@ -116,7 +116,7 @@ def test_generar_chunks_acepta_modelo_pydantic():
     assert "Entender la prueba." in chunks[0]["text"]
 
 
-def test_etapa_a_registro():
+def test_stage_to_record():
     stage = Stage("C0", {"v": 1}, "hash123", 0.5, cache_hit=False, warnings=["w1"])
     record = stage.to_record()
     assert record.etapa == "C0"

@@ -1,7 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
-"""Orquestador del plano de contenido (L1, capa 9).
+"""Orchestrator of the content plane (L1, layer 9).
 
-Encadena etapas C0-C9, reanuda desde checkpoint, reintenta con backoff.
+Chains stages C0-C9, resumes from a checkpoint, retries with backoff.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ class RunnerError(Exception):
 
 
 class ConceptRunner:
-    """Orquesta las etapas de contenido para un vault completo."""
+    """Orchestrates the content stages for a whole vault."""
 
     def __init__(self, workdir: Path, config: Config, vault_root: str):
         self.workdir = Path(workdir)
@@ -33,7 +33,7 @@ class ConceptRunner:
     def run_stage_with_retry(self, name: str, entry: Any,
                                      run: Callable, validator: Callable,
                                      cache: Optional[dict] = None) -> Any:
-        """Ejecuta una etapa con reintentos y backoff."""
+        """Runs a stage with retries and backoff."""
         last_error = None
         for attempt in range(1, MAX_RETRIES + 1):
             try:
@@ -48,14 +48,14 @@ class ConceptRunner:
         raise last_error
 
     def state(self) -> Dict[str, Any]:
-        """Devuelve el estado actual del runner (etapas completadas)."""
+        """Returns the runner's current state (completed stages)."""
         return {
             "etapas_completadas": self.runner.completed_stages(),
             "workdir": str(self.workdir),
         }
 
     def resume(self) -> List[str]:
-        """Devuelve las etapas que faltan por ejecutar."""
+        """Returns the stages that still have to run."""
         completed = set(self.runner.completed_stages())
         todas = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"]
         return [e for e in todas if e not in completed]

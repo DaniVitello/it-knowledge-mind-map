@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""C8 — Derivados (L1, capa 10).
+"""C8 — Derived data (L1, layer 10).
 
-Chunks, indice BM25, indice de busqueda del cliente, posiciones del grafo.
-No llama a modelos. Todo determinista (orden estable, sin fechas).
+Chunks, BM25 index, client search index, graph positions.
+Calls no models. Fully deterministic (stable order, no dates).
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ CONTRACT_SECTIONS = [
 TOKENS_PER_CHUNK = 400
 CHUNK_OVERLAP = 50
 
-# Layout del grafo (DR-L10-02): phyllotaxis por area, centros en circulo.
+# Graph layout (DR-L10-02): phyllotaxis per area, centers on a circle.
 CENTERS_RADIUS = 560.0
 PHYLLOTAXIS_STEP = 26.0
 GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))
@@ -32,11 +32,11 @@ GOLDEN_ANGLE = math.pi * (3.0 - math.sqrt(5.0))
 
 def _split_into_chunks(text: str, max_tokens: int = TOKENS_PER_CHUNK,
                        overlap: int = CHUNK_OVERLAP) -> List[str]:
-    """Divide texto en chunks de ~max_tokens palabras con solapamiento.
+    """Splits text into chunks of ~max_tokens words with overlap.
 
-    Los cortes caen entre palabras del texto ORIGINAL: cada chunk es un
-    recorte textual (substring), asi que puntuacion, saltos de linea y
-    formato se preservan. Determinista: mismo texto => mismos chunks.
+    Cuts fall between words of the ORIGINAL text: each chunk is a verbatim
+    slice (substring), so punctuation, line breaks and formatting are
+    preserved. Deterministic: same text => same chunks.
     """
     if not text or not text.strip():
         return []
@@ -58,10 +58,10 @@ def _split_into_chunks(text: str, max_tokens: int = TOKENS_PER_CHUNK,
 
 
 def generate_chunks(concepts: List[Any]) -> List[Dict[str, Any]]:
-    """Un chunk por seccion del contrato; secciones largas se dividen.
+    """One chunk per contract section; long sections are split.
 
-    Formato chunk_id: {uid}#{seccion}#{n}. preguntas_repaso queda fuera
-    del corpus (pregunta, no explica).
+    chunk_id format: {uid}#{section}#{n}. preguntas_repaso stays out of the
+    corpus (it asks, it does not explain).
     """
     chunks: List[Dict[str, Any]] = []
     for c in concepts:
@@ -71,8 +71,8 @@ def generate_chunks(concepts: List[Any]) -> List[Dict[str, Any]]:
         title = getattr(c, "title", None) or (c.get("title") if isinstance(c, dict) else "")
         area_uid = getattr(c, "area_uid", None) or (c.get("area_uid") if isinstance(c, dict) else None)
         sections = getattr(c, "sections", None) or (c.get("sections") if isinstance(c, dict) else {}) or {}
-        # Aceptar modelos Pydantic (ConceptSections) ademas de dicts:
-        # sin esto, un modelo se trataba como vacio y producia 0 chunks.
+        # Accept Pydantic models (ConceptSections) as well as dicts:
+        # without this, a model was treated as empty and produced 0 chunks.
         if hasattr(sections, "model_dump"):
             sections = sections.model_dump()
         if not isinstance(sections, dict):
@@ -107,7 +107,7 @@ def generate_chunks(concepts: List[Any]) -> List[Dict[str, Any]]:
 
 
 def generate_bm25_index(chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Indice lexical BM25 sobre los chunks: doc_count, avg_dl, idf, postings."""
+    """BM25 lexical index over the chunks: doc_count, avg_dl, idf, postings."""
     doc_tokens: List[List[str]] = []
     for ch in chunks:
         doc_tokens.append(_tokenizar(ch.get("text", "")))
@@ -145,7 +145,7 @@ def generate_bm25_index(chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def generate_client_index(chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Indice de busqueda del cliente: {chunk_id, entity_uid, text truncado}."""
+    """Client search index: {chunk_id, entity_uid, truncated text}."""
     out = []
     for ch in chunks:
         out.append({
@@ -159,11 +159,11 @@ def generate_client_index(chunks: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def compute_graph_positions(relations: List[Any], concepts: List[Any]) -> Dict[str, Any]:
-    """Posiciones precalculadas del grafo (layout determinista, legible).
+    """Precomputed graph positions (deterministic, readable layout).
 
-    Cada area es un cluster phyllotaxis (angulo aureo, radio ~ sqrt(i))
-    centrado en un circulo mayor. Sin semillas ni timestamps: el mismo
-    input produce exactamente las mismas coordenadas.
+    Each area is a phyllotaxis cluster (golden angle, radius ~ sqrt(i))
+    centered on a larger circle. No seeds and no timestamps: the same input
+    produces exactly the same coordinates.
     """
     def _get_field(obj: Any, name: str, default: Any = None) -> Any:
         return getattr(obj, name, None) or (obj.get(name) if isinstance(obj, dict) else None) or default

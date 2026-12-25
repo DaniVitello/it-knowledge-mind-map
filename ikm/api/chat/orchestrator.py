@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Orquesta la consulta L0-L11 (L3, capa 19)."""
+"""Orchestrates the L0-L11 query (L3, layer 19)."""
 from __future__ import annotations
 
 import logging
@@ -28,13 +28,13 @@ def _get_field(obj: Any, name: str, default: Any = None) -> Any:
 
 
 def _degradation_reason(exc: Exception) -> str:
-    """Motivo publicable de un fallo: el codigo, nunca el texto del proveedor."""
+    """Reason for a failure that is safe to publish: the code, never the provider's text."""
     cause = getattr(exc, "cause", None)
     return {"rate_limit": "rate_limited"}.get(cause, cause) if cause else "provider_error"
 
 
 class ChatOrchestrator:
-    """Orquesta el pipeline de consulta L0-L11."""
+    """Orchestrates the L0-L11 query pipeline."""
 
     def __init__(self, config: Config, release: Any, quota_manager: QuotaManager,
                  budget_manager: BudgetManager, abuse_tracker: AbuseTracker,
@@ -53,11 +53,11 @@ class ChatOrchestrator:
         self._bm25_index = None
 
     def _get_bm25_index(self) -> BM25Index:
-        """Indice BM25 construido UNA vez por conjunto de chunks.
+        """BM25 index built ONCE per set of chunks.
 
-        Prefiere el indice precomputado del release (lexical-index.json);
-        si el release no lo trae, lo construye en memoria una sola vez.
-        Antes se reconstruia en cada consulta.
+        Prefers the index precomputed in the release (lexical-index.json); if the
+        release does not include it, builds it in memory a single time.
+        It used to be rebuilt on every query.
         """
         if self._bm25_index is None:
             precomputed = None
@@ -72,26 +72,26 @@ class ChatOrchestrator:
     def process_query(self, user_id: str, ip: str, message: str,
                           release_id: str,
                           history: Optional[List[Any]] = None) -> Dict[str, Any]:
-        """Pipeline L0-L11. Devuelve ChatResponse como dict."""
-        # L0: Autenticacion (asumida por el caller)
-        # L1: Validacion
+        """L0-L11 pipeline. Returns a ChatResponse as a dict."""
+        # L0: Authentication (assumed done by the caller)
+        # L1: Validation
         if len(message) > self.config.limites.max_message_chars:
             return self._error_response("message_too_long", 422)
         message = message.strip()
         if not message:
             return self._error_response("empty_message", 422)
 
-        # L2: Limites baratos
+        # L2: Cheap limits
         try:
             self.quota.check_cheap_limits(user_id, ip, message)
         except Exception as e:
             return self._error_response(_degradation_reason(e), 429, retry_after=getattr(e, "detail", {}).get("retry_after"))
 
-        # L3 en adelante: todo camino que salio de verificar_limites_baratos
-        # ya adquirio un slot de concurrencia; el finally lo libera siempre.
+        # From L3 on, every path that got past check_cheap_limits already holds a
+        # concurrency slot; the finally block always releases it.
         reservation = None
         try:
-            # L3: Alcance preliminar (entidades del proyecto para cubrir las 10 areas)
+            # L3: Preliminary scope (project entities, to cover the 10 areas)
             entities = link_entities(message, self._get_concepts())
             scope = classify_scope(message, entities)
             if scope == "smalltalk":
@@ -100,7 +100,7 @@ class ChatOrchestrator:
                 self.abuse.record_offtopic(user_id)
                 return self._out_of_scope_response()
 
-            # L4: Recuperacion
+            # L4: Retrieval
             _, chunks, relations = retrieve(
                 message, self._get_concepts(), self._get_relations(), self._chunks, self._get_bm25_index(),
                 max_chars=self.config.limites.max_tokens_contexto_recuperacion * 4)
@@ -109,33 +109,33 @@ class ChatOrchestrator:
             if self.llm is None:
                 return self._degraded_response(chunks, concepts, "no_llm")
 
-            # L5: Armado del prompt
+            # L5: Prompt assembly
             uids = [c["uid"] for c in concepts]
             prompt = render_p1(self._build_context(chunks, relations), uids,
                                self._build_history(history), message)
 
-            # L6: Reserva de presupuesto sobre el prompt real
+            # L6: Budget reservation based on the actual prompt
             estimate = self.budget.estimate_tokens(prompt, 0)
             try:
                 reservation = self.budget.reserve_budget(user_id, estimate)
             except Exception as e:
                 return self._degraded_response(chunks, concepts, _degradation_reason(e))
 
-            # L7: Llamada al modelo
+            # L7: Model call
             try:
                 llm_response = self.llm.chat_json([{"role": "user", "content": prompt}])
             except Exception as e:
                 log.warning("fallo del modelo: %s", _degradation_reason(e))
                 return self._degraded_response(chunks, concepts, _degradation_reason(e))
 
-            # L8: Contabilidad. Va antes de verificar: los tokens ya se gastaron
-            # aunque la respuesta no sirva.
+            # L8: Accounting. It goes before verification: the tokens are already
+            # spent even if the answer turns out to be useless.
             token_usage = llm_response.get("usage") if isinstance(llm_response, dict) else None
             actual = token_usage.get("total_tokens") if isinstance(token_usage, dict) else None
             self.budget.record_actual_usage(
                 reservation, actual if isinstance(actual, int) and actual > 0 else estimate)
 
-            # L9: Verificacion
+            # L9: Verification
             try:
                 verified = verify(llm_response, chunks, self.release)
             except Exception:
@@ -144,7 +144,7 @@ class ChatOrchestrator:
             if not isinstance(verified, dict) or not verified.get("blocks"):
                 return self._degraded_response(chunks, concepts, "invalid_response")
 
-            # L10: Respuesta
+            # L10: Response
             verified.pop("usage", None)
             verified["concepts"] = concepts
             verified["release_id"] = release_id
@@ -157,7 +157,7 @@ class ChatOrchestrator:
             self.quota.release_concurrency(user_id)
 
     def _get_concepts(self) -> List[Dict[str, Any]]:
-        """Indice de conceptos: release.json (con slug y alias) o graph.json."""
+        """Concept index: release.json (with slug and aliases) or graph.json."""
         for file, key in (("release.json", "concepts"), ("graph.json", "nodes")):
             try:
                 items = self.release.load_json(file).get(key) or []
@@ -196,7 +196,7 @@ class ChatOrchestrator:
 
     @staticmethod
     def _build_history(history: Optional[List[Any]]) -> str:
-        """Ultimos turnos, acotados. Solo roles user/assistant: lo manda el cliente."""
+        """Last turns, bounded. Only user/assistant roles: the client sends this."""
         turns: List[Tuple[str, str]] = []
         for t in history if isinstance(history, list) else []:
             if isinstance(t, dict) and t.get("role") in ("user", "assistant") \
@@ -228,7 +228,7 @@ class ChatOrchestrator:
 
     def _degraded_response(self, chunks: List[Any], concepts: List[Dict[str, str]],
                            reason: str) -> Dict[str, Any]:
-        """Recuperacion sin modelo: pasajes del mapa, con su cita."""
+        """Retrieval without a model: passages from the map, with their citation."""
         blocks = [{"text": (_get_field(ch, "text") or "")[:300], "basis": "documented",
                    "sources": [_get_field(ch, "chunk_id")]} for ch in chunks[:3]]
         return {

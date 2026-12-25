@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Identificadores estables (L0.1).
+"""Stable identifiers (L0.1).
 
-Un uid se asigna UNA sola vez y no cambia. El registro externo (C2) es quien
-lo mantiene; este modulo solo define el formato y las funciones derivadas.
+A uid is assigned ONCE and never changes. The external registry (C2) maintains
+it; this module only defines the format and the derived functions.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ _REL_RE = re.compile(r"^r_[0-9a-f]{64}$")
 
 
 def new_uid(relation_type: str) -> str:
-    """Prefijo por tipo + 10 chars base32 (RFC4648, sin relleno)."""
+    """Prefix per type + 10 base32 chars (RFC4648, no padding)."""
     prefix = ENTITY_PREFIXES.get(relation_type)
     if prefix is None:
         raise ValueError(f"tipo de entidad desconocido: {relation_type!r}")
@@ -35,7 +35,7 @@ def is_valid_uid(uid: str) -> bool:
 
 
 def relation_uid(source_uid: str, target_uid: str) -> str:
-    """uid de relacion = hash(source|target). Dirigida: (A,B) != (B,A)."""
+    """Relation uid = hash(source|target). Directed: (A,B) != (B,A)."""
     key = f"{source_uid}|{target_uid}".encode("utf-8")
     return "r_" + hashlib.sha256(key).hexdigest()
 
@@ -45,7 +45,7 @@ def is_valid_relation_uid(uid: str) -> bool:
 
 
 def slugify(title: str) -> str:
-    """Slug cosmetico para URLs (no identidad)."""
+    """Cosmetic slug for URLs (not an identity)."""
     t = unicodedata.normalize("NFKD", title or "")
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = t.lower()

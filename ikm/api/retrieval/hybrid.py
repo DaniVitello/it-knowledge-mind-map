@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Recuperacion del chat: conceptos nombrados + grafo + BM25.
+"""Chat retrieval: named concepts + graph + BM25.
 
-Es el punto de enchufe del RAG: un recuperador por embeddings se suma como otra
-lista de candidatos en `recuperar`, y `ikm/eval/retrieval.json` dice si mejora.
-Espejo de `web/api/_lib/retrieval.ts`; las dos se miden con el mismo conjunto.
+This is the plug-in point for RAG: an embeddings retriever is added as another
+candidate list in `retrieve`, and `ikm/eval/retrieval.json` tells whether it helps.
+Mirror of `web/api/_lib/retrieval.ts`; both are measured with the same set.
 """
 from __future__ import annotations
 
@@ -31,11 +31,11 @@ class Retrieved(NamedTuple):
 
 def retrieve(question: str, concepts: List[Dict[str, Any]], relations: List[Any], chunks: List[Any],
               index: BM25Index, max_chars: int = 8800) -> Retrieved:
-    """Las fichas nombradas van primero; BM25 completa hasta `max_chars`."""
+    """Named concept pages go first; BM25 fills up to `max_chars`."""
     entities = link_entities(question, concepts)[:MAX_ENTITIES]
     titles = {_get_field(c, "uid"): _get_field(c, "title") or "" for c in concepts}
     expansion = expand_by_graph(entities, relations, chunks)
-    # Los titulos suman los terminos en ingles que la persona no escribio.
+    # Titles add the English terms that the person did not type.
     query = " ".join([p for p in question.split() if p.lower().strip("¿?¡!.,") not in STOPWORDS]
                         + [titles.get(u, "") for u in entities])
     candidates = [x["chunk"] for x in expansion if x["type"] == "chunk"]

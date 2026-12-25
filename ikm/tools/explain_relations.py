@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Borradores de explicaciones de relaciones con modelo (Batch 2, §4.2).
+"""Drafts of relation explanations written with a model (Batch 2, §4.2).
 
-Herramienta de AUTORIA: el modelo corre aca, nunca dentro del release build.
-Escribe `ikm/workdir/relation-explanations/draft.json` con estado implicito
-'derived' al promover (ver review_relations.py); nada de aca se muestra como
-documentado sin revision humana.
+AUTHORING tool: the model runs here, never inside the release build.
+Writes `ikm/workdir/relation-explanations/draft.json` with implicit status
+'derived' when promoted (see review_relations.py); nothing from here is shown as
+documented without human review.
 
-Cache: si el `input_hash` (entradas del prompt + version + modelo) no cambio,
-no se vuelve a llamar al modelo.
+Cache: if the `input_hash` (prompt inputs + version + model) did not change, the
+model is not called again.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ WORKDIR = IKM_ROOT / "workdir"
 DRAFT_PATH = WORKDIR / "relation-explanations" / "draft.json"
 CURATED_PATH = IKM_ROOT / "content" / "curated" / "relation-explanations.yml"
 
-# Orden fijo de secciones del contrato ConceptSections (determinista).
+# Fixed order of the sections of the ConceptSections contract (deterministic).
 SECTION_ORDER = [
     "objetivo", "ideas_clave", "como_funciona", "detalles", "ejemplo_minimo",
     "errores_comunes", "estado_actual", "conexiones", "ruta_estudio",
@@ -44,7 +44,7 @@ def sections_text(concept: Dict[str, Any]) -> str:
         value = sections.get(name)
         if value and str(value).strip():
             parts.append(f"## {name}\n{str(value).strip()}")
-    # Secciones fuera del orden conocido: al final, ordenadas, por determinismo.
+    # Sections outside the known order: at the end, sorted, for determinism.
     for name in sorted(k for k in sections if k not in SECTION_ORDER):
         value = sections[name]
         if value and str(value).strip():
@@ -140,7 +140,7 @@ def generate_drafts(
     only_missing: bool = False,
     dry_run: bool = False,
 ) -> Tuple[Dict[str, Any], Dict[str, int]]:
-    """Genera/actualiza borradores. `adapter` necesita `chat_json(messages)`."""
+    """Generates/updates drafts. `adapter` needs `chat_json(messages)`."""
     draft: Dict[str, Any] = dict(previous_draft or {})
     stats = {"total": 0, "calls": 0, "cache_hits": 0, "skipped": 0, "dry_run": 0}
     model = getattr(adapter, "model", None) or DEFAULT_MODEL
@@ -198,7 +198,7 @@ def latest_release(workdir: Path = WORKDIR) -> Path:
 
 def load_release(workdir: Path = WORKDIR, release_dir: Optional[Path] = None
                    ) -> Tuple[List[Dict[str, Any]], Dict[str, Any], Dict[str, str]]:
-    """Lee relaciones + fichas (con secciones) + nombres de area del ultimo release."""
+    """Reads relations + concept pages (with sections) + area names of the latest release."""
     base = Path(release_dir) if release_dir else latest_release(workdir)
     relations = json.loads((base / "relations.json").read_text(encoding="utf-8"))
     areas_json = json.loads((base / "areas.json").read_text(encoding="utf-8"))

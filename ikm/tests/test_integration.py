@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Build sobre el vault real. Solo corre donde el vault existe (es privado);
-el mismo recorrido con notas de prueba esta en test_release_ops.py."""
+"""Build over the real vault. Only runs where the vault exists (it is private);
+the same path with test notes is in test_release_ops.py.
+"""
 from __future__ import annotations
 
 from pathlib import Path

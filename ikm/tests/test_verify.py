@@ -1,5 +1,5 @@
 ﻿# -*- coding: utf-8 -*-
-"""Tests de verificacion (L3)."""
+"""Verification tests (L3)."""
 from __future__ import annotations
 
 import sys
@@ -10,30 +10,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from ikm.api.verify.verifier import ResponseVerifier, verify
 
 
-def test_verifier_v2_fuentes_invalidas():
+def test_verifier_v2_invalid_sources():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [{"text": "test", "basis": "documented", "sources": ["chunk_invalido"]}], "ui_actions": [], "suggestions": []}
     result = rv.verify(resp)
-    # La fuente invalida se elimina
+    # The invalid source is removed
     assert result["blocks"][0]["sources"] == []
 
 
-def test_verifier_v3_documented_sin_fuentes():
+def test_verifier_v3_documented_without_sources():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [{"text": "sin entidades", "basis": "documented", "sources": []}], "ui_actions": [], "suggestions": []}
     result = rv.verify(resp)
-    # Pasa a general
+    # It is downgraded to general
     assert result["blocks"][0]["basis"] == "general"
 
 
-def test_verifier_v8_elimina_urls():
+def test_verifier_v8_removes_urls():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [{"text": "ver https://example.com mas", "basis": "general", "sources": []}], "ui_actions": [], "suggestions": []}
     result = rv.verify(resp)
     assert "https://example.com" not in result["blocks"][0]["text"]
 
 
-def test_verifier_v9_recorta():
+def test_verifier_v9_trims():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     long_text = "a" * 3000
     resp = {"blocks": [{"text": long_text, "basis": "general", "sources": []}], "ui_actions": [], "suggestions": []}
@@ -41,7 +41,7 @@ def test_verifier_v9_recorta():
     assert len(result["blocks"][0]["text"]) <= 2000
 
 
-def test_verifier_v7_acciones_invalidas():
+def test_verifier_v7_invalid_actions():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [], "ui_actions": [{"type": "invalid_action", "payload": {"uids": []}}], "suggestions": []}
     result = rv.verify(resp)
@@ -49,7 +49,7 @@ def test_verifier_v7_acciones_invalidas():
 
 
 class FakeRelease:
-    """Release minimo en memoria para el verificador."""
+    """Minimal in-memory release for the verifier."""
 
     def __init__(self, files):
         self._files = files
@@ -73,7 +73,7 @@ def _release_fake():
     })
 
 
-def test_verifier_v4_relacion_documentada_con_uid_real_se_mantiene():
+def test_verifier_v4_documented_relation_with_real_uid_is_kept():
     rv = ResponseVerifier(release=_release_fake(), retrieved_chunks=[])
     assert UID_REL_REAL in rv.valid_relation_uids
     assert UID_REC_REAL in rv.valid_record_uids
@@ -87,7 +87,7 @@ def test_verifier_v4_relacion_documentada_con_uid_real_se_mantiene():
     assert result["relation_claims"][1]["basis"] == "inferred"
 
 
-def test_verifier_v6_journey_con_uid_real_se_conserva():
+def test_verifier_v6_journey_with_real_uid_is_kept():
     rv = ResponseVerifier(release=_release_fake(), retrieved_chunks=[])
     resp = {"blocks": [], "journey_claims": [
         {"record_uid": UID_REC_REAL},
@@ -95,12 +95,12 @@ def test_verifier_v6_journey_con_uid_real_se_conserva():
         {"record_uid": "j_UNKNOWN002"},
     ]}
     result = rv.verify(resp)
-    # Solo sobrevive el registro real; los dos desconocidos consecutivos
-    # tambien deben salir (sin saltos por mutar la lista al iterarla).
+    # Only the real record survives; the two consecutive unknown ones must also
+    # go (no skips from mutating the list while iterating over it).
     assert [c["record_uid"] for c in result["journey_claims"]] == [UID_REC_REAL]
 
 
-def test_verifier_v3_bloques_documented_sin_fuente_se_eliminan_todos():
+def test_verifier_v3_documented_blocks_without_source_are_all_removed():
     rv = ResponseVerifier(release=None, retrieved_chunks=[])
     resp = {"blocks": [
         {"text": "ver c_ABC123 aca", "basis": "documented", "sources": []},
@@ -111,7 +111,7 @@ def test_verifier_v3_bloques_documented_sin_fuente_se_eliminan_todos():
     assert [b["text"] for b in result["blocks"]] == ["texto general"]
 
 
-def test_verifier_sin_journey_en_release_no_falla():
+def test_verifier_without_journey_in_release_does_not_fail():
     rel = FakeRelease({
         "graph.json": {"nodes": [{"uid": "c_AAAAAAAAAA"}]},
         "relations.json": [{"uid": UID_REL_REAL}],
@@ -123,6 +123,6 @@ def test_verifier_sin_journey_en_release_no_falla():
     assert result["journey_claims"] == []
 
 
-def test_verificar_funcion():
+def test_verify_function():
     result = verify({"blocks": [], "ui_actions": [], "suggestions": []}, [], None)
     assert isinstance(result, dict)

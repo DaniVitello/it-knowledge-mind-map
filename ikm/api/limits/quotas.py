@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Limites baratos: longitud, intervalo, concurrencia, tasa (L2, capa 15)."""
+"""Cheap limits: length, interval, concurrency, rate (L2, layer 15)."""
 from __future__ import annotations
 
 import time
@@ -22,7 +22,7 @@ class ConcurrencyError(LimitExceededError):
 
 
 class QuotaManager:
-    """Gestiona limites baratos por usuario e IP."""
+    """Manages cheap limits per user and IP."""
 
     def __init__(self, config: LimitsConfig):
         self.config = config
@@ -63,7 +63,7 @@ class QuotaManager:
     def check_hourly(self, user_id: str) -> None:
         now = time.monotonic()
         window = self._user_requests_hour.setdefault(user_id, [])
-        # Limpiar requests fuera de la ventana de 1 hora
+        # Drop requests outside the 1-hour window
         cutoff = now - 3600
         window[:] = [t for t in window if t > cutoff]
         if len(window) >= self.config.user_requests_per_hour:
@@ -82,7 +82,7 @@ class QuotaManager:
         window.append(now)
 
     def check_cheap_limits(self, user_id: str, ip: str, message: str) -> None:
-        """Verifica todos los limites baratos. Lanza excepcion si alguno se excede."""
+        """Checks every cheap limit. Raises if any is exceeded."""
         self.check_length(message)
         self.check_interval(user_id)
         self.check_concurrency(user_id)
@@ -90,6 +90,6 @@ class QuotaManager:
             self.check_hourly(user_id)
             self.check_ip(ip)
         except Exception:
-            # La concurrencia ya se incremento: revertir antes de propagar.
+            # Concurrency was already incremented: revert before propagating.
             self.release_concurrency(user_id)
             raise

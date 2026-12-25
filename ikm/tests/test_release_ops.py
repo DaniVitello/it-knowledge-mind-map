@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Publicar, comparar y construir releases de punta a punta, sin tocar el vault real."""
+"""Publish, compare and build releases end to end, without touching the real vault."""
 from __future__ import annotations
 
 import json
@@ -39,7 +39,7 @@ def two_releases(tmp_path):
     return d / good["release_id"], d / worse["release_id"], tmp_path / "sitio"
 
 
-def test_publicar_bloquea_un_mapa_peor_y_no_toca_lo_publicado(two_releases):
+def test_publish_blocks_a_worse_map_and_does_not_touch_what_is_published(two_releases):
     good, worse, site = two_releases
     publish(good, site)
     with pytest.raises(PublishBlockedError) as e:
@@ -50,7 +50,7 @@ def test_publicar_bloquea_un_mapa_peor_y_no_toca_lo_publicado(two_releases):
     assert read_release(site)[0]["release_id"] == worse.name
 
 
-def test_publicar_quita_solo_los_archivos_del_release_anterior(tmp_path, two_releases):
+def test_publish_removes_only_the_files_of_the_previous_release(tmp_path, two_releases):
     good, _worse, site = two_releases
     large = write_release(_build_payloads([*COMPLETE, _link(3, 4, "x")], 4), tmp_path / "w", "h")
     publish(tmp_path / "w" / "releases" / large["release_id"], site)
@@ -59,7 +59,7 @@ def test_publicar_quita_solo_los_archivos_del_release_anterior(tmp_path, two_rel
     assert not (site / f"concepts/{_uid(4)}.json").exists() and (site / "ajeno.txt").exists()
 
 
-def test_no_se_publica_un_release_alterado(two_releases):
+def test_a_tampered_release_is_not_published(two_releases):
     good, _worse, site = two_releases
     (good / "relations.json").write_text("[]", encoding="utf-8")
     with pytest.raises(AbortStage):
@@ -67,13 +67,13 @@ def test_no_se_publica_un_release_alterado(two_releases):
     assert not site.exists()
 
 
-def test_diferencias_nombra_lo_que_cambio():
+def test_differences_names_what_changed():
     d = differences(_build_payloads(COMPLETE), _build_payloads(COMPLETE[:1]))
     assert d["relaciones_quitadas"] == ["Concepto 2 — Concepto 3"] and d["relaciones_nuevas"] == []
     assert d["regresiones"]
 
 
-def test_sugerir_y_revisar(tmp_path):
+def test_suggest_and_review(tmp_path):
     path = tmp_path / "links.yml"
     p = _build_payloads([])
     for i, t in ((1, "handshake paquetes orden"), (2, "handshake paquetes orden rapido"), (3, "colores tipografia")):
@@ -86,7 +86,7 @@ def test_sugerir_y_revisar(tmp_path):
     assert suggest(p, load(path), minimum=0.1) == []
 
 
-def test_build_desde_un_vault_sin_modificarlo(tmp_path):
+def test_build_from_a_vault_without_modifying_it(tmp_path):
     vault = tmp_path / "vault"
     shutil.copytree(FIXTURE, vault)
     before = vault_tree_hash(vault)
@@ -99,7 +99,7 @@ def test_build_desde_un_vault_sin_modificarlo(tmp_path):
     assert manifest["counts"]["relations"] == len(p["relations.json"]) == len(p["graph.json"]["edges"]) > 0
 
 
-def test_cli_enriquece_y_compara_sin_publicar(tmp_path, monkeypatch, capsys):
+def test_cli_enriches_and_compares_without_publishing(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "WORKDIR", tmp_path)
     before = (PUBLISHED_DIR / "manifest.json").read_bytes()
     assert cli.main(["release", "enrich"]) == 0
