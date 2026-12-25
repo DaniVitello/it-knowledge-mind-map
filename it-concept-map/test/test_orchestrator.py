@@ -486,3 +486,17 @@ def test_un_pedido_rechazado_por_el_modelo_es_un_fallo_del_concepto(env):
     env.respuestas = [_http(413)]
     rep = env.correr()
     assert (rep.failed, rep.blocked, len(env.prompts)) == (1, 0, 1)
+
+
+def test_una_nota_renombrada_en_plena_corrida_no_frena_a_las_demas(tmp_path):
+    env = Entorno(tmp_path, ("Cache", "Colas", "Eventos"))
+    original = env.llm
+
+    async def llm(prompt):
+        for p in env.vault.rglob("02 - Colas.md"):
+            p.rename(p.with_name("02 - Otra.md"))
+        return await original(prompt)
+    env.llm = llm
+    rep = env.correr()
+    assert [r.status for r in rep.results] == ["completed", "failed", "completed"]
+    assert "Colas" in rep.results[1].error and len(env.prompts) == 2

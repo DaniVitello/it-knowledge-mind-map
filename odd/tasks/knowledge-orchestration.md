@@ -27,7 +27,7 @@ Baseline: `b1462de`. The Obsidian vault is not on this machine, so releases are 
 - [x] T7 (S6) inline, 53067ec
 - [x] T8 (S8) inline, 8d6f14b
 - [x] T9 (S9) inline, df8dc89
-- [ ] T10 (all) independent verification: S3 touches auth, S5 changes published data
+- [x] T10 (all) independent verification, corrections in 1cef762 and 24f2388, plus the renamed-note fix that closes this task
 
 ## Log
 
@@ -37,3 +37,5 @@ Baseline: `b1462de`. The Obsidian vault is not on this machine, so releases are 
 - L4 (T9): 0 of 255 published notes cite a real source. The 21 that seemed to were URLs from code samples. Release `2026-12-25-6e3e7b27` drops them and carries `knowledge.json`.
 - L5 (checks at df8dc89): ikm pytest green (1 skip: integration needs the vault), v1 44 passed, vitest 155 passed, tsc and build clean, e2e 7 passed. Not run: anything against NotebookLM or Groq (no credentials used), and the vault build (vault is not on this machine).
 - L6 (delivery): over the 400-line budget, so the slicing strategy is asked at pull request time. Slices are the task commits.
+- L7 (T10): the verifier passed auth and published data, and found three blockers: hand edits could be overwritten after a paused, simulated or partial run; outages marked concepts failed; one IP could exhaust the public chat's daily quota. All three rechecked as fixed. The recheck found one regression (a note renamed mid-run aborted the batch), fixed with a test and not rechecked independently.
+- L8 (open advisories): on Render, confirm which header carries the client IP; tokens of an unparseable model reply are not counted against the budget; notes with BOM and CRLF fail at writing (already so at the baseline).

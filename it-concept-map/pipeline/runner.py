@@ -404,6 +404,9 @@ class Runner:
                         batch.paused_reason = str(exc)
                     outage = last_outage = str(exc)
                     rep = RunReport(concept_id=concept.id, status="blocked", error=str(exc), cause="service")
+                except (OSError, UnicodeDecodeError) as exc:
+                    # La nota se movio o no se puede leer. El estado queda como estaba: se puede retomar.
+                    rep = RunReport(concept_id=concept.id, status="failed", error=f"no se pudo leer la nota: {exc}")
             batch.results.append(rep)
             counter = rep.status if rep.status in ("completed", "failed", "blocked", "needs_review") else "skipped"
             setattr(batch, counter, getattr(batch, counter) + 1)
