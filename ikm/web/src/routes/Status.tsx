@@ -30,7 +30,7 @@ export default function Status() {
         </h1>
         <p className="text-sm text-muted leading-relaxed mt-2 max-w-2xl">
           {sourced} de {total} notas citan fuentes.
-          {sourced < total && ' Las demás sirven para orientarse: conviene contrastar lo importante antes de usarlo.'}
+          {sourced < total && ' Las que no citan sirven para orientarse: conviene contrastar lo importante antes de usarlo.'}
         </p>
       </header>
 

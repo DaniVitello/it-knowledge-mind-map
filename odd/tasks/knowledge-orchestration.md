@@ -18,18 +18,22 @@ Baseline: `b1462de`. The Obsidian vault is not on this machine, so releases are 
 
 ## Tasks
 
-- [ ] T1 (S1) inline
-- [ ] T2 (S2) inline
-- [ ] T3 (S3) inline
-- [ ] T4 (S4) inline
-- [ ] T5 (S5) inline
-- [ ] T6 (S7) inline
-- [ ] T7 (S6) inline
-- [ ] T8 (S8) inline
-- [ ] T9 (S9) inline
+- [x] T1 (S1) inline, 90d565e
+- [x] T2 (S2) inline, 471cb87
+- [x] T3 (S3) inline, 471cb87
+- [x] T4 (S4) inline, 2982cf6
+- [x] T5 (S5) inline, b536afd (code), c5d4e29 (data)
+- [x] T6 (S7) inline, c8f1813
+- [x] T7 (S6) inline, 53067ec
+- [x] T8 (S8) inline, 8d6f14b
+- [x] T9 (S9) inline, df8dc89
 - [ ] T10 (all) independent verification: S3 touches auth, S5 changes published data
 
 ## Log
 
 - L1 (2026-12-24, user, verbatim): "by now its ok, lets turn the actual project into a real usable one . all the features proposed, there gonna be coded. please start and iterate until ending. it is important to the project itself had the orchestration capacity to find knowledge and complete it, disponibilice it, and show the user what they need ( we gonna use rag next )"
 - L2: "by now its ok" answers whether the current 255 concepts are enough.
+- L3 (T8, root causes in v1): the prompt was corrupted by refactor 92de782 (it asked for section names with broken accents that the validator rejects), and nothing searched for sources: every area has an empty `seed_urls` and the planned queries were never used. The runner also marked notes failed when a service was down, and its definition of done failed open; closing it exposed that CRLF notes never matched their own hash.
+- L4 (T9): 0 of 255 published notes cite a real source. The 21 that seemed to were URLs from code samples. Release `2026-12-25-6e3e7b27` drops them and carries `knowledge.json`.
+- L5 (checks at df8dc89): ikm pytest green (1 skip: integration needs the vault), v1 44 passed, vitest 155 passed, tsc and build clean, e2e 7 passed. Not run: anything against NotebookLM or Groq (no credentials used), and the vault build (vault is not on this machine).
+- L6 (delivery): over the 400-line budget, so the slicing strategy is asked at pull request time. Slices are the task commits.
