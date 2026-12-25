@@ -1,5 +1,5 @@
 {
- "descripcion": "Preguntas con las fichas que la recuperacion debe traer entre los primeros 8 pasajes. Las 'parafrasis' no nombran el concepto: miden lo que la busqueda por palabras no resuelve y el RAG con embeddings debe mejorar.",
+ "descripcion": "Preguntas con las fichas que la recuperacion debe traer entre los primeros 8 pasajes. Las 'parafrasis' no nombran el concepto: miden lo que la busqueda por palabras no resuelve y el RAG con embeddings debe mejorar. Un esperado puede ser una lista: alcanza con cualquiera de esas fichas.",
  "k": 8,
  "casos": [
   {
@@ -286,6 +286,267 @@
    "pregunta": "mi programa ocupa cada vez más RAM y nunca la libera",
    "esperados": [
     "os-linux/Memory Management"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "si dos personas compran la última entrada al mismo tiempo, ¿cómo evito venderla dos veces?",
+   "esperados": [
+    [
+     "backend/Transacciones",
+     "database/Transactions",
+     "database/ACID & Isolation",
+     "backend/Asincronía & Concurrencia",
+     "software-engineering/Concurrency"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "mi servicio pide siempre los mismos datos y va lento, ¿puedo guardarlos un rato?",
+   "esperados": [
+    "backend/Caching"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "quiero que una tarea pesada se haga después, sin hacer esperar al usuario",
+   "esperados": [
+    [
+     "backend/Mensajería",
+     "backend/Asincronía & Concurrencia"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo controlo que cada persona vea solo lo que le corresponde?",
+   "esperados": [
+    "backend/Autorización"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "el chatbot a veces inventa cosas, ¿cómo mido si responde bien?",
+   "esperados": [
+    "ai-engineering/Evaluation"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "quiero que la IA pueda consultar el clima o mandar un mail por su cuenta",
+   "esperados": [
+    [
+     "ai-engineering/Tool Calling",
+     "ai-engineering/Agents"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "necesito que la respuesta del modelo venga siempre con los mismos campos",
+   "esperados": [
+    "ai-engineering/Structured Outputs"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo pueden varias computadoras de mi casa compartir una sola dirección hacia afuera?",
+   "esperados": [
+    "networking/NAT"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿quién le asigna la dirección a mi teléfono cuando me conecto al wifi?",
+   "esperados": [
+    "networking/DHCP"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo sé que nadie puede leer lo que le mando a una página?",
+   "esperados": [
+    "networking/HTTPS / TLS"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cuál es la versión más chica que puedo lanzar para ver si la idea funciona?",
+   "esperados": [
+    "product-management/MVP"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "tengo cien pedidos de clientes, ¿cuál hago primero?",
+   "esperados": [
+    [
+     "product-management/Prioritization",
+     "project-management/Prioritization"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿en qué paso abandona la gente antes de comprar?",
+   "esperados": [
+    "product-management/Funnels"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo pruebo si la gente entiende mi pantalla antes de programarla?",
+   "esperados": [
+    [
+     "ux-ui/Usability Testing",
+     "ux-ui/Prototyping"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "no sé qué mostrar cuando algo está cargando o salió mal",
+   "esperados": [
+    "ux-ui/States & Feedback"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo hago para que lo más importante de la pantalla se note primero?",
+   "esperados": [
+    "ux-ui/Visual Hierarchy"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "los datos del mismo cliente están repetidos en muchas tablas",
+   "esperados": [
+    "database/Normalization"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "necesito juntar la información de los clientes con sus pedidos",
+   "esperados": [
+    "database/JOINs"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "me llegan planillas con fechas mal escritas y filas vacías",
+   "esperados": [
+    [
+     "database/Data Cleaning",
+     "database/Data Quality"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo evito que la pantalla se congele mientras espero una respuesta?",
+   "esperados": [
+    [
+     "frontend/Asincronía",
+     "frontend/Data fetching"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "quiero que el editor me avise si paso un texto donde iba un número",
+   "esperados": [
+    "frontend/TypeScript"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "tengo el mismo botón copiado en veinte pantallas",
+   "esperados": [
+    [
+     "frontend/Componentización",
+     "ux-ui/UI Components",
+     "ux-ui/Design Systems"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "el cliente pide cosas nuevas todas las semanas y nunca terminamos",
+   "esperados": [
+    [
+     "project-management/Scope",
+     "project-management/Change Management"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo me preparo por si algo sale mal durante el proyecto?",
+   "esperados": [
+    "project-management/Risk Management"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo vemos en una pizarra en qué anda cada uno?",
+   "esperados": [
+    [
+     "project-management/Kanban",
+     "project-management/Task Management"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "el código funciona pero nadie lo entiende, ¿cómo lo ordeno sin romperlo?",
+   "esperados": [
+    [
+     "software-engineering/Refactoring",
+     "software-engineering/Clean Code"
+    ]
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "quiero que cada cambio se pruebe y se publique solo",
+   "esperados": [
+    "software-engineering/CI/CD"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo sé si mi programa va a aguantar cuando haya un millón de datos?",
+   "esperados": [
+    "software-engineering/Complexity Analysis"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "quiero que un programa arranque solo al prender el servidor",
+   "esperados": [
+    "os-linux/Daemons / Services"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "me dice que no tengo acceso para abrir un archivo",
+   "esperados": [
+    "os-linux/File Permissions"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo llevo mi aplicación a otra máquina y que ande igual?",
+   "esperados": [
+    "os-linux/Containers"
+   ]
+  },
+  {
+   "tipo": "parafrasis",
+   "pregunta": "¿cómo dejo escrito un trabajo repetitivo para que la computadora lo haga sola?",
+   "esperados": [
+    "os-linux/Bash / Shell Scripting"
    ]
   }
  ]

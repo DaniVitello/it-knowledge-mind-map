@@ -23,11 +23,11 @@ it('la recuperación del chat público no baja de lo medido', () => {
   const fallos: string[] = [];
   for (const caso of oro.casos) {
     const hallados = new Set(recuperar(caso.pregunta, data).chunks.slice(0, oro.k).map((c) => c.entity_uid));
-    const ok = caso.esperados.filter((e: string) => hallados.has(uid.get(e)!)).length / caso.esperados.length;
+    const ok = caso.esperados.filter((e: string | string[]) => [e].flat().some((t) => hallados.has(uid.get(t)!))).length / caso.esperados.length;
     (tipos[caso.tipo] ??= []).push(ok);
     if (ok < 1) fallos.push(caso.pregunta);
   }
   const media = (t: string) => tipos[t].reduce((a, b) => a + b, 0) / tipos[t].length;
   for (const t of ['titulo', 'alias', 'relacion']) expect(media(t), fallos.join('\n')).toBe(1);
-  expect(media('parafrasis')).toBeGreaterThanOrEqual(0.4); // línea de base que el RAG debe superar
+  expect(media('parafrasis')).toBeGreaterThanOrEqual(17 / 42); // línea de base que el RAG debe superar
 });

@@ -52,14 +52,15 @@ def medir_recall_at_8(casos: List[Dict[str, Any]],
 def medir_por_concepto(casos: List[Dict[str, Any]], uid_de: Dict[str, str],
                        recuperar_uids: Callable[[str], List[str]], k: int = 8) -> Dict[str, Any]:
     """Recall@k por tipo sobre `retrieval.json`: fraccion de las fichas esperadas
-    ("area/titulo") que aparecen entre los primeros k pasajes. Por ficha y no por
+    ("area/titulo") que aparecen entre los primeros k pasajes; si un esperado es
+    una lista, alcanza con cualquiera de sus fichas. Por ficha y no por
     chunk_id: sobrevive a regenerar el release."""
     por_tipo: Dict[str, List[float]] = {}
     fallos = []
     for caso in casos:
-        esperados = {uid_de[e] for e in caso["esperados"]}
+        esperados = [{uid_de[t] for t in (e if isinstance(e, list) else [e])} for e in caso["esperados"]]
         hallados = set(recuperar_uids(caso["pregunta"])[:k])
-        recall = len(esperados & hallados) / len(esperados)
+        recall = sum(bool(e & hallados) for e in esperados) / len(esperados)
         por_tipo.setdefault(caso["tipo"], []).append(recall)
         if recall < 1:
             fallos.append(caso["pregunta"])
