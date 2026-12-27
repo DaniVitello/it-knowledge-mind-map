@@ -1,0 +1,105 @@
+# Project planner
+
+Objective: turn the map from a showcase into a product. A person says what they want to build and gets an ordered plan of small tasks, each linked to the concepts it needs.
+Branch: `feat/project-planner` (from `8acd729`, local commits, no push). Delivery: one commit per layer; the shape of the pull request is asked before the push. Runners: `npx vitest run` and `npx tsc --noEmit` (in `ikm/web/`), `py -m pytest ikm/tests`.
+Engram mirror pending (server not connected).
+
+## Specs
+
+- S1 Goal to plan. A person writes a goal such as "what kind of path i need to learn to make a project about logistic using ai" and gets ordered tasks. Each task has a title, a "done when" and the concepts it needs, linked to their pages.
+- S2 Real concepts only. A plan never shows a concept that is not in the release. What the goal needs and the map does not cover is listed as a gap.
+- S3 Order comes from code. Concepts and tasks are ordered with the `prerequisite` relations, not by the model. What the person already knows is skipped.
+- S4 The gate holds. A task whose previous tasks are not done cannot be started, by any route. There is one active task at a time.
+- S5 "I'm stuck" adds a smaller task about a missing concept in front of the current one.
+- S6 Finishing a task asks for evidence. Unticked work is never marked as done automatically.
+- S7 Plans are saved in the browser, without an account. No link or example can overwrite a saved plan.
+- S8 RAG finds concepts that the question does not name. Embeddings join the current search. Title, alias and relation questions stay at 100%, and paraphrases must beat 17/42.
+- S9 If Gemini or Groq fails, the site keeps working: the search falls back, and the planner says so and offers the concepts it found.
+- S10 The chat explains connections among up to 10 named concepts, sends path questions to the planner, and answers "ONLY" about the project. The limit is enforced in code as well as in the prompt.
+- S11 A "how this was made" panel shows the route, the concepts found, the sources and the checks.
+- S12 "in the end, make a new orientend landing page": the landing presents the planner first and the map as its foundation.
+- S13 Before publishing, visitors are told which text reaches Groq and Google.
+- S14 "documentate every decision and planing into a .md file on the project": this file.
+
+## Design
+
+### Flow
+
+```text
+goal -> limits -> understand (model) -> find (RAG) -> propose tasks (model) -> check (code) -> order (browser) -> save
+             \-> out of scope: fixed reply       \-> nothing found: gaps only
+```
+
+The model reads and writes language. Code decides the route, what counts as valid and the order.
+
+### Layers
+
+| Layer | What it adds | Where |
+|---|---|---|
+| 1 Domain | Plan rules, order, gate, "I'm stuck", saving | `src/lib/plan.ts`, `src/state/plans.ts` |
+| 2 RAG | Concept vectors, example questions, hybrid search | `scripts/`, `public/rag/`, `api/_lib/` |
+| 3 AI harness | Goal to checked tasks | `api/plan.ts`, `api/_lib/planner.ts`, `api/_lib/groq.ts` |
+| 4 Screens | Goal, Plan and Today | `src/routes/Plan*.tsx`, `src/services/` |
+| 5 Chat harness | Question routes, scope, up to 10 concepts, trace | `api/chat.ts`, `api/_lib/` |
+| 6 Landing | Planner first, privacy notice | `src/routes/Landing.tsx`, `Privacy.tsx` |
+| 7 Release | Full checks, push, deploy | needs the user |
+
+All paths are under `ikm/web/`.
+
+### What comes from the AI Studio version
+
+Nothing is copied as code: it uses newer major versions of React and Tailwind. These ideas are rebuilt:
+
+| Idea | Decision |
+|---|---|
+| Goal, finish line and task chain | Use. Order comes from the prerequisites, not from "depends on the previous one" |
+| "Done when" on each task | Use |
+| One active task, next two visible | Use. "Next" is calculated, so it cannot hold a locked task |
+| "I'm stuck" creates a task | Use, with the concept taken from the graph |
+| Evidence when finishing | Use, without ticking steps automatically |
+| Check that drops unknown concept ids | Use, and move it to the server |
+| Grid map and its 25 concepts | Do not use: the project has 255 concepts and 1038 relations |
+| Firebase login and sync | Do not use yet: browser storage is enough |
+| Inbox, timer, review, evidence log, tour | Do not use: they make it a general productivity app |
+| `?preset=` links | Do not use: they overwrite saved work |
+
+### Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| D1 | The order is calculated in the browser | It already has the graph, and what the person knows never leaves the device |
+| D2 | Two model calls per plan, with a search between them | The second call can only choose from concepts that were found |
+| D3 | A lock is calculated from the tasks, never saved | A saved lock can disagree with the tasks; that is how the AI Studio gate fails |
+| D4 | One vector per concept, 768 dimensions, stored as 8-bit integers | One vector per passage does not fit in the free daily quota |
+| D5 | Each vector keeps the hash of its concept | A changed page is detected and embedded again |
+| D6 | Example questions are the fallback for embeddings | They need no external call; in the trial embeddings alone beat the fusion |
+| D7 | The model states the scope inside its answer, and code replaces out-of-scope answers | It enforces S10 without a third call |
+| D8 | "About the project" means the 10 areas of the map and how to learn or build with them (assumption) | The user has not defined the limit more precisely |
+| D9 | The interface stays in Spanish | The current site is in Spanish; code and docs stay in English |
+| D10 | No new dependencies | The current stack covers every layer |
+| D11 | Vectors live in `public/rag/`, outside the release | The release manifest checks its own files; publishing a release neither lists nor deletes this folder |
+| D12 | Tasks without a prerequisite between them can be done in any order | A lock needs a reason that the graph can show |
+
+## Tasks
+
+- [ ] T1 (S3-S7) inline: domain rules and saving
+- [ ] T2 (S8, S9) inline: example questions, vectors and hybrid search, measured on `ikm/eval/retrieval.json`
+- [ ] T3 (S1, S2, S9, S11) inline: planner endpoint with its checks
+- [ ] T4 (S1, S3-S7, S9, S11) inline: goal, plan and today screens
+- [ ] T5 (S10, S11) inline: chat routes, scope and trace
+- [ ] T6 (S12, S13) inline: landing and privacy
+- [ ] T7 (S13) full checks, then the user decides on push and deploy
+
+## Needs from the user before publishing
+
+- A Groq key on this machine, or a preview deployment, to test plans with the real model. Without it only simulated answers are tested.
+- `GEMINI_API_KEY` in Vercel, and the choice between the paid tier and a notice to visitors (`rag-embeddings.md`, S6).
+- Which Vercel project serves `it-knowledge-map-v2.vercel.app`: on 2026-12-27 it did not have `/learn`, although `origin/main` does.
+
+## Log
+
+- L1 (2026-12-27, user): "yeah, before that make a plan, for you to understand what part of the new code we gonna implement and add onto the local files, and then push to remote and deploy. so every idea , converted into a technical plan, with layers, for you to code step by step. implement every aspect needed , and in the end, make a new orientend landing page , as we gonna have more funcitonalities. please queue RAG, harness if is necesary, and AI Functionalities . documentate every decision and planing into a .md file on the project"
+- L2 (evidence): the live chat answered the logistics goal of S1 with "No hay documentación específica en el contexto" and one general sentence, without concepts.
+- L3 (evidence, AI Studio version run locally): opening `?preset=landing-page` replaced a saved task. `canAddToQueue` and `canPromoteToNow` let a task through with an unfinished prerequisite. Its AI drafts link each task only to the previous one.
+- L4 (baseline): 156 web tests pass and the types are clean at `8acd729`.
+- L5 (evidence): the vectors of the T3 trial in `rag-embeddings.md` were not saved, so the 255 concepts are embedded again.
