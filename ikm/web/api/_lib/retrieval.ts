@@ -131,8 +131,9 @@ const KEY_SECTIONS = ['objetivo', 'ideas_clave', 'como_funciona', 'estado_actual
 const MAX_ENTITIES = 4;
 const MAX_RELATIONS = 12;
 
-/** Context for answering: named concept pages, their explained relations and BM25. */
-export function retrieve(question: string, data: ReleaseData): Retrieved {
+/** Context for answering: named concept pages, their explained relations, the concepts
+ * closest in meaning (`similar`, already ordered) and BM25. */
+export function retrieve(question: string, data: ReleaseData, similar: string[] = []): Retrieved {
   const entities = linkEntities(question, data.concepts).slice(0, MAX_ENTITIES);
   const areas = linkAreas(question, data.areas);
   const byUid = new Map(data.concepts.map((c) => [c.uid, c]));
@@ -170,6 +171,9 @@ export function retrieve(question: string, data: ReleaseData): Retrieved {
   if (areas.length === 1 && !entities.length) {
     for (const c of data.concepts.filter((x) => x.area_uid === areas[0]).slice(0, 8)) addChunks(pageSections(c.uid, ['objetivo']));
   }
+  // One passage of each similar concept, and a second one of the closest two.
+  for (const uid of similar) addChunks(pageSections(uid, ['objetivo']));
+  for (const uid of similar.slice(0, 2)) addChunks(pageSections(uid, ['ideas_clave']));
   // Titles add the English terms that the person did not type.
   const titles = entities.map((u) => byUid.get(u)?.title ?? '');
   addChunks(data.index.search([expandQuery(question), ...titles].join(' '), 10));

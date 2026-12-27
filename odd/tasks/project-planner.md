@@ -78,13 +78,14 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 | D9 | The interface stays in Spanish | The current site is in Spanish; code and docs stay in English |
 | D10 | No new dependencies | The current stack covers every layer |
 | D11 | Vectors live in `public/rag/`, outside the release | The release manifest checks its own files; publishing a release neither lists nor deletes this folder |
+| D13 | `npm run embed` rebuilds the vectors, and a test fails when a page changed without it | Outdated vectors would otherwise fail silently |
 | D12 | Tasks without a prerequisite between them can be done in any order | A lock needs a reason that the graph can show |
 
 ## Tasks
 
-- [ ] T1 (S3-S7) inline: domain rules and saving
-- [ ] T2 (S8, S9) inline: example questions, vectors and hybrid search, measured on `ikm/eval/retrieval.json`
-- [ ] T3 (S1, S2, S9, S11) inline: planner endpoint with its checks
+- [x] T1 (S3-S7) inline: domain rules and saving. RED: missing modules; GREEN: 15 new tests. Commit `3f9c969`
+- [x] T2 (S8, S9) inline: example questions, vectors and hybrid search, measured on `ikm/eval/retrieval.json` (L6)
+- [x] T3 (S1, S2, S9, S11) inline: planner endpoint with its checks, tested with a simulated model (L7)
 - [ ] T4 (S1, S3-S7, S9, S11) inline: goal, plan and today screens
 - [ ] T5 (S10, S11) inline: chat routes, scope and trace
 - [ ] T6 (S12, S13) inline: landing and privacy
@@ -103,3 +104,5 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 - L3 (evidence, AI Studio version run locally): opening `?preset=landing-page` replaced a saved task. `canAddToQueue` and `canPromoteToNow` let a task through with an unfinished prerequisite. Its AI drafts link each task only to the previous one.
 - L4 (baseline): 156 web tests pass and the types are clean at `8acd729`.
 - L5 (evidence): the vectors of the T3 trial in `rag-embeddings.md` were not saved, so the 255 concepts are embedded again.
+- L6 (T2, measured): share of the 42 questions that do not name the concept and still find it in the first 8 passages. Words only: 17/42. Example questions (no external call): 28/42. Embeddings: 41/42. Title, alias and relation questions stay at 100% in the three cases. The test pins these numbers.
+- L7 (T3): nine titles exist in more than one area (for example SQL in backend and database), so the list sent to the model includes the area. Real answers from gpt-oss are not tested yet: this machine has no Groq key.

@@ -3,46 +3,15 @@
  * _lib/ (Vercel does not publish files starting with an underscore as endpoints).
  * Contract: {blocks, concepts, degraded, degraded_reason?}. Consumed by src/services/api.ts. */
 import { groqJson, LlmError } from './_lib/groq.js';
-import { clientIp, cleanHistory, MAX_MESSAGE_CHARS, allowedOrigin, secondsUntilAllowed } from './_lib/guard.js';
-import { BM25, retrieve, type ReleaseData, type Retrieved } from './_lib/retrieval.js';
+import { cleanHistory } from './_lib/guard.js';
+import { acceptText } from './_lib/http.js';
+import { getRelease } from './_lib/release.js';
+import { retrieve, type ReleaseData, type Retrieved } from './_lib/retrieval.js';
+import { findSimilar } from './_lib/semantic.js';
 
 export const config = { maxDuration: 60 };
 
 const MAX_CONTEXT_CHARS = 9000;
-let cache: Promise<ReleaseData> | null = null;
-
-async function loadRelease(host: string): Promise<ReleaseData> {
-  const base = process.env.SITE_URL || `https://${host || process.env.VERCEL_URL}`;
-  const readJson = async (file: string) => {
-    const res = await fetch(`${base}/release/${file}`, { headers: { Accept: 'application/json' } });
-    if (!res.ok) throw new Error(`release ${file}: HTTP ${res.status}`);
-    return res.json();
-  };
-  const [manifest, chunksRaw, bootstrap, relRaw, areas] = await Promise.all(
-    ['manifest.json', 'chunks.json', 'release.json', 'relations.json', 'areas.json'].map(readJson));
-  const chunks = Array.isArray(chunksRaw) ? chunksRaw : chunksRaw.chunks ?? [];
-  const relations = (Array.isArray(relRaw) ? relRaw : relRaw.relations ?? []).map((r: any) => ({
-    source_uid: r.source_uid, target_uid: r.target_uid, type: r.type,
-    // A raw link line ("[Relacionados] - [[...]]") explains nothing.
-    text: /\[\[/.test(r.explanation?.text ?? '') ? '' : r.explanation?.text ?? '',
-  }));
-  const adj = new Map<string, Set<string>>();
-  const connect = (a: string, b: string) => { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a)!.add(b); };
-  for (const r of relations) { connect(r.source_uid, r.target_uid); connect(r.target_uid, r.source_uid); }
-  return {
-    releaseId: manifest.release_id, chunks, relations, adj, index: new BM25(chunks),
-    areas: areas.map((a: any) => ({ uid: a.uid, name: a.name })),
-    concepts: bootstrap.concepts.map((c: any) => ({
-      uid: c.uid, title: c.title, slug: c.slug, area_uid: c.area_uid ?? null, aliases: c.aliases ?? [],
-    })),
-  };
-}
-
-function getRelease(host: string): Promise<ReleaseData> {
-  // The promise is cached; if it fails, the next request tries again.
-  cache ??= loadRelease(host).catch((e) => { cache = null; throw e; });
-  return cache;
-}
 
 /** Cuts at whole documents: half a <doc> loses its closing tag and its id. */
 function buildContext(r: Retrieved): { text: string; ids: Set<string> } {
@@ -105,26 +74,8 @@ function verifyBlocks(raw: unknown, ids: Set<string>): Block[] {
 }
 
 export default async function handler(req: any, res: any) {
-  const { ok, origin } = allowedOrigin(req.headers ?? {});
-  res.setHeader('Vary', 'Origin');
-  if (ok && origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  }
-  if (!ok) return res.status(403).json({ error: 'origin_not_allowed' });
-  if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
-
-  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
-  if (!message) return res.status(422).json({ error: 'message_required' });
-  if (message.length > MAX_MESSAGE_CHARS) return res.status(422).json({ error: 'message_too_long', max: MAX_MESSAGE_CHARS });
-
-  const waitSeconds = await secondsUntilAllowed(clientIp(req.headers ?? {}));
-  if (waitSeconds) {
-    res.setHeader('Retry-After', String(waitSeconds));
-    return res.status(429).json({ error: 'rate_limited', retry_after: waitSeconds });
-  }
+  const message = await acceptText(req, res, 'message');
+  if (message === null) return;
 
   let concepts: Array<{ uid: string; title: string; slug: string }> = [];
   try {
@@ -135,9 +86,10 @@ export default async function handler(req: any, res: any) {
       return c ? [{ uid: c.uid, title: c.title, slug: c.slug }] : [];
     }).slice(0, 5);
 
-    const r = retrieve(message, data);
+    const similar = await findSimilar(message, data.rag);
+    const r = retrieve(message, data, similar.uids);
     // Even without a model, the person learns where to go in the map.
-    concepts = toConceptLinks([...r.entities, ...r.chunks.slice(0, 5).map((c) => c.entity_uid)]);
+    concepts = toConceptLinks([...r.entities, ...r.chunks.slice(0, 8).map((c) => c.entity_uid)]);
     const { text: contextText, ids } = buildContext(r);
     const output = await groqJson(buildPrompt(data, r, contextText, cleanHistory(req.body.history), message));
     const blocks = verifyBlocks(output?.blocks, ids);
