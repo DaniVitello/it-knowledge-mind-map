@@ -2,24 +2,24 @@
  * Esc or `Saltar` close it; any closing persists in localStorage.
  * Focus enters the dialog on open and returns to the previous element on close. */
 import { useEffect, useRef, useState } from 'react';
-import { FolderTree, MessageSquare, Network } from 'lucide-react';
+import { ListChecks, MessageSquare, Network } from 'lucide-react';
 import { useOnboarding } from '../../hooks/useOnboarding';
 import { useGsapEntrance } from '../../hooks/useGsapEntrance';
 
 const STEPS = [
   {
-    icon: FolderTree,
-    title: 'Explore by area',
-    text: 'El árbol lateral agrupa los conceptos en 10 áreas: empezá por la tuya.',
+    icon: ListChecks,
+    title: 'De un proyecto a un plan',
+    text: 'En «Mi plan» se describe un proyecto y el mapa responde con tareas en orden y los conceptos que pide cada una.',
   },
   {
     icon: Network,
-    title: 'Follow the connections',
+    title: 'Seguir las conexiones',
     text: 'El grafo muestra por qué se relacionan los conceptos.',
   },
   {
     icon: MessageSquare,
-    title: 'Ask the chat',
+    title: 'Preguntar al chat',
     text: 'El chat responde desde las notas del vault y muestra de dónde sale cada respuesta.',
   },
 ];

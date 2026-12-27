@@ -72,6 +72,19 @@ describe('plan: result', () => {
     expect(numberOf('APIs')).toBeGreaterThan(0);
   });
 
+  it('the goal itself is searched too, in case the needs leave out what it names', async () => {
+    replies = [{ in_scope: true, needs: ['guardar pedidos en una base de datos SQL'] }, { tasks: [task('a', [1]), task('b', [2])], gaps: [] }];
+    await ask({ goal: 'predecir ventas futuras usando planillas de calculo anteriores de mi negocio' });
+    expect(numberOf('AI / ML Fundamentals')).toBeGreaterThan(0);
+  });
+
+  it('describes each concept with its content, without the technical header', async () => {
+    replies = [understood, { tasks: [task('a', [1]), task('b', [2])], gaps: [] }];
+    await ask({ goal: GOAL });
+    expect(calls[1].user).not.toMatch(/Concepto:|Seccion:/);
+    for (const line of calls[1].user.split('\n').filter((l) => /^\[\d+\]/.test(l))) expect(line.split(') - ')[1].length).toBeGreaterThan(40);
+  });
+
   it('drops invented concepts, tasks left without any, and damaged tasks', async () => {
     replies = [understood, { tasks: [
       task('Sirve', [1, 999, 'c_inventado', 1]), task('También sirve', ['2']), task('Solo inventa', [999]), { title: 'Sin resultado', concepts: [1] }, null,

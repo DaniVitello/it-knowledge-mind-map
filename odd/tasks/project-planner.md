@@ -79,6 +79,8 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 | D10 | No new dependencies | The current stack covers every layer |
 | D11 | Vectors live in `public/rag/`, outside the release | The release manifest checks its own files; publishing a release neither lists nor deletes this folder |
 | D13 | `npm run embed` rebuilds the vectors, and a test fails when a page changed without it | Outdated vectors would otherwise fail silently |
+| D14 | The plan is a draft until the person saves it, and tasks can be removed | The person approves what the model proposes |
+| D15 | `npm run dev:functions` serves the Vercel functions locally | `npm run dev` only reaches the Python backend, which is not what is published |
 | D12 | Tasks without a prerequisite between them can be done in any order | A lock needs a reason that the graph can show |
 
 ## Tasks
@@ -86,7 +88,7 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 - [x] T1 (S3-S7) inline: domain rules and saving. RED: missing modules; GREEN: 15 new tests. Commit `3f9c969`
 - [x] T2 (S8, S9) inline: example questions, vectors and hybrid search, measured on `ikm/eval/retrieval.json` (L6)
 - [x] T3 (S1, S2, S9, S11) inline: planner endpoint with its checks, tested with a simulated model (L7)
-- [ ] T4 (S1, S3-S7, S9, S11) inline: goal, plan and today screens
+- [x] T4 (S1, S3-S7, S9, S11) inline: goal, plan and today screens, checked in a real browser on desktop and phone (L8)
 - [ ] T5 (S10, S11) inline: chat routes, scope and trace
 - [ ] T6 (S12, S13) inline: landing and privacy
 - [ ] T7 (S13) full checks, then the user decides on push and deploy
@@ -106,3 +108,4 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 - L5 (evidence): the vectors of the T3 trial in `rag-embeddings.md` were not saved, so the 255 concepts are embedded again.
 - L6 (T2, measured): share of the 42 questions that do not name the concept and still find it in the first 8 passages. Words only: 17/42. Example questions (no external call): 28/42. Embeddings: 41/42. Title, alias and relation questions stay at 100% in the three cases. The test pins these numbers.
 - L7 (T3): nine titles exist in more than one area (for example SQL in backend and database), so the list sent to the model includes the area. Real answers from gpt-oss are not tested yet: this machine has no Groq key.
+- L8 (T4, real browser with real embeddings and a simulated model): found and fixed that (a) the summaries sent to the model were mostly a technical header, (b) a goal with "using ai" brought no AI concept because only the needs were searched, (c) the phone bar had no link to the planner, (d) the welcome dialog described only the map.

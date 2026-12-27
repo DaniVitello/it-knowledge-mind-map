@@ -20,6 +20,9 @@ export interface PlanTask extends DraftTask {
   evidence?: string;
 }
 
+/** How the plan was made, to show it. It decides nothing. */
+export interface PlanTrace { needs: string[]; method: string; candidates: number; dropped: number }
+
 export interface Plan {
   id: string;
   goal: string;
@@ -27,6 +30,7 @@ export interface Plan {
   tasks: PlanTask[];
   /** What the goal needs and the map does not cover. */
   gaps: string[];
+  trace?: PlanTrace;
 }
 
 export type TaskState = 'done' | 'doing' | 'ready' | 'locked';

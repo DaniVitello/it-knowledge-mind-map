@@ -54,9 +54,11 @@ export async function understandGoal(goal: string, deadline: number): Promise<st
 
 /** Named concepts first; then one of each need in turns, so that none is left out. */
 export async function findCandidates(goal: string, needs: string[], data: SiteData) {
-  const { lists, method } = await findSimilarEach(needs, data.rag, PER_NEED);
+  // The goal is searched as well: it may name something that the needs left out.
+  const searches = [...new Set([goal, ...needs])];
+  const { lists, method } = await findSimilarEach(searches, data.rag, PER_NEED);
   const named = linkEntities(goal, data.concepts).slice(0, 6);
-  const perNeed = needs.map((n, i) => [...new Set([...linkEntities(n, data.concepts).slice(0, 2), ...lists[i]])]);
+  const perNeed = searches.map((n, i) => [...new Set([...linkEntities(n, data.concepts).slice(0, 2), ...lists[i]])]);
   const turns = Array.from({ length: PER_NEED + 2 }, (_, t) => perNeed.flatMap((list) => list[t] ?? [])).flat();
   const byUid = new Map(data.concepts.map((c) => [c.uid, c]));
   const uids = [...new Set([...named, ...turns])].filter((u) => byUid.has(u)).slice(0, MAX_CANDIDATES);
@@ -64,7 +66,9 @@ export async function findCandidates(goal: string, needs: string[], data: SiteDa
 }
 
 function describe(candidates: ConceptEntry[], data: SiteData): string {
-  const goalOf = new Map(data.chunks.filter((c) => c.section === 'objetivo').map((c) => [c.entity_uid, c.text]));
+  // The first line of a passage is a header with the concept, its area and the section.
+  const goalOf = new Map(data.chunks.filter((c) => c.section === 'objetivo')
+    .map((c) => [c.entity_uid, c.text.replace(/^Concepto: .*\n/, '')]));
   return candidates.map((c, i) => `[${i + 1}] ${c.title} (${c.area_uid}) - ${text(goalOf.get(c.uid), SUMMARY_CHARS)}`).join('\n');
 }
 
