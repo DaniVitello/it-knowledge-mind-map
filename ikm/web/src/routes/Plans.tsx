@@ -1,6 +1,6 @@
 /** /plan — from a goal to a draft that the person reviews before saving. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Trash2 } from 'lucide-react';
 import { ConceptCheck, Gaps, HowItWasMade } from '../components/features/PlanParts';
 import { Spinner } from '../components/ui';
@@ -85,7 +85,9 @@ export default function Plans() {
   const plans = usePlans();
   const { prereqs } = useLearning();
   const navigate = useNavigate();
-  const [goal, setGoal] = useState('');
+  // The chat and the landing can bring the text already written; it is never sent on its own.
+  const { state } = useLocation();
+  const [goal, setGoal] = useState<string>(typeof state?.goal === 'string' ? state.goal : '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<PlannerError | null>(null);
   const [draft, setDraft] = useState<PlanDraft | null>(null);

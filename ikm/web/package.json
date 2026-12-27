@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "test:watch": "vitest",
     "dev:functions": "vite --mode functions",
+    "eval:model": "node scripts/eval-model.mjs",
     "embed": "node scripts/embed-concepts.mjs --eval",
     "sync:release": "node scripts/sync-release.mjs",
     "lint": "eslint . --ext ts,tsx"
