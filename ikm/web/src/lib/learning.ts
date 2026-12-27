@@ -39,12 +39,12 @@ export function buildPrereqs(graph: GraphData, rank: Map<string, number> = new M
   return { before, after };
 }
 
-/** What comes before `target`, each prerequisite before what it unlocks, and `target`
- * at the end. `depth` limits how many levels away it looks. */
-export function learningPath(p: Prereqs, target: string, depth = Infinity): string[] {
-  if (!p.before.has(target)) return [];
-  const near = new Set([target]);
-  let level = [target];
+/** What comes before one or several targets, each prerequisite before what it unlocks.
+ * `depth` limits how many levels away it looks. */
+export function learningPath(p: Prereqs, target: string | string[], depth = Infinity): string[] {
+  const targets = [target].flat().filter((u) => p.before.has(u));
+  const near = new Set(targets);
+  let level = targets;
   for (let d = 0; d < depth && level.length; d++) {
     level = level.flatMap((u) => p.before.get(u)!).filter((u) => !near.has(u) && near.add(u));
   }
@@ -56,7 +56,7 @@ export function learningPath(p: Prereqs, target: string, depth = Infinity): stri
     for (const prev of p.before.get(uid) ?? []) visit(prev);
     order.push(uid);
   };
-  visit(target);
+  targets.forEach(visit);
   return order;
 }
 
