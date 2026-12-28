@@ -83,6 +83,8 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 | D15 | `npm run dev:functions` serves the Vercel functions locally | `npm run dev` only reaches the Python backend, which is not what is published |
 | D16 | An answer is only shown if it cites the map or the question names one of its concepts | The model can be talked out of a rule in the prompt, not out of this check |
 | D17 | A project question gets a fixed reply and a button to the planner, without calling the model | The chat answers in four short blocks, which is not enough for a plan |
+| D18 | The landing shows one example, and a test compares its concepts and order with the release | A made-up example would promise something the planner does not do |
+| D19 | One Groq key | Groq limits are per organization, so a second key of the same account adds no quota |
 | D12 | Tasks without a prerequisite between them can be done in any order | A lock needs a reason that the graph can show |
 
 ## Tasks
@@ -92,7 +94,7 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 - [x] T3 (S1, S2, S9, S11) inline: planner endpoint with its checks, tested with a simulated model (L7)
 - [x] T4 (S1, S3-S7, S9, S11) inline: goal, plan and today screens, checked in a real browser on desktop and phone (L8)
 - [x] T5 (S10, S11) inline: chat routes, scope and trace (L9)
-- [ ] T6 (S12, S13) inline: landing and privacy
+- [x] T6 (S12, S13) inline: landing and privacy (L10)
 - [ ] T7 (S13) full checks, then the user decides on push and deploy
 
 ## Needs from the user before publishing
@@ -112,3 +114,6 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 - L7 (T3): nine titles exist in more than one area (for example SQL in backend and database), so the list sent to the model includes the area. Real answers from gpt-oss are not tested yet: this machine has no Groq key.
 - L8 (T4, real browser with real embeddings and a simulated model): found and fixed that (a) the summaries sent to the model were mostly a technical header, (b) a goal with "using ai" brought no AI concept because only the needs were searched, (c) the phone bar had no link to the planner, (d) the welcome dialog described only the map.
 - L9 (T5): the search linked at most four concepts and only joined the first two. It now takes ten and joins them with the shortest paths. Known limit: a model that writes something off-topic and also cites a real passage would pass the check of D16; only tests with the real model can show how often that happens.
+- L10 (T6): the landing starts with the goal field and draws one plan as a route. The animated background is no longer used there; its file was kept because deleting files needs an explicit order. The privacy page said that the chat requires a session, which is not true for the published functions; it now names Groq and Google.
+- L11 (2026-12-27, limits): the Groq page lists 10 requests per minute, 100 per day, 8K tokens per minute and 200K per day for gpt-oss-120b (its text does not make clear for which plan). A plan uses two requests, so 100 per day would be about 50 plans. Past the limit the site says so and offers the concepts it found.
+- L12 (checks before T7): 221 web tests, types and build pass; 8 browser tests pass with the installed Edge, because the Chromium of Playwright is not installed on this machine. Pending: `npm run eval:model` with a real key.

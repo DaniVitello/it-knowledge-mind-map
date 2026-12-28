@@ -291,6 +291,7 @@ export default function Chat() {
                 ))}
                 <p className="text-[11px] text-faint pt-1">
                   El chat activa el grafo: nombrá conceptos o áreas y mirá cómo se resaltan sus conexiones.
+                  Los mensajes se envían a servicios de IA. <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">Privacidad</Link>
                 </p>
               </div>
             )}
