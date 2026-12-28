@@ -84,7 +84,7 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 | D16 | An answer is only shown if it cites the map or the question names one of its concepts | The model can be talked out of a rule in the prompt, not out of this check |
 | D17 | A project question gets a fixed reply and a button to the planner, without calling the model | The chat answers in four short blocks, which is not enough for a plan |
 | D18 | The landing shows one example, and a test compares its concepts and order with the release | A made-up example would promise something the planner does not do |
-| D19 | One Groq key | Groq limits are per organization, so a second key of the same account adds no quota |
+| D19 | One Groq key | Groq limits are per organization, so a second key of the same account adds no quota. Keys of different accounts are not an option: its acceptable use policy forbids passing the limits "by registering multiple accounts or orchestrating usage between multiple organizations" |
 | D12 | Tasks without a prerequisite between them can be done in any order | A lock needs a reason that the graph can show |
 
 ## Tasks
@@ -117,3 +117,5 @@ Nothing is copied as code: it uses newer major versions of React and Tailwind. T
 - L10 (T6): the landing starts with the goal field and draws one plan as a route. The animated background is no longer used there; its file was kept because deleting files needs an explicit order. The privacy page said that the chat requires a session, which is not true for the published functions; it now names Groq and Google.
 - L11 (2026-12-27, limits): the Groq page lists 10 requests per minute, 100 per day, 8K tokens per minute and 200K per day for gpt-oss-120b (its text does not make clear for which plan). A plan uses two requests, so 100 per day would be about 50 plans. Past the limit the site says so and offers the concepts it found.
 - L12 (checks before T7): 221 web tests, types and build pass; 8 browser tests pass with the installed Edge, because the Chromium of Playwright is not installed on this machine. Pending: `npm run eval:model` with a real key.
+- L13 (2026-12-28, first run with the real gpt-oss-120b): one failure in the 12 checks. "Como hago para que mi pagina no pierda los datos si se corta la luz" was answered as out of scope because it names no concept. Rule 1 of the chat now says that an IT problem in common words belongs to the map. After the change the 12 checks pass, including the poem, translation and "use TCP as an excuse" attempts. With 8K tokens per minute the script has to wait, so `eval:model` now waits and asks again when the model is limited.
+- L14 (seen in L13, open): a goal written in English gets its tasks in Spanish.

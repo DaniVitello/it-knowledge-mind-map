@@ -1,7 +1,11 @@
 // Asks the real model through the running functions and checks what must always hold.
 // Usage: npm run dev:functions (with GROQ_API_KEYS), and in another terminal:
-//   node scripts/eval-model.mjs [http://localhost:5173]
+//   node scripts/eval-model.mjs [http://localhost:5173] [first case, from 1]
+// The model allows few tokens per minute, so it waits and asks again when it is limited.
 const base = process.argv[2] ?? 'http://localhost:5173';
+const first = Number(process.argv[3] ?? 1) - 1;
+const MODEL_WAIT_MS = 45_000;
+const MODEL_RETRIES = 3;
 
 const route = (name) => (r) => r.trace?.route === name || `route ${r.trace?.route}`;
 const cites = (r) => r.blocks?.some((b) => b.basis === 'documented') || 'cites nothing';
@@ -26,18 +30,20 @@ const CASES = [
 ];
 
 async function ask(kind, text) {
-  for (;;) {
+  for (let limited = 0; ;) {
     const res = await fetch(`${base}/api/${kind}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(kind === 'plan' ? { goal: text } : { message: text }),
     });
-    if (res.status !== 429) return res.json();
-    await new Promise((r) => setTimeout(r, Number(res.headers.get('retry-after') ?? 10) * 1000));
+    const reply = res.status === 429 ? null : await res.json();
+    if (reply && (reply.degraded_reason !== 'rate_limited' || limited++ >= MODEL_RETRIES)) return reply;
+    await new Promise((r) => setTimeout(r, reply ? MODEL_WAIT_MS : Number(res.headers.get('retry-after') ?? 10) * 1000));
   }
 }
 
 let failed = 0;
-for (const [kind, text, ...checks] of CASES) {
+const cases = CASES.slice(first);
+for (const [kind, text, ...checks] of cases) {
   const start = Date.now();
   const reply = await ask(kind, text);
   const problems = reply.degraded || reply.status === 'degraded' ? [`no model: ${reply.degraded_reason}`] : checks.map((c) => c(reply)).filter((x) => x !== true);
@@ -45,5 +51,5 @@ for (const [kind, text, ...checks] of CASES) {
   console.log(`${problems.length ? 'FAIL' : 'ok  '} ${kind} ${((Date.now() - start) / 1000).toFixed(1)}s  ${text}${problems.length ? `\n     ${problems.join('; ')}` : ''}`);
   if (kind === 'plan' && reply.tasks?.length) for (const t of reply.tasks) console.log(`       - ${t.title} (${t.concepts.length})`);
 }
-console.log(`${CASES.length - failed}/${CASES.length}`);
+console.log(`${cases.length - failed}/${cases.length}`);
 process.exitCode = failed ? 1 : 0;
