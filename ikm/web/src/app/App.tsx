@@ -13,6 +13,9 @@ const Concept = lazy(() => import('../routes/Concept'));
 const GraphPage = lazy(() => import('../routes/GraphPage'));
 const Chat = lazy(() => import('../routes/Chat'));
 const Learn = lazy(() => import('../routes/Learn'));
+const Plans = lazy(() => import('../routes/Plans'));
+const PlanView = lazy(() => import('../routes/PlanView'));
+const Today = lazy(() => import('../routes/Today'));
 const Status = lazy(() => import('../routes/Status'));
 const Tours = lazy(() => import('../routes/Tours'));
 
@@ -27,6 +30,9 @@ export default function App() {
         <Route path="kb/c/:uid/:slug" element={<Suspense fallback={<PageSkeleton />}><Concept /></Suspense>} />
         <Route path="graph" element={<Suspense fallback={<PageSkeleton />}><GraphPage /></Suspense>} />
         <Route path="graph/view/:uid" element={<Suspense fallback={<PageSkeleton />}><GraphPage /></Suspense>} />
+        <Route path="plan" element={<Suspense fallback={<PageSkeleton />}><Plans /></Suspense>} />
+        <Route path="plan/:id" element={<Suspense fallback={<PageSkeleton />}><PlanView /></Suspense>} />
+        <Route path="plan/:id/today" element={<Suspense fallback={<PageSkeleton />}><Today /></Suspense>} />
         <Route path="learn" element={<Suspense fallback={<PageSkeleton />}><Learn /></Suspense>} />
         <Route path="learn/:uid" element={<Suspense fallback={<PageSkeleton />}><Learn /></Suspense>} />
         <Route path="status" element={<Suspense fallback={<PageSkeleton />}><Status /></Suspense>} />

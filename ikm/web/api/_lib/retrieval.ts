@@ -80,13 +80,19 @@ export class BM25 {
   }
 }
 
+interface EntityHit { uid: string; level: number; length: number }
+
 /** Named concepts: what the person wrote wins over what was translated, and the
  * most specific title goes first ("Testing Backend" before "Testing"). */
 export function linkEntities(question: string, concepts: ConceptEntry[]): string[] {
+  return entityHits(question, concepts).map((h) => h.uid);
+}
+
+function entityHits(question: string, concepts: ConceptEntry[]): EntityHit[] {
   const original = norm(question);
   const expanded = expandQuery(question);
   const words = new Set(tokenize(expanded));
-  const hits: Array<{ uid: string; level: number; length: number }> = [];
+  const hits: EntityHit[] = [];
   for (const c of concepts) {
     const names = [c.title, ...c.aliases].map(norm).filter((t) => t.length >= 2);
     const longest = (xs: string[]) => Math.max(0, ...xs.map((x) => x.length));
@@ -100,7 +106,7 @@ export function linkEntities(question: string, concepts: ConceptEntry[]): string
     else if (translated) hits.push({ uid: c.uid, level: 1, length: translated });
     else if (scattered) hits.push({ uid: c.uid, level: 2, length: scattered });
   }
-  return hits.sort((a, b) => a.level - b.level || b.length - a.length).map((h) => h.uid);
+  return hits.sort((a, b) => a.level - b.level || b.length - a.length);
 }
 
 export function linkAreas(question: string, areas: AreaEntry[]): string[] {
@@ -128,20 +134,41 @@ export function shortestPath(adj: Map<string, Set<string>>, from: string, to: st
 }
 
 const KEY_SECTIONS = ['objetivo', 'ideas_clave', 'como_funciona', 'estado_actual'];
-const MAX_ENTITIES = 4;
+/** Ten named concepts, plus some titles that exist in two areas (HTTP, SQL). */
+const MAX_ENTITIES = 12;
+/** Beyond these, only concepts written literally count: loose words bring noise. */
+const MAX_LOOSE_ENTITIES = 4;
 const MAX_RELATIONS = 12;
+const MAX_PATH = 5;
 
-/** Context for answering: named concept pages, their explained relations and BM25. */
-export function retrieve(question: string, data: ReleaseData): Retrieved {
-  const entities = linkEntities(question, data.concepts).slice(0, MAX_ENTITIES);
+/** Joins the named concepts with the shortest paths, closest pairs first. A path that
+ * would only repeat a union already made is skipped. */
+function joinPaths(adj: Map<string, Set<string>>, entities: string[]): string[][] {
+  const group = new Map(entities.map((uid) => [uid, uid]));
+  const options = entities.flatMap((from, i) => entities.slice(i + 1).map((to) => shortestPath(adj, from, to)))
+    .filter((p) => p.length && p.length <= MAX_PATH).sort((a, b) => a.length - b.length);
+  return options.filter((path) => {
+    const [a, b] = [group.get(path[0])!, group.get(path[path.length - 1])!];
+    if (a === b) return false;
+    for (const [uid, g] of group) if (g === b) group.set(uid, a);
+    return true;
+  });
+}
+
+/** Context for answering: named concept pages, their explained relations, the concepts
+ * closest in meaning (`similar`, already ordered) and BM25. */
+export function retrieve(question: string, data: ReleaseData, similar: string[] = []): Retrieved {
+  const entities = entityHits(question, data.concepts)
+    .filter((h, i) => i < MAX_LOOSE_ENTITIES || h.level === 0).slice(0, MAX_ENTITIES).map((h) => h.uid);
   const areas = linkAreas(question, data.areas);
   const byUid = new Map(data.concepts.map((c) => [c.uid, c]));
-  const path = entities.length >= 2 ? shortestPath(data.adj, entities[0], entities[1]) : [];
+  const paths = joinPaths(data.adj, entities);
 
   const areaOf = (uid: string) => byUid.get(uid)?.area_uid ?? '';
-  const pairs = new Set(path.slice(1).map((u, i) => [path[i], u].sort().join('|')));
+  const pairs = new Set(paths.flatMap((path) => path.slice(1).map((u, i) => [path[i], u].sort().join('|'))));
+  const pairOf = (r: RelationEntry) => [r.source_uid, r.target_uid].sort().join('|');
   const relevance = (r: RelationEntry): number => {
-    if (pairs.has([r.source_uid, r.target_uid].sort().join('|'))) return 3;
+    if (pairs.has(pairOf(r))) return 3;
     if (areas.length >= 2) {
       const [x, y] = [areaOf(r.source_uid), areaOf(r.target_uid)];
       if (x !== y && areas.includes(x) && areas.includes(y)) return 2;
@@ -152,7 +179,9 @@ export function retrieve(question: string, data: ReleaseData): Retrieved {
     .map((r) => ({ r, s: relevance(r) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s || Number(b.r.type !== 'untyped') - Number(a.r.type !== 'untyped'))
-    .slice(0, MAX_RELATIONS)
+    // One relation for each step that joins the named concepts, so that all of them fit.
+    .filter((x, i, all) => x.s < 3 || all.findIndex((y) => pairOf(y.r) === pairOf(x.r)) === i)
+    .slice(0, Math.max(MAX_RELATIONS, pairs.size))
     .map((x) => x.r);
 
   const chunks: Chunk[] = [];
@@ -164,12 +193,16 @@ export function retrieve(question: string, data: ReleaseData): Retrieved {
     data.chunks.filter((c) => c.entity_uid === uid && c.section === s).slice(0, 1));
 
   // With a single entity the whole page is sent; with several, the essentials of each one.
-  const sections = entities.length > 1 ? KEY_SECTIONS.slice(0, 2) : KEY_SECTIONS;
+  const sections = entities.length > MAX_LOOSE_ENTITIES ? KEY_SECTIONS.slice(0, 1)
+    : entities.length > 1 ? KEY_SECTIONS.slice(0, 2) : KEY_SECTIONS;
   for (const uid of entities) addChunks(pageSections(uid, sections));
-  for (const uid of path.slice(1, -1)) addChunks(pageSections(uid, ['objetivo']));
+  for (const uid of paths.flatMap((path) => path.slice(1, -1))) addChunks(pageSections(uid, ['objetivo']));
   if (areas.length === 1 && !entities.length) {
     for (const c of data.concepts.filter((x) => x.area_uid === areas[0]).slice(0, 8)) addChunks(pageSections(c.uid, ['objetivo']));
   }
+  // One passage of each similar concept, and a second one of the closest two.
+  for (const uid of similar) addChunks(pageSections(uid, ['objetivo']));
+  for (const uid of similar.slice(0, 2)) addChunks(pageSections(uid, ['ideas_clave']));
   // Titles add the English terms that the person did not type.
   const titles = entities.map((u) => byUid.get(u)?.title ?? '');
   addChunks(data.index.search([expandQuery(question), ...titles].join(' '), 10));

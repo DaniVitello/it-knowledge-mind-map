@@ -5,6 +5,15 @@ import { useCallback, useState } from 'react';
 
 export const ONBOARDING_KEY = 'ikm-onboarding-v1';
 
+/** Also for who comes from the landing with a project: their first plan is the welcome. */
+export function markOnboarded() {
+  try {
+    localStorage.setItem(ONBOARDING_KEY, 'dismissed');
+  } catch {
+    // Without writable storage: it still closes for this session.
+  }
+}
+
 export function useOnboarding() {
   const [visible, setVisible] = useState<boolean>(() => {
     try {
@@ -15,11 +24,7 @@ export function useOnboarding() {
   });
 
   const dismiss = useCallback(() => {
-    try {
-      localStorage.setItem(ONBOARDING_KEY, 'dismissed');
-    } catch {
-      // Without writable storage: it still closes for this session.
-    }
+    markOnboarded();
     setVisible(false);
   }, []);
 

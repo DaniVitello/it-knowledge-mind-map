@@ -1,6 +1,6 @@
 {
   "name": "ikm-web",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,10 +10,15 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:watch": "vitest",
+    "dev:functions": "vite --mode functions",
+    "eval:model": "node scripts/eval-model.mjs",
+    "embed": "node scripts/embed-concepts.mjs --eval",
+    "landing-map": "node scripts/landing-map.mjs",
     "sync:release": "node scripts/sync-release.mjs",
     "lint": "eslint . --ext ts,tsx"
   },
   "dependencies": {
+    "@fontsource-variable/overpass": "^6.0.1",
     "@tanstack/react-query": "^5.56.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

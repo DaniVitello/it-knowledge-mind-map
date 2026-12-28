@@ -10,6 +10,8 @@ describe('static views without the release context', () => {
     render(<MemoryRouter><Privacy /></MemoryRouter>);
     expect(screen.getByText('Sin cuentas, sin tracking')).toBeInTheDocument();
     expect(screen.getByText(/IndexedDB/)).toBeInTheDocument();
+    // Visitors must know who receives what they write (project-planner.md, S13).
+    expect(document.body).toHaveTextContent(/Groq.*Google/);
   });
 
   it('NotFound offers going back home', () => {

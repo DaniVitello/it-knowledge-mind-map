@@ -120,7 +120,22 @@ npm test           # Vitest
 npm run build      # tsc + vite
 ```
 
-### Chat API
+### Planner and chat
+
+The published site runs the functions in `ikm/web/api/`. To try them locally:
+
+```powershell
+$env:GROQ_API_KEYS = "..."    # one key is enough: Groq counts limits per organization
+$env:GEMINI_API_KEY = "..."   # optional: without it, the search uses example questions
+npm run dev:functions         # site + /api/plan + /api/chat
+npm run eval:model            # in another terminal: checks the answers of the real model
+npm run embed                 # after publishing a release: updates public/rag/concepts.json
+npm run landing-map           # after publishing a release: updates the drawings of the landing
+```
+
+How it works and why: `odd/tasks/project-planner.md`.
+
+### Chat API (Python, not the published one)
 
 ```powershell
 py -m uvicorn ikm.api.main:app --port 8000

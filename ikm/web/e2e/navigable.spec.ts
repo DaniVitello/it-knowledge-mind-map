@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 test.describe('navigable site without a backend', () => {
   test('home loads', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'IT Knowledge Map' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'De la idea a la primera tarea' })).toBeVisible();
   });
 
   test('a KB area opens from a deep link', async ({ page }) => {
@@ -51,6 +51,17 @@ test.describe('navigable site without a backend', () => {
     await steps.first().getByRole('button').click();
     await page.reload();
     await expect(steps.first().getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('plan: on a phone the planner is reachable, and without a backend it says so and keeps the text', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ikm-onboarding-v1', 'dismissed'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/concepts');
+    await page.getByRole('navigation', { name: 'Navegación móvil' }).getByRole('link', { name: 'Mi plan' }).click();
+    await page.getByLabel('Proyecto a construir').fill('una app de logística');
+    await page.getByRole('button', { name: 'Crear plan' }).click();
+    await expect(page.getByRole('alert')).toContainText('No se pudo crear el plan');
+    await expect(page.getByLabel('Proyecto a construir')).toHaveValue('una app de logística');
   });
 
   test('the chat reports it is unavailable without a backend', async ({ page }) => {

@@ -29,7 +29,7 @@ describe('Onboarding', () => {
   it('is shown when the storage is empty', () => {
     render(<Onboarding />);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('Explore by area')).toBeInTheDocument();
+    expect(screen.getByText('De un proyecto a un plan')).toBeInTheDocument();
   });
 
   it('is not shown when the key is already saved', () => {

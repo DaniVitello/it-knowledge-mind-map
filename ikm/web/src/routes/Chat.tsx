@@ -10,7 +10,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, MessageSquare, Network, Send, WifiOff, X } from 'lucide-react';
 import {
   probeChatAvailability, sendChat, ChatApiError,
-  type ChatAvailability, type ChatTurn,
+  type ChatAvailability, type ChatTrace, type ChatTurn,
 } from '../services/api';
 import { ProvenanceBadge, Spinner } from '../components/ui';
 import { useRecordView } from '../hooks/useExploration';
@@ -39,6 +39,7 @@ function loadPersistedTurns(): ChatTurn[] {
 }
 
 const SUGGESTIONS = [
+  'Quiero construir una app de logística con IA, ¿qué hay que aprender?',
   '¿Cómo se relacionan Frontend y Backend?',
   'Camino entre HTTP y DNS',
   'Explorá AI / ML Fundamentals',
@@ -62,6 +63,28 @@ function AvailabilityChip({ state, onRetry }: { state: ChatAvailability; onRetry
     <button className="chip bg-raised/80 text-muted border border-line/50 hover:text-ink" onClick={onRetry}>
       <WifiOff className="h-3 w-3" aria-hidden /> Chat no disponible · reintentar
     </button>
+  );
+}
+
+const METHOD: Record<string, string> = {
+  embeddings: 'por significado y por palabras',
+  questions: 'por palabras y preguntas de ejemplo',
+  none: 'por palabras',
+};
+
+function HowItWasMade({ trace }: { trace: ChatTrace }) {
+  if (trace.passages === undefined) return null;
+  const downgraded = trace.downgraded ?? 0;
+  return (
+    <details className="mt-2.5 text-xs text-muted whitespace-normal">
+      <summary className="cursor-pointer text-faint hover:text-ink">Cómo se armó esta respuesta</summary>
+      <ol className="mt-2 list-decimal pl-4 space-y-1">
+        <li>{trace.named?.length ? `Conceptos nombrados: ${trace.named.join(', ')}.` : 'La pregunta no nombra ningún concepto del mapa.'}</li>
+        <li>Se buscó {METHOD[trace.method ?? 'none'] ?? METHOD.none}: {trace.passages} pasajes y {trace.relations} relaciones.</li>
+        <li>El modelo respondió con ese material y citó {trace.cited} {trace.cited === 1 ? 'pasaje' : 'pasajes'}.</li>
+        <li>{downgraded ? `El código quitó la etiqueta «documentado» a ${downgraded} ${downgraded === 1 ? 'afirmación' : 'afirmaciones'} sin cita válida.` : 'El código comprobó que las citas existen.'}</li>
+      </ol>
+    </details>
   );
 }
 
@@ -92,6 +115,10 @@ function ChatTurnBubble({ turn, animateEntrance }: { turn: ChatTurn; animateEntr
             ))}
           </nav>
         )}
+        {turn.planGoal && (
+          <Link to="/plan" state={{ goal: turn.planGoal }} className="btn-primary mt-3 !py-1.5 text-xs">Armar un plan con esto</Link>
+        )}
+        {turn.trace && <HowItWasMade trace={turn.trace} />}
         {turn.note && <p className="mt-2 text-[11px] text-faint">{turn.note}</p>}
       </div>
     </div>
@@ -200,7 +227,7 @@ export default function Chat() {
       const reply = await sendChat(message, turns, controller.signal);
       setTurns([...nextTurns, {
         role: 'assistant', text: reply.text || '(respuesta vacía)',
-        concepts: reply.concepts, provenance: reply.provenance, degraded: reply.degraded, note: reply.note,
+        concepts: reply.concepts, provenance: reply.provenance, degraded: reply.degraded, note: reply.note, planGoal: reply.planGoal, trace: reply.trace,
       }]);
     } catch (e) {
       if (controller.signal.aborted) {
@@ -264,6 +291,7 @@ export default function Chat() {
                 ))}
                 <p className="text-[11px] text-faint pt-1">
                   El chat activa el grafo: nombrá conceptos o áreas y mirá cómo se resaltan sus conexiones.
+                  Los mensajes se envían a servicios de IA. <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">Privacidad</Link>
                 </p>
               </div>
             )}

@@ -4,15 +4,17 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useGsapEntrance } from '../../hooks/useGsapEntrance';
-import { BookOpen, ChevronDown, ChevronRight, GraduationCap, Menu, MessageSquare, Moon, Network, Search, Sun, X } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronRight, GraduationCap, ListChecks, Menu, MessageSquare, Moon, Network, Search, Sun, X } from 'lucide-react';
 import { useRelease } from '../../lib/release';
 import { ExplorationProvider } from '../../hooks/useExploration';
 import { useTheme } from '../../lib/theme';
 import { areaColor } from '../../lib/format';
+import { VERSION_LABEL } from '../../lib/version';
 import CommandPalette from '../features/CommandPalette';
 import Onboarding from '../features/Onboarding';
 
 const NAV = [
+  { to: '/plan', label: 'Mi plan', icon: ListChecks },
   { to: '/graph', label: 'Grafo', icon: Network },
   { to: '/learn', label: 'Aprender', icon: GraduationCap },
   { to: '/chat', label: 'Chat', icon: MessageSquare },
@@ -98,6 +100,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <NavLink to="/privacy" className="hover:text-muted underline-offset-2 hover:underline" onClick={onNavigate}>
           Privacidad
         </NavLink>
+        <span className="ml-auto tabular-nums">{VERSION_LABEL}</span>
       </div>
     </div>
   );
@@ -106,6 +109,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 function MobileTabBar() {
   // §6.1: on mobile the KB tab opens /concepts (the /kb page no longer exists).
   const tabs = [
+    { to: '/plan', label: 'Mi plan', icon: ListChecks },
     { to: '/graph', label: 'Grafo', icon: Network },
     { to: '/concepts', label: 'KB', icon: BookOpen },
     { to: '/learn', label: 'Aprender', icon: GraduationCap },

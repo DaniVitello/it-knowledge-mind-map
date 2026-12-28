@@ -14,6 +14,17 @@ export interface Provenance {
 
 export interface ChatConcept { uid: string; title: string; slug: string }
 
+/** How the answer was made. The fixed replies only carry the route. */
+export interface ChatTrace {
+  route: 'plan' | 'connections' | 'concept' | 'search' | 'out_of_scope';
+  named?: string[];
+  method?: string;
+  passages?: number;
+  relations?: number;
+  cited?: number;
+  downgraded?: number;
+}
+
 export interface ChatReply {
   text: string;
   /** Cited or related concept pages, to open them from the answer. */
@@ -21,6 +32,9 @@ export interface ChatReply {
   provenance: Provenance[];
   degraded: boolean;
   note?: string;
+  /** The question is a project: this text opens the planner. */
+  planGoal?: string;
+  trace?: ChatTrace;
 }
 
 export interface ChatTurn {
@@ -30,6 +44,8 @@ export interface ChatTurn {
   concepts?: ChatConcept[];
   degraded?: boolean;
   note?: string;
+  planGoal?: string;
+  trace?: ChatTrace;
 }
 
 const API_BASE = (import.meta.env.VITE_API_BASE ?? '') + '/api';
@@ -85,6 +101,8 @@ interface RawChatResponse {
   degraded?: boolean;
   degraded_reason?: string;
   concepts?: ChatConcept[];
+  plan_goal?: string;
+  trace?: ChatTrace;
 }
 
 function degradedNote(reason = ''): string {
@@ -136,6 +154,10 @@ export async function sendChat(message: string, history: ChatTurn[], signal?: Ab
       concepts, provenance: passages ? [{ kind: 'documented' }] : [], degraded: true, note: degradedNote(data.degraded_reason),
     };
   }
+  if (data.trace?.route === 'plan' || data.trace?.route === 'out_of_scope') {
+    // Fixed text of the site: it is neither the notes nor the model speaking.
+    return { text: data.blocks?.[0]?.text ?? '', concepts, provenance: [], degraded: false, planGoal: data.plan_goal, trace: data.trace };
+  }
   let text: string;
   let provenance: Provenance[];
 
@@ -168,7 +190,7 @@ export async function sendChat(message: string, history: ChatTurn[], signal?: Ab
       note: 'Respuesta sin etiquetas de procedencia: el backend de chat aún está en desarrollo.',
     };
   }
-  return { text, concepts, provenance, degraded: false };
+  return { text, concepts, provenance, degraded: false, trace: data.trace };
 }
 
 export class ChatApiError extends Error {

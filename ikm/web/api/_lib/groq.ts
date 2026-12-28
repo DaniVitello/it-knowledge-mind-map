@@ -13,10 +13,19 @@ export function groqKeys(): string[] {
     .filter(Boolean).join(',').split(',').map((s) => s.trim()).filter(Boolean);
 }
 
-export async function groqJson(prompt: string): Promise<any> {
+export interface GroqOptions {
+  /** Rules of the task, apart from what the person writes. */
+  system?: string;
+  /** Moment (ms) after which it stops trying. */
+  deadline?: number;
+  maxTokens?: number;
+}
+
+export async function groqJson(prompt: string, options: GroqOptions = {}): Promise<any> {
   const keys = groqKeys();
   if (!keys.length) throw new LlmError('no_llm');
-  const deadline = Date.now() + TOTAL_TIMEOUT_MS;
+  const deadline = options.deadline ?? Date.now() + TOTAL_TIMEOUT_MS;
+  const system = options.system ? [{ role: 'system', content: options.system }] : [];
   let reason: LlmFailureReason = 'provider_error';
   let detail = '';
   for (const waitSeconds of RETRY_WAITS_S) {
@@ -31,8 +40,8 @@ export async function groqJson(prompt: string): Promise<any> {
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}`, 'User-Agent': 'ikm-chat/2' },
           body: JSON.stringify({
             model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
-            messages: [{ role: 'user', content: prompt }],
-            temperature: 0.2, max_tokens: 1500, reasoning_effort: 'low',
+            messages: [...system, { role: 'user', content: prompt }],
+            temperature: 0.2, max_tokens: options.maxTokens ?? 1500, reasoning_effort: 'low',
             response_format: { type: 'json_object' },
           }),
           signal: AbortSignal.timeout(Math.min(remainingMs, 25_000)),

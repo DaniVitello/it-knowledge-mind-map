@@ -1,56 +1,81 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import map from '../data/landing-map.json';
+import { ONBOARDING_KEY } from '../hooks/useOnboarding';
+import { EXAMPLES } from '../lib/examplePlan';
+import { buildPrereqs } from '../lib/learning';
+import { buildPlan } from '../lib/plan';
 import Landing from '../routes/Landing';
 
-describe('Landing', () => {
-  afterEach(cleanup);
+const readJson = (name: string) => JSON.parse(readFileSync(`public/release/${name}`, 'utf-8'));
+const PlanStub = () => { const { state } = useLocation(); return <p>{state.start ? 'starts' : 'waits'}: {state.goal}</p>; };
+const open = () => render(
+  <MemoryRouter><Routes><Route path="/" element={<Landing />} /><Route path="/plan" element={<PlanStub />} /></Routes></MemoryRouter>,
+);
+const goalField = () => screen.getByRole('textbox', { name: '¿Qué quieres construir?' });
+const start = () => fireEvent.click(screen.getByRole('button', { name: 'Empezar mi plan' }));
 
-  it('renders without the release context (static content)', () => {
-    render(
-      <MemoryRouter>
-        <Landing />
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole('heading', { level: 1, name: 'IT Knowledge Map' })).toBeInTheDocument();
+describe('Landing', () => {
+  afterEach(() => { cleanup(); localStorage.clear(); });
+
+  it('takes the written project to the planner, which starts without a welcome dialog on top', () => {
+    open();
+    fireEvent.change(goalField(), { target: { value: ' una app de turnos ' } });
+    start();
+    expect(screen.getByText('starts: una app de turnos')).toBeInTheDocument();
+    expect(localStorage.getItem(ONBOARDING_KEY)).toBe('dismissed');
   });
 
-  it('offers the CTAs to /concepts and /graph', () => {
-    render(
-      <MemoryRouter>
-        <Landing />
-      </MemoryRouter>,
-    );
-    expect(screen.getAllByRole('link', { name: 'Explorar el mapa' })[0]).toHaveAttribute('href', '/concepts');
-    for (const a of screen.getAllByRole('link', { name: /grafo/ })) {
-      expect(a).toHaveAttribute('href', '/graph');
+  it('an example fills the field and changes the plan that is drawn', () => {
+    open();
+    const [first, second] = EXAMPLES;
+    expect(goalField()).toHaveValue('');
+    expect(screen.getByRole('list', { name: 'Ejemplo de plan' })).toHaveTextContent(first.tasks[0].title);
+
+    fireEvent.click(screen.getByRole('button', { name: second.name }));
+    expect(goalField()).toHaveValue(second.goal);
+    expect(screen.getByRole('button', { name: second.name })).toHaveAttribute('aria-pressed', 'true');
+    const route = screen.getByRole('list', { name: 'Ejemplo de plan' });
+    for (const t of second.tasks) expect(route).toHaveTextContent(t.title);
+    expect(route).not.toHaveTextContent(first.tasks[0].title);
+    start();
+    expect(screen.getByText(`starts: ${second.goal}`)).toBeInTheDocument();
+  });
+
+  it('the closing repeats the same action, and every part of the site is one click away', () => {
+    open();
+    expect(screen.getByRole('link', { name: 'Empezar mi plan' })).toHaveAttribute('href', '/plan');
+    for (const [name, href] of [['Explorar el mapa', '/concepts'], ['Grafo', '/graph'], ['Aprender', '/learn'], ['Chat', '/chat'], ['Privacidad', '/privacy']]) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
     }
   });
 
-  it('conversion audit: primary CTA repeated with the same label and target', () => {
-    render(
-      <MemoryRouter>
-        <Landing />
-      </MemoryRouter>,
-    );
-    const primaryLinks = screen.getAllByRole('link', { name: 'Explorar el mapa' });
-    expect(primaryLinks.length).toBeGreaterThanOrEqual(2);
-    for (const a of primaryLinks) expect(a).toHaveAttribute('href', '/concepts');
-    // Microcopy of the conversion unit, repeated verbatim (hero + closing).
-    expect(screen.getAllByText('Gratis · Sin cuenta · Sin backend para navegar').length).toBeGreaterThanOrEqual(2);
+  it('the numbers, the areas and the drawn map match the published release', () => {
+    open();
+    const { counts } = readJson('manifest.json');
+    expect(document.body).toHaveTextContent(`mapa de ${counts.concepts} conceptos`);
+    expect(document.body).toHaveTextContent(`${counts.relations} relaciones`);
+    const areas = within(screen.getByRole('list', { name: 'Áreas del mapa' }));
+    for (const a of readJson('areas.json')) expect(areas.getByRole('link', { name: `${a.name} ${a.count}` })).toBeInTheDocument();
+
+    const graph = readJson('graph.json');
+    expect(map.nodes.map(([uid, title]) => [uid, title])).toEqual(graph.nodes.map((n: any) => [n.uid, n.title]));
+    expect(map.edges).toHaveLength(graph.edges.length);
   });
 
-  it('proof with real numbers and FAQ visible without JS', () => {
-    render(
-      <MemoryRouter>
-        <Landing />
-      </MemoryRouter>,
-    );
-    const { counts } = JSON.parse(readFileSync('public/release/manifest.json', 'utf-8'));
-    expect(screen.getByText(String(counts.relations))).toBeInTheDocument();
-    expect(document.body.textContent).toContain(`${counts.concepts} conceptos · ${counts.relations} relaciones · ${counts.areas} áreas`);
-    expect(screen.getByText('¿El chat inventa respuestas?')).toBeInTheDocument();
-    expect(screen.getByText(/responde desde las notas/)).toBeInTheDocument();
+  it.each(EXAMPLES)('the example is true: $name', ({ tasks }) => {
+    const { concepts } = readJson('release.json');
+    const used = tasks.flatMap((t) => t.concepts);
+    // Each concept has one place in the drawing.
+    expect(new Set(used.map((c) => c.uid)).size).toBe(used.length);
+    for (const c of used) {
+      expect(concepts).toContainEqual(expect.objectContaining({ uid: c.uid, title: c.title, slug: c.slug, area_uid: c.area }));
+    }
+    const prereqs = buildPrereqs(readJson('graph.json'), new Map(concepts.map((c: any, i: number) => [c.uid, i])));
+    const drafts = tasks.map((t) => ({ ...t, why: '', concepts: t.concepts.map((c) => c.uid) }));
+    const plan = buildPlan({ id: 'x', goal: '', drafts, gaps: [], prereqs, now: 0 });
+    expect(plan.tasks.map((t) => t.title)).toEqual(tasks.map((t) => t.title));
   });
 });
