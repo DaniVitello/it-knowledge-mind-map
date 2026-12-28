@@ -9,6 +9,7 @@ import { useRelease } from '../../lib/release';
 import { ExplorationProvider } from '../../hooks/useExploration';
 import { useTheme } from '../../lib/theme';
 import { areaColor } from '../../lib/format';
+import { VERSION_LABEL } from '../../lib/version';
 import CommandPalette from '../features/CommandPalette';
 import Onboarding from '../features/Onboarding';
 
@@ -99,6 +100,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <NavLink to="/privacy" className="hover:text-muted underline-offset-2 hover:underline" onClick={onNavigate}>
           Privacidad
         </NavLink>
+        <span className="ml-auto tabular-nums">{VERSION_LABEL}</span>
       </div>
     </div>
   );
