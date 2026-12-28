@@ -5,7 +5,8 @@ import pkg from '../../package.json';
 import Shell from '../components/layout/Shell';
 import Landing from '../routes/Landing';
 
-vi.mock('../lib/release', () => ({ useRelease: () => ({ areas: [] }) }));
+const { release } = vi.hoisted(() => ({ release: { areas: [], bootstrap: { concepts: [] } } }));
+vi.mock('../lib/release', () => ({ useRelease: () => release }));
 vi.mock('../components/features/CommandPalette', () => ({ default: () => null }));
 vi.mock('../components/features/Onboarding', () => ({ default: () => null }));
 
