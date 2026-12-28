@@ -33,7 +33,7 @@ const OK = {
 const reply = (body: unknown, status = 200) =>
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })));
 
-const open = (url: string) => render(
+const open = (url: string | { pathname: string; state: unknown }) => render(
   <MemoryRouter initialEntries={[url]}>
     <Routes>
       <Route path="plan" element={<Plans />} />
@@ -166,5 +166,27 @@ describe('today', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Primero entender ML' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Entender ML');
     expect(loadPlans()[0].tasks.map((t) => t.title)).toEqual(['Configurar la red', 'Publicar la API', 'Entender ML', 'Predecir la demanda']);
+  });
+});
+
+describe('arriving from the landing', () => {
+  it('one click there is enough: the plan is made, reviewed, and leads to the first task', async () => {
+    reply(OK);
+    open({ pathname: '/plan', state: { goal: 'una app de logística', start: true } });
+    expect(within(screen.getByRole('list', { name: 'Primeros pasos' })).getByText('Describir el proyecto').closest('li')).toHaveAttribute('aria-current', 'step');
+    const save = await screen.findByRole('button', { name: 'Guardar y ver la primera tarea' });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Revisar el plan', { selector: 'li' })).toHaveAttribute('aria-current', 'step');
+    fireEvent.click(save);
+    expect(await screen.findByRole('heading', { level: 1, name: loadPlans()[0].tasks[0].title })).toBeInTheDocument();
+  });
+
+  it('without a written project it waits, and the text that comes from the chat too', () => {
+    reply(OK);
+    open({ pathname: '/plan', state: { goal: '', start: true } });
+    cleanup();
+    open({ pathname: '/plan', state: { goal: 'una app de logística' } });
+    expect(screen.getByLabelText('Proyecto a construir')).toHaveValue('una app de logística');
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

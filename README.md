@@ -130,6 +130,7 @@ $env:GEMINI_API_KEY = "..."   # optional: without it, the search uses example qu
 npm run dev:functions         # site + /api/plan + /api/chat
 npm run eval:model            # in another terminal: checks the answers of the real model
 npm run embed                 # after publishing a release: updates public/rag/concepts.json
+npm run landing-map           # after publishing a release: updates the drawings of the landing
 ```
 
 How it works and why: `odd/tasks/project-planner.md`.

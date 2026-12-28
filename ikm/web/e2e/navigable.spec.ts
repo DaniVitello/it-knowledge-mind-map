@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 test.describe('navigable site without a backend', () => {
   test('home loads', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1, name: 'De lo que quieres construir a la primera tarea' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'De la idea a la primera tarea' })).toBeVisible();
   });
 
   test('a KB area opens from a deep link', async ({ page }) => {

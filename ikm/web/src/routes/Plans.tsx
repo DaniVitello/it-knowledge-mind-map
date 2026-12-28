@@ -1,23 +1,37 @@
 /** /plan — from a goal to a draft that the person reviews before saving. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Trash2 } from 'lucide-react';
+import { ArrowRight, Check, Trash2 } from 'lucide-react';
 import { ConceptCheck, Gaps, HowItWasMade } from '../components/features/PlanParts';
 import { Spinner } from '../components/ui';
 import { useLearning } from '../hooks/useLearning';
 import { usePlans } from '../hooks/usePlans';
-import { buildPlan, type Plan } from '../lib/plan';
+import { EXAMPLES } from '../lib/examplePlan';
+import { buildPlan, nextTasks, startTask, type Plan } from '../lib/plan';
 import { PlannerError, requestPlan, type PlanDraft } from '../services/planner';
 import { addPlan } from '../state/plans';
 
-const EXAMPLES = [
-  'Una app que ordene las entregas de una empresa de logística con IA',
-  'Un chat que responda preguntas sobre mis apuntes',
-  'Una tienda online con pagos y panel de administración',
-];
+const STEPS = ['Describir el proyecto', 'Revisar el plan', 'Primera tarea'];
 
-function Draft({ plan, onRemove, onSave, onDiscard }: {
-  plan: Plan; onRemove: (id: string) => void; onSave: () => void; onDiscard: () => void;
+/** Where the person is, for who starts from the landing. */
+function PlanSteps({ current }: { current: number }) {
+  return (
+    <ol aria-label="Primeros pasos" className="flex flex-wrap gap-x-6 gap-y-2 mb-8 text-sm">
+      {STEPS.map((title, i) => (
+        <li key={title} aria-current={i === current ? 'step' : undefined}
+          className={`flex items-center gap-2 ${i === current ? 'font-semibold text-ink' : 'text-faint'}`}>
+          <span aria-hidden className={`h-6 w-6 rounded-full flex items-center justify-center text-xs font-bold ${i <= current ? 'bg-accent text-on-accent' : 'border border-line'}`}>
+            {i < current ? <Check className="h-3.5 w-3.5" /> : i + 1}
+          </span>
+          {title}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Draft({ plan, saveLabel, onRemove, onSave, onDiscard }: {
+  plan: Plan; saveLabel: string; onRemove: (id: string) => void; onSave: () => void; onDiscard: () => void;
 }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
@@ -52,7 +66,7 @@ function Draft({ plan, onRemove, onSave, onDiscard }: {
 
       <div className="space-y-3 mb-8"><Gaps gaps={plan.gaps} /><HowItWasMade trace={plan.trace} /></div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-primary" onClick={onSave}>Guardar plan</button>
+        <button type="button" className="btn-primary" onClick={onSave}>{saveLabel}</button>
         <button type="button" className="btn-ghost" onClick={onDiscard}>Descartar</button>
       </div>
     </>
@@ -85,9 +99,11 @@ export default function Plans() {
   const plans = usePlans();
   const { prereqs } = useLearning();
   const navigate = useNavigate();
-  // The chat and the landing can bring the text already written; it is never sent on its own.
+  // The chat can bring the text already written, and it waits for the person. The landing
+  // says next to its button that the text is sent, so there that click starts the plan.
   const { state } = useLocation();
   const [goal, setGoal] = useState<string>(typeof state?.goal === 'string' ? state.goal : '');
+  const [guided] = useState(() => state?.start === true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<PlannerError | null>(null);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
@@ -111,20 +127,35 @@ export default function Plans() {
     } catch (e) {
       if (!controller.signal.aborted) setError(e as PlannerError);
     } finally {
-      setLoading(false);
+      if (request.current === controller) setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!state?.start) return;
+    // In development React mounts twice; the timer leaves one request.
+    const timer = setTimeout(() => {
+      // Reloading the page or coming back must not ask for another plan.
+      navigate('.', { replace: true, state: { goal } });
+      void submit();
+    });
+    return () => clearTimeout(timer);
+    // Only on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (plan) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+        {guided && <PlanSteps current={1} />}
         <Draft
           plan={plan}
+          saveLabel={guided ? 'Guardar y ver la primera tarea' : 'Guardar plan'}
           onRemove={(id) => {
             const removed = plan.tasks.find((t) => t.id === id)!;
             setDraft((d) => d && { ...d, tasks: d.tasks.filter((t) => t.title !== removed.title) });
           }}
-          onSave={() => { addPlan(plan); navigate(`/plan/${plan.id}`); }}
+          onSave={() => { addPlan(guided ? startTask(plan, nextTasks(plan)[0].id) : plan); navigate(`/plan/${plan.id}${guided ? '/today' : ''}`); }}
           onDiscard={() => setDraft(null)}
         />
       </div>
@@ -133,6 +164,7 @@ export default function Plans() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+      {guided && <PlanSteps current={0} />}
       <h1 className="text-2xl font-bold mb-1">De un proyecto a un plan</h1>
       <p className="text-sm text-muted mb-6">
         Se describe el proyecto y el mapa responde con tareas en orden y los conceptos que pide cada una.
@@ -140,7 +172,7 @@ export default function Plans() {
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <label htmlFor="project" className="block text-sm font-semibold mb-2">Proyecto a construir</label>
         <textarea id="project" className="input min-h-28 resize-y" maxLength={800} value={goal} disabled={loading}
-          onChange={(e) => setGoal(e.target.value)} placeholder={EXAMPLES[0]} aria-describedby="project-privacy" />
+          onChange={(e) => setGoal(e.target.value)} placeholder={EXAMPLES[0].goal} aria-describedby="project-privacy" />
         <p id="project-privacy" className="text-xs text-faint mt-2">
           Este texto se envía a servicios de IA para armar el plan. <Link to="/privacy" className="underline underline-offset-2 hover:text-ink">Privacidad</Link>
         </p>
@@ -173,7 +205,7 @@ export default function Plans() {
         <section aria-label="Ejemplos" className="mt-4">
           <p className="text-xs text-faint mb-2">Ejemplos</p>
           <div className="grid gap-2">
-            {EXAMPLES.map((x) => (
+            {EXAMPLES.map(({ goal: x }) => (
               <button key={x} type="button" className="panel text-left px-4 py-3 text-sm text-muted hover:text-ink" onClick={() => setGoal(x)}>{x}</button>
             ))}
           </div>

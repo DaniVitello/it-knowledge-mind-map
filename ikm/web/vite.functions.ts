@@ -32,7 +32,8 @@ export function vercelFunctions(): Plugin {
           const { default: handler } = await server.ssrLoadModule(file);
           await handler(Object.assign(req, { body: await readBody(req) }), withShortcuts(res));
         } catch (e) {
-          next(e);
+          // The person cancelled or left the page: nobody is waiting for an answer.
+          if (!req.destroyed) next(e);
         }
       });
     },
