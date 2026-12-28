@@ -20,7 +20,8 @@ IT Career/
 ├── PROJECT_MAP.md      This file
 ├── README.md           Project overview
 ├── CHANGELOG.md        History (note: mentions old secrets in git history)
-└── LICENSE
+├── LICENSE             MIT, for the code
+└── CONTENT-LICENSE.md  All rights reserved, for the content of the map
 ```
 
 Two generations live side by side on purpose: `it-concept-map/` produced the
@@ -48,7 +49,7 @@ vault, `ikm/` is the system built around it. Do not mix them.
 | `it-concept-map/` | 128 | Legacy v1 pipeline (includes 32 test-temp files and 3 workdir artifacts that should probably go) |
 | `docs/` | 58 | All documentation, including `docs/explicaciones/v2/` |
 | `data/archive/` | 10 | Raw source text per area |
-| Root | 7 | `README.md`, `AGENTS.md`, `CHANGELOG.md`, `LICENSE`, `.gitignore`, `render.yaml`, CI workflow |
+| Root | 8 | `README.md`, `AGENTS.md`, `CHANGELOG.md`, `LICENSE`, `CONTENT-LICENSE.md`, `.gitignore`, `render.yaml`, CI workflow |
 
 **Never tracked (verified):** `IT-Mind-Map/` (0 files), `config.yaml`, `.env`,
 `.venv/`, `node_modules/`, `workdir/` content, `releases/` content.

@@ -351,7 +351,7 @@ export default function Landing() {
       </main>
 
       <footer className={`${page} mt-20 border-t border-line/50 py-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-faint`}>
-        <span>Proyecto personal con licencia MIT. Las notas de origen son privadas.</span>
+        <span>Código abierto con licencia MIT. Contenido del mapa: todos los derechos reservados.</span>
         <Link className="sm:ml-auto hover:text-ink" to="/privacy">Privacidad</Link>
         <span className="tabular-nums">{VERSION_LABEL}</span>
       </footer>
