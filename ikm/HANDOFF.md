@@ -21,7 +21,11 @@ grafo 2D (canvas), grafo 3D (Three) y chat con RAG (BM25 sobre el release) + Gro
     cuenta `danivitello-1613`.
   - Functions: `ikm/web/api/chat.ts`, `ikm/web/api/health.ts`, `ikm/web/vercel.json`.
 
-## Deploy a Vercel (IMPORTANTE)
+## Deploy a Vercel
+**Desde 2026-12-28 el deploy es automático:** el proyecto conectado a GitHub publica
+`main` en https://it-mind-map.vercel.app (ver `docs/development.md`). Lo que sigue es el
+método manual anterior, de otra cuenta (https://it-knowledge-map-v2.vercel.app).
+
 El autor del commit git (`danielgvitello@gmail.com`) NO es miembro del team hobby y el
 plan Hobby no permite invitar members → Vercel bloquea con `TEAM_ACCESS_REQUIRED`.
 Workaround que funciona: desplegar desde un directorio FUERA del repo git (sin `.git`):
