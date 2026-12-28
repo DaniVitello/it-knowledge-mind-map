@@ -173,8 +173,11 @@ py cli.py run --concept "HTTP"
 
 ## Deployment
 
-- Frontend + serverless chat functions: Vercel
-  (https://it-knowledge-map-v2.vercel.app).
+- Frontend, planner and chat functions: Vercel (https://it-mind-map.vercel.app), connected
+  to this repository with `ikm/web` as its root directory. A push to `main` publishes the
+  site; a push to any other branch creates a private preview. Vercel does not wait for CI,
+  so merge only when the checks are green.
+- Variables of the Vercel project: `GROQ_API_KEYS` and `GEMINI_API_KEY`.
 - FastAPI backend: Render (`render.yaml`).
 
 The frontend deploy does not depend on the backend: it ships static files.

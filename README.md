@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/DaniVitello/it-knowledge-mind-map/actions/workflows/ci.yml/badge.svg)](https://github.com/DaniVitello/it-knowledge-mind-map/actions/workflows/ci.yml)
 
+**[Open the site](https://it-mind-map.vercel.app)**
+
 **From an idea to the first task.** Describe the software or data project you want to
 build and get a plan: what to do, in what order, and what to learn for each step.
 
@@ -59,8 +61,7 @@ Built with React, TypeScript, Vite, Tailwind and Vercel functions.
 
 ## Status
 
-- **v 2.0.0** is in this repository. The [public site](https://it-knowledge-map-v2.vercel.app)
-  still shows the previous version.
+- Current version: **2.0.0**. Every change that reaches `main` is published automatically.
 - The interface is in Spanish.
 - The concept notes do not cite their sources yet, and the site says so on each one.
 
